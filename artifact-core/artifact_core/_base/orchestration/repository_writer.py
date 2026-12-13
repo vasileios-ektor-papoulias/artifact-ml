@@ -60,7 +60,7 @@ class ArtifactRepositoryWriter(
         def insertion_decorator(item: Type[RegistreeT]) -> Type[RegistreeT]:
             if key not in repository:
                 repository[key] = item
-            else:
+            elif repository[key] is not item:
                 warnings.warn(warning_message, UserWarning, stacklevel=3)
             return item
 

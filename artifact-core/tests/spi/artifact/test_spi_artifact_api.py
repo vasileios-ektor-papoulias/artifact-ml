@@ -9,6 +9,7 @@ def test_public_api_exports():
         "Artifact",
         "NO_ARTIFACT_HYPERPARAMS",
         "ArtifactHyperparams",
+        "NoArtifactHyperparams",
         "ClassificationArtifact",
         "DatasetComparisonArtifact",
     ]

@@ -109,10 +109,10 @@ Create concrete artifact implementations.
 Artifacts are generic over the resources, the resource specification, the hyperparameters, and the result type---i.e. `Artifact[ArtifactResources, ResourceSpecProtocol, ArtifactHyperparams, Result]`:
 
 ```python
-from artifact_core.spi.artifact import NO_ARTIFACT_HYPERPARAMS, Artifact
+from artifact_core.spi.artifact import Artifact, NoArtifactHyperparams
 
 @CustomScoreRegistry.register_artifact(CustomScoreType.CUSTOM_SCORE)
-class CustomScore(Artifact[CustomResources, CustomResourceSpec, NO_ARTIFACT_HYPERPARAMS, float]):
+class CustomScore(Artifact[CustomResources, CustomResourceSpec, NoArtifactHyperparams, float]):
     def _validate(self, resources: CustomResources) -> CustomResources:
         if not hasattr(resources, "resource_attribute"):
             raise ValueError("Resources must contain resource_attribute")

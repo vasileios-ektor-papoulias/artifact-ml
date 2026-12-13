@@ -60,7 +60,7 @@ The corresponding contribution to the configuration file (`artifact_core/table_c
 Should your contribution not require any hyperparameters, simply use the following as the generic parameter:
 
 ```python
-from artifact_core.spi.artifact import NO_ARTIFACT_HYPERPARAMS
+from artifact_core.spi.artifact import NoArtifactHyperparams
 ```
 
 In this case no hyperparams class needs to be registered and no configuration params need to be added to the config file.
