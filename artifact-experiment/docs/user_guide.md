@@ -111,6 +111,23 @@ plan.execute_table_comparison(dataset_real=df_real, dataset_synthetic=df_synthet
 mlflow_client.stop()
 ```
 
+`build` reads the tracking server from the `MLFLOW_TRACKING_URI` environment variable and creates (or resumes) the run named `run_id`. To track into a run you have already created—e.g. one you tagged yourself or that another tool owns—hand over your own `MlflowClient` and the run's MLflow id (`run_uuid`, i.e. `run.info.run_id`; artifact-experiment reserves `run_id` for the user-chosen run name) instead:
+
+```python
+from mlflow.tracking import MlflowClient
+
+from artifact_experiment.tracking import MlflowTrackingClient
+
+client = MlflowClient(tracking_uri="http://localhost:5000")
+experiment = client.get_experiment_by_name("artifact-experiment-demo")
+run = client.create_run(experiment_id=experiment.experiment_id, tags={"team": "research"})
+
+# The run must be RUNNING, otherwise InactiveMlflowRunError is raised
+mlflow_client = MlflowTrackingClient.from_run_uuid(client=client, run_uuid=run.info.run_id)
+```
+
+`artifact_experiment.tracking` loads `NeptuneTrackingClient` and `ClearMLTrackingClient` on first access, so importing the MLflow, filesystem or in-memory clients (or `DataSplit`, `File` and the abstract `TrackingClient`) doesn't import the Neptune and ClearML SDKs.
+
 #### ClearML Integration
 ```python
 from artifact_experiment.tracking import ClearMLTrackingClient
