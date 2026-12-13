@@ -17,6 +17,7 @@ def test_public_api_exports():
     ]
     assert hasattr(module, "__all__")
     assert set(module.__all__) == set(expected_all)
+    assert set(expected_all) <= set(dir(module))
     for name in expected_all:
         assert hasattr(module, name), f"{name} not exported"
 
