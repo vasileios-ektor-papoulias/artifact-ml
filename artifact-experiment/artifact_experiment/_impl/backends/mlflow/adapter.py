@@ -1,7 +1,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Type, TypeVar
 
 from mlflow.entities import Experiment, FileInfo, Metric, Run, RunStatus
 from mlflow.tracking import MlflowClient
@@ -9,6 +9,8 @@ from mlflow.tracking import MlflowClient
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._base.tracking.backend.adapter import InactiveRunError, RunAdapter
 from artifact_experiment._utils.system.env_var_reader import EnvVarReader
+
+MlflowRunAdapterT = TypeVar("MlflowRunAdapterT", bound="MlflowRunAdapter")
 
 
 class InactiveMlflowRunError(InactiveRunError):
@@ -26,6 +28,14 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
     _root_dir = "artifact_ml"
     _tracking_uri_env_var_name = "MLFLOW_TRACKING_URI"
     _tracking_uri: Optional[str] = None
+
+    @classmethod
+    def from_run_uuid(
+        cls: Type[MlflowRunAdapterT], client: MlflowClient, run_uuid: str
+    ) -> MlflowRunAdapterT:
+        native_run = cls._get_native_run(native_client=client, run_uuid=run_uuid)
+        run_adapter = cls.from_native_run(native_run=native_run)
+        return run_adapter
 
     @property
     def experiment_id(self) -> str:
@@ -99,6 +109,20 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
             native_client=native_client, experiment_id=experiment_id
         )
         run = cls._create_run(native_client=native_client, experiment=experiment, run_id=run_id)
+        native_run = MlflowNativeRun(client=native_client, experiment=experiment, run=run)
+        return native_run
+
+    @classmethod
+    def _get_native_run(cls, native_client: MlflowClient, run_uuid: str) -> MlflowNativeRun:
+        run = native_client.get_run(run_id=run_uuid)
+        if run.info.status != RunStatus.to_string(RunStatus.RUNNING):
+            raise InactiveMlflowRunError(
+                f"Inactive run with uuid {run_uuid} has status {run.info.status}."
+            )
+        experiment = cls._get_experiment_from_uuid(
+            native_client=native_client, experiment_uuid=run.info.experiment_id
+        )
+        assert experiment is not None, "Experiment retrieval failed"
         native_run = MlflowNativeRun(client=native_client, experiment=experiment, run=run)
         return native_run
 

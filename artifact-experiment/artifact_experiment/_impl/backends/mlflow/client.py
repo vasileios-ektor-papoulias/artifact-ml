@@ -1,5 +1,7 @@
 from typing import Optional, Type, TypeVar
 
+from mlflow.tracking import MlflowClient
+
 from artifact_experiment._base.tracking.backend.client import TrackingClient
 from artifact_experiment._base.tracking.backend.worker import BackendLoggingWorker
 from artifact_experiment._base.tracking.background.queue import TrackingQueue
@@ -25,6 +27,14 @@ class MlflowTrackingClient(TrackingClient[MlflowRunAdapter]):
         run = MlflowRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)
         return client
+
+    @classmethod
+    def from_run_uuid(
+        cls: Type[MlflowTrackingClientT], client: MlflowClient, run_uuid: str
+    ) -> MlflowTrackingClientT:
+        run = MlflowRunAdapter.from_run_uuid(client=client, run_uuid=run_uuid)
+        tracking_client = cls._build(run=run)
+        return tracking_client
 
     @staticmethod
     def _get_worker(

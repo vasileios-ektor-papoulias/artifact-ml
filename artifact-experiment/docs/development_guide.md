@@ -28,7 +28,18 @@ class NewDomainPlan(ArtifactPlan[...]):
     # _get_export_callback(context) and _get_export_resources(resources).
 ```
 
-The six artifact type getters (`_get_score_types`, `_get_array_types`, `_get_plot_types`, `_get_score_collection_types`, `_get_array_collection_types`, `_get_plot_collection_types`) remain abstract on the domain plan: they are the hooks through which end users declare the artifacts they want. The callback factory referenced above is an `ArtifactCallbackFactory` subclass (cf. `TableComparisonCallbackFactory`) that builds the callbacks wrapping `artifact-core` computation.
+The six artifact type getters (`_get_score_types`, `_get_array_types`, `_get_plot_types`, `_get_score_collection_types`, `_get_array_collection_types`, `_get_plot_collection_types`) remain abstract on the domain plan: they are the hooks through which end users declare the artifacts they want. The callback factory referenced above is an `ArtifactCallbackFactory` subclass (cf. `TableComparisonCallbackFactory`), exposed via `artifact_experiment.spi.factories`, that builds the callbacks wrapping `artifact-core` computation:
+
+```python
+from artifact_experiment.spi.factories import ArtifactCallbackFactory
+
+class NewDomainCallbackFactory(ArtifactCallbackFactory[...]):
+    # Implement the six registry getters (_get_score_registry, ...,
+    # _get_plot_collection_registry), returning the domain's artifact-core registries.
+    ...
+```
+
+Domains living outside this repository need nothing beyond the public modules: the plan, callback, handler and resource bases under `artifact_experiment.spi.*`, and the abstract `TrackingClient` (for annotating code that accepts any tracking client) from `artifact_experiment.tracking`.
 
 Users instantiate the finished plan with `NewDomainPlan.create(resource_spec=..., tracking_client=...)`; the `build(context=...)` classmethod it delegates to is framework-internal.
 
