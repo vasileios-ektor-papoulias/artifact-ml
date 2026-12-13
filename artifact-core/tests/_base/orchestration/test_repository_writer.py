@@ -1,3 +1,4 @@
+import warnings
 from typing import Any, Type, Union
 
 import pytest
@@ -10,6 +11,7 @@ from artifact_core._base.orchestration.repository_writer import ArtifactReposito
 from artifact_core._base.typing.artifact_result import Score
 
 from tests._base.dummy.artifacts.base import DummyArtifact
+from tests._base.dummy.artifacts.scores.dummy import DummyScoreArtifact, DummyScoreHyperparams
 from tests._base.dummy.artifacts.scores.unregistered import (
     UnregisteredArtifact,
     UnregisteredArtifactHyperparams,
@@ -76,7 +78,7 @@ def test_register_artifact_already_registered(
     expected_key: str,
     expected_warning_message: str,
 ):
-    existing_class = UnregisteredArtifact
+    existing_class = DummyScoreArtifact
     repository: ArtifactRepository[DummyArtifactResources, DummyResourceSpec, Score] = {
         expected_key: existing_class
     }
@@ -87,6 +89,31 @@ def test_register_artifact_already_registered(
         result = decorator(artifact_class)
     assert result is artifact_class
     assert repository[expected_key] is existing_class
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "artifact_type, expected_key",
+    [
+        (DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"),
+        ("EXISTING_ARTIFACT", "EXISTING_ARTIFACT"),
+    ],
+)
+def test_register_artifact_same_class_again(
+    artifact_type: Union[DummyScoreType, str],
+    expected_key: str,
+):
+    repository: ArtifactRepository[DummyArtifactResources, DummyResourceSpec, Score] = {
+        expected_key: UnregisteredArtifact
+    }
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        decorator = ArtifactRepositoryWriter.put_artifact(
+            artifact_type=artifact_type, repository=repository
+        )
+        result = decorator(UnregisteredArtifact)
+    assert result is UnregisteredArtifact
+    assert repository == {expected_key: UnregisteredArtifact}
 
 
 @pytest.mark.unit
@@ -186,7 +213,7 @@ def test_register_artifact_hyperparams_already_registered(
     expected_key: str,
     expected_warning_message: str,
 ):
-    existing_class = UnregisteredArtifactHyperparams
+    existing_class = DummyScoreHyperparams
     repository: ArtifactHyperparamsRepository = {expected_key: existing_class}
     with pytest.warns(UserWarning, match=expected_warning_message):
         decorator = ArtifactRepositoryWriter.put_artifact_hyperparams(
@@ -195,6 +222,29 @@ def test_register_artifact_hyperparams_already_registered(
         result = decorator(hyperparams_class)
     assert result is hyperparams_class
     assert repository[expected_key] is existing_class
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "artifact_type, expected_key",
+    [
+        (DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"),
+        ("EXISTING_HYPERPARAMS", "EXISTING_HYPERPARAMS"),
+    ],
+)
+def test_register_artifact_hyperparams_same_class_again(
+    artifact_type: Union[DummyScoreType, str],
+    expected_key: str,
+):
+    repository: ArtifactHyperparamsRepository = {expected_key: UnregisteredArtifactHyperparams}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        decorator = ArtifactRepositoryWriter.put_artifact_hyperparams(
+            artifact_type=artifact_type, repository=repository
+        )
+        result = decorator(UnregisteredArtifactHyperparams)
+    assert result is UnregisteredArtifactHyperparams
+    assert repository == {expected_key: UnregisteredArtifactHyperparams}
 
 
 @pytest.mark.unit
