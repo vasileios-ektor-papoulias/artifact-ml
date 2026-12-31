@@ -8,7 +8,7 @@ from artifact_core._base.core.hyperparams import (
 )
 from artifact_core._base.core.resource_spec import ResourceSpecProtocol
 from artifact_core._base.core.resources import ArtifactResources
-from artifact_core._base.orchestration.key_formatter import ArtifactKeyFormatter
+from artifact_core._base.orchestration.name_formatter import ArtifactNameFormatter
 from artifact_core._base.orchestration.repository import (
     ArtifactHyperparamsRepository,
     ArtifactRepository,
@@ -34,9 +34,9 @@ class ArtifactRepositoryReader(
         artifact_hyperparams_repository: ArtifactHyperparamsRepository,
         artifact_configurations: Mapping[str, Mapping[str, Any]],
     ) -> Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparams, ArtifactResultT]:
-        key = ArtifactKeyFormatter.get_artifact_key(artifact_type=artifact_type)
+        name = ArtifactNameFormatter.get_artifact_name(artifact_type=artifact_type)
         return cls._get(
-            key=key,
+            name=name,
             resource_spec=resource_spec,
             artifact_repository=artifact_repository,
             artifact_hyperparams_repository=artifact_hyperparams_repository,
@@ -46,18 +46,18 @@ class ArtifactRepositoryReader(
     @classmethod
     def _get(
         cls,
-        key: str,
+        name: str,
         resource_spec: ResourceSpecProtocolT,
         artifact_repository: ArtifactRepository,
         artifact_hyperparams_repository: ArtifactHyperparamsRepository,
         artifact_configurations: Mapping[str, Mapping[str, Any]],
     ) -> Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparams, ArtifactResultT]:
-        artifact_class = cls._get_artifact_class(key=key, repository=artifact_repository)
+        artifact_class = cls._get_artifact_class(name=name, repository=artifact_repository)
         artifact_config = cls._get_artifact_config(
-            key=key, artifact_configurations=artifact_configurations
+            name=name, artifact_configurations=artifact_configurations
         )
         artifact_hyperparams_class = cls._get_artifact_hyperparams_class(
-            key=key, repository=artifact_hyperparams_repository
+            name=name, repository=artifact_hyperparams_repository
         )
         hyperparams = cls._build_artifact_hyperparams(
             artifact_hyperparams_class=artifact_hyperparams_class, artifact_config=artifact_config
@@ -67,27 +67,27 @@ class ArtifactRepositoryReader(
 
     @classmethod
     def _get_artifact_class(
-        cls, key: str, repository: ArtifactRepository
+        cls, name: str, repository: ArtifactRepository
     ) -> Type[
         Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparams, ArtifactResultT]
     ]:
-        artifact_class = repository.get(key, None)
+        artifact_class = repository.get(name, None)
         if artifact_class is None:
-            raise ValueError(f"Artifact {key} not registered")
+            raise ValueError(f"Artifact {name} not registered")
         return artifact_class
 
     @classmethod
     def _get_artifact_hyperparams_class(
-        cls, key: str, repository: ArtifactHyperparamsRepository
+        cls, name: str, repository: ArtifactHyperparamsRepository
     ) -> Type[ArtifactHyperparams]:
-        artifact_hyperparams_class = repository.get(key, NoArtifactHyperparams)
+        artifact_hyperparams_class = repository.get(name, NoArtifactHyperparams)
         return artifact_hyperparams_class
 
     @classmethod
     def _get_artifact_config(
-        cls, key: str, artifact_configurations: Mapping[str, Mapping[str, Any]]
+        cls, name: str, artifact_configurations: Mapping[str, Mapping[str, Any]]
     ) -> Optional[Mapping[str, Any]]:
-        artifact_config = artifact_configurations.get(key, None)
+        artifact_config = artifact_configurations.get(name, None)
         return artifact_config
 
     @classmethod
