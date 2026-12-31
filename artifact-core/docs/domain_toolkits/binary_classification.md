@@ -136,3 +136,35 @@ roc_plot
 - `CONFUSION_MATRIX_PLOTS` — Set of confusion matrix visuals across normalization modes (`none`, `true`, `predicted`, `all`).  
 - `THRESHOLD_VARIATION_CURVES` — Metric-vs-threshold curve set (e.g., ROC, PR, DET).  
 - `SCORE_PDF_PLOTS` — Score (predicted positive probability) density plots across splits (all, positive, negative).
+
+## Hyperparameters
+
+The following artifacts take hyperparameters. You can set them [in a configuration file or for a single call](../user_guide.md#configuring-artifact-hyperparameters).
+
+| Artifact | Hyperparameters class | Hyperparameters |
+| --- | --- | --- |
+| `CONFUSION_MATRIX` | `ConfusionMatrixHyperparams` | `normalization`: `ConfusionMatrixNormalizationStrategy` |
+| `CONFUSION_MATRIX_PLOT` | `ConfusionMatrixPlotHyperparams` | `normalization`: `ConfusionMatrixNormalizationStrategy` |
+| `NORMALIZED_CONFUSION_COUNTS` | `NormalizedConfusionCountsHyperparams` | `normalization`: `ConfusionMatrixNormalizationStrategy` |
+| `BINARY_PREDICTION_SCORES` | `BinaryPredictionScoresHyperparams` | `metric_types`: list of `BinaryPredictionMetric` |
+| `THRESHOLD_VARIATION_SCORES` | `ThresholdVariationScoresHyperparams` | `metric_types`: list of `ThresholdVariationMetric` |
+| `SCORE_STATS`<br>`POSITIVE_CLASS_SCORE_STATS`<br>`NEGATIVE_CLASS_SCORE_STATS` | `ScoreStatsByStatHyperparams` | `stat_types`: list of `DescriptiveStatistic` |
+| `SCORE_MEANS`<br>`SCORE_STDS`<br>`SCORE_VARIANCES`<br>`SCORE_MEDIANS`<br>`SCORE_FIRST_QUARTILES`<br>`SCORE_THIRD_QUARTILES`<br>`SCORE_MINIMA`<br>`SCORE_MAXIMA` | `ScoreStatsBySplitHyperparams` | `split_types`: list of `BinarySampleSplit` |
+| `GROUND_TRUTH_PROB_STATS` | `GroundTruthProbStatsHyperparams` | `stat_types`: list of `DescriptiveStatistic` |
+| `CONFUSION_MATRICES` | `ConfusionMatrixCollectionHyperparams` | `normalization_types`: list of `ConfusionMatrixNormalizationStrategy` |
+| `CONFUSION_MATRIX_PLOTS` | `ConfusionMatrixPlotCollectionHyperparams` | `normalization_types`: list of `ConfusionMatrixNormalizationStrategy` |
+| `THRESHOLD_VARIATION_CURVES` | `ThresholdVariationCurvesHyperparams` | `curve_types`: list of `ThresholdVariationCurveType` |
+| `SCORE_PDF_PLOTS` | `ScoreDistributionPlotsHyperparams` | `split_types`: list of `BinarySampleSplit` |
+
+The classes are imported from `artifact_core.binary_classification.hyperparams`.
+
+Some hyperparameters take their values from an enumeration, imported from the same module:
+
+- `ConfusionMatrixNormalizationStrategy`: `NONE`, `TRUE`, `PRED`, `ALL`.
+- `BinaryPredictionMetric`: `ACCURACY`, `BALANCED_ACCURACY`, `PRECISION`, `NPV`, `RECALL`, `TNR`, `FPR`, `FNR`, `F1`, `MCC`.
+- `ThresholdVariationMetric`: `ROC_AUC`, `PR_AUC`.
+- `DescriptiveStatistic`: `MEAN`, `STD`, `VARIANCE`, `MEDIAN`, `Q1`, `Q3`, `MIN`, `MAX`.
+- `BinarySampleSplit`: `ALL`, `POSITIVE`, `NEGATIVE`.
+- `ThresholdVariationCurveType`: `ROC`, `PR`, `DET`, `RECALL_THRESHOLD`, `PRECISION_THRESHOLD`.
+
+In a configuration file, these values are written as strings (e.g. `"ALL"`).
