@@ -3,6 +3,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
+from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS
 from artifact_core._base.typing.artifact_result import (
     Array,
     ArrayCollection,
@@ -131,7 +132,9 @@ def test_produce_classification_score(
         classification_results=classification_results,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -184,7 +187,9 @@ def test_produce_classification_array(
         classification_results=classification_results,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert (result == expected_result).all()
 
@@ -237,7 +242,9 @@ def test_produce_classification_plot(
         classification_results=classification_results,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -290,7 +297,9 @@ def test_produce_classification_score_collection(
         classification_results=classification_results,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -343,7 +352,9 @@ def test_produce_classification_array_collection(
         classification_results=classification_results,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     for array_name in result.keys():
         assert (result[array_name] == expected_result[array_name]).all()
@@ -397,6 +408,59 @@ def test_produce_classification_plot_collection(
         classification_results=classification_results,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "modality, expected_result",
+    [
+        ("score", 1.0),
+        ("array", np.array([1])),
+        ("plot", Figure()),
+        ("score_collection", {"item": 1.0}),
+        ("array_collection", {"item": np.array([1])}),
+        ("plot_collection", {"item": Figure()}),
+    ],
+)
+def test_produce_with_hyperparams(
+    engine_factory: Callable[
+        [str, DummyClassSpec, ArtifactResult],
+        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+    ],
+    make_class_store: MakeClassStore,
+    make_classification_results: MakeClassificationResults,
+    id_to_class_idx: Dict[IdentifierType, int],
+    id_to_predicted_class_idx: Dict[IdentifierType, int],
+    modality: str,
+    expected_result: ArtifactResult,
+):
+    resource_spec = DummyClassSpec(class_names=["cat", "dog"], label_name="target")
+    true_class_store = make_class_store(resource_spec, id_to_class_idx)
+    classification_results = make_classification_results(resource_spec, id_to_predicted_class_idx)
+    artifact, registry, other_registry, engine = engine_factory(
+        modality, resource_spec, expected_result
+    )
+    produce = getattr(engine, f"produce_classification_{modality}")
+    result = produce(
+        **{f"{modality}_type": "ARTIFACT_TYPE"},
+        true_class_store=true_class_store,
+        classification_results=classification_results,
+        hyperparams=NO_ARTIFACT_HYPERPARAMS,
+    )
+    other_registry.get.assert_not_called()
+    registry.get.assert_called_once_with(
+        artifact_type="ARTIFACT_TYPE",
+        resource_spec=resource_spec,
+        hyperparams=NO_ARTIFACT_HYPERPARAMS,
+    )
+    artifact.compute.assert_called_once_with(
+        resources=ClassificationArtifactResources(
+            true_class_store=true_class_store, classification_results=classification_results
+        )
+    )
+    assert result is expected_result
