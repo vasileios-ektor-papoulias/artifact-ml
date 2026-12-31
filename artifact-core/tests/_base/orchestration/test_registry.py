@@ -12,6 +12,13 @@ from tests._base.dummy.artifacts.base import DummyArtifact
 from tests._base.dummy.artifacts.scores.alternative import AlternativeRegistryArtifact
 from tests._base.dummy.artifacts.scores.custom import CustomScoreArtifact, CustomScoreHyperparams
 from tests._base.dummy.artifacts.scores.dummy import DummyScoreArtifact, DummyScoreHyperparams
+from tests._base.dummy.artifacts.scores.keyed import (
+    IdentityScoreArtifact,
+    NegatedScoreArtifact,
+    OffsetScoreArtifact,
+    StringValuedScoreArtifact,
+    StringValuedScoreHyperparams,
+)
 from tests._base.dummy.artifacts.scores.no_hyperparams import NoHyperparamsArtifact
 from tests._base.dummy.artifacts.scores.no_hyperparams_custom import (
     NoHyperparamsCustomScoreArtifact,
@@ -20,7 +27,9 @@ from tests._base.dummy.artifacts.scores.unregistered import (
     UnregisteredArtifact,
     UnregisteredArtifactHyperparams,
 )
+from tests._base.dummy.hyperparams.keyed_scores import OffsetScoreHyperparams
 from tests._base.dummy.registries.base import DummyArtifactRegistry
+from tests._base.dummy.registries.keyed_scores import DummyKeyedScoreRegistry
 from tests._base.dummy.registries.scores import (
     AlternativeDummyScoreRegistry,
     DummyScoreRegistry,
@@ -28,6 +37,7 @@ from tests._base.dummy.registries.scores import (
     MissingParamDummyScoreRegistry,
 )
 from tests._base.dummy.resource_spec import DummyResourceSpec
+from tests._base.dummy.types.keyed_scores import DummyKeyedScoreType
 from tests._base.dummy.types.scores import DummyScoreType
 
 
@@ -90,6 +100,37 @@ def test_get(
     artifact = artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
     assert isinstance(artifact, expected_artifact_class)
     assert artifact.resource_spec == resource_spec
+    assert artifact.hyperparams == expected_hyperparams
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "artifact_type, expected_artifact_class, expected_hyperparams",
+    [
+        (
+            DummyKeyedScoreType.OFFSET_SCORE,
+            OffsetScoreArtifact,
+            OffsetScoreHyperparams(offset=10.0),
+        ),
+        ("OFFSET_SCORE", OffsetScoreArtifact, OffsetScoreHyperparams(offset=10.0)),
+        (DummyKeyedScoreType.IDENTITY_SCORE, IdentityScoreArtifact, NO_ARTIFACT_HYPERPARAMS),
+        (DummyKeyedScoreType.NEGATED_SCORE, NegatedScoreArtifact, NO_ARTIFACT_HYPERPARAMS),
+        (
+            DummyKeyedScoreType.STRING_VALUED_SCORE,
+            StringValuedScoreArtifact,
+            StringValuedScoreHyperparams(factor=10.0),
+        ),
+    ],
+)
+def test_get_registered_by_key(
+    artifact_type: Union[DummyKeyedScoreType, str],
+    expected_artifact_class: Type[DummyArtifact[Any, ArtifactResult]],
+    expected_hyperparams: ArtifactHyperparams,
+):
+    artifact = DummyKeyedScoreRegistry.get(
+        artifact_type=artifact_type, resource_spec=DummyResourceSpec(scale=1)
+    )
+    assert isinstance(artifact, expected_artifact_class)
     assert artifact.hyperparams == expected_hyperparams
 
 

@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Callable, Generic, Mapping, Type, TypeVar, Union
+from typing import Any, Callable, Generic, Mapping, Type, TypeVar, Union, overload
 
 from artifact_core._base.core.artifact import Artifact
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
@@ -11,7 +11,8 @@ from artifact_core._base.orchestration.repository import (
 )
 from artifact_core._base.orchestration.repository_reader import ArtifactRepositoryReader
 from artifact_core._base.orchestration.repository_writer import ArtifactRepositoryWriter
-from artifact_core._base.primitives.artifact_type import ArtifactType
+from artifact_core._base.primitives.artifact_key import ArtifactKey
+from artifact_core._base.primitives.artifact_type import ArtifactType, KeyedArtifactType
 from artifact_core._base.typing.artifact_result import ArtifactResult
 
 ArtifactT = TypeVar("ArtifactT", bound=Artifact[Any, Any, Any, Any])
@@ -57,10 +58,34 @@ class ArtifactRegistry(
             artifact_configurations=cls._artifact_configurations,
         )
 
+    @overload
+    @classmethod
+    def register_artifact(
+        cls, artifact_type: KeyedArtifactType[ArtifactTypeT, ArtifactKey[ArtifactHyperparamsT]]
+    ) -> Callable[
+        [
+            Type[
+                Artifact[
+                    ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparamsT, ArtifactResultT
+                ]
+            ]
+        ],
+        Type[
+            Artifact[
+                ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparamsT, ArtifactResultT
+            ]
+        ],
+    ]: ...
+
+    @overload
     @classmethod
     def register_artifact(
         cls, artifact_type: ArtifactTypeT
-    ) -> Callable[[Type[ArtifactT]], Type[ArtifactT]]:
+    ) -> Callable[[Type[ArtifactT]], Type[ArtifactT]]: ...
+
+    @classmethod
+    def register_artifact(cls, artifact_type: Any) -> Callable[[Type[Any]], Type[Any]]:
+        cls._register_key_hyperparams(artifact_type=artifact_type)
         return ArtifactRepositoryWriter[
             ArtifactResourcesT, ResourceSpecProtocolT, ArtifactTypeT, ArtifactResultT
         ].put_artifact(artifact_type=artifact_type, repository=cls._artifact_repository)
@@ -92,3 +117,9 @@ class ArtifactRegistry(
         ].put_artifact_hyperparams(
             artifact_type=artifact_type, repository=cls._artifact_hyperparams_repository
         )
+
+    @classmethod
+    def _register_key_hyperparams(cls, artifact_type: ArtifactTypeT) -> None:
+        if artifact_type.has_artifact_key:
+            decorator = cls.register_artifact_hyperparams(artifact_type=artifact_type)
+            decorator(artifact_type.artifact_key.hyperparams_class)
