@@ -4,6 +4,8 @@ from unittest.mock import ANY
 import numpy as np
 import pandas as pd
 import pytest
+from artifact_core._base.core.hyperparams import NoArtifactHyperparams
+from artifact_core._base.typing.artifact_result import Array
 from artifact_core._domains.dataset_comparison.artifact import DatasetComparisonArtifactResources
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.array_collections.descriptive_stats import (
@@ -16,7 +18,10 @@ from artifact_core.table_comparison._artifacts.array_collections.descriptive_sta
     ThirdQuartileJuxtapositionArrays,
     VarianceJuxtapositionArrays,
 )
-from artifact_core.table_comparison._artifacts.base import TableComparisonArtifact
+from artifact_core.table_comparison._artifacts.base import (
+    TableComparisonArray,
+    TableComparisonArtifact,
+)
 from artifact_core.table_comparison._artifacts.plot_collections.cdf import CDFPlots
 from artifact_core.table_comparison._artifacts.plot_collections.correlations import (
     CorrelationHeatmaps,
@@ -58,7 +63,6 @@ from artifact_core.table_comparison._engine.engine import (
 from artifact_core.table_comparison._types.array_collections import (
     TableComparisonArrayCollectionType,
 )
-from artifact_core.table_comparison._types.arrays import TableComparisonArrayType
 from artifact_core.table_comparison._types.plot_collections import TableComparisonPlotCollectionType
 from artifact_core.table_comparison._types.plots import TableComparisonPlotType
 from artifact_core.table_comparison._types.score_collections import (
@@ -68,12 +72,20 @@ from artifact_core.table_comparison._types.scores import TableComparisonScoreTyp
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
+
+class CustomArray(TableComparisonArray[NoArtifactHyperparams]):
+    def _compare_datasets(
+        self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
+    ) -> Array:
+        return dataset_real.to_numpy()
+
+
 SCORE_TEST_CASES = [
     (TableComparisonScoreType.MEAN_JS_DISTANCE, MeanJSDistanceScore, 0.123),
     (TableComparisonScoreType.CORRELATION_DISTANCE, CorrelationDistanceScore, 0.456),
 ]
 
-ARRAY_TEST_CASES: list[tuple[TableComparisonArrayType, type, Any]] = []
+ARRAY_TEST_CASES = [("CUSTOM_ARRAY", CustomArray, np.array([[1, 2], [3, 4]]))]
 
 PLOT_TEST_CASES = [
     (TableComparisonPlotType.PDF, PDFPlot),
@@ -184,14 +196,21 @@ def fake_array() -> np.ndarray:
     return np.array([[1, 2], [3, 4]])
 
 
+@pytest.fixture
+def register_custom_array(mocker: MockerFixture):
+    mocker.patch.dict(in_dict=TableComparisonArrayRegistry._artifact_repository)
+    TableComparisonArrayRegistry.register_custom_artifact(artifact_type="CUSTOM_ARRAY")(CustomArray)
+
+
 @pytest.mark.unit
+@pytest.mark.usefixtures("register_custom_array")
 @pytest.mark.parametrize("artifact_type, artifact_class, fake_result", ARRAY_TEST_CASES)
 def test_produce_array(
     mocker: MockerFixture,
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: TableComparisonArrayType,
+    artifact_type: str,
     artifact_class: Type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ):
@@ -212,13 +231,14 @@ def test_produce_array(
 
 
 @pytest.mark.unit
+@pytest.mark.usefixtures("register_custom_array")
 @pytest.mark.parametrize("artifact_type, artifact_class, fake_result", ARRAY_TEST_CASES)
 def test_produce_dataset_comparison_array(
     mocker: MockerFixture,
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: TableComparisonArrayType,
+    artifact_type: str,
     artifact_class: Type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ):
