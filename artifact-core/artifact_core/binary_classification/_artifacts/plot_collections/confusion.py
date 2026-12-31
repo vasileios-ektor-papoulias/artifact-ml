@@ -1,15 +1,7 @@
-from dataclasses import dataclass
-from typing import Dict, Sequence, Type, TypeVar, Union
+from typing import Dict
 
 from matplotlib.figure import Figure
 
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
-from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
-    ConfusionMatrixNormalizationStrategy,
-)
-from artifact_core._libs.artifacts.binary_classification.confusion.normalizer import (
-    ConfusionNormalizationStrategyLiteral,
-)
 from artifact_core._libs.artifacts.binary_classification.confusion.plotter import (
     ConfusionMatrixPlotter,
 )
@@ -18,40 +10,15 @@ from artifact_core._libs.resources.binary_classification.classification_results 
     BinaryClassificationResults,
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationPlotCollection
+from artifact_core.binary_classification._hyperparams.plot_collections import (
+    ConfusionMatrixPlotCollectionHyperparams,
+)
 from artifact_core.binary_classification._registries.plot_collections import (
     BinaryClassificationPlotCollectionRegistry,
 )
 from artifact_core.binary_classification._types.plot_collections import (
     BinaryClassificationPlotCollectionType,
 )
-
-ConfusionMatrixPlotCollectionHyperparamsT = TypeVar(
-    "ConfusionMatrixPlotCollectionHyperparamsT", bound="ConfusionMatrixPlotCollectionHyperparams"
-)
-
-
-@BinaryClassificationPlotCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationPlotCollectionType.CONFUSION_MATRIX_PLOTS
-)
-@dataclass(frozen=True)
-class ConfusionMatrixPlotCollectionHyperparams(ArtifactHyperparams):
-    normalization_types: Sequence[ConfusionMatrixNormalizationStrategy]
-
-    @classmethod
-    def build(
-        cls: Type[ConfusionMatrixPlotCollectionHyperparamsT],
-        normalization_types: Sequence[
-            Union[ConfusionMatrixNormalizationStrategy, ConfusionNormalizationStrategyLiteral]
-        ],
-    ) -> ConfusionMatrixPlotCollectionHyperparamsT:
-        normalization_types_resolved = [
-            normalization_type
-            if isinstance(normalization_type, ConfusionMatrixNormalizationStrategy)
-            else ConfusionMatrixNormalizationStrategy[normalization_type]
-            for normalization_type in normalization_types
-        ]
-        hyperparams = cls(normalization_types=normalization_types_resolved)
-        return hyperparams
 
 
 @BinaryClassificationPlotCollectionRegistry.register_artifact(

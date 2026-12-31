@@ -1,27 +1,14 @@
-from dataclasses import dataclass
-
 import pandas as pd
 
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.typing.artifact_result import Plot
 from artifact_core._libs.artifacts.table_comparison.projections.tsne import (
     TSNEHyperparams,
     TSNEProjector,
 )
 from artifact_core.table_comparison._artifacts.base import TableComparisonPlot
+from artifact_core.table_comparison._hyperparams.plots import TSNEJuxtapositionPlotHyperparams
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
 from artifact_core.table_comparison._types.plots import TableComparisonPlotType
-
-
-@TableComparisonPlotRegistry.register_artifact_hyperparams(
-    TableComparisonPlotType.TSNE_JUXTAPOSITION
-)
-@dataclass(frozen=True)
-class TSNEJuxtapositionPlotHyperparams(ArtifactHyperparams):
-    use_categorical: bool
-    perplexity: float
-    learning_rate: float | str
-    max_iter: int
 
 
 @TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.TSNE_JUXTAPOSITION)
