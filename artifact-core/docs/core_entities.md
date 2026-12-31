@@ -43,6 +43,8 @@ pca_plot = engine.produce_dataset_comparison_plot(
 
 - **ArtifactType**: Enumeration system that assigns unique identifiers to artifact implementations.
 
+- **ArtifactKey**: The value of an `ArtifactType` member. It names the hyperparameters class of the artifact. It is relevant when [building a toolkit](development_guide.md)---to compute an artifact, its type is all you need.
+
 - **ArtifactRegistry**: The management layer that organizes, registers, and instantiates artifacts by type (`ArtifactRegistry[ArtifactResources, ResourceSpecProtocol, ArtifactType, Result]`). Each registry groups artifacts sharing compatible resource types, return modalities, and resource specifications.
 
 
@@ -58,6 +60,7 @@ flowchart LR
     RS[ResourceSpec] --> Engine
     AT[ArtifactType] --> Engine
     AR[ArtifactResources] --> Engine
+    AH[ArtifactHyperparams] -. optional .-> Engine
     Engine --> Registry[ArtifactRegistry]
     Registry --> Artifact[Artifact]
     Engine --> Artifact
@@ -77,7 +80,7 @@ Artifact initialization requires:
 
 They serve as lookup tables from which artifacts can be retrieved dynamically.
 
-Registries read artifact hyperparameters from configuration files.
+Registries build artifacts with the hyperparameters provided by the caller. If none are provided, they are read from configuration files.
 
 Artifact retrieval requires:
 
@@ -96,5 +99,5 @@ Once built, an engine exposes `produce_*` methods (one for each modality)---e.g.
 
 When called with an `ArtifactType` enum and corresponding resources, the engine:
 
-- Retrieves the appropriate artifact instance from the relevant `ArtifactRegistry` (which builds it with the engine's resource specification and the configured hyperparameters).
+- Retrieves the appropriate artifact instance from the relevant `ArtifactRegistry` (which builds it with the engine's resource specification and with the hyperparameters of the call, or the configured ones if the call provides none).
 - Executes the artifact’s validation workflow by calling `artifact.compute(resources=...)` with the provided `ArtifactResources`, and returns the result.

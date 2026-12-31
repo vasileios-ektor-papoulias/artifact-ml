@@ -144,7 +144,9 @@ def test_produce_score(
         target=artifact_class, attribute="compute", return_value=fake_result
     )
     result = engine.produce_score(score_type=artifact_type, resources=resources)
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result == fake_result
 
@@ -170,7 +172,9 @@ def test_produce_dataset_comparison_score(
         dataset_real=df_real,
         dataset_synthetic=df_synthetic,
     )
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result
 
@@ -200,7 +204,9 @@ def test_produce_array(
         target=artifact_class, attribute="compute", return_value=fake_result
     )
     result = engine.produce_array(array_type=artifact_type, resources=resources)
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     np.testing.assert_array_equal(result, fake_result)
 
@@ -226,7 +232,9 @@ def test_produce_dataset_comparison_array(
         dataset_real=df_real,
         dataset_synthetic=df_synthetic,
     )
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     np.testing.assert_array_equal(result, fake_result)
 
@@ -256,7 +264,9 @@ def test_produce_plot(
         target=artifact_class, attribute="compute", return_value=fake_figure
     )
     result = engine.produce_plot(plot_type=artifact_type, resources=resources)
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result is fake_figure
 
@@ -282,7 +292,9 @@ def test_produce_dataset_comparison_plot(
         dataset_real=df_real,
         dataset_synthetic=df_synthetic,
     )
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result is fake_figure
 
@@ -310,7 +322,9 @@ def test_produce_score_collection(
     result = engine.produce_score_collection(
         score_collection_type=artifact_type, resources=resources
     )
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result == fake_result
 
@@ -337,7 +351,9 @@ def test_produce_dataset_comparison_score_collection(
         dataset_real=df_real,
         dataset_synthetic=df_synthetic,
     )
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result
 
@@ -370,7 +386,9 @@ def test_produce_array_collection(
     result = engine.produce_array_collection(
         array_collection_type=artifact_type, resources=resources
     )
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     for key in fake_array_collection:
         np.testing.assert_array_equal(result[key], fake_array_collection[key])
@@ -400,7 +418,9 @@ def test_produce_dataset_comparison_array_collection(
         dataset_synthetic=df_synthetic,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     for key in fake_array_collection:
         np.testing.assert_array_equal(result[key], fake_array_collection[key])
@@ -431,7 +451,9 @@ def test_produce_plot_collection(
         target=artifact_class, attribute="compute", return_value=fake_plot_collection
     )
     result = engine.produce_plot_collection(plot_collection_type=artifact_type, resources=resources)
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result == fake_plot_collection
 
@@ -457,6 +479,8 @@ def test_produce_dataset_comparison_plot_collection(
         dataset_real=df_real,
         dataset_synthetic=df_synthetic,
     )
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_plot_collection

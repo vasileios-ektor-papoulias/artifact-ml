@@ -104,6 +104,29 @@ Create a file at `.artifact-ml/table_comparison.json` in your project root:
 
 This will override the default settings for the `MEAN_JS_DISTANCE` score and the `TSNE_JUXTAPOSITION` plot, while keeping the default settings for all other artifacts.
 
+### For a Single Call
+
+Hyperparameters can also be passed with a call. Import the hyperparameters class of the artifact from the toolkit's `hyperparams` module:
+
+```python
+from artifact_core.table_comparison import TableComparisonScoreType
+from artifact_core.table_comparison.hyperparams import MeanJSDistanceScoreHyperparams
+
+js_distance = engine.produce_dataset_comparison_score(
+    score_type=TableComparisonScoreType.MEAN_JS_DISTANCE,
+    dataset_real=df_real,
+    dataset_synthetic=df_synthetic,
+    hyperparams=MeanJSDistanceScoreHyperparams(
+        n_bins_cts_histogram=50,
+        categorical_only=False,
+    ),
+)
+```
+
+They apply to this call only. The configuration is not read for it, so provide all hyperparameters of the artifact.
+
+The toolkit pages list the hyperparameters of each artifact: [table comparison](domain_toolkits/table_comparison.md#hyperparameters), [binary classification](domain_toolkits/binary_classification.md#hyperparameters).
+
 ## Implementing Custom Artifacts
 
 `artifact-core` supports project-specific custom artifacts, enabling users to extend domain toolkits with specialized validation logic tailored to their unique requirements.
@@ -193,6 +216,17 @@ custom_score = engine.produce_dataset_comparison_score(
     score_type="CUSTOM_SCORE",
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
+)
+```
+
+Hyperparameters for a single call are passed as a dictionary, with the same names as in the configuration file:
+
+```python
+custom_score = engine.produce_dataset_comparison_score(
+    score_type="CUSTOM_SCORE",
+    dataset_real=df_real,
+    dataset_synthetic=df_synthetic,
+    hyperparams={"threshold": 0.5, "use_weights": True},
 )
 ```
 

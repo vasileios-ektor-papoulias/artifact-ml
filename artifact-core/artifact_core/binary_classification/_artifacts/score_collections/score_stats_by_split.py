@@ -1,13 +1,7 @@
-from dataclasses import dataclass
-from typing import Dict, Sequence, Type, TypeVar, Union
+from typing import Dict
 
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.score_distribution.calculator import (
-    BinarySampleSplit,
     ScoreStatsCalculator,
-)
-from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
-    BinarySampleSplitLiteral,
 )
 from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore
 from artifact_core._libs.resources.binary_classification.classification_results import (
@@ -17,59 +11,15 @@ from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
     DescriptiveStatistic,
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScoreCollection
+from artifact_core.binary_classification._hyperparams.score_collections import (
+    ScoreStatsBySplitHyperparams,
+)
 from artifact_core.binary_classification._registries.score_collections import (
     BinaryClassificationScoreCollectionRegistry,
 )
 from artifact_core.binary_classification._types.score_collections import (
     BinaryClassificationScoreCollectionType,
 )
-
-ScoreStatsBySplitHyperparamsT = TypeVar(
-    "ScoreStatsBySplitHyperparamsT", bound="ScoreStatsBySplitHyperparams"
-)
-
-
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_MEANS,
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_STDS,
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_VARIANCES,
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_MEDIANS,
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_FIRST_QUARTILES,
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_THIRD_QUARTILES,
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_MINIMA,
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_MAXIMA,
-)
-@dataclass(frozen=True)
-class ScoreStatsBySplitHyperparams(ArtifactHyperparams):
-    split_types: Sequence[BinarySampleSplit]
-
-    @classmethod
-    def build(
-        cls: Type[ScoreStatsBySplitHyperparamsT],
-        split_types: Sequence[Union[BinarySampleSplit, BinarySampleSplitLiteral]],
-    ) -> ScoreStatsBySplitHyperparamsT:
-        ls_resolved = [
-            split_type
-            if isinstance(split_type, BinarySampleSplit)
-            else BinarySampleSplit[split_type]
-            for split_type in split_types
-        ]
-        hyperparams = cls(split_types=ls_resolved)
-        return hyperparams
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(

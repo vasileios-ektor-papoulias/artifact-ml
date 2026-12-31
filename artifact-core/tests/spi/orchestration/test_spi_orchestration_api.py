@@ -7,6 +7,7 @@ def test_public_api_exports():
 
     expected_all = [
         "ArtifactEngine",
+        "ArtifactKey",
         "ArtifactRegistry",
         "ArtifactType",
         "ClassificationEngine",

@@ -3,6 +3,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
+from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS
 from artifact_core._base.typing.artifact_result import (
     Array,
     ArrayCollection,
@@ -102,7 +103,9 @@ def test_produce_dataset_comparison_score(
         score_type=artifact_type, dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -155,7 +158,9 @@ def test_produce_dataset_comparison_array(
         array_type=artifact_type, dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert (result == expected_result).all()
 
@@ -208,7 +213,9 @@ def test_produce_dataset_comparison_plot(
         plot_type=artifact_type, dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -263,7 +270,9 @@ def test_produce_dataset_comparison_score_collection(
         dataset_synthetic=dataset_synthetic,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -318,7 +327,9 @@ def test_produce_dataset_comparison_array_collection(
         dataset_synthetic=dataset_synthetic,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     for array_name in result.keys():
         assert (result[array_name] == expected_result[array_name]).all()
@@ -374,6 +385,54 @@ def test_produce_dataset_comparison_plot_collection(
         dataset_synthetic=dataset_synthetic,
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "modality, expected_result",
+    [
+        ("score", 1.0),
+        ("array", np.array([1])),
+        ("plot", Figure()),
+        ("score_collection", {"item": 1.0}),
+        ("array_collection", {"item": np.array([1])}),
+        ("plot_collection", {"item": Figure()}),
+    ],
+)
+def test_produce_with_hyperparams(
+    engine_factory: Callable[
+        [str, DummyDatasetSpec, ArtifactResult],
+        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+    ],
+    modality: str,
+    expected_result: ArtifactResult,
+):
+    resource_spec = DummyDatasetSpec(scale=1.0)
+    dataset_real, dataset_synthetic = DummyDataset(x=1), DummyDataset(x=2)
+    artifact, registry, other_registry, engine = engine_factory(
+        modality, resource_spec, expected_result
+    )
+    produce = getattr(engine, f"produce_dataset_comparison_{modality}")
+    result = produce(
+        **{f"{modality}_type": "ARTIFACT_TYPE"},
+        dataset_real=dataset_real,
+        dataset_synthetic=dataset_synthetic,
+        hyperparams=NO_ARTIFACT_HYPERPARAMS,
+    )
+    other_registry.get.assert_not_called()
+    registry.get.assert_called_once_with(
+        artifact_type="ARTIFACT_TYPE",
+        resource_spec=resource_spec,
+        hyperparams=NO_ARTIFACT_HYPERPARAMS,
+    )
+    artifact.compute.assert_called_once_with(
+        resources=DatasetComparisonArtifactResources(
+            dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
+        )
+    )
+    assert result is expected_result

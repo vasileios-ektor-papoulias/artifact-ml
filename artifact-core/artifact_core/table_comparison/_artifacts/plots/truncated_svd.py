@@ -1,24 +1,16 @@
-from dataclasses import dataclass
-
 import pandas as pd
 
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.typing.artifact_result import Plot
 from artifact_core._libs.artifacts.table_comparison.projections.truncated_svd import (
     TruncatedSVDHyperparams,
     TruncatedSVDProjector,
 )
 from artifact_core.table_comparison._artifacts.base import TableComparisonPlot
+from artifact_core.table_comparison._hyperparams.plots import (
+    TruncatedSVDJuxtapositionPlotHyperparams,
+)
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
 from artifact_core.table_comparison._types.plots import TableComparisonPlotType
-
-
-@TableComparisonPlotRegistry.register_artifact_hyperparams(
-    TableComparisonPlotType.TRUNCATED_SVD_JUXTAPOSITION
-)
-@dataclass(frozen=True)
-class TruncatedSVDJuxtapositionPlotHyperparams(ArtifactHyperparams):
-    use_categorical: bool
 
 
 @TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.TRUNCATED_SVD_JUXTAPOSITION)

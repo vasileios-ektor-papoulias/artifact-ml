@@ -1,12 +1,14 @@
+from artifact_core._base.core.hyperparams import NoArtifactHyperparams
+from artifact_core._base.primitives.artifact_key import ArtifactKey
 from artifact_core._base.primitives.artifact_type import ArtifactType
 
 
 class TableComparisonArrayCollectionType(ArtifactType):
-    MEAN_JUXTAPOSITION = "mean_juxtaposition"
-    STD_JUXTAPOSITION = "std_juxtaposition"
-    VARIANCE_JUXTAPOSITION = "variance_juxtaposition"
-    MEDIAN_JUXTAPOSITION = "median_juxtaposition"
-    FIRST_QUARTILE_JUXTAPOSITION = "first_quartile_juxtaposition"
-    THIRD_QUARTILE_JUXTAPOSITION = "third_quartile_juxtaposition"
-    MIN_JUXTAPOSITION = "min_juxtaposition"
-    MAX_JUXTAPOSITION = "max_juxtaposition"
+    MEAN_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+    STD_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+    VARIANCE_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+    MEDIAN_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+    FIRST_QUARTILE_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+    THIRD_QUARTILE_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+    MIN_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+    MAX_JUXTAPOSITION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)

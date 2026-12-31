@@ -1,3 +1,5 @@
+from typing import Any, Mapping, Optional, Union
+
 import pytest
 
 from tests._base.dummy.engine.engine import DummyArtifactEngine
@@ -73,6 +75,31 @@ def test_produce_score(
     engine = DummyArtifactEngine.build(resource_spec=resource_spec)
     result = engine.produce_score(score_type=score_type, resources=resources)
     assert result == expected_result
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "score_type", [DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"]
+)
+def test_produce_score_with_hyperparams(
+    ensure_artifact_registration, score_type: Union[DummyScoreType, str]
+):
+    from tests._base.dummy.artifacts.scores.dummy import DummyScoreHyperparams
+
+    engine = DummyArtifactEngine.build(resource_spec=DummyResourceSpec(scale=2))
+    resources = DummyArtifactResources(valid=True, x=3)
+
+    def produce(
+        hyperparams: Optional[Union[DummyScoreHyperparams, Mapping[str, Any]]] = None,
+    ) -> float:
+        return engine.produce_score(
+            score_type=score_type, resources=resources, hyperparams=hyperparams
+        )
+
+    assert produce(hyperparams=DummyScoreHyperparams(adjust_scale=False)) == 3
+    assert produce(hyperparams=DummyScoreHyperparams(adjust_scale=True)) == 6
+    assert produce(hyperparams={"adjust_scale": False}) == 3
+    assert produce() == 6
 
 
 @pytest.mark.unit

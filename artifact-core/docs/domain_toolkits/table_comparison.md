@@ -114,3 +114,28 @@ pdf_plot
 - `PDF`: Collection of overlaid (real & synthetic) PDF plots for all features.
 - `CDF`: Collection of overlaid (real & synthetic) CDF plots for all features.
 - `CORRELATION_HEATMAPS`: Correlation matrix heatmaps for real and synthetic data.
+
+## Hyperparameters
+
+The following artifacts take hyperparameters. You can set them [in a configuration file or for a single call](../user_guide.md#configuring-artifact-hyperparameters).
+
+| Artifact | Hyperparameters class | Hyperparameters |
+| --- | --- | --- |
+| `MEAN_JS_DISTANCE` | `MeanJSDistanceScoreHyperparams` | `n_bins_cts_histogram`: `int`<br>`categorical_only`: `bool` |
+| `CORRELATION_DISTANCE` | `CorrelationDistanceScoreHyperparams` | `categorical_association_type`: `CategoricalAssociationType`<br>`continuous_association_type`: `ContinuousAssociationType`<br>`vector_distance_metric`: `VectorDistanceMetric` |
+| `CORRELATION_HEATMAP_JUXTAPOSITION` | `CorrelationHeatmapJuxtapositionPlotHyperparams` | `categorical_association_type`: `CategoricalAssociationType`<br>`continuous_association_type`: `ContinuousAssociationType` |
+| `PCA_JUXTAPOSITION` | `PCAJuxtapositionPlotHyperparams` | `use_categorical`: `bool` |
+| `TRUNCATED_SVD_JUXTAPOSITION` | `TruncatedSVDJuxtapositionPlotHyperparams` | `use_categorical`: `bool` |
+| `TSNE_JUXTAPOSITION` | `TSNEJuxtapositionPlotHyperparams` | `use_categorical`: `bool`<br>`perplexity`: `float`<br>`learning_rate`: `float` or `"auto"`<br>`max_iter`: `int` |
+| `JS_DISTANCE` | `JSDistanceScoresHyperparams` | `n_bins_cts_histogram`: `int`<br>`categorical_only`: `bool` |
+| `CORRELATION_HEATMAPS` | `CorrelationHeatmapsHyperparams` | `categorical_association_type`: `CategoricalAssociationType`<br>`continuous_association_type`: `ContinuousAssociationType` |
+
+The classes are imported from `artifact_core.table_comparison.hyperparams`.
+
+Some hyperparameters take their values from an enumeration, imported from the same module:
+
+- `CategoricalAssociationType`: `THEILS_U`, `CRAMERS_V`.
+- `ContinuousAssociationType`: `PEARSON`, `SPEARMAN`, `KENDALL`.
+- `VectorDistanceMetric`: `L2`, `MAE`, `RMSE`, `COSINE_SIMILARITY`.
+
+In a configuration file, these values are written as strings (e.g. `"CRAMERS_V"`).

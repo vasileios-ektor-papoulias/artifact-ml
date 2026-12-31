@@ -15,6 +15,7 @@ from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
 from tests._base.dummy.artifacts.base import DummyArtifact
+from tests._base.dummy.artifacts.scores.dummy import DummyScoreHyperparams
 from tests._base.dummy.engine.engine import DummyArtifactEngine
 from tests._base.dummy.registries.base import DummyArtifactRegistry
 from tests._base.dummy.resource_spec import DummyResourceSpec
@@ -93,7 +94,9 @@ def test_produce_score(
     )
     result = engine.produce_score(score_type=artifact_type, resources=resources)
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -137,7 +140,9 @@ def test_produce_array(
     )
     result = engine.produce_array(array_type=artifact_type, resources=resources)
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert (result == expected_result).all()
 
@@ -181,7 +186,9 @@ def test_produce_plot(
     )
     result = engine.produce_plot(plot_type=artifact_type, resources=resources)
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -227,7 +234,9 @@ def test_produce_score_collection(
         score_collection_type=artifact_type, resources=resources
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
 
@@ -273,7 +282,9 @@ def test_produce_array_collection(
         array_collection_type=artifact_type, resources=resources
     )
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     for array_name in result.keys():
         assert (result[array_name] == expected_result[array_name]).all()
@@ -318,6 +329,46 @@ def test_produce_plot_collection(
     )
     result = engine.produce_plot_collection(plot_collection_type=artifact_type, resources=resources)
     other_registry.get.assert_not_called()
-    registry.get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    registry.get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result == expected_result
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "modality, expected_result",
+    [
+        ("score", 1.0),
+        ("array", np.array([1])),
+        ("plot", Figure()),
+        ("score_collection", {"item": 1.0}),
+        ("array_collection", {"item": np.array([1])}),
+        ("plot_collection", {"item": Figure()}),
+    ],
+)
+def test_produce_with_hyperparams(
+    engine_factory: Callable[
+        [str, DummyResourceSpec, ArtifactResult],
+        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+    ],
+    modality: str,
+    expected_result: ArtifactResult,
+):
+    resource_spec = DummyResourceSpec(scale=1.0)
+    resources = DummyArtifactResources(valid=True, x=1)
+    hyperparams = DummyScoreHyperparams(adjust_scale=False)
+    artifact, registry, other_registry, engine = engine_factory(
+        modality, resource_spec, expected_result
+    )
+    produce = getattr(engine, f"produce_{modality}")
+    result = produce(
+        **{f"{modality}_type": "ARTIFACT_TYPE"}, resources=resources, hyperparams=hyperparams
+    )
+    other_registry.get.assert_not_called()
+    registry.get.assert_called_once_with(
+        artifact_type="ARTIFACT_TYPE", resource_spec=resource_spec, hyperparams=hyperparams
+    )
+    artifact.compute.assert_called_once_with(resources=resources)
+    assert result is expected_result

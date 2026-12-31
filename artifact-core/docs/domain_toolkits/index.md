@@ -16,6 +16,8 @@ Thereby, toolkits provide their own:
 
 `ArtifactType`: enumeration system that assigns unique identifiers to artifact implementations.
 
+`ArtifactHyperparams`: configuration objects that parameterize artifact behavior.
+
 `ArtifactEngine`: unified interface for executing validation artifacts declaratively.
 
 ```python
