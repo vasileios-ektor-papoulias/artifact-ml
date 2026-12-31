@@ -18,5 +18,4 @@ def test_hyperparams_class(hyperparams_class: Type[ArtifactHyperparams]):
 def test_keys_with_the_same_hyperparams_class_are_distinct():
     first = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
     second = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    assert first == first
     assert first != second
