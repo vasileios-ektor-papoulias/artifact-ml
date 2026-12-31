@@ -1,14 +1,14 @@
 from typing import Union
 
 import pytest
-from artifact_core._base.orchestration.key_formatter import ArtifactKeyFormatter
+from artifact_core._base.orchestration.name_formatter import ArtifactNameFormatter
 
 from tests._base.dummy.types.scores import DummyScoreType
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "artifact_type, expected_key",
+    "artifact_type, expected_name",
     [
         (DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"),
         (DummyScoreType.NO_HYPERPARAMS_ARTIFACT, "NO_HYPERPARAMS_ARTIFACT"),
@@ -25,7 +25,7 @@ from tests._base.dummy.types.scores import DummyScoreType
         ("123numeric", "123numeric"),
     ],
 )
-def test_get_artifact_key(artifact_type: Union[DummyScoreType, str], expected_key: str):
-    result = ArtifactKeyFormatter.get_artifact_key(artifact_type=artifact_type)
-    assert result == expected_key
+def test_get_artifact_name(artifact_type: Union[DummyScoreType, str], expected_name: str):
+    result = ArtifactNameFormatter.get_artifact_name(artifact_type=artifact_type)
+    assert result == expected_name
     assert isinstance(result, str)

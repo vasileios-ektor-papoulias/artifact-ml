@@ -1,7 +1,5 @@
-from dataclasses import dataclass
-from typing import Dict, Sequence, Type, TypeVar, Union
+from typing import Dict
 
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.classification.ground_truth_prob.stats_calculator import (
     GroundTruthProbStatsCalculator,
 )
@@ -9,43 +7,16 @@ from artifact_core._libs.resources.binary_classification.class_store import Bina
 from artifact_core._libs.resources.binary_classification.classification_results import (
     BinaryClassificationResults,
 )
-from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
-    DescriptiveStatistic,
-    DescriptiveStatisticLiteral,
-)
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScoreCollection
+from artifact_core.binary_classification._hyperparams.score_collections import (
+    GroundTruthProbStatsHyperparams,
+)
 from artifact_core.binary_classification._registries.score_collections import (
     BinaryClassificationScoreCollectionRegistry,
 )
 from artifact_core.binary_classification._types.score_collections import (
     BinaryClassificationScoreCollectionType,
 )
-
-GroundTruthProbStatsHyperparamsT = TypeVar(
-    "GroundTruthProbStatsHyperparamsT", bound="GroundTruthProbStatsHyperparams"
-)
-
-
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.GROUND_TRUTH_PROB_STATS
-)
-@dataclass(frozen=True)
-class GroundTruthProbStatsHyperparams(ArtifactHyperparams):
-    stat_types: Sequence[DescriptiveStatistic]
-
-    @classmethod
-    def build(
-        cls: Type[GroundTruthProbStatsHyperparamsT],
-        stat_types: Sequence[Union[DescriptiveStatistic, DescriptiveStatisticLiteral]],
-    ) -> GroundTruthProbStatsHyperparamsT:
-        ls_resolved = [
-            stat_type
-            if isinstance(stat_type, DescriptiveStatistic)
-            else DescriptiveStatistic[stat_type]
-            for stat_type in stat_types
-        ]
-        hyperparams = cls(stat_types=ls_resolved)
-        return hyperparams
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(

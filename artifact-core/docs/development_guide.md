@@ -8,13 +8,20 @@ We demonstrate the steps required to create a complete validation toolkit from s
 
 ## 1. Define Artifact Types
 
-First, you define enumerations for each type of artifact your engine will support:
+First, you define the hyperparameters of your artifacts, and an enumeration for each type of artifact your engine will support:
 
 ```python
-from artifact_core.spi.orchestration import ArtifactType
+from dataclasses import dataclass
+
+from artifact_core.spi.artifact import ArtifactHyperparams
+from artifact_core.spi.orchestration import ArtifactKey, ArtifactType
+
+@dataclass(frozen=True)
+class CustomScoreHyperparams(ArtifactHyperparams):
+    scale: float
 
 class CustomScoreType(ArtifactType):
-    CUSTOM_SCORE = "custom_score"
+    CUSTOM_SCORE = ArtifactKey(hyperparams_class=CustomScoreHyperparams)
     
 class CustomArrayType(ArtifactType):
     pass
@@ -33,6 +40,16 @@ class CustomPlotCollectionType(ArtifactType):
 ```
 
 These enumerations serve as identifiers for the different artifacts that can be computed by your engine.
+
+Each member holds an `ArtifactKey`, which names the hyperparameters class of the artifact. For an artifact without hyperparameters, use `NoArtifactHyperparams`:
+
+```python
+from artifact_core.spi.artifact import NoArtifactHyperparams
+
+ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+```
+
+A member may hold a plain string instead. The hyperparameters class of its artifact is then registered separately, with the `register_artifact_hyperparams` decorator of the registry.
 
 ## 2. Create a Resource Specification
 
@@ -102,6 +119,18 @@ class CustomScoreRegistry(ArtifactRegistry[CustomResources, CustomResourceSpec, 
 # Similar registries for other artifact types...
 ```
 
+The configuration file provides the hyperparameters of each artifact:
+
+```json
+{
+  "scores": {
+    "CUSTOM_SCORE": {
+      "scale": 1.0
+    }
+  }
+}
+```
+
 ## 5. Implement Artifacts
 
 Create concrete artifact implementations.
@@ -109,17 +138,17 @@ Create concrete artifact implementations.
 Artifacts are generic over the resources, the resource specification, the hyperparameters, and the result type---i.e. `Artifact[ArtifactResources, ResourceSpecProtocol, ArtifactHyperparams, Result]`:
 
 ```python
-from artifact_core.spi.artifact import Artifact, NoArtifactHyperparams
+from artifact_core.spi.artifact import Artifact
 
-@CustomScoreRegistry.register_artifact(CustomScoreType.CUSTOM_SCORE)
-class CustomScore(Artifact[CustomResources, CustomResourceSpec, NoArtifactHyperparams, float]):
+@CustomScoreRegistry.register_artifact(artifact_type=CustomScoreType.CUSTOM_SCORE)
+class CustomScore(Artifact[CustomResources, CustomResourceSpec, CustomScoreHyperparams, float]):
     def _validate(self, resources: CustomResources) -> CustomResources:
         if not hasattr(resources, "resource_attribute"):
             raise ValueError("Resources must contain resource_attribute")
         return resources
         
     def _compute(self, resources: CustomResources) -> float:
-        return resources.resource_attribute.mean()
+        return self._hyperparams.scale * resources.resource_attribute.mean()
 ```
 
 ## 6. Deploy Artifacts through an Artifact Engine
@@ -166,3 +195,22 @@ spec = CustomResourceSpec(validation_resource_structural_property=1.0)
 
 engine = CustomArtifactEngine.build(resource_spec=spec)
 ```
+
+### Hyperparameters for a Single Call
+
+The engine's `produce_*` methods accept an optional `hyperparams` argument:
+
+```python
+resources = CustomResources(resource_attribute=np.array([1.0, 2.0, 3.0]))
+
+score = engine.produce_score(
+    score_type=CustomScoreType.CUSTOM_SCORE,
+    resources=resources,
+    hyperparams=CustomScoreHyperparams(scale=2.0),
+)
+```
+
+- If provided, the hyperparameters are used for this call, and the configuration is not read.
+- If left out, they are read from the configuration of the registry.
+
+Hyperparameters of another artifact raise a `TypeError`. For members that hold an `ArtifactKey`, mypy reports the mismatch as well.

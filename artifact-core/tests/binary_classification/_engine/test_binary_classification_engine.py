@@ -191,7 +191,9 @@ def test_produce_score(
 
     result = engine.produce_score(score_type=artifact_type, resources=resources)
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result == fake_result
 
@@ -220,7 +222,9 @@ def test_produce_classification_score(
         classification_results=classification_results,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result
 
@@ -251,7 +255,9 @@ def test_produce_binary_classification_score(
         probs_pos=id_to_probs_pos,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result
 
@@ -285,7 +291,9 @@ def test_produce_array(
 
     result = engine.produce_array(array_type=artifact_type, resources=resources)
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     np.testing.assert_array_equal(result, fake_result)
 
@@ -314,7 +322,9 @@ def test_produce_classification_array(
         classification_results=classification_results,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     np.testing.assert_array_equal(result, fake_result)
 
@@ -345,7 +355,9 @@ def test_produce_binary_classification_array(
         probs_pos=id_to_probs_pos,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     np.testing.assert_array_equal(result, fake_result)
 
@@ -386,7 +398,9 @@ def test_produce_plot(
 
     result = engine.produce_plot(plot_type=artifact_type, resources=resources)
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result is fake_result
 
@@ -415,7 +429,9 @@ def test_produce_classification_plot(
         classification_results=classification_results,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result is fake_result
 
@@ -446,7 +462,9 @@ def test_produce_binary_classification_plot(
         probs_pos=id_to_probs_pos,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result is fake_result
 
@@ -514,7 +532,9 @@ def test_produce_score_collection(
         score_collection_type=artifact_type, resources=resources
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result == fake_result
 
@@ -543,7 +563,9 @@ def test_produce_classification_score_collection(
         classification_results=classification_results,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result
 
@@ -574,7 +596,9 @@ def test_produce_binary_classification_score_collection(
         probs_pos=id_to_probs_pos,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result
 
@@ -613,7 +637,9 @@ def test_produce_array_collection(
         array_collection_type=artifact_type, resources=resources
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     for key in fake_result:
         np.testing.assert_array_equal(result[key], fake_result[key])
@@ -643,7 +669,9 @@ def test_produce_classification_array_collection(
         classification_results=classification_results,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     for key in fake_result:
         np.testing.assert_array_equal(result[key], fake_result[key])
@@ -675,7 +703,9 @@ def test_produce_binary_classification_array_collection(
         probs_pos=id_to_probs_pos,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     for key in fake_result:
         np.testing.assert_array_equal(result[key], fake_result[key])
@@ -718,7 +748,9 @@ def test_produce_plot_collection(
 
     result = engine.produce_plot_collection(plot_collection_type=artifact_type, resources=resources)
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=resources)
     assert result == fake_result
 
@@ -747,7 +779,9 @@ def test_produce_classification_plot_collection(
         classification_results=classification_results,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result
 
@@ -778,6 +812,8 @@ def test_produce_binary_classification_plot_collection(
         probs_pos=id_to_probs_pos,
     )
 
-    spy_get.assert_called_once_with(artifact_type=artifact_type, resource_spec=resource_spec)
+    spy_get.assert_called_once_with(
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
+    )
     spy_compute.assert_called_once_with(resources=ANY)
     assert result == fake_result

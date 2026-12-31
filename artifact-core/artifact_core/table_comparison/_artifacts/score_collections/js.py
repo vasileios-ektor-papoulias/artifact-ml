@@ -1,26 +1,17 @@
-from dataclasses import dataclass
-
 import pandas as pd
 
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.typing.artifact_result import ScoreCollection
 from artifact_core._libs.artifacts.table_comparison.js.calculator import JSDistanceCalculator
 from artifact_core.table_comparison._artifacts.base import TableComparisonScoreCollection
+from artifact_core.table_comparison._hyperparams.score_collections import (
+    JSDistanceScoresHyperparams,
+)
 from artifact_core.table_comparison._registries.score_collections import (
     TableComparisonScoreCollectionRegistry,
 )
 from artifact_core.table_comparison._types.score_collections import (
     TableComparisonScoreCollectionType,
 )
-
-
-@TableComparisonScoreCollectionRegistry.register_artifact_hyperparams(
-    TableComparisonScoreCollectionType.JS_DISTANCE
-)
-@dataclass(frozen=True)
-class JSDistanceScoresHyperparams(ArtifactHyperparams):
-    n_bins_cts_histogram: int
-    categorical_only: bool
 
 
 @TableComparisonScoreCollectionRegistry.register_artifact(

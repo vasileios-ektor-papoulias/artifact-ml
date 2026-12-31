@@ -1,58 +1,23 @@
-from dataclasses import dataclass
-from typing import Dict, Sequence, Type, TypeVar, Union
+from typing import Dict
 
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.score_distribution.calculator import (
     BinarySampleSplit,
-    DescriptiveStatistic,
     ScoreStatsCalculator,
 )
 from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore
 from artifact_core._libs.resources.binary_classification.classification_results import (
     BinaryClassificationResults,
 )
-from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
-    DescriptiveStatisticLiteral,
-)
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScoreCollection
+from artifact_core.binary_classification._hyperparams.score_collections import (
+    ScoreStatsByStatHyperparams,
+)
 from artifact_core.binary_classification._registries.score_collections import (
     BinaryClassificationScoreCollectionRegistry,
 )
 from artifact_core.binary_classification._types.score_collections import (
     BinaryClassificationScoreCollectionType,
 )
-
-ScoreStatsByStatHyperparamsT = TypeVar(
-    "ScoreStatsByStatHyperparamsT", bound="ScoreStatsByStatHyperparams"
-)
-
-
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.SCORE_STATS
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.POSITIVE_CLASS_SCORE_STATS
-)
-@BinaryClassificationScoreCollectionRegistry.register_artifact_hyperparams(
-    BinaryClassificationScoreCollectionType.NEGATIVE_CLASS_SCORE_STATS
-)
-@dataclass(frozen=True)
-class ScoreStatsByStatHyperparams(ArtifactHyperparams):
-    stat_types: Sequence[DescriptiveStatistic]
-
-    @classmethod
-    def build(
-        cls: Type[ScoreStatsByStatHyperparamsT],
-        stat_types: Sequence[Union[DescriptiveStatistic, DescriptiveStatisticLiteral]],
-    ) -> ScoreStatsByStatHyperparamsT:
-        ls_resolved = [
-            stat_type
-            if isinstance(stat_type, DescriptiveStatistic)
-            else DescriptiveStatistic[stat_type]
-            for stat_type in stat_types
-        ]
-        hyperparams = cls(stat_types=ls_resolved)
-        return hyperparams
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
