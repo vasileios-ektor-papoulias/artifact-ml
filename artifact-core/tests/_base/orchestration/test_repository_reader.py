@@ -1,3 +1,5 @@
+import re
+from dataclasses import dataclass
 from typing import Any, Dict, Mapping, Type, Union
 
 import pytest
@@ -20,6 +22,11 @@ from tests._base.dummy.artifacts.scores.no_hyperparams import NoHyperparamsArtif
 from tests._base.dummy.resource_spec import DummyResourceSpec
 from tests._base.dummy.resources import DummyArtifactResources
 from tests._base.dummy.types.scores import DummyScoreType
+
+
+@dataclass(frozen=True)
+class ExtendedDummyScoreHyperparams(DummyScoreHyperparams):
+    comment: str
 
 
 @pytest.mark.unit
@@ -121,6 +128,156 @@ def test_get(
     assert isinstance(artifact, expected_artifact_class)
     assert artifact.resource_spec == resource_spec
     assert artifact.hyperparams == expected_hyperparams
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "artifact_type, artifact_class, hyperparams_class, artifact_config, hyperparams",
+    [
+        (
+            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScoreArtifact,
+            DummyScoreHyperparams,
+            {"adjust_scale": True},
+            DummyScoreHyperparams(adjust_scale=False),
+        ),
+        (
+            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScoreArtifact,
+            DummyScoreHyperparams,
+            {"adjust_scale": True},
+            ExtendedDummyScoreHyperparams(adjust_scale=False, comment="subclass"),
+        ),
+        (
+            "CUSTOM_SCORE_ARTIFACT",
+            CustomScoreArtifact,
+            CustomScoreHyperparams,
+            {"wrong_field": 0},
+            CustomScoreHyperparams(result=42.0),
+        ),
+        (
+            DummyScoreType.NO_HYPERPARAMS_ARTIFACT,
+            NoHyperparamsArtifact,
+            NoArtifactHyperparams,
+            {},
+            NO_ARTIFACT_HYPERPARAMS,
+        ),
+    ],
+)
+def test_get_with_hyperparams_instance(
+    artifact_type: Union[DummyScoreType, str],
+    artifact_class: Type[Artifact[Any, Any, Any, Any]],
+    hyperparams_class: Type[ArtifactHyperparams],
+    artifact_config: Mapping[str, Any],
+    hyperparams: ArtifactHyperparams,
+):
+    name = artifact_type if isinstance(artifact_type, str) else artifact_type.name
+    artifact = ArtifactRepositoryReader.get(
+        artifact_type=artifact_type,
+        resource_spec=DummyResourceSpec(scale=1.0),
+        artifact_repository={name: artifact_class},
+        artifact_hyperparams_repository={name: hyperparams_class},
+        artifact_configurations={name: artifact_config},
+        hyperparams=hyperparams,
+    )
+    assert isinstance(artifact, artifact_class)
+    assert artifact.hyperparams is hyperparams
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("artifact_configurations", [{}, {"CUSTOM_SCORE_ARTIFACT": {"result": 1}}])
+def test_get_with_hyperparams_mapping(artifact_configurations: Mapping[str, Mapping[str, Any]]):
+    artifact = ArtifactRepositoryReader.get(
+        artifact_type="CUSTOM_SCORE_ARTIFACT",
+        resource_spec=DummyResourceSpec(scale=1.0),
+        artifact_repository={"CUSTOM_SCORE_ARTIFACT": CustomScoreArtifact},
+        artifact_hyperparams_repository={"CUSTOM_SCORE_ARTIFACT": CustomScoreHyperparams},
+        artifact_configurations=artifact_configurations,
+        hyperparams={"result": 42.0},
+    )
+    assert artifact.hyperparams == CustomScoreHyperparams(result=42.0)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "hyperparams_repository, hyperparams, expected_class, received_class",
+    [
+        (
+            {"DUMMY_SCORE_ARTIFACT": DummyScoreHyperparams},
+            CustomScoreHyperparams(result=0.0),
+            "tests._base.dummy.artifacts.scores.dummy.DummyScoreHyperparams",
+            "tests._base.dummy.artifacts.scores.custom.CustomScoreHyperparams",
+        ),
+        (
+            {"DUMMY_SCORE_ARTIFACT": DummyScoreHyperparams},
+            NO_ARTIFACT_HYPERPARAMS,
+            "tests._base.dummy.artifacts.scores.dummy.DummyScoreHyperparams",
+            "artifact_core._base.core.hyperparams.NoArtifactHyperparams",
+        ),
+        (
+            {},
+            DummyScoreHyperparams(adjust_scale=True),
+            "artifact_core._base.core.hyperparams.NoArtifactHyperparams",
+            "tests._base.dummy.artifacts.scores.dummy.DummyScoreHyperparams",
+        ),
+    ],
+)
+def test_get_with_hyperparams_of_another_artifact(
+    hyperparams_repository: ArtifactHyperparamsRepository,
+    hyperparams: ArtifactHyperparams,
+    expected_class: str,
+    received_class: str,
+):
+    expected_error_message = (
+        f"Artifact DUMMY_SCORE_ARTIFACT takes hyperparams of type {expected_class}, "
+        f"got {received_class}"
+    )
+    with pytest.raises(TypeError, match=f"^{re.escape(expected_error_message)}$"):
+        ArtifactRepositoryReader.get(
+            artifact_type=DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            resource_spec=DummyResourceSpec(scale=1.0),
+            artifact_repository={"DUMMY_SCORE_ARTIFACT": DummyScoreArtifact},
+            artifact_hyperparams_repository=hyperparams_repository,
+            artifact_configurations={"DUMMY_SCORE_ARTIFACT": {"adjust_scale": True}},
+            hyperparams=hyperparams,
+        )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("hyperparams", [{}, {"wrong_field": 0}, {"result": 1.0, "extra": 0}])
+def test_get_with_invalid_hyperparams_mapping(hyperparams: Mapping[str, Any]):
+    with pytest.raises(ValueError, match="Error instantiating 'CustomScoreHyperparams'") as error:
+        ArtifactRepositoryReader.get(
+            artifact_type="CUSTOM_SCORE_ARTIFACT",
+            resource_spec=DummyResourceSpec(scale=1.0),
+            artifact_repository={"CUSTOM_SCORE_ARTIFACT": CustomScoreArtifact},
+            artifact_hyperparams_repository={"CUSTOM_SCORE_ARTIFACT": CustomScoreHyperparams},
+            artifact_configurations={"CUSTOM_SCORE_ARTIFACT": {"result": 1.0}},
+            hyperparams=hyperparams,
+        )
+    assert str(hyperparams) in str(error.value)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "hyperparams_repository", [{}, {"NO_HYPERPARAMS_ARTIFACT": NoArtifactHyperparams}]
+)
+@pytest.mark.parametrize("hyperparams", [{}, {"trim": 0.1}])
+def test_get_with_hyperparams_mapping_for_artifact_without_hyperparams(
+    hyperparams_repository: ArtifactHyperparamsRepository, hyperparams: Mapping[str, Any]
+):
+    expected_error_message = (
+        f"Artifact NO_HYPERPARAMS_ARTIFACT takes no hyperparams, got {hyperparams}"
+    )
+    with pytest.raises(ValueError, match=f"^{re.escape(expected_error_message)}$"):
+        ArtifactRepositoryReader.get(
+            artifact_type="NO_HYPERPARAMS_ARTIFACT",
+            resource_spec=DummyResourceSpec(scale=1.0),
+            artifact_repository={"NO_HYPERPARAMS_ARTIFACT": NoHyperparamsArtifact},
+            artifact_hyperparams_repository=hyperparams_repository,
+            artifact_configurations={},
+            hyperparams=hyperparams,
+        )
 
 
 @pytest.mark.unit

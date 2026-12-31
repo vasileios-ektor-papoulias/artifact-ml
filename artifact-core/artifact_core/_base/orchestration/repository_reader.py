@@ -33,6 +33,7 @@ class ArtifactRepositoryReader(
         artifact_repository: ArtifactRepository,
         artifact_hyperparams_repository: ArtifactHyperparamsRepository,
         artifact_configurations: Mapping[str, Mapping[str, Any]],
+        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
     ) -> Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparams, ArtifactResultT]:
         name = ArtifactNameFormatter.get_artifact_name(artifact_type=artifact_type)
         return cls._get(
@@ -41,6 +42,7 @@ class ArtifactRepositoryReader(
             artifact_repository=artifact_repository,
             artifact_hyperparams_repository=artifact_hyperparams_repository,
             artifact_configurations=artifact_configurations,
+            hyperparams=hyperparams,
         )
 
     @classmethod
@@ -51,18 +53,19 @@ class ArtifactRepositoryReader(
         artifact_repository: ArtifactRepository,
         artifact_hyperparams_repository: ArtifactHyperparamsRepository,
         artifact_configurations: Mapping[str, Mapping[str, Any]],
+        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]],
     ) -> Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparams, ArtifactResultT]:
         artifact_class = cls._get_artifact_class(name=name, repository=artifact_repository)
-        artifact_config = cls._get_artifact_config(
-            name=name, artifact_configurations=artifact_configurations
-        )
         artifact_hyperparams_class = cls._get_artifact_hyperparams_class(
             name=name, repository=artifact_hyperparams_repository
         )
-        hyperparams = cls._build_artifact_hyperparams(
-            artifact_hyperparams_class=artifact_hyperparams_class, artifact_config=artifact_config
+        artifact_hyperparams = cls._get_artifact_hyperparams(
+            name=name,
+            artifact_hyperparams_class=artifact_hyperparams_class,
+            artifact_configurations=artifact_configurations,
+            hyperparams=hyperparams,
         )
-        artifact = artifact_class(resource_spec=resource_spec, hyperparams=hyperparams)
+        artifact = artifact_class(resource_spec=resource_spec, hyperparams=artifact_hyperparams)
         return artifact
 
     @classmethod
@@ -84,11 +87,52 @@ class ArtifactRepositoryReader(
         return artifact_hyperparams_class
 
     @classmethod
+    def _get_artifact_hyperparams(
+        cls,
+        name: str,
+        artifact_hyperparams_class: Type[ArtifactHyperparams],
+        artifact_configurations: Mapping[str, Mapping[str, Any]],
+        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]],
+    ) -> ArtifactHyperparams:
+        if isinstance(hyperparams, ArtifactHyperparams):
+            cls._require_hyperparams_class(
+                name=name,
+                artifact_hyperparams_class=artifact_hyperparams_class,
+                hyperparams=hyperparams,
+            )
+            return hyperparams
+        if hyperparams is None:
+            artifact_config = cls._get_artifact_config(
+                name=name, artifact_configurations=artifact_configurations
+            )
+        elif artifact_hyperparams_class == NoArtifactHyperparams:
+            raise ValueError(f"Artifact {name} takes no hyperparams, got {hyperparams}")
+        else:
+            artifact_config = hyperparams
+        return cls._build_artifact_hyperparams(
+            artifact_hyperparams_class=artifact_hyperparams_class, artifact_config=artifact_config
+        )
+
+    @classmethod
     def _get_artifact_config(
         cls, name: str, artifact_configurations: Mapping[str, Mapping[str, Any]]
     ) -> Optional[Mapping[str, Any]]:
         artifact_config = artifact_configurations.get(name, None)
         return artifact_config
+
+    @classmethod
+    def _require_hyperparams_class(
+        cls,
+        name: str,
+        artifact_hyperparams_class: Type[ArtifactHyperparams],
+        hyperparams: ArtifactHyperparams,
+    ) -> None:
+        if not isinstance(hyperparams, artifact_hyperparams_class):
+            raise TypeError(
+                f"Artifact {name} takes hyperparams of type "
+                f"{cls._get_full_class_name(artifact_hyperparams_class)}, "
+                f"got {cls._get_full_class_name(type(hyperparams))}"
+            )
 
     @classmethod
     def _build_artifact_hyperparams(
@@ -111,3 +155,7 @@ class ArtifactRepositoryReader(
                     f"with arguments {artifact_config}: {e}"
                 ) from e
         return artifact_hyperparams
+
+    @staticmethod
+    def _get_full_class_name(hyperparams_class: Type[ArtifactHyperparams]) -> str:
+        return f"{hyperparams_class.__module__}.{hyperparams_class.__qualname__}"

@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Callable, Generic, Mapping, Type, TypeVar, Union, overload
+from typing import Any, Callable, Generic, Mapping, Optional, Type, TypeVar, Union, overload
 
 from artifact_core._base.core.artifact import Artifact
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
@@ -44,9 +44,12 @@ class ArtifactRegistry(
 
     @classmethod
     def get(
-        cls, artifact_type: Union[ArtifactTypeT, str], resource_spec: ResourceSpecProtocolT
+        cls,
+        artifact_type: Union[ArtifactTypeT, str],
+        resource_spec: ResourceSpecProtocolT,
+        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
     ) -> Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparams, ArtifactResultT]:
-        if not cls._artifact_configurations:
+        if hyperparams is None and not cls._artifact_configurations:
             cls._artifact_configurations = cls._get_artifact_configurations()
         return ArtifactRepositoryReader[
             ArtifactResourcesT, ResourceSpecProtocolT, ArtifactTypeT, ArtifactResultT
@@ -56,6 +59,7 @@ class ArtifactRegistry(
             artifact_repository=cls._artifact_repository,
             artifact_hyperparams_repository=cls._artifact_hyperparams_repository,
             artifact_configurations=cls._artifact_configurations,
+            hyperparams=hyperparams,
         )
 
     @overload

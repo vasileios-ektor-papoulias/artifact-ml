@@ -1,4 +1,4 @@
-from typing import Any, Type, Union
+from typing import Any, Mapping, Type, Union
 
 import pytest
 from artifact_core._base.core.hyperparams import (
@@ -7,6 +7,7 @@ from artifact_core._base.core.hyperparams import (
     NoArtifactHyperparams,
 )
 from artifact_core._base.typing.artifact_result import ArtifactResult, Score
+from pytest_mock import MockerFixture
 
 from tests._base.dummy.artifacts.base import DummyArtifact
 from tests._base.dummy.artifacts.scores.alternative import AlternativeRegistryArtifact
@@ -132,6 +133,63 @@ def test_get_registered_by_key(
     )
     assert isinstance(artifact, expected_artifact_class)
     assert artifact.hyperparams == expected_hyperparams
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "artifact_registry",
+    [
+        DummyScoreRegistry,
+        AlternativeDummyScoreRegistry,
+        MissingParamDummyScoreRegistry,
+        InvalidParamDummyScoreRegistry,
+    ],
+)
+@pytest.mark.parametrize(
+    "artifact_type", [DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"]
+)
+@pytest.mark.parametrize(
+    "hyperparams, expected_hyperparams",
+    [
+        (DummyScoreHyperparams(adjust_scale=False), DummyScoreHyperparams(adjust_scale=False)),
+        ({"adjust_scale": False}, DummyScoreHyperparams(adjust_scale=False)),
+    ],
+)
+def test_get_with_hyperparams(
+    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_type: Union[DummyScoreType, str],
+    hyperparams: Union[ArtifactHyperparams, Mapping[str, Any]],
+    expected_hyperparams: ArtifactHyperparams,
+):
+    artifact = artifact_registry.get(
+        artifact_type=artifact_type,
+        resource_spec=DummyResourceSpec(scale=1),
+        hyperparams=hyperparams,
+    )
+    assert isinstance(artifact, DummyScoreArtifact)
+    assert artifact.hyperparams == expected_hyperparams
+
+
+@pytest.mark.unit
+def test_get_reads_configurations_only_without_hyperparams(mocker: MockerFixture):
+    mocker.patch.object(
+        target=DummyKeyedScoreRegistry, attribute="_artifact_configurations", new={}
+    )
+    spy = mocker.spy(obj=DummyKeyedScoreRegistry, name="_get_artifact_configurations")
+    resource_spec = DummyResourceSpec(scale=1)
+
+    DummyKeyedScoreRegistry.get(
+        artifact_type=DummyKeyedScoreType.OFFSET_SCORE,
+        resource_spec=resource_spec,
+        hyperparams=OffsetScoreHyperparams(offset=1.0),
+    )
+    spy.assert_not_called()
+
+    artifact = DummyKeyedScoreRegistry.get(
+        artifact_type=DummyKeyedScoreType.OFFSET_SCORE, resource_spec=resource_spec
+    )
+    spy.assert_called_once_with()
+    assert artifact.hyperparams == OffsetScoreHyperparams(offset=10.0)
 
 
 @pytest.mark.unit
