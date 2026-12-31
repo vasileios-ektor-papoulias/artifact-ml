@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 import sys
+from importlib.resources import files
 from pathlib import Path
 from typing import Dict, Iterator, List, NamedTuple, Set
 
@@ -183,3 +184,8 @@ def test_errors_lie_in_refused_uses_alone(refused_lines: Dict[str, Set[int]]):
 def test_uses_of_every_method(refused_lines: Dict[str, Set[int]], line: int, use: GeneratedUse):
     is_accepted = line not in refused_lines["generated_uses.py"]
     assert is_accepted == use.is_accepted, use.statement
+
+
+@pytest.mark.unit
+def test_package_is_marked_as_typed():
+    assert files("artifact_core").joinpath("py.typed").is_file()
