@@ -13,3 +13,5 @@ class ModelInput(ModelIO):
 
 class ModelOutput(ModelIO):
     t_loss: torch.Tensor | None
+
+# Probe of the quality gate.
