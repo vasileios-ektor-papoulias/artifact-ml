@@ -104,6 +104,7 @@ class BinaryClassificationPlan(
     ) -> ExportCallback[ExportCallbackResources[Metadata]] | None:
         if context.file_writer is not None:
             return ClassificationExportCallback(writer=context.file_writer)
+        return None
 
     @classmethod
     def _get_export_resources(

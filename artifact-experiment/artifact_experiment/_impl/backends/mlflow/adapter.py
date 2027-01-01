@@ -168,16 +168,14 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
         )
         if ls_runs:
             run_info = ls_runs[0].info
-            run = native_client.get_run(run_id=run_info.run_id)
-            return run
+            return native_client.get_run(run_id=run_info.run_id)
+        return None
 
     @staticmethod
     def _get_experiment_from_id(
         native_client: MlflowClient, experiment_id: str
     ) -> Experiment | None:
-        experiment = native_client.get_experiment_by_name(name=experiment_id)
-        if experiment is not None:
-            return experiment
+        return native_client.get_experiment_by_name(name=experiment_id)
 
     @staticmethod
     def _get_experiment_from_uuid(

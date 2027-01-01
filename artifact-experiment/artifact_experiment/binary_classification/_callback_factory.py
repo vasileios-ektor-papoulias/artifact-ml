@@ -32,26 +32,27 @@ class BinaryClassificationCallbackFactory(
         BinaryClassificationPlotCollectionType,
     ]
 ):
+    # The registries name the base class of the resources, and a registry is invariant in them.
     @staticmethod
-    def _get_score_registry() -> type[BinaryClassificationScoreRegistry]:
+    def _get_score_registry() -> type[BinaryClassificationScoreRegistry]:  # type: ignore[override]
         return BinaryClassificationScoreRegistry
 
     @staticmethod
-    def _get_array_registry() -> type[BinaryClassificationArrayRegistry]:
+    def _get_array_registry() -> type[BinaryClassificationArrayRegistry]:  # type: ignore[override]
         return BinaryClassificationArrayRegistry
 
     @staticmethod
-    def _get_plot_registry() -> type[BinaryClassificationPlotRegistry]:
+    def _get_plot_registry() -> type[BinaryClassificationPlotRegistry]:  # type: ignore[override]
         return BinaryClassificationPlotRegistry
 
     @staticmethod
-    def _get_score_collection_registry() -> type[BinaryClassificationScoreCollectionRegistry]:
+    def _get_score_collection_registry() -> type[BinaryClassificationScoreCollectionRegistry]:  # type: ignore[override]
         return BinaryClassificationScoreCollectionRegistry
 
     @staticmethod
-    def _get_array_collection_registry() -> type[BinaryClassificationArrayCollectionRegistry]:
+    def _get_array_collection_registry() -> type[BinaryClassificationArrayCollectionRegistry]:  # type: ignore[override]
         return BinaryClassificationArrayCollectionRegistry
 
     @staticmethod
-    def _get_plot_collection_registry() -> type[BinaryClassificationPlotCollectionRegistry]:
+    def _get_plot_collection_registry() -> type[BinaryClassificationPlotCollectionRegistry]:  # type: ignore[override]
         return BinaryClassificationPlotCollectionRegistry
