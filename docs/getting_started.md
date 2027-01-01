@@ -40,12 +40,12 @@ To work on Artifact-ML itself—or to run the bundled demos—clone the [monorep
 git clone https://github.com/vasileios-ektor-papoulias/artifact-ml.git
 ```
 
-Then install the package you're working on (with dev dependencies) using [Poetry](https://python-poetry.org/), e.g.:
+Then install the package you're working on (with dev dependencies) using [uv](https://docs.astral.sh/uv/), e.g.:
 
 ```bash
 cd artifact-ml/artifact-core
 
-poetry install --with dev
+uv sync
 ```
 
-The same applies to `artifact-experiment` and `artifact-torch`: each package directory hosts its own Poetry project.
+The same applies to `artifact-experiment` and `artifact-torch`: each package directory hosts its own uv project.
