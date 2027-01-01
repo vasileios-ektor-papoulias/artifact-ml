@@ -48,7 +48,7 @@ class CallbackHandlerSuite(
         self._plot_collection_handler = plot_collection_handler
 
     @classmethod
-    def build(
+    def build(  # noqa: PYI019 (cls takes the handlers created here)
         cls: type[CallbackHandlerSuiteT],
         score_callbacks: Sequence[CacheCallbackTCov],
         array_callbacks: Sequence[CacheCallbackTCov],

@@ -28,7 +28,7 @@ class TrackingCallbackHandlerSuite(
     ]
 ):
     @classmethod
-    def build(
+    def build(  # noqa: PYI019 (cls takes the handlers created here)
         cls: type[TrackingCallbackHandlerSuiteT],
         score_callbacks: Sequence[TrackingCallbackTCov],
         array_callbacks: Sequence[TrackingCallbackTCov],
