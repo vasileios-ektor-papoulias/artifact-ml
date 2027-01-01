@@ -12,8 +12,12 @@ from artifact_core.typing import (
 )
 
 from artifact_experiment._base.primitives.file import File
-from artifact_experiment._base.tracking.backend.adapter import RunAdapter
+from artifact_experiment._base.tracking.backend.adapter import InactiveRunError, RunAdapter
 from artifact_experiment._impl.backends.in_memory.native_run import InMemoryRun
+
+
+class InactiveInMemoryRunError(InactiveRunError):
+    pass
 
 
 class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
@@ -117,30 +121,37 @@ class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
         self._native_run.is_active = False
 
     def log_score(self, path: str, score: Score):
+        self._require_active()
         key = self._get_store_key(path=path)
         self._native_run.log_score(key=key, score=score)
 
     def log_array(self, path: str, array: Array):
+        self._require_active()
         key = self._get_store_key(path=path)
         self._native_run.log_array(key=key, array=array)
 
     def log_plot(self, path: str, plot: Plot):
+        self._require_active()
         key = self._get_store_key(path=path)
         self._native_run.log_plot(key=key, plot=plot)
 
     def log_score_collection(self, path: str, score_collection: ScoreCollection):
+        self._require_active()
         key = self._get_store_key(path=path)
         self._native_run.log_score_collection(key=key, score_collection=score_collection)
 
     def log_array_collection(self, path: str, array_collection: ArrayCollection):
+        self._require_active()
         key = self._get_store_key(path=path)
         self._native_run.log_array_collection(key=key, array_collection=array_collection)
 
     def log_plot_collection(self, path: str, plot_collection: PlotCollection):
+        self._require_active()
         key = self._get_store_key(path=path)
         self._native_run.log_plot_collection(key=key, plot_collection=plot_collection)
 
     def log_file(self, key: str, file: File):
+        self._require_active()
         self._native_run.log_file(key=key, file=file)
 
     def search_score_store(self, store_path: str) -> Sequence[str]:
@@ -168,13 +179,9 @@ class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
     def _build_native_run(cls, experiment_id: str, run_id: str) -> InMemoryRun:
         return InMemoryRun(experiment_id=experiment_id, run_id=run_id)
 
-    def _start(self, run_id: str):
-        if self.run_id != run_id:
-            self._native_run = self._build_native_run(
-                experiment_id=self.experiment_id, run_id=run_id
-            )
-        else:
-            self._native_run.is_active = True
+    def _require_active(self):
+        if not self.is_active:
+            raise InactiveInMemoryRunError()
 
     @staticmethod
     def _search_store(store_path: str, store: Mapping[str, Any]) -> Sequence[str]:
