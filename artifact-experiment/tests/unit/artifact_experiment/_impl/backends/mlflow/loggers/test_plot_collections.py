@@ -16,12 +16,12 @@ def test_log_valid(mocker: MockerFixture, n_logged: int, expected_step: int) -> 
     run.log_file = UploadRecorder()
     MlflowPlotCollectionLogger(run=run).log(
         item_name="RESULT",
-        item={"first": Figure(figsize=(1, 1)), "second": Figure(figsize=(1, 1))},
+        item={"v1.0": Figure(figsize=(1, 1)), "n/a": Figure(figsize=(1, 1))},
     )
     backend_dir = f"artifacts/plot_collections/RESULT/{expected_step}"
     assert [record[:2] for record in run.log_file.records] == [
-        (backend_dir, "first.png"),
-        (backend_dir, "second.png"),
+        (backend_dir, "v1.0.png"),
+        (backend_dir, "n_a.png"),
     ]
     for _, _, content in run.log_file.records:
         assert content.startswith(b"\x89PNG")

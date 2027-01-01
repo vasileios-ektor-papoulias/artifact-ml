@@ -8,6 +8,7 @@ from artifact_experiment._base.primitives.file import File
 from artifact_experiment._impl.backends.mlflow.adapter import MlflowRunAdapter
 from artifact_experiment._impl.backends.mlflow.loggers.artifacts import MlflowArtifactLogger
 from artifact_experiment._utils.filesystem.incremental_paths import IncrementalPathFormatter
+from artifact_experiment._utils.filesystem.safe_names import SafeNameFormatter
 
 
 class MlflowPlotCollectionLogger(MlflowArtifactLogger[PlotCollection]):
@@ -25,9 +26,12 @@ class MlflowPlotCollectionLogger(MlflowArtifactLogger[PlotCollection]):
             collection_backend_path = self._get_collection_backend_path(
                 artifact_path=item_path, iteration=next_step
             )
+            name_to_file_name = SafeNameFormatter.format_all(names=item)
             for plot_name, plot in item.items():
                 plot_local_path = self._get_plot_path_from_collection_path(
-                    collection_path=collection_local_path, plot_name=plot_name, fmt=self._fmt
+                    collection_path=collection_local_path,
+                    plot_name=name_to_file_name[plot_name],
+                    fmt=self._fmt,
                 )
                 plot.savefig(fname=plot_local_path, format="png", bbox_inches="tight")
                 file = File(path_source=plot_local_path)
