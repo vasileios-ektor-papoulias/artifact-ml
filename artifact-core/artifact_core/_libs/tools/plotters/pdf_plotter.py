@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -23,7 +22,7 @@ class PDFConfig:
 class PDFPlotter:
     @classmethod
     def plot_pdf(
-        cls, sr_data: pd.Series, feature_name: Optional[str] = None, config: PDFConfig = PDFConfig()
+        cls, sr_data: pd.Series, feature_name: str | None = None, config: PDFConfig = PDFConfig()
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
         fig, ax = plt.subplots()
@@ -58,7 +57,7 @@ class PDFPlotter:
         return fig
 
     @staticmethod
-    def _get_title(feature_name: Optional[str] = None) -> str:
+    def _get_title(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return f"PDF: {feature_name}"
         return "PDF"

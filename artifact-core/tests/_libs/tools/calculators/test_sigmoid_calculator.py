@@ -1,4 +1,4 @@
-from typing import Dict, Hashable
+from collections.abc import Hashable
 
 import pytest
 from artifact_core._libs.tools.calculators.sigmoid_calculator import SigmoidCalculator
@@ -36,7 +36,7 @@ def test_compute_prob_in_range(logit: float):
         {"a": 0.0, "b": 100.0},
     ],
 )
-def test_compute_probs_multiple(id_to_logit: Dict[Hashable, float]):
+def test_compute_probs_multiple(id_to_logit: dict[Hashable, float]):
     result = SigmoidCalculator.compute_probs_multiple(id_to_logit=id_to_logit)
     assert result.keys() == id_to_logit.keys()
     for identifier in result:
@@ -84,7 +84,7 @@ def test_compute_logit_extreme_values_clipped(prob: float):
         {"x": 0.1, "y": 0.9},
     ],
 )
-def test_compute_logits_multiple(id_to_prob: Dict[Hashable, float]):
+def test_compute_logits_multiple(id_to_prob: dict[Hashable, float]):
     result = SigmoidCalculator.compute_logits_multiple(id_to_prob=id_to_prob)
     assert result.keys() == id_to_prob.keys()
     for identifier in result:

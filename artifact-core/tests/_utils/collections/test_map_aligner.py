@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import pytest
 from artifact_core._utils.collections.map_aligner import MapAligner
@@ -73,9 +73,9 @@ from artifact_core._utils.collections.map_aligner import MapAligner
 def test_align(
     left: Mapping,
     right: Mapping,
-    expected_keys: List,
-    expected_vals_left: List,
-    expected_vals_right: List,
+    expected_keys: list,
+    expected_vals_left: list,
+    expected_vals_right: list,
 ):
     keys, vals_left, vals_right = MapAligner.align(left=left, right=right)
 

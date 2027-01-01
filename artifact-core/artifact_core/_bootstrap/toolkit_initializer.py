@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional
 
 from artifact_core._bootstrap.config.override_locator import ConfigOverrideLocator
 from artifact_core._bootstrap.config.toolkit_config import ToolkitConfig
@@ -8,7 +7,7 @@ from artifact_core._utils.system.module_importer import ModuleImporter
 
 
 class ToolkitInitializer:
-    _config_override_dir: Optional[Path] = None
+    _config_override_dir: Path | None = None
 
     @classmethod
     def init_toolkit(cls, domain_toolkit: DomainToolkit):
@@ -31,11 +30,11 @@ class ToolkitInitializer:
 
     @staticmethod
     def _resolve_custom_artifacts_dir(
-        user_override_dir: Optional[Path], relative_path: Optional[Path]
-    ) -> Optional[Path]:
+        user_override_dir: Path | None, relative_path: Path | None
+    ) -> Path | None:
         if relative_path and user_override_dir:
             return (user_override_dir.parent / relative_path).resolve()
 
     @staticmethod
-    def _locate_config_override() -> Optional[Path]:
+    def _locate_config_override() -> Path | None:
         return ConfigOverrideLocator.find()

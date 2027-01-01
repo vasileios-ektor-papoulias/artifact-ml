@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Tuple
 
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.spec import BinaryClassSpec
@@ -15,7 +14,7 @@ from artifact_core._libs.resources.binary_classification.distribution_store impo
 @dataclass(frozen=True)
 class BinarySpecParams:
     label_name: str
-    class_names: Tuple[str, str]
+    class_names: tuple[str, str]
     positive_class: str
     negative_class: str
 

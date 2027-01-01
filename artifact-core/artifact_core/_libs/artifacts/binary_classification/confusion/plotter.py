@@ -1,5 +1,5 @@
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Dict, Hashable, Mapping, Optional, Sequence, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,7 +20,7 @@ from artifact_core._libs.artifacts.binary_classification.confusion.raw import Ra
 
 @dataclass(frozen=True)
 class ConfusionMatrixPlotConfig:
-    title: Optional[str] = "Confusion Matrix"
+    title: str | None = "Confusion Matrix"
     dpi: int = 120
     show_values: bool = True
     value_fmt: str = ".2f"
@@ -36,7 +36,7 @@ class ConfusionMatrixPlotter:
         predicted: Mapping[Hashable, bool],
         normalization_types: Sequence[ConfusionMatrixNormalizationStrategy],
         config: ConfusionMatrixPlotConfig = ConfusionMatrixPlotConfig(),
-    ) -> Dict[ConfusionMatrixNormalizationStrategy, Figure]:
+    ) -> dict[ConfusionMatrixNormalizationStrategy, Figure]:
         return {
             normalization: cls.plot(
                 true=true,
@@ -88,7 +88,7 @@ class ConfusionMatrixPlotter:
         return fig
 
     @staticmethod
-    def _make_figure(dpi: int) -> Tuple[Figure, Axes]:
+    def _make_figure(dpi: int) -> tuple[Figure, Axes]:
         fig, ax = plt.subplots(figsize=(5, 4), dpi=dpi)
         return fig, ax
 
@@ -98,7 +98,7 @@ class ConfusionMatrixPlotter:
         return im
 
     @staticmethod
-    def _decorate_axes(ax: Axes, title: Optional[str], tick_labels: Tuple[str, str]) -> None:
+    def _decorate_axes(ax: Axes, title: str | None, tick_labels: tuple[str, str]) -> None:
         ax.set_title(title or "")
         ax.set_xlabel("Predicted label")
         ax.set_ylabel("True label")

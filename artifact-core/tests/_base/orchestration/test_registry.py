@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Type, Union
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 from artifact_core._base.core.hyperparams import (
@@ -92,11 +93,11 @@ from tests._base.dummy.types.scores import DummyScoreType
     ],
 )
 def test_get(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: Union[DummyScoreType, str],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_type: DummyScoreType | str,
     resource_spec: DummyResourceSpec,
-    expected_artifact_class: Type[DummyArtifact[Any, ArtifactResult]],
-    expected_hyperparams: Union[DummyScoreHyperparams, NoArtifactHyperparams],
+    expected_artifact_class: type[DummyArtifact[Any, ArtifactResult]],
+    expected_hyperparams: DummyScoreHyperparams | NoArtifactHyperparams,
 ):
     artifact = artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
     assert isinstance(artifact, expected_artifact_class)
@@ -124,8 +125,8 @@ def test_get(
     ],
 )
 def test_get_registered_by_key(
-    artifact_type: Union[DummyKeyedScoreType, str],
-    expected_artifact_class: Type[DummyArtifact[Any, ArtifactResult]],
+    artifact_type: DummyKeyedScoreType | str,
+    expected_artifact_class: type[DummyArtifact[Any, ArtifactResult]],
     expected_hyperparams: ArtifactHyperparams,
 ):
     artifact = DummyKeyedScoreRegistry.get(
@@ -156,9 +157,9 @@ def test_get_registered_by_key(
     ],
 )
 def test_get_with_hyperparams(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: Union[DummyScoreType, str],
-    hyperparams: Union[ArtifactHyperparams, Mapping[str, Any]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_type: DummyScoreType | str,
+    hyperparams: ArtifactHyperparams | Mapping[str, Any],
     expected_hyperparams: ArtifactHyperparams,
 ):
     artifact = artifact_registry.get(
@@ -209,8 +210,8 @@ def test_get_reads_configurations_only_without_hyperparams(mocker: MockerFixture
     ],
 )
 def test_get_unregistered_artifact(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: Union[DummyScoreType, str],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_type: DummyScoreType | str,
     resource_spec: DummyResourceSpec,
 ):
     str_artifact_type = artifact_type if isinstance(artifact_type, str) else artifact_type.name
@@ -231,10 +232,10 @@ def test_get_unregistered_artifact(
     ],
 )
 def test_get_missing_config(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: Union[DummyScoreType, str],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_type: DummyScoreType | str,
     resource_spec: DummyResourceSpec,
-    expected_hyperparams_class: Type[ArtifactHyperparams],
+    expected_hyperparams_class: type[ArtifactHyperparams],
 ):
     with pytest.raises(
         ValueError,
@@ -262,10 +263,10 @@ def test_get_missing_config(
     ],
 )
 def test_get_invalid_param(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: Union[DummyScoreType, str],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_type: DummyScoreType | str,
     resource_spec: DummyResourceSpec,
-    expected_hyperparams_class: Type[ArtifactHyperparams],
+    expected_hyperparams_class: type[ArtifactHyperparams],
 ):
     with pytest.raises(
         ValueError,
@@ -293,9 +294,9 @@ def test_get_invalid_param(
     ],
 )
 def test_register_artifact(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: DummyScoreType,
-    artifact_class: Type[DummyArtifact[Any, ArtifactResult]],
+    artifact_class: type[DummyArtifact[Any, ArtifactResult]],
     resource_spec: DummyResourceSpec,
 ):
     decorator = artifact_registry.register_artifact(artifact_type=artifact_type)
@@ -316,7 +317,7 @@ def test_register_artifact(
     ],
 )
 def test_register_artifact_duplicate(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: DummyScoreType,
 ):
     str_artifact_type = artifact_type.name
@@ -346,9 +347,9 @@ def test_register_artifact_duplicate(
     ],
 )
 def test_register_artifact_hyperparams(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: DummyScoreType,
-    hyperparams_class: Type[ArtifactHyperparams],
+    hyperparams_class: type[ArtifactHyperparams],
 ):
     decorator = artifact_registry.register_artifact_hyperparams(artifact_type=artifact_type)
     result = decorator(hyperparams_class)
@@ -361,7 +362,7 @@ def test_register_artifact_hyperparams(
     [(DummyScoreRegistry, DummyScoreType.DUMMY_SCORE_ARTIFACT)],
 )
 def test_register_artifact_hyperparams_duplicate(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: DummyScoreType,
 ):
     with pytest.warns(
@@ -392,9 +393,9 @@ def test_register_artifact_hyperparams_duplicate(
     ],
 )
 def test_register_custom_artifact(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: str,
-    artifact_class: Type[DummyArtifact[Any, ArtifactResult]],
+    artifact_class: type[DummyArtifact[Any, ArtifactResult]],
     resource_spec: DummyResourceSpec,
 ):
     decorator = artifact_registry.register_custom_artifact(artifact_type=artifact_type)
@@ -414,7 +415,7 @@ def test_register_custom_artifact(
     ],
 )
 def test_register_custom_artifact_duplicate(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: str,
 ):
     with pytest.warns(
@@ -435,9 +436,9 @@ def test_register_custom_artifact_duplicate(
     ],
 )
 def test_register_custom_artifact_hyperparams(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: str,
-    hyperparams_class: Type[ArtifactHyperparams],
+    hyperparams_class: type[ArtifactHyperparams],
 ):
     decorator = artifact_registry.register_custom_artifact_hyperparams(artifact_type=artifact_type)
     result = decorator(hyperparams_class)
@@ -452,7 +453,7 @@ def test_register_custom_artifact_hyperparams(
     ],
 )
 def test_register_custom_artifact_hyperparams_duplicate(
-    artifact_registry: Type[DummyArtifactRegistry[DummyScoreType, Score]],
+    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: str,
 ):
     with pytest.warns(

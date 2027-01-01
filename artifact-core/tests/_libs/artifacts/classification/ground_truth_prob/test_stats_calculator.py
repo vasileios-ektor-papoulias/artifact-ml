@@ -1,5 +1,3 @@
-from typing import Dict, List
-
 import numpy as np
 import pytest
 from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (  # noqa: E501
@@ -72,8 +70,8 @@ def test_compute(
     mocker: MockerFixture,
     true_class_store: ClassStore,
     classification_results: ClassificationResults,
-    id_to_true_class: Dict[IdentifierType, str],
-    id_to_logits: Dict[IdentifierType, np.ndarray],
+    id_to_true_class: dict[IdentifierType, str],
+    id_to_logits: dict[IdentifierType, np.ndarray],
     stat: DescriptiveStatistic,
 ):
     for identifier, true_class in id_to_true_class.items():
@@ -132,9 +130,9 @@ def test_compute_multiple(
     mocker: MockerFixture,
     true_class_store: ClassStore,
     classification_results: ClassificationResults,
-    id_to_true_class: Dict[IdentifierType, str],
-    id_to_logits: Dict[IdentifierType, np.ndarray],
-    stats: List[DescriptiveStatistic],
+    id_to_true_class: dict[IdentifierType, str],
+    id_to_logits: dict[IdentifierType, np.ndarray],
+    stats: list[DescriptiveStatistic],
 ):
     for identifier, true_class in id_to_true_class.items():
         true_class_store.set_class(identifier=identifier, class_name=true_class)  # noqa: E501

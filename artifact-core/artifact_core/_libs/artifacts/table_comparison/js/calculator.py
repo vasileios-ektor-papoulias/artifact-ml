@@ -1,4 +1,4 @@
-from typing import Dict, Mapping, Optional, Sequence, Set
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -114,7 +114,7 @@ class JSDistanceCalculator:
     @staticmethod
     def _get_cts_feature_bins(
         df_real: pd.DataFrame, df_synthetic: pd.DataFrame, cts_features: Sequence[str], n_bins: int
-    ) -> Dict[str, np.ndarray]:
+    ) -> dict[str, np.ndarray]:
         df = pd.concat([df_real[cts_features], df_synthetic[cts_features]], axis=0)
         bins_dict = {}
         for feat in cts_features:
@@ -153,7 +153,7 @@ class JSDistanceCalculator:
     def _get_unique_categories(
         sr_real: pd.Series,
         sr_synth: pd.Series,
-        unique_categories: Optional[Sequence[str]] = None,
+        unique_categories: Sequence[str] | None = None,
     ) -> Sequence[str]:
         if unique_categories is None:
             arr_real_values = sr_real.unique()
@@ -165,10 +165,10 @@ class JSDistanceCalculator:
 
     @staticmethod
     def _validate_no_missing_cols(
-        set_real_cols: Set[str],
-        set_synthetic_cols: Set[str],
-        set_cts_features: Set[str],
-        set_cat_features: Set[str],
+        set_real_cols: set[str],
+        set_synthetic_cols: set[str],
+        set_cts_features: set[str],
+        set_cat_features: set[str],
     ):
         difference = set_cts_features.union(set_cat_features).difference(
             set_real_cols.intersection(set_synthetic_cols)
@@ -178,8 +178,8 @@ class JSDistanceCalculator:
 
     @staticmethod
     def _validate_no_overlap(
-        set_cts_features: Set[str],
-        set_cat_features: Set[str],
+        set_cts_features: set[str],
+        set_cat_features: set[str],
     ):
         overlap = set_cts_features.intersection(set_cat_features)
         if set_cts_features.intersection(set_cat_features):

@@ -1,7 +1,8 @@
 import json
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -15,9 +16,9 @@ from pytest_mock import MockerFixture
 @dataclass
 class ConfigScenario:
     base_config: Mapping[str, Any]
-    override_config: Optional[Mapping[str, Any]]
+    override_config: Mapping[str, Any] | None
     base_filepath: Path
-    override_dir: Optional[Path]
+    override_dir: Path | None
     expected_result: Mapping[str, Any]
 
 

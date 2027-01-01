@@ -1,7 +1,7 @@
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, Literal, Sequence, Union
+from typing import Literal
 
 import pandas as pd
 from dython.nominal import associations
@@ -121,7 +121,7 @@ class CorrelationCalculator:
         continuous_correlation_type: ContinuousAssociationType,
         dataset: pd.DataFrame,
         cat_features: Sequence[str],
-    ) -> Dict[str, Union[pd.DataFrame, Axes]]:
+    ) -> dict[str, pd.DataFrame | Axes]:
         dict_assoc = associations(
             dataset=dataset,
             nominal_columns=list(cat_features),

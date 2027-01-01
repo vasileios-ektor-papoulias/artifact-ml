@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Generic, Optional, Sequence, TypeVar
+from typing import Generic, TypeVar
 
 import pandas as pd
 from matplotlib.figure import Figure
@@ -37,7 +38,7 @@ class ProjectorBase(ABC, Generic[ProjectorHyperparamsT]):
     def projection_name(self) -> str:
         return self._projection_name
 
-    def project(self, dataset: pd.DataFrame) -> Optional[Array]:
+    def project(self, dataset: pd.DataFrame) -> Array | None:
         dataset_preprocessed = self._preprocess(dataset=dataset)
         projection = self._project(dataset_preprocessed=dataset_preprocessed)
         return projection
@@ -47,7 +48,7 @@ class ProjectorBase(ABC, Generic[ProjectorHyperparamsT]):
     def _get_projection_name(cls) -> str: ...
 
     @abstractmethod
-    def _project(self, dataset_preprocessed: pd.DataFrame) -> Optional[Array]: ...
+    def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None: ...
 
     def produce_projection_plot(self, dataset: pd.DataFrame) -> Figure:
         dataset_projection = self.project(dataset=dataset)

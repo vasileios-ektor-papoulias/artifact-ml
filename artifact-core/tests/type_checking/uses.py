@@ -1,4 +1,4 @@
-from typing import Union, assert_type
+from typing import assert_type
 
 from artifact_core.binary_classification import (
     BinaryClassificationEngine,
@@ -65,7 +65,7 @@ def accepted_calls_by_variable(
     engine: ToolkitEngine,
     resources: ToolkitResources,
     member: ToolkitScoreType,
-    member_or_string: Union[ToolkitScoreType, str],
+    member_or_string: ToolkitScoreType | str,
 ) -> None:
     engine.produce_score(score_type=member, resources=resources)
     engine.produce_score(score_type=member_or_string, resources=resources)

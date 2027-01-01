@@ -1,5 +1,3 @@
-from typing import Dict
-
 from artifact_core._libs.artifacts.classification.ground_truth_prob.stats_calculator import (
     GroundTruthProbStatsCalculator,
 )
@@ -27,7 +25,7 @@ class GroundTruthProbStats(BinaryClassificationScoreCollection[GroundTruthProbSt
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = GroundTruthProbStatsCalculator.compute_multiple(
             stats=self._hyperparams.stat_types,
             true_class_store=true_class_store,

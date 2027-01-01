@@ -1,5 +1,3 @@
-from typing import List
-
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.cdf.plotter import (
@@ -26,7 +24,7 @@ def test_get_cdf_plot_collection(
     set_agg_backend,
     close_all_figs_after_test,
     df_dispatcher: pd.DataFrame,
-    cts_features: List[str],
+    cts_features: list[str],
     expected_plot_count: int,
 ):
     spy = mocker.spy(obj=CDFPlotter, name="plot_cdf")
@@ -59,7 +57,7 @@ def test_get_cdf_plot(
     set_agg_backend,
     close_all_figs_after_test,
     df_dispatcher: pd.DataFrame,
-    cts_features: List[str],
+    cts_features: list[str],
     expected_axes_count: int,
 ):
     spy_combiner = mocker.spy(obj=PlotCombiner, name="combine")

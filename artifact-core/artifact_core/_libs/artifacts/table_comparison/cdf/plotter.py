@@ -1,4 +1,4 @@
-from typing import Dict, Sequence
+from collections.abc import Sequence
 
 import pandas as pd
 from matplotlib.figure import Figure
@@ -55,7 +55,7 @@ class TabularCDFPlotter:
         cls,
         dataset: pd.DataFrame,
         cts_features: Sequence[str],
-    ) -> Dict[str, Figure]:
+    ) -> dict[str, Figure]:
         plots = {}
         for feature in cts_features:
             cdf_plot = CDFPlotter.plot_cdf(

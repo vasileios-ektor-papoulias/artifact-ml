@@ -1,12 +1,11 @@
 import datetime
-from typing import Dict
 
 import numpy as np
 import pandas as pd
 
 from artifact_core._libs.tools.schema.data_types.typing import TabularDataDType
 
-TABULAR_DATA_TYPE_REGISTRY: Dict[str, TabularDataDType] = {
+TABULAR_DATA_TYPE_REGISTRY: dict[str, TabularDataDType] = {
     "int": int,
     "float": float,
     "str": str,

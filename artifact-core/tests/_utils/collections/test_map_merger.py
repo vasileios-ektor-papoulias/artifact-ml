@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Optional
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 from artifact_core._utils.collections.map_merger import MapMerger
@@ -83,7 +84,7 @@ from artifact_core._utils.collections.map_merger import MapMerger
 )
 def test_merge(
     base: Mapping[str, Any],
-    override: Optional[Mapping[str, Any]],
+    override: Mapping[str, Any] | None,
     expected: Mapping[str, Any],
 ):
     result = MapMerger.merge(base=base, override=override)

@@ -1,4 +1,5 @@
-from typing import Any, Dict, Optional, Sequence, Type, TypeVar
+from collections.abc import Sequence
+from typing import Any, TypeVar
 
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -13,7 +14,7 @@ class BinaryClassSpec(ClassSpec, BinaryClassSpecProtocol):
     _positive_class_key = "positive_class"
 
     def __init__(
-        self, class_names: Sequence[str], positive_class: str, label_name: Optional[str] = None
+        self, class_names: Sequence[str], positive_class: str, label_name: str | None = None
     ):
         ls_class_names = list(class_names)
         self._assert_binary(class_names=ls_class_names)
@@ -64,13 +65,13 @@ class BinaryClassSpec(ClassSpec, BinaryClassSpecProtocol):
             raise ValueError(f"Unknown class '{class_name}'. Known classes: {self.class_names}")
         return class_name == self._negative_class
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         base = super().to_dict()
         base[self._positive_class_key] = self._positive_class
         return base
 
     @classmethod
-    def from_dict(cls: Type[BinaryClassSpecT], data: Dict[str, Any]) -> BinaryClassSpecT:
+    def from_dict(cls: type[BinaryClassSpecT], data: dict[str, Any]) -> BinaryClassSpecT:
         label_name = cls._get_from_data(key=cls._label_name_key, data=data)
         positive_class = cls._get_from_data(key=cls._positive_class_key, data=data)
         categorical_spec_data = cls._get_from_data(key=cls._categorical_spec_key, data=data)

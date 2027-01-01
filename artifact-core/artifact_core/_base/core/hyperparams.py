@@ -1,6 +1,6 @@
 from abc import ABC
 from dataclasses import dataclass
-from typing import Type, TypeVar
+from typing import TypeVar
 
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound="ArtifactHyperparams")
 
@@ -8,7 +8,7 @@ ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound="ArtifactHyperparam
 @dataclass(frozen=True)
 class ArtifactHyperparams(ABC):
     @classmethod
-    def build(cls: Type[ArtifactHyperparamsT], *args, **kwargs) -> ArtifactHyperparamsT:
+    def build(cls: type[ArtifactHyperparamsT], *args, **kwargs) -> ArtifactHyperparamsT:
         return cls(*args, **kwargs)
 
 

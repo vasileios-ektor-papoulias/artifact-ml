@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence, Type, TypeVar, Union
+from typing import TypeVar
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
@@ -38,10 +39,8 @@ class NormalizedConfusionCountsHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ConfusionCountsHyperparamsT],
-        normalization: Union[
-            ConfusionMatrixNormalizationStrategy, ConfusionNormalizationStrategyLiteral
-        ],
+        cls: type[ConfusionCountsHyperparamsT],
+        normalization: ConfusionMatrixNormalizationStrategy | ConfusionNormalizationStrategyLiteral,
     ) -> ConfusionCountsHyperparamsT:
         normalization = (
             normalization
@@ -63,8 +62,8 @@ class GroundTruthProbStatsHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[GroundTruthProbStatsHyperparamsT],
-        stat_types: Sequence[Union[DescriptiveStatistic, DescriptiveStatisticLiteral]],
+        cls: type[GroundTruthProbStatsHyperparamsT],
+        stat_types: Sequence[DescriptiveStatistic | DescriptiveStatisticLiteral],
     ) -> GroundTruthProbStatsHyperparamsT:
         ls_resolved = [
             stat_type
@@ -87,8 +86,8 @@ class BinaryPredictionScoresHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[BinaryPredictionScoresHyperparamsT],
-        metric_types: Sequence[Union[BinaryPredictionMetric, BinaryPredictionMetricLiteral]],
+        cls: type[BinaryPredictionScoresHyperparamsT],
+        metric_types: Sequence[BinaryPredictionMetric | BinaryPredictionMetricLiteral],
     ) -> BinaryPredictionScoresHyperparamsT:
         ls_resolved = [
             metric_type
@@ -111,8 +110,8 @@ class ScoreStatsBySplitHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ScoreStatsBySplitHyperparamsT],
-        split_types: Sequence[Union[BinarySampleSplit, BinarySampleSplitLiteral]],
+        cls: type[ScoreStatsBySplitHyperparamsT],
+        split_types: Sequence[BinarySampleSplit | BinarySampleSplitLiteral],
     ) -> ScoreStatsBySplitHyperparamsT:
         ls_resolved = [
             split_type
@@ -135,8 +134,8 @@ class ScoreStatsByStatHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ScoreStatsByStatHyperparamsT],
-        stat_types: Sequence[Union[DescriptiveStatistic, DescriptiveStatisticLiteral]],
+        cls: type[ScoreStatsByStatHyperparamsT],
+        stat_types: Sequence[DescriptiveStatistic | DescriptiveStatisticLiteral],
     ) -> ScoreStatsByStatHyperparamsT:
         ls_resolved = [
             stat_type
@@ -159,8 +158,8 @@ class ThresholdVariationScoresHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ThresholdVariationScoresHyperparamsT],
-        metric_types: Sequence[Union[ThresholdVariationMetric, ThresholdVariationMetricLiteral]],
+        cls: type[ThresholdVariationScoresHyperparamsT],
+        metric_types: Sequence[ThresholdVariationMetric | ThresholdVariationMetricLiteral],
     ) -> ThresholdVariationScoresHyperparamsT:
         ls_resolved = [
             metric_type

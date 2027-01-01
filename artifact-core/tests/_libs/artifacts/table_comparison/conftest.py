@@ -1,5 +1,3 @@
-from typing import Tuple
-
 import pandas as pd
 import pytest
 
@@ -90,7 +88,7 @@ def df_dispatcher(request: pytest.FixtureRequest) -> pd.DataFrame:
 
 
 @pytest.fixture
-def df_pair_dispatcher(request: pytest.FixtureRequest) -> Tuple[pd.DataFrame, pd.DataFrame]:
+def df_pair_dispatcher(request: pytest.FixtureRequest) -> tuple[pd.DataFrame, pd.DataFrame]:
     ls_df_fixture_names = [
         "df_small_real",
         "df_small_synthetic",

@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Optional, Union
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 
@@ -82,7 +83,7 @@ def test_produce_score(
     "score_type", [DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"]
 )
 def test_produce_score_with_hyperparams(
-    ensure_artifact_registration, score_type: Union[DummyScoreType, str]
+    ensure_artifact_registration, score_type: DummyScoreType | str
 ):
     from tests._base.dummy.artifacts.scores.dummy import DummyScoreHyperparams
 
@@ -90,7 +91,7 @@ def test_produce_score_with_hyperparams(
     resources = DummyArtifactResources(valid=True, x=3)
 
     def produce(
-        hyperparams: Optional[Union[DummyScoreHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: DummyScoreHyperparams | Mapping[str, Any] | None = None,
     ) -> float:
         return engine.produce_score(
             score_type=score_type, resources=resources, hyperparams=hyperparams

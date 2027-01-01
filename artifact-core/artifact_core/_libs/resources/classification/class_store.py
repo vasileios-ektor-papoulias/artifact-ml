@@ -1,4 +1,5 @@
-from typing import Generic, Mapping, Optional, Sequence, Type, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import Generic, TypeVar
 
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._utils.collections.entity_store import EntityStore, IdentifierType
@@ -11,7 +12,7 @@ class ClassStore(EntityStore[int], Generic[ClassSpecProtocolT]):
     def __init__(
         self,
         class_spec: ClassSpecProtocolT,
-        id_to_class_idx: Optional[Mapping[IdentifierType, int]] = None,
+        id_to_class_idx: Mapping[IdentifierType, int] | None = None,
     ):
         super().__init__(initial=None)
         self._class_spec = class_spec
@@ -19,7 +20,7 @@ class ClassStore(EntityStore[int], Generic[ClassSpecProtocolT]):
             self.set_multiple_idx(id_to_class_idx=id_to_class_idx)
 
     @classmethod
-    def build_empty(cls: Type[ClassStoreT], class_spec: ClassSpecProtocolT) -> ClassStoreT:
+    def build_empty(cls: type[ClassStoreT], class_spec: ClassSpecProtocolT) -> ClassStoreT:
         return cls(class_spec=class_spec)
 
     def __repr__(self) -> str:

@@ -1,5 +1,6 @@
+from collections.abc import Hashable, Mapping, Sequence
 from enum import Enum
-from typing import Dict, Hashable, Literal, Mapping, Sequence
+from typing import Literal
 
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -36,7 +37,7 @@ class ThresholdVariationMetricCalculator:
         metric_types: Sequence[ThresholdVariationMetric],
         true: Mapping[Hashable, bool],
         probs: Mapping[Hashable, float],
-    ) -> Dict[ThresholdVariationMetric, float]:
+    ) -> dict[ThresholdVariationMetric, float]:
         return {
             metric_type: cls.compute(metric_type=metric_type, true=true, probs=probs)
             for metric_type in metric_types

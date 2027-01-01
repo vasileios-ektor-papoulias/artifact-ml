@@ -1,5 +1,4 @@
 from re import escape
-from typing import Dict, List, Optional
 
 import pandas as pd
 import pytest
@@ -102,12 +101,12 @@ from artifact_core._libs.validation.table_comparison.table_validator import Tabl
 )
 def test_validate(
     df_dispatcher: pd.DataFrame,
-    ls_features: List[str],
-    ls_cts_features: List[str],
-    ls_cat_features: List[str],
-    expected_cols: List[str],
-    expected_dtype_names: Dict[str, str],
-    expected_exception: Optional[BaseException],
+    ls_features: list[str],
+    ls_cts_features: list[str],
+    ls_cat_features: list[str],
+    expected_cols: list[str],
+    expected_dtype_names: dict[str, str],
+    expected_exception: BaseException | None,
 ):
     if expected_exception is not None:
         expected_exception_type = type(expected_exception)

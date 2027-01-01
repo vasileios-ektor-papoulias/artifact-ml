@@ -1,4 +1,5 @@
-from typing import Dict, Mapping, Optional, Sequence, Tuple, Type, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import TypeVar
 
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
@@ -21,7 +22,7 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
     def __init__(
         self,
         class_spec: BinaryClassSpecProtocol,
-        id_to_logits: Optional[Mapping[IdentifierType, Array]] = None,
+        id_to_logits: Mapping[IdentifierType, Array] | None = None,
     ):
         super().__init__(class_spec=class_spec, id_to_logits=id_to_logits)
         self._pos_idx = self._idx_for_class(class_name=class_spec.positive_class)
@@ -29,11 +30,11 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
 
     @classmethod
     def build(
-        cls: Type[BinaryClassDistributionStoreT],
+        cls: type[BinaryClassDistributionStoreT],
         class_names: Sequence[str],
         positive_class: str,
-        label_name: Optional[str] = None,
-        id_to_prob_pos: Optional[Mapping[IdentifierType, float]] = None,
+        label_name: str | None = None,
+        id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
     ) -> BinaryClassDistributionStoreT:
         class_spec = BinaryClassSpec(
             class_names=class_names,
@@ -45,9 +46,9 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
 
     @classmethod
     def from_spec(
-        cls: Type[BinaryClassDistributionStoreT],
+        cls: type[BinaryClassDistributionStoreT],
         class_spec: BinaryClassSpecProtocol,
-        id_to_prob_pos: Optional[Mapping[IdentifierType, float]] = None,
+        id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
     ) -> BinaryClassDistributionStoreT:
         store = cls(class_spec=class_spec)
         if id_to_prob_pos is not None:
@@ -63,19 +64,19 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
         return self._class_spec.negative_class
 
     @property
-    def id_to_prob_pos(self) -> Dict[IdentifierType, float]:
+    def id_to_prob_pos(self) -> dict[IdentifierType, float]:
         return {identifier: self.get_prob_pos(identifier=identifier) for identifier in self.ids}
 
     @property
-    def id_to_prob_neg(self) -> Dict[IdentifierType, float]:
+    def id_to_prob_neg(self) -> dict[IdentifierType, float]:
         return {identifier: self.get_prob_neg(identifier=identifier) for identifier in self.ids}
 
     @property
-    def id_to_logit_pos(self) -> Dict[IdentifierType, float]:
+    def id_to_logit_pos(self) -> dict[IdentifierType, float]:
         return {identifier: self.get_logit_pos(identifier=identifier) for identifier in self.ids}
 
     @property
-    def id_to_logit_neg(self) -> Dict[IdentifierType, float]:
+    def id_to_logit_neg(self) -> dict[IdentifierType, float]:
         return {identifier: self.get_logit_neg(identifier=identifier) for identifier in self.ids}
 
     def get_prob_pos(self, identifier: IdentifierType) -> float:
@@ -94,11 +95,11 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
         logits = self.get_logits(identifier=identifier)
         return float(logits[self._neg_idx])
 
-    def get_probs_pos_neg(self, identifier: IdentifierType) -> Tuple[float, float]:
+    def get_probs_pos_neg(self, identifier: IdentifierType) -> tuple[float, float]:
         probs = self.get_probs(identifier=identifier)
         return float(probs[self._pos_idx]), float(probs[self._neg_idx])
 
-    def get_logits_pos_neg(self, identifier: IdentifierType) -> Tuple[float, float]:
+    def get_logits_pos_neg(self, identifier: IdentifierType) -> tuple[float, float]:
         logits = self.get_logits(identifier=identifier)
         return float(logits[self._pos_idx]), float(logits[self._neg_idx])
 

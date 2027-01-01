@@ -1,4 +1,4 @@
-from typing import Callable, Optional
+from collections.abc import Callable
 
 import matplotlib.pyplot as plt
 import pytest
@@ -40,7 +40,7 @@ def test_plot_combiner_factory(
     sample_figures_factory: Callable[..., PlotCollection],
     num_figs: int,
     n_cols: int,
-    combined_title: Optional[str],
+    combined_title: str | None,
     expected_num_axes: int,
 ):
     dict_plots = sample_figures_factory(num_figs)

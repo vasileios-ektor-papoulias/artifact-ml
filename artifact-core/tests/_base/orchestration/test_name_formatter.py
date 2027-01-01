@@ -1,5 +1,3 @@
-from typing import Union
-
 import pytest
 from artifact_core._base.orchestration.name_formatter import ArtifactNameFormatter
 
@@ -25,7 +23,7 @@ from tests._base.dummy.types.scores import DummyScoreType
         ("123numeric", "123numeric"),
     ],
 )
-def test_get_artifact_name(artifact_type: Union[DummyScoreType, str], expected_name: str):
+def test_get_artifact_name(artifact_type: DummyScoreType | str, expected_name: str):
     result = ArtifactNameFormatter.get_artifact_name(artifact_type=artifact_type)
     assert result == expected_name
     assert isinstance(result, str)

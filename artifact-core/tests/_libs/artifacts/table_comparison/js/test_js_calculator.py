@@ -1,6 +1,5 @@
 import math
 from math import isclose
-from typing import Dict, List
 
 import pandas as pd
 import pytest
@@ -173,9 +172,9 @@ from artifact_core._libs.artifacts.table_comparison.js.calculator import JSDista
 def test_compute_mean_js(
     df_real: pd.DataFrame,
     df_synth: pd.DataFrame,
-    ls_cts_features: List[str],
-    ls_cat_features: List[str],
-    cat_unique_map: Dict[str, List[str]],
+    ls_cts_features: list[str],
+    ls_cat_features: list[str],
+    cat_unique_map: dict[str, list[str]],
     n_bins: int,
     categorical_only: bool,
     expected: float,
@@ -343,12 +342,12 @@ def test_compute_mean_js(
 def test_compute_dict_js(
     df_real: pd.DataFrame,
     df_synth: pd.DataFrame,
-    ls_cts_features: List[str],
-    ls_cat_features: List[str],
-    cat_unique_map: Dict[str, List[str]],
+    ls_cts_features: list[str],
+    ls_cat_features: list[str],
+    cat_unique_map: dict[str, list[str]],
     n_bins: int,
     categorical_only: bool,
-    expected_js_dict: Dict[str, float],
+    expected_js_dict: dict[str, float],
     expect_raise_missing: bool,
     expect_raise_overlap: bool,
 ):

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Type, TypeVar, Union
+from typing import TypeVar
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
@@ -20,10 +20,8 @@ class ConfusionMatrixPlotHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ConfusionMatrixPlotHyperparamsT],
-        normalization: Union[
-            ConfusionMatrixNormalizationStrategy, ConfusionNormalizationStrategyLiteral
-        ],
+        cls: type[ConfusionMatrixPlotHyperparamsT],
+        normalization: ConfusionMatrixNormalizationStrategy | ConfusionNormalizationStrategyLiteral,
     ) -> ConfusionMatrixPlotHyperparamsT:
         normalization = (
             normalization

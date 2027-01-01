@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence, Type, TypeVar
+from typing import TypeVar
 
 import pandas as pd
 from numpy.linalg import LinAlgError
@@ -29,11 +30,11 @@ class TruncatedSVDProjector(ProjectorBase[TruncatedSVDHyperparams]):
 
     @classmethod
     def build(
-        cls: Type[TruncatedSVDProjectorT],
+        cls: type[TruncatedSVDProjectorT],
         cat_features: Sequence[str],
         cts_features: Sequence[str],
-        projector_config: Optional[TruncatedSVDHyperparams] = None,
-        plotter_config: Optional[ProjectionPlotterConfig] = None,
+        projector_config: TruncatedSVDHyperparams | None = None,
+        plotter_config: ProjectionPlotterConfig | None = None,
     ) -> TruncatedSVDProjectorT:
         if projector_config is None:
             projector_config = TruncatedSVDHyperparams()

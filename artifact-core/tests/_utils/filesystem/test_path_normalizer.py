@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import pytest
 from artifact_core._utils.filesystem.path_normalizer import PathResolver
@@ -19,7 +18,7 @@ from artifact_core._utils.filesystem.path_normalizer import PathResolver
     ],
 )
 def test_resolve(
-    path: Optional[Union[Path, str]],
+    path: Path | str | None,
     expected_is_absolute: bool,
     expected_is_none: bool,
 ):
@@ -44,7 +43,7 @@ def test_resolve(
         "some/nested/directory/file.txt",
     ],
 )
-def test_resolve_idempotent(path: Union[Path, str]):
+def test_resolve_idempotent(path: Path | str):
     result1 = PathResolver.resolve(path=path)
     assert result1 is not None
     result2 = PathResolver.resolve(path=result1)

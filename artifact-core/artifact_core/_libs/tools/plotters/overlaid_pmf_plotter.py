@@ -1,5 +1,5 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,8 +28,8 @@ class OverlaidPMFPlotter:
         cls,
         sr_data_a: pd.Series,
         sr_data_b: pd.Series,
-        feature_name: Optional[str] = None,
-        unique_categories: Optional[Sequence[str]] = None,
+        feature_name: str | None = None,
+        unique_categories: Sequence[str] | None = None,
         config: OverlaidPMFConfig = OverlaidPMFConfig(),
     ) -> Figure:
         if unique_categories is None:
@@ -76,19 +76,19 @@ class OverlaidPMFPlotter:
         return sr_freq
 
     @staticmethod
-    def _get_title(feature_name: Optional[str] = None) -> str:
+    def _get_title(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return f"PMF Comparison: {feature_name}"
         return "PMF Comparison"
 
     @staticmethod
-    def _get_xlabel(feature_name: Optional[str] = None) -> str:
+    def _get_xlabel(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return feature_name
         return "Categories"
 
     @staticmethod
-    def _get_ls_unique_categories(sr_data_a: pd.Series, sr_data_b: pd.Series) -> List[str]:
+    def _get_ls_unique_categories(sr_data_a: pd.Series, sr_data_b: pd.Series) -> list[str]:
         ls_unique_a = sr_data_a.astype(str).unique().tolist()
         ls_unique_b = sr_data_b.astype(str).unique().tolist()
         ls_unique_categories = list(set(ls_unique_a).union(ls_unique_b))

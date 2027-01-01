@@ -1,4 +1,4 @@
-from typing import Iterable
+from collections.abc import Iterable
 
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (

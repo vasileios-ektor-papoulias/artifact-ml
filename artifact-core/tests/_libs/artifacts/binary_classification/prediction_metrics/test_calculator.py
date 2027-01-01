@@ -1,5 +1,3 @@
-from typing import List
-
 import pytest
 from artifact_core._libs.artifacts.binary_classification.confusion.raw import (
     RawConfusionCalculator,
@@ -84,7 +82,7 @@ def test_compute_confusion_based_metrics(
     indirect=["binary_data_dispatcher"],
 )
 def test_compute_multiple(
-    binary_data_dispatcher: BinaryDataTuple, metric_types: List[BinaryPredictionMetric]
+    binary_data_dispatcher: BinaryDataTuple, metric_types: list[BinaryPredictionMetric]
 ):
     id_to_is_pos, id_to_pred_pos, _ = binary_data_dispatcher
     result = BinaryPredictionMetricCalculator.compute_multiple(

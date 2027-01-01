@@ -1,10 +1,11 @@
-from typing import Any, Mapping, Optional
+from collections.abc import Mapping
+from typing import Any
 
 
 class MapMerger:
     @classmethod
     def merge(
-        cls, base: Mapping[str, Any], override: Optional[Mapping[str, Any]]
+        cls, base: Mapping[str, Any], override: Mapping[str, Any] | None
     ) -> Mapping[str, Any]:
         if override is None:
             override = {}

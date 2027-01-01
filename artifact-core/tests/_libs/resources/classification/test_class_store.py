@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import pytest
 from artifact_core._libs.resource_specs.classification.spec import ClassSpec
@@ -15,7 +15,7 @@ from artifact_core._utils.collections.entity_store import IdentifierType
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_init_empty(class_names: List[str], label_name: str):
+def test_init_empty(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     store = ClassStore(class_spec=spec)
     assert store.class_spec == spec
@@ -34,7 +34,7 @@ def test_init_empty(class_names: List[str], label_name: str):
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_build_empty(class_names: List[str], label_name: str):
+def test_build_empty(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     store = ClassStore.build_empty(class_spec=spec)
     assert store.class_spec == spec
@@ -55,7 +55,7 @@ def test_build_empty(class_names: List[str], label_name: str):
     ],
 )
 def test_init_with_data(
-    class_names: List[str], label_name: str, id_to_class_idx: Mapping[IdentifierType, int]
+    class_names: list[str], label_name: str, id_to_class_idx: Mapping[IdentifierType, int]
 ):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     store = ClassStore(class_spec=spec, id_to_class_idx=id_to_class_idx)
@@ -141,7 +141,7 @@ def test_set_multiple_cat(class_store: ClassStore, id_to_class: Mapping[Identifi
 def test_stored_indices_and_names(
     class_spec: ClassSpec,
     id_to_class_idx: Mapping[IdentifierType, int],
-    expected_class_names: List[str],
+    expected_class_names: list[str],
 ):
     store = ClassStore(class_spec=class_spec, id_to_class_idx=id_to_class_idx)
     assert list(store.stored_indices) == list(id_to_class_idx.values())

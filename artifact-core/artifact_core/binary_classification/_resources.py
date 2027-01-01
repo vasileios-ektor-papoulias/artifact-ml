@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Optional, Sequence, Type, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import Any, TypeVar
 
 from artifact_core._domains.classification.resources import ClassificationArtifactResources
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
@@ -21,12 +22,12 @@ class BinaryClassificationArtifactResources(
 ):
     @classmethod
     def build(
-        cls: Type[BinaryClassificationArtifactResourcesT],
+        cls: type[BinaryClassificationArtifactResourcesT],
         class_names: Sequence[str],
         positive_class: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
     ) -> BinaryClassificationArtifactResourcesT:
         class_spec = BinaryClassSpec(class_names=class_names, positive_class=positive_class)
         resources = cls.from_spec(
@@ -36,11 +37,11 @@ class BinaryClassificationArtifactResources(
 
     @classmethod
     def from_spec(
-        cls: Type[BinaryClassificationArtifactResourcesT],
+        cls: type[BinaryClassificationArtifactResourcesT],
         class_spec: BinaryClassSpecProtocol,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
     ) -> BinaryClassificationArtifactResourcesT:
         true_class_store = BinaryClassStore.from_class_names_and_spec(
             class_spec=class_spec, id_to_class=true
@@ -55,7 +56,7 @@ class BinaryClassificationArtifactResources(
 
     @classmethod
     def from_stores(
-        cls: Type[BinaryClassificationArtifactResourcesT],
+        cls: type[BinaryClassificationArtifactResourcesT],
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
     ) -> BinaryClassificationArtifactResourcesT:

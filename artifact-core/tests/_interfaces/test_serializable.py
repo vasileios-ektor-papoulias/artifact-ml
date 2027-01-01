@@ -1,4 +1,5 @@
-from typing import Any, Callable, Dict, Type, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 import pytest
 from artifact_core._interfaces.serializable import Serializable
@@ -11,11 +12,11 @@ class DummySerializable(Serializable):
         self.name = name
         self.value = value
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {"name": self.name, "value": self.value}
 
     @classmethod
-    def from_dict(cls: Type[DummySerializableT], data: Dict[str, Any]) -> DummySerializableT:
+    def from_dict(cls: type[DummySerializableT], data: dict[str, Any]) -> DummySerializableT:
         name = cls._get_from_data("name", data)
         value = cls._get_from_data("value", data)
         return cls(name=name, value=value)
@@ -95,7 +96,7 @@ def test_roundtrip(name: str, value: int):
         ({"nested": {"inner": "x"}}, "nested", {"inner": "x"}),
     ],
 )
-def test_get_from_data(data: Dict[str, Any], key: str, expected: Any):
+def test_get_from_data(data: dict[str, Any], key: str, expected: Any):
     result = Serializable._get_from_data(key, data)
     assert result == expected
 
@@ -109,7 +110,7 @@ def test_get_from_data(data: Dict[str, Any], key: str, expected: Any):
         ({}, "missing"),
     ],
 )
-def test_get_from_data_raises_on_missing_or_none(data: Dict[str, Any], key: str):
+def test_get_from_data_raises_on_missing_or_none(data: dict[str, Any], key: str):
     with pytest.raises(KeyError, match=f"required key: '{key}'"):
         Serializable._get_from_data(key, data)
 
@@ -123,6 +124,6 @@ def test_get_from_data_raises_on_missing_or_none(data: Dict[str, Any], key: str)
         ({}, "name"),
     ],
 )
-def test_from_dict_raises_on_missing_key(data: Dict[str, Any], missing_key: str):
+def test_from_dict_raises_on_missing_key(data: dict[str, Any], missing_key: str):
     with pytest.raises(KeyError, match=f"required key: '{missing_key}'"):
         DummySerializable.from_dict(data)

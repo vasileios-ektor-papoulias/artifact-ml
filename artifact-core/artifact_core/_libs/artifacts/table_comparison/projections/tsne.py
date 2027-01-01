@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, Optional, Sequence, Type, TypeVar
+from typing import Literal, TypeVar
 
 import pandas as pd
 from numpy.linalg import LinAlgError
@@ -31,11 +32,11 @@ class TSNEProjector(ProjectorBase[TSNEHyperparams]):
 
     @classmethod
     def build(
-        cls: Type[TSNEProjectorT],
+        cls: type[TSNEProjectorT],
         cat_features: Sequence[str],
         cts_features: Sequence[str],
-        projector_config: Optional[TSNEHyperparams] = None,
-        plotter_config: Optional[ProjectionPlotterConfig] = None,
+        projector_config: TSNEHyperparams | None = None,
+        plotter_config: ProjectionPlotterConfig | None = None,
     ) -> TSNEProjectorT:
         if projector_config is None:
             projector_config = TSNEHyperparams()

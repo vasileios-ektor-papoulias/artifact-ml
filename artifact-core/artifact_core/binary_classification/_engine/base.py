@@ -1,4 +1,5 @@
-from typing import Any, Generic, Mapping, Optional, TypeVar, Union, overload
+from collections.abc import Mapping
+from typing import Any, Generic, TypeVar, overload
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.primitives.artifact_key import ArtifactKey
@@ -58,7 +59,7 @@ class BinaryClassificationEngineBase(
         score_type: KeyedArtifactType[ScoreTypeT, ArtifactKey[ArtifactHyperparamsT]],
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: ArtifactHyperparamsT,
     ) -> Score: ...
@@ -69,18 +70,18 @@ class BinaryClassificationEngineBase(
         score_type: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Score: ...
 
     @overload
     def produce_binary_classification_score(
         self,
-        score_type: Union[ScoreTypeT, str],
+        score_type: ScoreTypeT | str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: None = None,
     ) -> Score: ...
@@ -90,9 +91,9 @@ class BinaryClassificationEngineBase(
         score_type: Any,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Score:
         resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=self._resource_spec,
@@ -110,7 +111,7 @@ class BinaryClassificationEngineBase(
         array_type: KeyedArtifactType[ArrayTypeT, ArtifactKey[ArtifactHyperparamsT]],
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: ArtifactHyperparamsT,
     ) -> Array: ...
@@ -121,18 +122,18 @@ class BinaryClassificationEngineBase(
         array_type: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Array: ...
 
     @overload
     def produce_binary_classification_array(
         self,
-        array_type: Union[ArrayTypeT, str],
+        array_type: ArrayTypeT | str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: None = None,
     ) -> Array: ...
@@ -142,9 +143,9 @@ class BinaryClassificationEngineBase(
         array_type: Any,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Array:
         resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=self._resource_spec,
@@ -162,7 +163,7 @@ class BinaryClassificationEngineBase(
         plot_type: KeyedArtifactType[PlotTypeT, ArtifactKey[ArtifactHyperparamsT]],
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: ArtifactHyperparamsT,
     ) -> Plot: ...
@@ -173,18 +174,18 @@ class BinaryClassificationEngineBase(
         plot_type: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Plot: ...
 
     @overload
     def produce_binary_classification_plot(
         self,
-        plot_type: Union[PlotTypeT, str],
+        plot_type: PlotTypeT | str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: None = None,
     ) -> Plot: ...
@@ -194,9 +195,9 @@ class BinaryClassificationEngineBase(
         plot_type: Any,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Plot:
         resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=self._resource_spec,
@@ -216,7 +217,7 @@ class BinaryClassificationEngineBase(
         ],
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: ArtifactHyperparamsT,
     ) -> ScoreCollection: ...
@@ -227,18 +228,18 @@ class BinaryClassificationEngineBase(
         score_collection_type: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ScoreCollection: ...
 
     @overload
     def produce_binary_classification_score_collection(
         self,
-        score_collection_type: Union[ScoreCollectionTypeT, str],
+        score_collection_type: ScoreCollectionTypeT | str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: None = None,
     ) -> ScoreCollection: ...
@@ -248,9 +249,9 @@ class BinaryClassificationEngineBase(
         score_collection_type: Any,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ScoreCollection:
         resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=self._resource_spec,
@@ -272,7 +273,7 @@ class BinaryClassificationEngineBase(
         ],
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: ArtifactHyperparamsT,
     ) -> ArrayCollection: ...
@@ -283,18 +284,18 @@ class BinaryClassificationEngineBase(
         array_collection_type: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArrayCollection: ...
 
     @overload
     def produce_binary_classification_array_collection(
         self,
-        array_collection_type: Union[ArrayCollectionTypeT, str],
+        array_collection_type: ArrayCollectionTypeT | str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: None = None,
     ) -> ArrayCollection: ...
@@ -304,9 +305,9 @@ class BinaryClassificationEngineBase(
         array_collection_type: Any,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArrayCollection:
         resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=self._resource_spec,
@@ -328,7 +329,7 @@ class BinaryClassificationEngineBase(
         ],
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: ArtifactHyperparamsT,
     ) -> PlotCollection: ...
@@ -339,18 +340,18 @@ class BinaryClassificationEngineBase(
         plot_collection_type: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> PlotCollection: ...
 
     @overload
     def produce_binary_classification_plot_collection(
         self,
-        plot_collection_type: Union[PlotCollectionTypeT, str],
+        plot_collection_type: PlotCollectionTypeT | str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
         hyperparams: None = None,
     ) -> PlotCollection: ...
@@ -360,9 +361,9 @@ class BinaryClassificationEngineBase(
         plot_collection_type: Any,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> PlotCollection:
         resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=self._resource_spec,

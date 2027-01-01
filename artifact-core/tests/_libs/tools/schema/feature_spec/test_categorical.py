@@ -1,4 +1,4 @@
-from typing import List, Tuple, Type, Union, cast
+from typing import cast
 
 import numpy as np
 import pytest
@@ -17,7 +17,7 @@ from artifact_core._libs.tools.schema.feature_spec.categorical import (
         (object, ["one", "two", "three", "four"]),
     ],
 )
-def test_init(dtype: type, ls_categories: List[str]):
+def test_init(dtype: type, ls_categories: list[str]):
     spec = CategoricalFeatureSpec(dtype=dtype, ls_categories=ls_categories)
     assert spec.dtype is dtype
     assert spec.ls_categories == ls_categories
@@ -27,7 +27,7 @@ def test_init(dtype: type, ls_categories: List[str]):
 @pytest.mark.unit
 def test_ls_categories_returns_copy(
     categorical_feature_spec: CategoricalFeatureSpec,
-    categorical_categories: List[str],
+    categorical_categories: list[str],
 ):
     result = categorical_feature_spec.ls_categories
     result.append("D")
@@ -44,12 +44,12 @@ def test_ls_categories_returns_copy(
     ],
 )
 def test_init_validation_raises(
-    invalid_categories: Union[Tuple[str, ...], List[Union[str, int]]],
-    expected_error: Type[Exception],
+    invalid_categories: tuple[str, ...] | list[str | int],
+    expected_error: type[Exception],
     expected_match: str,
 ):
     with pytest.raises(expected_error, match=expected_match):
-        CategoricalFeatureSpec(dtype=str, ls_categories=cast(List[str], invalid_categories))
+        CategoricalFeatureSpec(dtype=str, ls_categories=cast(list[str], invalid_categories))
 
 
 @pytest.mark.unit
@@ -60,7 +60,7 @@ def test_init_validation_raises(
         (np.str_, ["X", "Y"]),
     ],
 )
-def test_to_dict(dtype: type, ls_categories: List[str]):
+def test_to_dict(dtype: type, ls_categories: list[str]):
     spec = CategoricalFeatureSpec(dtype=dtype, ls_categories=ls_categories)
     result = spec.to_dict()
     assert "dtype" in result
@@ -75,7 +75,7 @@ def test_to_dict(dtype: type, ls_categories: List[str]):
         ("numpy.str_", ["X", "Y"]),
     ],
 )
-def test_from_dict(dtype_name: str, ls_categories: List[str]):
+def test_from_dict(dtype_name: str, ls_categories: list[str]):
     data = {"dtype": dtype_name, "ls_categories": ls_categories}
     spec = CategoricalFeatureSpec.from_dict(data=data)
     assert spec.ls_categories == ls_categories
@@ -90,7 +90,7 @@ def test_from_dict(dtype_name: str, ls_categories: List[str]):
         (np.str_, ["X", "Y", "Z"]),
     ],
 )
-def test_to_dict_from_dict_roundtrip(dtype: type, ls_categories: List[str]):
+def test_to_dict_from_dict_roundtrip(dtype: type, ls_categories: list[str]):
     spec = CategoricalFeatureSpec(dtype=dtype, ls_categories=ls_categories)
     data = spec.to_dict()
     restored = CategoricalFeatureSpec.from_dict(data=data)
@@ -105,7 +105,7 @@ def test_to_dict_from_dict_roundtrip(dtype: type, ls_categories: List[str]):
         (str, ["cat", "dog"]),
     ],
 )
-def test_serialization_roundtrip(dtype: type, ls_categories: List[str]):
+def test_serialization_roundtrip(dtype: type, ls_categories: list[str]):
     spec = CategoricalFeatureSpec(dtype=dtype, ls_categories=ls_categories)
     serialized = spec.serialize()
     restored = CategoricalFeatureSpec.deserialize(json_str=serialized)

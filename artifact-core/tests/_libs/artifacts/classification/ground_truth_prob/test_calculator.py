@@ -1,5 +1,3 @@
-from typing import Dict
-
 import numpy as np
 import pytest
 from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (
@@ -103,8 +101,8 @@ def test_compute_ground_truth_logit(
 def test_compute_id_to_prob_ground_truth(
     true_class_store: ClassStore,
     classification_results: ClassificationResults,
-    id_to_true_class: Dict[IdentifierType, str],
-    id_to_logits: Dict[IdentifierType, np.ndarray],
+    id_to_true_class: dict[IdentifierType, str],
+    id_to_logits: dict[IdentifierType, np.ndarray],
 ):
     for identifier, true_class in id_to_true_class.items():
         true_class_store.set_class(identifier=identifier, class_name=true_class)
@@ -144,8 +142,8 @@ def test_compute_id_to_logit_ground_truth(
     class_spec: ClassSpec,
     true_class_store: ClassStore,
     classification_results: ClassificationResults,
-    id_to_true_class: Dict[IdentifierType, str],
-    id_to_logits: Dict[IdentifierType, np.ndarray],
+    id_to_true_class: dict[IdentifierType, str],
+    id_to_logits: dict[IdentifierType, np.ndarray],
 ):
     for identifier, true_class in id_to_true_class.items():
         true_class_store.set_class(identifier=identifier, class_name=true_class)

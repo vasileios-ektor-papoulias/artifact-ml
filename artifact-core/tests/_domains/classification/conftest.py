@@ -1,4 +1,4 @@
-from typing import Callable, Mapping
+from collections.abc import Callable, Mapping
 
 import pytest
 from artifact_core._libs.resources.classification.class_store import ClassStore

@@ -1,5 +1,6 @@
+from collections.abc import Mapping, Sequence
 from enum import Enum
-from typing import Literal, Mapping, Sequence
+from typing import Literal
 
 import pandas as pd
 

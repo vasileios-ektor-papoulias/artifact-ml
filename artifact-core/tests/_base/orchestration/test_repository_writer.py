@@ -1,5 +1,5 @@
 import warnings
-from typing import Any, Type, Union
+from typing import Any
 
 import pytest
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
@@ -40,8 +40,8 @@ from tests._base.dummy.types.scores import DummyScoreType
     ],
 )
 def test_register_artifact(
-    artifact_type: Union[DummyScoreType, str],
-    artifact_class: Type[DummyArtifact[Any, Any]],
+    artifact_type: DummyScoreType | str,
+    artifact_class: type[DummyArtifact[Any, Any]],
     expected_key: str,
 ):
     repository: ArtifactRepository[DummyArtifactResources, DummyResourceSpec, Score] = {}
@@ -73,8 +73,8 @@ def test_register_artifact(
     ],
 )
 def test_register_artifact_already_registered(
-    artifact_type: Union[DummyScoreType, str],
-    artifact_class: Type[DummyArtifact[Any, Any]],
+    artifact_type: DummyScoreType | str,
+    artifact_class: type[DummyArtifact[Any, Any]],
     expected_key: str,
     expected_warning_message: str,
 ):
@@ -100,7 +100,7 @@ def test_register_artifact_already_registered(
     ],
 )
 def test_register_artifact_same_class_again(
-    artifact_type: Union[DummyScoreType, str],
+    artifact_type: DummyScoreType | str,
     expected_key: str,
 ):
     repository: ArtifactRepository[DummyArtifactResources, DummyResourceSpec, Score] = {
@@ -140,7 +140,7 @@ def test_register_artifact_same_class_again(
     ],
 )
 def test_register_artifact_multiple(
-    artifact_types: list[Union[DummyScoreType, str]], expected_keys: list[str]
+    artifact_types: list[DummyScoreType | str], expected_keys: list[str]
 ):
     repository: ArtifactRepository[DummyArtifactResources, DummyResourceSpec, Score] = {}
 
@@ -175,8 +175,8 @@ def test_register_artifact_multiple(
     ],
 )
 def test_register_artifact_hyperparams(
-    artifact_type: Union[DummyScoreType, str],
-    hyperparams_class: Type[ArtifactHyperparams],
+    artifact_type: DummyScoreType | str,
+    hyperparams_class: type[ArtifactHyperparams],
     expected_key: str,
 ):
     repository: ArtifactHyperparamsRepository = {}
@@ -208,8 +208,8 @@ def test_register_artifact_hyperparams(
     ],
 )
 def test_register_artifact_hyperparams_already_registered(
-    artifact_type: Union[DummyScoreType, str],
-    hyperparams_class: Type[ArtifactHyperparams],
+    artifact_type: DummyScoreType | str,
+    hyperparams_class: type[ArtifactHyperparams],
     expected_key: str,
     expected_warning_message: str,
 ):
@@ -233,7 +233,7 @@ def test_register_artifact_hyperparams_already_registered(
     ],
 )
 def test_register_artifact_hyperparams_same_class_again(
-    artifact_type: Union[DummyScoreType, str],
+    artifact_type: DummyScoreType | str,
     expected_key: str,
 ):
     repository: ArtifactHyperparamsRepository = {expected_key: UnregisteredArtifactHyperparams}
@@ -267,7 +267,7 @@ def test_register_artifact_hyperparams_same_class_again(
     ],
 )
 def test_register_hyperparams_multiple(
-    hyperparams_types: list[Union[DummyScoreType, str]], expected_keys: list[str]
+    hyperparams_types: list[DummyScoreType | str], expected_keys: list[str]
 ):
     repository: ArtifactHyperparamsRepository = {}
 

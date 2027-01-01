@@ -1,5 +1,5 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import List, Mapping, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -14,7 +14,7 @@ class PlotCombinationConfig:
     dpi: int = 150
     figsize_horizontal_multiplier: float = 6.0
     figsize_vertical_multiplier: float = 4.0
-    tight_layout_rect: Tuple[float, float, float, float] = field(
+    tight_layout_rect: tuple[float, float, float, float] = field(
         default_factory=lambda: (0, 0, 1, 0.95)
     )
     tight_layout_pad: float = 0.1
@@ -22,7 +22,7 @@ class PlotCombinationConfig:
     subplots_adjust_wspace: float = 0.1
     include_fig_titles: bool = False
     fig_title_fontsize: float = 5.0
-    combined_title: Optional[str] = None
+    combined_title: str | None = None
     combined_title_vertical_position: float = 1.0
 
 
@@ -58,7 +58,7 @@ class PlotCombiner:
     @classmethod
     def _create_combined_subplots(
         cls, plots: Mapping[str, Figure], config: PlotCombinationConfig
-    ) -> Tuple[Figure, List[Axes]]:
+    ) -> tuple[Figure, list[Axes]]:
         nfigs = len(plots)
         nrows = (nfigs + config.n_cols - 1) // config.n_cols
         combined_fig, raw_axs = plt.subplots(
@@ -72,13 +72,13 @@ class PlotCombiner:
         )
         plt.close(combined_fig)
         axs_array = np.atleast_1d(raw_axs).flatten()
-        axs: List[Axes] = axs_array.tolist()
+        axs: list[Axes] = axs_array.tolist()
         return combined_fig, axs
 
     @classmethod
     def _draw_all_content(
         cls,
-        axs: List[Axes],
+        axs: list[Axes],
         plots: Mapping[str, Figure],
         config: PlotCombinationConfig,
     ):
@@ -86,7 +86,7 @@ class PlotCombiner:
             cls._draw_component_figure_content(ax=ax, label=label, fig=fig, config=config)
 
     @classmethod
-    def _turn_off_extra_axes(cls, axs: List[Axes], plots: Mapping[str, Figure]):
+    def _turn_off_extra_axes(cls, axs: list[Axes], plots: Mapping[str, Figure]):
         for extra_ax in axs[len(plots) :]:
             extra_ax.axis("off")
 

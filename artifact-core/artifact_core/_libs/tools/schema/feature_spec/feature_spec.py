@@ -1,4 +1,4 @@
-from typing import Any, Dict, Type, TypeVar
+from typing import Any, TypeVar
 
 from artifact_core._interfaces.serializable import Serializable
 from artifact_core._libs.tools.schema.data_types.registry import TABULAR_DATA_TYPE_REGISTRY
@@ -25,11 +25,11 @@ class FeatureSpec(Serializable):
         return self._dtype == other._dtype
 
     @classmethod
-    def from_dict(cls: Type[FeatureSpecT], data: Dict[str, Any]) -> FeatureSpecT:
+    def from_dict(cls: type[FeatureSpecT], data: dict[str, Any]) -> FeatureSpecT:
         dtype_name = cls._get_from_data(key=cls._dtype_key, data=data)
         dtype = TabularDataTypeSerializer.get_dtype(dtype_name=dtype_name)
         return cls(dtype=dtype)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         dtype_name = TabularDataTypeSerializer.get_dtype_name(dtype=self._dtype)
         return {self._dtype_key: dtype_name}

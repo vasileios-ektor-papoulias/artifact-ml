@@ -1,5 +1,3 @@
-from typing import Dict, Optional, Tuple
-
 import pytest
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.artifacts.table_comparison.projections.base.plotter import (
@@ -46,13 +44,13 @@ from matplotlib.figure import Figure
 def test_produce_projection_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    projection_2d_real_dispatcher: Optional[Array],
+    projection_2d_real_dispatcher: Array | None,
     projection_plotter_dispatcher: ProjectionPlotter,
     projection_name: str,
     expected_title_contains: str,
-    expected_axis_labels: Dict[str, str],
+    expected_axis_labels: dict[str, str],
     expect_has_collections: bool,
-    expected_figsize: Optional[Tuple[float, float]],
+    expected_figsize: tuple[float, float] | None,
 ):
     projection_data = projection_2d_real_dispatcher
     plotter = projection_plotter_dispatcher
@@ -134,13 +132,13 @@ def test_produce_projection_plot(
 def test_produce_projection_comparison_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    projection_2d_real_dispatcher: Optional[Array],
-    projection_2d_synthetic_dispatcher: Optional[Array],
+    projection_2d_real_dispatcher: Array | None,
+    projection_2d_synthetic_dispatcher: Array | None,
     projection_plotter_dispatcher: ProjectionPlotter,
     projection_name: str,
     expected_title: str,
     expected_axes_count: int,
-    expected_dpi: Optional[float],
+    expected_dpi: float | None,
 ):
     real_projection_data = projection_2d_real_dispatcher
     synthetic_projection_data = projection_2d_synthetic_dispatcher

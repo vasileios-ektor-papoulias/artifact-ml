@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import List, Optional, Type, TypeVar
+from typing import TypeVar
 
 import numpy as np
 import pandas as pd
@@ -24,11 +24,11 @@ class DummyProjectorHyperparams(ProjectorHyperparams):
 class DummyProjector(ProjectorBase[DummyProjectorHyperparams]):
     @classmethod
     def build(
-        cls: Type[dummyProjectorT],
-        ls_cat_features: List[str],
-        ls_cts_features: List[str],
-        projector_config: Optional[DummyProjectorHyperparams] = None,
-        plotter_config: Optional[ProjectionPlotterConfig] = None,
+        cls: type[dummyProjectorT],
+        ls_cat_features: list[str],
+        ls_cts_features: list[str],
+        projector_config: DummyProjectorHyperparams | None = None,
+        plotter_config: ProjectionPlotterConfig | None = None,
     ) -> dummyProjectorT:
         if projector_config is None:
             projector_config = DummyProjectorHyperparams()
@@ -46,7 +46,7 @@ class DummyProjector(ProjectorBase[DummyProjectorHyperparams]):
     def _get_projection_name(cls) -> str:
         return "dummy_projection"
 
-    def _project(self, dataset_preprocessed: pd.DataFrame) -> Optional[Array]:
+    def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None:
         if self._hyperparams.projection_type == "random":
             n_samples = len(dataset_preprocessed)
             n_cols = len(dataset_preprocessed.columns)

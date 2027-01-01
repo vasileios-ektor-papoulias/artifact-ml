@@ -1,4 +1,4 @@
-from typing import Dict, Hashable
+from collections.abc import Hashable
 
 import numpy as np
 import pytest
@@ -46,7 +46,7 @@ def test_compute_probs_sums_to_one(prob_pos: float, pos_idx: int):
         ({"a": 0.9, "b": 0.1}, 0),
     ],
 )
-def test_compute_id_to_probs(id_to_prob_pos: Dict[Hashable, float], pos_idx: int):
+def test_compute_id_to_probs(id_to_prob_pos: dict[Hashable, float], pos_idx: int):
     result = BinaryDistributionCalculator.compute_id_to_probs(
         id_to_prob_pos=id_to_prob_pos, pos_idx=pos_idx
     )
@@ -79,7 +79,7 @@ def test_compute_prob_complement(prob: float, expected_complement: float):
         {"x": 0.9, "y": 0.1},
     ],
 )
-def test_compute_id_to_prob_complement(id_to_prob: Dict[Hashable, float]):
+def test_compute_id_to_prob_complement(id_to_prob: dict[Hashable, float]):
     result = BinaryDistributionCalculator.compute_id_to_prob_complement(id_to_prob=id_to_prob)
     assert result.keys() == id_to_prob.keys()
     for identifier in result:

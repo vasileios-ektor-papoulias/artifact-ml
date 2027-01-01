@@ -1,4 +1,4 @@
-from typing import Any, Dict, Type, TypeVar
+from typing import Any, TypeVar
 
 from artifact_core._base.core.artifact import Artifact
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
@@ -13,8 +13,8 @@ ArtifactTypeT = TypeVar("ArtifactTypeT", bound=ArtifactType)
 ArtifactResultT = TypeVar("ArtifactResultT", bound=ArtifactResult)
 
 
-ArtifactRepository = Dict[
+ArtifactRepository = dict[
     str,
-    Type[Artifact[ArtifactResourcesT, ResourceSpecProtocolT, Any, ArtifactResultT]],
+    type[Artifact[ArtifactResourcesT, ResourceSpecProtocolT, Any, ArtifactResultT]],
 ]
-ArtifactHyperparamsRepository = Dict[str, Type[ArtifactHyperparams]]
+ArtifactHyperparamsRepository = dict[str, type[ArtifactHyperparams]]

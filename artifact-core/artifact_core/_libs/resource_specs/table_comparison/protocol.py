@@ -1,4 +1,5 @@
-from typing import Mapping, Protocol, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Protocol
 
 from artifact_core._libs.tools.schema.data_types.typing import TabularDataDType
 

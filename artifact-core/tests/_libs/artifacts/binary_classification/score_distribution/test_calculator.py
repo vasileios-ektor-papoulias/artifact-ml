@@ -1,5 +1,3 @@
-from typing import List
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -73,8 +71,8 @@ _BALANCED_ALL_PROBS = [0.9, 0.4, 0.2, 0.6, 0.8, 0.1]
 def test_compute_as_df(
     mocker: MockerFixture,
     binary_data_dispatcher: BinaryDataTuple,
-    stats: List[DescriptiveStatistic],
-    splits: List[BinarySampleSplit],
+    stats: list[DescriptiveStatistic],
+    splits: list[BinarySampleSplit],
     expected_df: pd.DataFrame,
 ):
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher

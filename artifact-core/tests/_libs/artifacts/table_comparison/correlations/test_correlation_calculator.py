@@ -1,5 +1,4 @@
 from math import isclose
-from typing import List, Optional, Tuple
 
 import pandas as pd
 import pytest
@@ -37,10 +36,10 @@ from pytest_mock import MockerFixture
 )
 def test_compute_df_correlations(
     df: pd.DataFrame,
-    cat_features: List[str],
+    cat_features: list[str],
     cat_corr: CategoricalAssociationType,
     cont_corr: ContinuousAssociationType,
-    expected_shape: Tuple[int, int],
+    expected_shape: tuple[int, int],
 ):
     result = CorrelationCalculator.compute_df_correlations(
         categorical_correlation_type=cat_corr,
@@ -78,10 +77,10 @@ def test_compute_df_correlations(
 def test_compute_df_correlation_difference(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    cat_features: List[str],
+    cat_features: list[str],
     cat_corr: CategoricalAssociationType,
     cont_corr: ContinuousAssociationType,
-    expected_shape: Tuple[int, int],
+    expected_shape: tuple[int, int],
 ):
     result = CorrelationCalculator.compute_df_correlation_difference(
         categorical_correlation_type=cat_corr,
@@ -123,11 +122,11 @@ def test_compute_correlation_distance(
     mocker: MockerFixture,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    cat_features: List[str],
+    cat_features: list[str],
     cat_corr: CategoricalAssociationType,
     cont_corr: ContinuousAssociationType,
     distance_metric: VectorDistanceMetric,
-    expected_distance: Optional[float],
+    expected_distance: float | None,
 ):
     spy = mocker.spy(obj=VectorDistanceCalculator, name="compute")
 

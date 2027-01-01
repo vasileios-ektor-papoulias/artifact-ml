@@ -1,5 +1,3 @@
-from typing import List
-
 import numpy as np
 import pytest
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
@@ -21,8 +19,8 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.part
     ],
 )
 def test_partition(
-    y_true_bin: List[bool],
-    y_prob: List[float],
+    y_true_bin: list[bool],
+    y_prob: list[float],
     split: BinarySampleSplit,
     expected_len: int,
 ):
@@ -41,10 +39,10 @@ def test_partition(
     ],
 )
 def test_partition_values(
-    y_true_bin: List[bool],
-    y_prob: List[float],
+    y_true_bin: list[bool],
+    y_prob: list[float],
     split: BinarySampleSplit,
-    expected_values: List[float],
+    expected_values: list[float],
 ):
     result = BinarySamplePartitioner.partition(y_true_bin=y_true_bin, y_prob=y_prob, split=split)
     np.testing.assert_array_almost_equal(result, expected_values)

@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pytest
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
     ThresholdVariationCurvePlotter,
@@ -36,7 +34,7 @@ def test_compute(
     classification_results: BinaryClassificationResults,
     hyperparams: ThresholdVariationCurvesHyperparams,
 ):
-    fake_plots: Dict[ThresholdVariationCurveType, Figure] = {
+    fake_plots: dict[ThresholdVariationCurveType, Figure] = {
         ThresholdVariationCurveType.ROC: Figure(),
         ThresholdVariationCurveType.PR: Figure(),
     }

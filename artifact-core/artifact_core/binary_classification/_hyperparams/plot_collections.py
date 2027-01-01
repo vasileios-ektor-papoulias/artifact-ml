@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence, Type, TypeVar, Union
+from typing import TypeVar
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
@@ -28,9 +29,9 @@ class ConfusionMatrixPlotCollectionHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ConfusionMatrixPlotCollectionHyperparamsT],
+        cls: type[ConfusionMatrixPlotCollectionHyperparamsT],
         normalization_types: Sequence[
-            Union[ConfusionMatrixNormalizationStrategy, ConfusionNormalizationStrategyLiteral]
+            ConfusionMatrixNormalizationStrategy | ConfusionNormalizationStrategyLiteral
         ],
     ) -> ConfusionMatrixPlotCollectionHyperparamsT:
         normalization_types_resolved = [
@@ -54,8 +55,8 @@ class ScoreDistributionPlotsHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ScoreDistributionPlotsHyperparamsT],
-        split_types: Sequence[Union[BinarySampleSplit, BinarySampleSplitLiteral]],
+        cls: type[ScoreDistributionPlotsHyperparamsT],
+        split_types: Sequence[BinarySampleSplit | BinarySampleSplitLiteral],
     ) -> ScoreDistributionPlotsHyperparamsT:
         ls_resolved = [
             split_type
@@ -78,10 +79,8 @@ class ThresholdVariationCurvesHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ThresholdVariationCurvesHyperparamsT],
-        curve_types: Sequence[
-            Union[ThresholdVariationCurveType, ThresholdVariationCurveTypeLiteral]
-        ],
+        cls: type[ThresholdVariationCurvesHyperparamsT],
+        curve_types: Sequence[ThresholdVariationCurveType | ThresholdVariationCurveTypeLiteral],
     ) -> ThresholdVariationCurvesHyperparamsT:
         ls_resolved = [
             curve_type

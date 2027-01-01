@@ -1,4 +1,5 @@
-from typing import Dict, Mapping, Optional, Sequence, Type, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import TypeVar
 
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -13,11 +14,11 @@ BinaryClassStoreT = TypeVar("BinaryClassStoreT", bound="BinaryClassStore")
 class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
     @classmethod
     def from_class_indices(
-        cls: Type[BinaryClassStoreT],
+        cls: type[BinaryClassStoreT],
         class_names: Sequence[str],
         positive_class: str,
-        label_name: Optional[str] = None,
-        id_to_class_idx: Optional[Mapping[IdentifierType, int]] = None,
+        label_name: str | None = None,
+        id_to_class_idx: Mapping[IdentifierType, int] | None = None,
     ) -> BinaryClassStoreT:
         class_spec = BinaryClassSpec(
             class_names=class_names, positive_class=positive_class, label_name=label_name
@@ -29,20 +30,20 @@ class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
 
     @classmethod
     def from_class_indices_and_spec(
-        cls: Type[BinaryClassStoreT],
+        cls: type[BinaryClassStoreT],
         class_spec: BinaryClassSpecProtocol,
-        id_to_class_idx: Optional[Mapping[IdentifierType, int]] = None,
+        id_to_class_idx: Mapping[IdentifierType, int] | None = None,
     ) -> BinaryClassStoreT:
         store = cls(class_spec=class_spec, id_to_class_idx=id_to_class_idx)
         return store
 
     @classmethod
     def from_class_names(
-        cls: Type[BinaryClassStoreT],
+        cls: type[BinaryClassStoreT],
         class_names: Sequence[str],
         positive_class: str,
-        label_name: Optional[str] = None,
-        id_to_class: Optional[Mapping[IdentifierType, str]] = None,
+        label_name: str | None = None,
+        id_to_class: Mapping[IdentifierType, str] | None = None,
     ) -> BinaryClassStoreT:
         class_spec = BinaryClassSpec(
             class_names=class_names, positive_class=positive_class, label_name=label_name
@@ -52,9 +53,9 @@ class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
 
     @classmethod
     def from_class_names_and_spec(
-        cls: Type[BinaryClassStoreT],
+        cls: type[BinaryClassStoreT],
         class_spec: BinaryClassSpecProtocol,
-        id_to_class: Optional[Mapping[IdentifierType, str]] = None,
+        id_to_class: Mapping[IdentifierType, str] | None = None,
     ) -> BinaryClassStoreT:
         if id_to_class is None:
             id_to_class = {}
@@ -63,14 +64,14 @@ class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
         return store
 
     @property
-    def id_to_is_positive(self) -> Dict[IdentifierType, bool]:
+    def id_to_is_positive(self) -> dict[IdentifierType, bool]:
         return {
             identifier: self.stored_class_is_positive(identifier=identifier)
             for identifier in self._data.keys()
         }
 
     @property
-    def id_to_is_negative(self) -> Dict[IdentifierType, bool]:
+    def id_to_is_negative(self) -> dict[IdentifierType, bool]:
         return {
             identifier: self.stored_class_is_negative(identifier=identifier)
             for identifier in self._data.keys()

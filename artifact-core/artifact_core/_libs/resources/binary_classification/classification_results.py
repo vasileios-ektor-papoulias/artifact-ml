@@ -1,4 +1,5 @@
-from typing import Dict, Mapping, Optional, Sequence, Tuple, Type, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import TypeVar
 
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -28,7 +29,7 @@ class BinaryClassificationResults(
 
     @classmethod
     def build_empty(
-        cls: Type[BinaryClassificationResultsT], class_spec: BinaryClassSpecProtocol
+        cls: type[BinaryClassificationResultsT], class_spec: BinaryClassSpecProtocol
     ) -> BinaryClassificationResultsT:
         pred_store = BinaryClassStore.build_empty(class_spec=class_spec)
         distn_store = BinaryDistributionStore.build_empty(class_spec=class_spec)
@@ -36,11 +37,11 @@ class BinaryClassificationResults(
 
     @classmethod
     def build(
-        cls: Type[BinaryClassificationResultsT],
+        cls: type[BinaryClassificationResultsT],
         class_names: Sequence[str],
         positive_class: str,
         id_to_class: Mapping[IdentifierType, str],
-        id_to_prob_pos: Optional[Mapping[IdentifierType, float]] = None,
+        id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
     ) -> BinaryClassificationResultsT:
         class_spec = BinaryClassSpec(
             class_names=class_names, positive_class=positive_class, label_name=cls._label_name
@@ -52,10 +53,10 @@ class BinaryClassificationResults(
 
     @classmethod
     def from_spec(
-        cls: Type[BinaryClassificationResultsT],
+        cls: type[BinaryClassificationResultsT],
         class_spec: BinaryClassSpecProtocol,
         id_to_class: Mapping[IdentifierType, str],
-        id_to_prob_pos: Optional[Mapping[IdentifierType, float]] = None,
+        id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
     ) -> BinaryClassificationResultsT:
         pred_store = BinaryClassStore.from_class_names_and_spec(class_spec=class_spec)
         distn_store = BinaryDistributionStore.from_spec(class_spec=class_spec)
@@ -77,27 +78,27 @@ class BinaryClassificationResults(
         return self._class_spec.negative_class
 
     @property
-    def id_to_predicted_positive(self) -> Dict[IdentifierType, bool]:
+    def id_to_predicted_positive(self) -> dict[IdentifierType, bool]:
         return self._pred_store.id_to_is_positive
 
     @property
-    def id_to_predicted_negative(self) -> Dict[IdentifierType, bool]:
+    def id_to_predicted_negative(self) -> dict[IdentifierType, bool]:
         return self._pred_store.id_to_is_negative
 
     @property
-    def id_to_prob_pos(self) -> Dict[IdentifierType, float]:
+    def id_to_prob_pos(self) -> dict[IdentifierType, float]:
         return self._distn_store.id_to_prob_pos
 
     @property
-    def id_to_prob_neg(self) -> Dict[IdentifierType, float]:
+    def id_to_prob_neg(self) -> dict[IdentifierType, float]:
         return self._distn_store.id_to_prob_neg
 
     @property
-    def id_to_logit_pos(self) -> Dict[IdentifierType, float]:
+    def id_to_logit_pos(self) -> dict[IdentifierType, float]:
         return self._distn_store.id_to_logit_pos
 
     @property
-    def id_to_logit_neg(self) -> Dict[IdentifierType, float]:
+    def id_to_logit_neg(self) -> dict[IdentifierType, float]:
         return self._distn_store.id_to_logit_neg
 
     def predicted_class_is_positive(self, identifier: IdentifierType) -> bool:
@@ -118,24 +119,24 @@ class BinaryClassificationResults(
     def get_logit_neg(self, identifier: IdentifierType) -> float:
         return self._distn_store.get_logit_neg(identifier=identifier)
 
-    def get_probs_pos_neg(self, identifier: IdentifierType) -> Tuple[float, float]:
+    def get_probs_pos_neg(self, identifier: IdentifierType) -> tuple[float, float]:
         return self._distn_store.get_probs_pos_neg(identifier=identifier)
 
-    def get_logits_pos_neg(self, identifier: IdentifierType) -> Tuple[float, float]:
+    def get_logits_pos_neg(self, identifier: IdentifierType) -> tuple[float, float]:
         return self._distn_store.get_logits_pos_neg(identifier=identifier)
 
     def set_single_binary(
         self,
         identifier: IdentifierType,
         predicted_class: str,
-        prob_pos: Optional[float] = None,
+        prob_pos: float | None = None,
     ) -> None:
         self._set_entry_binary(identifier=identifier, class_name=predicted_class, prob_pos=prob_pos)
 
     def set_multiple_binary(
         self,
         id_to_class: Mapping[IdentifierType, str],
-        id_to_prob_pos: Optional[Mapping[IdentifierType, float]] = None,
+        id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
     ) -> None:
         for identifier in id_to_class.keys():
             class_name = id_to_class[identifier]
@@ -146,7 +147,7 @@ class BinaryClassificationResults(
         self,
         identifier: IdentifierType,
         class_name: str,
-        prob_pos: Optional[float] = None,
+        prob_pos: float | None = None,
     ) -> None:
         self._set_prediction(identifier=identifier, class_name=class_name)
         self._set_distribution_binary(
@@ -157,7 +158,7 @@ class BinaryClassificationResults(
         self,
         identifier: IdentifierType,
         class_name: str,
-        prob_pos: Optional[float] = None,
+        prob_pos: float | None = None,
     ) -> None:
         if prob_pos is None:
             self._set_inferred_distribution(

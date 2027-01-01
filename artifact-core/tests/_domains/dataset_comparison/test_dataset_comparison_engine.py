@@ -1,4 +1,5 @@
-from typing import Any, Callable, Tuple, Union
+from collections.abc import Callable
+from typing import Any
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -41,13 +42,13 @@ def engine_factory(
     mocker: MockerFixture,
 ) -> Callable[
     [str, DummyDatasetSpec, ArtifactResult],
-    Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+    tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
 ]:
     def _factory(
         modality: str,
         resource_spec: DummyDatasetSpec,
         return_value: ArtifactResult,
-    ) -> Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine]:
+    ) -> tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine]:
         artifact = mocker.Mock(name="artifact", spec_set=DummyDatasetComparisonArtifact[Any, Any])
         registry = mocker.Mock(name="registry", spec_set=DummyDatasetComparisonRegistry[Any, Any])
         other_registry = mocker.Mock(
@@ -85,9 +86,9 @@ def engine_factory(
 def test_produce_dataset_comparison_score(
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
     ],
-    artifact_type: Union[DummyDatasetComparisonScoreType, str],
+    artifact_type: DummyDatasetComparisonScoreType | str,
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -140,9 +141,9 @@ def test_produce_dataset_comparison_score(
 def test_produce_dataset_comparison_array(
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
     ],
-    artifact_type: Union[DummyDatasetComparisonArrayType, str],
+    artifact_type: DummyDatasetComparisonArrayType | str,
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -195,9 +196,9 @@ def test_produce_dataset_comparison_array(
 def test_produce_dataset_comparison_plot(
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
     ],
-    artifact_type: Union[DummyDatasetComparisonPlotType, str],
+    artifact_type: DummyDatasetComparisonPlotType | str,
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -250,9 +251,9 @@ def test_produce_dataset_comparison_plot(
 def test_produce_dataset_comparison_score_collection(
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
     ],
-    artifact_type: Union[DummyDatasetComparisonScoreCollectionType, str],
+    artifact_type: DummyDatasetComparisonScoreCollectionType | str,
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -307,9 +308,9 @@ def test_produce_dataset_comparison_score_collection(
 def test_produce_dataset_comparison_array_collection(
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
     ],
-    artifact_type: Union[DummyDatasetComparisonArrayCollectionType, str],
+    artifact_type: DummyDatasetComparisonArrayCollectionType | str,
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -365,9 +366,9 @@ def test_produce_dataset_comparison_array_collection(
 def test_produce_dataset_comparison_plot_collection(
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
     ],
-    artifact_type: Union[DummyDatasetComparisonPlotCollectionType, str],
+    artifact_type: DummyDatasetComparisonPlotCollectionType | str,
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -407,7 +408,7 @@ def test_produce_dataset_comparison_plot_collection(
 def test_produce_with_hyperparams(
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyDatasetComparisonEngine],
     ],
     modality: str,
     expected_result: ArtifactResult,

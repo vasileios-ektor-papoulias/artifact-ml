@@ -1,6 +1,5 @@
 import os
 from pathlib import Path
-from typing import Union
 
 import pytest
 from artifact_core._utils.filesystem.separator_replacer import SeparatorReplacer
@@ -21,7 +20,7 @@ from artifact_core._utils.filesystem.separator_replacer import SeparatorReplacer
         (f"a{os.sep}b{os.sep}c", ".", "a.b.c"),
     ],
 )
-def test_replace_separator(path: Union[Path, str], new_separator: str, expected_result: str):
+def test_replace_separator(path: Path | str, new_separator: str, expected_result: str):
     result = SeparatorReplacer.replace_separator(path=path, new=new_separator)
     assert isinstance(result, str)
     assert result == expected_result

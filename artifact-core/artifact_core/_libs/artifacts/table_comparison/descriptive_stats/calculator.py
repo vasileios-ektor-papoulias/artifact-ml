@@ -1,4 +1,4 @@
-from typing import Dict, Mapping, Sequence, Set
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -42,7 +42,7 @@ class TableStatsCalculator:
         df: pd.DataFrame,
         cts_features: Sequence[str],
         stat: DescriptiveStatistic,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_stats = cls._compute_stat_for_cts_features(df=df, cts_features=cts_features, stat=stat)
         return dict_stats
 
@@ -52,7 +52,7 @@ class TableStatsCalculator:
         df: pd.DataFrame,
         cts_features: Sequence[str],
         stat: DescriptiveStatistic,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         cls._validate_no_missing_cols(set_cols=set(df.columns), set_cts_features=set(cts_features))
         dict_stats = {}
         for feature in cts_features:
@@ -63,8 +63,8 @@ class TableStatsCalculator:
 
     @staticmethod
     def _validate_no_missing_cols(
-        set_cols: Set[str],
-        set_cts_features: Set[str],
+        set_cols: set[str],
+        set_cts_features: set[str],
     ):
         difference = set_cts_features.difference(set_cols)
         if difference:

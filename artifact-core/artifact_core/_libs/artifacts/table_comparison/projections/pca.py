@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence, Type, TypeVar
+from typing import TypeVar
 
 import numpy as np
 import pandas as pd
@@ -29,11 +30,11 @@ class PCAProjector(ProjectorBase[PCAHyperparams]):
 
     @classmethod
     def build(
-        cls: Type[PCAProjectorT],
+        cls: type[PCAProjectorT],
         cat_features: Sequence[str],
         cts_features: Sequence[str],
-        projector_config: Optional[PCAHyperparams] = None,
-        plotter_config: Optional[ProjectionPlotterConfig] = None,
+        projector_config: PCAHyperparams | None = None,
+        plotter_config: ProjectionPlotterConfig | None = None,
     ) -> PCAProjectorT:
         if projector_config is None:
             projector_config = PCAHyperparams()
@@ -48,7 +49,7 @@ class PCAProjector(ProjectorBase[PCAHyperparams]):
         )
         return projector
 
-    def _project(self, dataset_preprocessed: pd.DataFrame) -> Optional[Array]:
+    def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None:
         try:
             pca_model = PCA(n_components=self._n_components)
             return pca_model.fit_transform(X=dataset_preprocessed)

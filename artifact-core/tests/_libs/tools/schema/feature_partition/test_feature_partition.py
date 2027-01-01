@@ -1,5 +1,3 @@
-from typing import List
-
 import pytest
 from artifact_core._libs.tools.schema.feature_partition.feature_partition import (
     FeaturePartition,
@@ -20,12 +18,12 @@ from artifact_core._libs.tools.schema.feature_partition.feature_partition import
     ],
 )
 def test_build(
-    seq_all: List[str],
-    seq_cts: List[str],
-    seq_cat: List[str],
-    expected_cts: List[str],
-    expected_cat: List[str],
-    expected_unknown: List[str],
+    seq_all: list[str],
+    seq_cts: list[str],
+    seq_cat: list[str],
+    expected_cts: list[str],
+    expected_cat: list[str],
+    expected_unknown: list[str],
 ):
     partition = FeaturePartition.build(
         seq_all_features=seq_all, seq_cts_features=seq_cts, seq_cat_features=seq_cat
@@ -45,7 +43,7 @@ def test_build(
     ],
 )
 def test_build_missing_features_raises(
-    seq_all: List[str], seq_cts: List[str], seq_cat: List[str], expected_match: str
+    seq_all: list[str], seq_cts: list[str], seq_cat: list[str], expected_match: str
 ):
     with pytest.raises(ValueError, match=expected_match):
         FeaturePartition.build(
@@ -62,7 +60,7 @@ def test_build_missing_features_raises(
     ],
 )
 def test_build_overlapping_features_raises(
-    seq_all: List[str], seq_cts: List[str], seq_cat: List[str]
+    seq_all: list[str], seq_cts: list[str], seq_cat: list[str]
 ):
     with pytest.raises(ValueError, match="both continuous and categorical"):
         FeaturePartition.build(
@@ -88,7 +86,7 @@ def test_build_empty():
         [],
     ],
 )
-def test_build_all_cts(features: List[str]):
+def test_build_all_cts(features: list[str]):
     partition = FeaturePartition.build_all_cts(seq_all_features=features)
     assert sorted(partition.ls_cts_features) == sorted(features)
     assert partition.ls_cat_features == []
@@ -104,7 +102,7 @@ def test_build_all_cts(features: List[str]):
         [],
     ],
 )
-def test_build_all_cat(features: List[str]):
+def test_build_all_cat(features: list[str]):
     partition = FeaturePartition.build_all_cat(seq_all_features=features)
     assert partition.ls_cts_features == []
     assert sorted(partition.ls_cat_features) == sorted(features)
@@ -120,7 +118,7 @@ def test_build_all_cat(features: List[str]):
         [],
     ],
 )
-def test_build_all_unknown(features: List[str]):
+def test_build_all_unknown(features: list[str]):
     partition = FeaturePartition.build_all_unknown(seq_all_features=features)
     assert partition.ls_cts_features == []
     assert partition.ls_cat_features == []
@@ -159,7 +157,7 @@ def test_dict_partition_property_returns_copy():
         (["p", "q"], [], ["p", "q"]),
     ],
 )
-def test_ls_all_features(seq_all: List[str], seq_cts: List[str], seq_cat: List[str]):
+def test_ls_all_features(seq_all: list[str], seq_cts: list[str], seq_cat: list[str]):
     partition = FeaturePartition.build(
         seq_all_features=seq_all, seq_cts_features=seq_cts, seq_cat_features=seq_cat
     )
