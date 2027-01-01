@@ -3,11 +3,13 @@ import pandas as pd
 import pytest
 from artifact_core.binary_classification import BinaryClassSpec
 from artifact_core.multiclass_classification import ClassSpec
+from artifact_core.regression import TargetSpec
 from artifact_core.table_comparison import TabularDataSpec
 from artifact_experiment.tracking import DataSplit, InMemoryTrackingClient
 
 from tests._support.plans.binary_classification import FilledBinaryClassificationPlan
 from tests._support.plans.multiclass_classification import FilledMulticlassClassificationPlan
+from tests._support.plans.regression import FilledRegressionPlan
 from tests._support.plans.table_comparison import FilledTableComparisonPlan
 
 
@@ -73,5 +75,23 @@ def test_execute_multiclass_classifier_evaluation() -> None:
     assert plan.scores == {"ACCURACY": 0.75}
     assert plan.score_collections == {"RECALL_BY_CLASS": {"a": 0.5, "b": 1, "c": 1}}
     assert client.run.scores == {"experiment/run/scores/ACCURACY/1": 0.75}
+    assert client.run.n_score_collections == 1
+    assert client.run.n_files == 1
+
+
+def test_execute_regression_evaluation() -> None:
+    client = InMemoryTrackingClient.build(experiment_id="experiment", run_id="run")
+    plan = FilledRegressionPlan.create(
+        resource_spec=TargetSpec(target_name="MaxHR"), tracking_client=client
+    )
+    plan.execute_regression_evaluation(
+        true={0: 1.0, 1: 2.0, 2: 4.0, 3: 5.0}, predicted={0: 2.0, 1: 2.0, 2: 3.0, 3: 7.0}
+    )
+    client.stop()
+    assert plan.scores == {"MAE": 1}
+    assert plan.score_collections == {
+        "MAE_BY_TRUE_VALUE_BIN": {"BIN_1": 1, "BIN_2": 0, "BIN_3": 1, "BIN_4": 2}
+    }
+    assert client.run.scores == {"experiment/run/scores/MAE/1": 1}
     assert client.run.n_score_collections == 1
     assert client.run.n_files == 1

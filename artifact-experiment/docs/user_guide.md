@@ -107,7 +107,7 @@ The hook returns the overrides of scores, arrays, plots and their collections al
 
 **Note**: an override provides all hyperparameters of its artifact. Unlike a configuration file, it is not merged with the defaults.
 
-The toolkit pages of `artifact-core` list the hyperparameters of each artifact: [table comparison](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/#hyperparameters), [binary classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/#hyperparameters), [multiclass classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/multiclass_classification/#hyperparameters).
+The toolkit pages of `artifact-core` list the hyperparameters of each artifact: [table comparison](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/#hyperparameters), [binary classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/#hyperparameters), [multiclass classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/multiclass_classification/#hyperparameters), [regression](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/regression/#hyperparameters).
 
 A type checker in your editor reports an override with the hyperparameters of another artifact. The plan checks its overrides when it is created:
 
@@ -296,3 +296,73 @@ plan.score_collections  # {"RECALL_BY_CLASS": {"bird": 1.0, "cat": 1.0, "dog": 0
 ```
 
 Each list in `probs` has the probabilities of one item, in the order of `class_names`. To send the results to an experiment tracker, give `create` a `tracking_client` as above.
+
+### Regression Validation
+
+`RegressionPlan` evaluates models that predict a number for each item, such as the price of a house. This example computes the mean absolute error (how far a prediction is from the true value on average), and the error for the cheap and for the expensive half of the houses:
+
+```python
+from artifact_core.regression.hyperparams import TrueValueBinsHyperparams
+from artifact_experiment.regression import (
+    HyperparamsOverride,
+    RegressionArrayCollectionType,
+    RegressionArrayType,
+    RegressionPlan,
+    RegressionPlotCollectionType,
+    RegressionPlotType,
+    RegressionScoreCollections,
+    RegressionScoreCollectionType,
+    RegressionScores,
+    RegressionScoreType,
+    TargetSpec,
+)
+
+
+class HousePricePlan(RegressionPlan):
+    @staticmethod
+    def _get_score_types() -> list[RegressionScoreType]:
+        return [RegressionScores.MAE]
+
+    @staticmethod
+    def _get_array_types() -> list[RegressionArrayType]:
+        return []
+
+    @staticmethod
+    def _get_plot_types() -> list[RegressionPlotType]:
+        return []
+
+    @staticmethod
+    def _get_score_collection_types() -> list[RegressionScoreCollectionType]:
+        return [RegressionScoreCollections.MAE_BY_TRUE_VALUE_BIN]
+
+    @staticmethod
+    def _get_array_collection_types() -> list[RegressionArrayCollectionType]:
+        return []
+
+    @staticmethod
+    def _get_plot_collection_types() -> list[RegressionPlotCollectionType]:
+        return []
+
+    @staticmethod
+    def _get_hyperparams_overrides() -> list[HyperparamsOverride]:
+        return [
+            HyperparamsOverride(
+                artifact_type=RegressionScoreCollections.MAE_BY_TRUE_VALUE_BIN,
+                hyperparams=TrueValueBinsHyperparams(n_bins=2),
+            )
+        ]
+
+
+target_spec = TargetSpec(target_name="price")
+plan = HousePricePlan.create(resource_spec=target_spec)
+
+plan.execute_regression_evaluation(
+    true={0: 210.0, 1: 340.0, 2: 275.0, 3: 180.0},
+    predicted={0: 200.0, 1: 360.0, 2: 270.0, 3: 185.0},
+)
+
+plan.scores  # {"MAE": 10.0}
+plan.score_collections  # {"MAE_BY_TRUE_VALUE_BIN": {"BIN_1": 7.5, "BIN_2": 12.5}}
+```
+
+The target is the number that the model predicts. A `TargetSpec` holds its name. `MAE_BY_TRUE_VALUE_BIN` sorts the items by their true value and splits them into groups of about the same size, called bins. The override sets the number of bins to 2: `BIN_1` holds the lower true values, `BIN_2` the higher ones. To send the results to an experiment tracker, give `create` a `tracking_client` as above.

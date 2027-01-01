@@ -20,7 +20,7 @@ dependencies = [
     "mlflow>=2.22.0,<3.0.0",
     "clearml>=2.0.0,<3.0.0",
     "ipywidgets>=8.1.7,<9.0.0",
-    "artifact-core>=1.2.0,<2.0.0",
+    "artifact-core>=1.3.0,<2.0.0",
 ]
 
 [project.urls]
