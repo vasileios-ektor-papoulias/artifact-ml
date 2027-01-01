@@ -5,6 +5,7 @@ from pathlib import Path
 class DomainToolkit(Enum):
     TABLE_COMPARISON = "TABLE_COMPARISON"
     BINARY_CLASSIFICATION = "BINARY_CLASSIFICATION"
+    MULTICLASS_CLASSIFICATION = "MULTICLASS_CLASSIFICATION"
 
     @property
     def toolkit_name(self) -> str:

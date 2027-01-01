@@ -127,7 +127,7 @@ They apply to this call only. The configuration is not read for it, so provide a
 
 Hyperparameters of another artifact raise a `TypeError`. Type checkers report the mismatch in your editor.
 
-The toolkit pages list the hyperparameters of each artifact: [table comparison](domain_toolkits/table_comparison.md#hyperparameters), [binary classification](domain_toolkits/binary_classification.md#hyperparameters).
+The toolkit pages list the hyperparameters of each artifact: [table comparison](domain_toolkits/table_comparison.md#hyperparameters), [binary classification](domain_toolkits/binary_classification.md#hyperparameters), [multiclass classification](domain_toolkits/multiclass_classification.md#hyperparameters).
 
 ## Implementing Custom Artifacts
 

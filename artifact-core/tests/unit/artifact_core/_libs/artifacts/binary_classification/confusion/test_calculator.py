@@ -3,13 +3,13 @@ import pytest
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
     NormalizedConfusionCalculator,
 )
-from artifact_core._libs.artifacts.binary_classification.confusion.normalizer import (
-    ConfusionMatrixNormalizationStrategy,
-    ConfusionMatrixNormalizer,
-)
 from artifact_core._libs.artifacts.binary_classification.confusion.raw import (
     ConfusionMatrixCell,
     RawConfusionCalculator,
+)
+from artifact_core._libs.artifacts.shared.confusion.normalizer import (
+    ConfusionMatrixNormalizationStrategy,
+    ConfusionMatrixNormalizer,
 )
 from pytest_mock import MockerFixture
 

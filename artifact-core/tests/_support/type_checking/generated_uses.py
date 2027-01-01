@@ -41,6 +41,16 @@ ENGINE_METHODS = [
             "probs_pos": "Mapping[int, float]",
         },
     ),
+    EngineMethods(
+        engine="MulticlassClassificationEngine",
+        resources="ToolkitMulticlassClassificationResources",
+        prefix="multiclass_classification_",
+        inputs={
+            "true": "Mapping[int, str]",
+            "predicted": "Mapping[int, str]",
+            "probs": "Mapping[int, list[float]]",
+        },
+    ),
 ]
 RESULTS = {
     "score": "Score",
@@ -101,6 +111,7 @@ GENERATED_IMPORTS = [
     "from collections.abc import Mapping",
     "from typing import assert_type",
     "from artifact_core.binary_classification import BinaryClassificationEngine",
+    "from artifact_core.multiclass_classification import MulticlassClassificationEngine",
     "from artifact_core.typing import *",
     "from tests._support.type_checking.toolkit import *",
 ]

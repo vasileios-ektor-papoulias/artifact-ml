@@ -1,6 +1,6 @@
 import numpy as np
 from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS
-from artifact_core._libs.artifacts.classification.ground_truth_prob.pdf_calculator import (
+from artifact_core._libs.artifacts.shared.ground_truth_prob.pdf_calculator import (
     GroundTruthProbPDFCalculator,
 )
 from artifact_core._libs.resource_specs.binary_classification.protocol import (

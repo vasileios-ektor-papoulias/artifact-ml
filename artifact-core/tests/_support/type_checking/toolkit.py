@@ -12,6 +12,10 @@ from artifact_core._libs.resources.binary_classification.class_store import Bina
 from artifact_core._libs.resources.binary_classification.classification_results import (
     BinaryClassificationResults,
 )
+from artifact_core._libs.resources.multiclass_classification.class_store import MulticlassClassStore
+from artifact_core._libs.resources.multiclass_classification.classification_results import (
+    MulticlassClassificationResults,
+)
 from artifact_core.spi.artifact import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core.spi.orchestration import (
     ArtifactCatalog,
@@ -88,6 +92,9 @@ ToolkitClassificationEngine = ClassificationEngine[
 ]
 ToolkitClassificationResources = ClassificationArtifactResources[
     BinaryClassStore, BinaryClassificationResults
+]
+ToolkitMulticlassClassificationResources = ClassificationArtifactResources[
+    MulticlassClassStore, MulticlassClassificationResults
 ]
 
 

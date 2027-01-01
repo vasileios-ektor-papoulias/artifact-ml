@@ -5,6 +5,7 @@ from types import ModuleType
 from typing import Any, get_args, get_type_hints
 
 import artifact_core.binary_classification.hyperparams as binary_classification_hyperparams
+import artifact_core.multiclass_classification.hyperparams as multiclass_classification_hyperparams
 import artifact_core.table_comparison.hyperparams as table_comparison_hyperparams
 import pytest
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
@@ -24,6 +25,22 @@ from artifact_core.binary_classification.spi import (
     BinaryClassificationPlotRegistry,
     BinaryClassificationScoreCollectionRegistry,
     BinaryClassificationScoreRegistry,
+)
+from artifact_core.multiclass_classification import (
+    MulticlassClassificationArrayCollections,
+    MulticlassClassificationArrays,
+    MulticlassClassificationPlotCollections,
+    MulticlassClassificationPlots,
+    MulticlassClassificationScoreCollections,
+    MulticlassClassificationScores,
+)
+from artifact_core.multiclass_classification.spi import (
+    MulticlassClassificationArrayCollectionRegistry,
+    MulticlassClassificationArrayRegistry,
+    MulticlassClassificationPlotCollectionRegistry,
+    MulticlassClassificationPlotRegistry,
+    MulticlassClassificationScoreCollectionRegistry,
+    MulticlassClassificationScoreRegistry,
 )
 from artifact_core.spi.orchestration import ArtifactRegistry
 from artifact_core.table_comparison import (
@@ -69,6 +86,26 @@ TOOLKITS: list[tuple[ModuleType, list[CatalogAndRegistry]]] = [
             (BinaryClassificationPlotCollections, BinaryClassificationPlotCollectionRegistry),
         ],
     ),
+    (
+        multiclass_classification_hyperparams,
+        [
+            (MulticlassClassificationScores, MulticlassClassificationScoreRegistry),
+            (MulticlassClassificationArrays, MulticlassClassificationArrayRegistry),
+            (MulticlassClassificationPlots, MulticlassClassificationPlotRegistry),
+            (
+                MulticlassClassificationScoreCollections,
+                MulticlassClassificationScoreCollectionRegistry,
+            ),
+            (
+                MulticlassClassificationArrayCollections,
+                MulticlassClassificationArrayCollectionRegistry,
+            ),
+            (
+                MulticlassClassificationPlotCollections,
+                MulticlassClassificationPlotCollectionRegistry,
+            ),
+        ],
+    ),
 ]
 
 ARTIFACT_TYPES = [
@@ -94,6 +131,14 @@ PLOTS_AND_ARRAYS: list[tuple[CatalogAndRegistry, CatalogAndRegistry]] = [
     (
         (BinaryClassificationPlotCollections, BinaryClassificationPlotCollectionRegistry),
         (BinaryClassificationArrayCollections, BinaryClassificationArrayCollectionRegistry),
+    ),
+    (
+        (MulticlassClassificationPlots, MulticlassClassificationPlotRegistry),
+        (MulticlassClassificationArrays, MulticlassClassificationArrayRegistry),
+    ),
+    (
+        (MulticlassClassificationPlotCollections, MulticlassClassificationPlotCollectionRegistry),
+        (MulticlassClassificationArrayCollections, MulticlassClassificationArrayCollectionRegistry),
     ),
 ]
 
