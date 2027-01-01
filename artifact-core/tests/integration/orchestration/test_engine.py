@@ -1,64 +1,54 @@
-from collections.abc import Mapping
 from typing import Any
 
 import pytest
 
+from tests._support.base.artifacts.scores.custom import CustomScores
+from tests._support.base.artifacts.scores.dummy import DummyScoreArtifact
+from tests._support.base.artifacts.scores.no_hyperparams import NoHyperparamsArtifact
 from tests._support.base.engine.engine import DummyArtifactEngine
+from tests._support.base.hyperparams.scores import DummyScoreHyperparams
 from tests._support.base.resource_spec import DummyResourceSpec
 from tests._support.base.resources import DummyArtifactResources
-from tests._support.base.types.scores import DummyScoreType
+from tests._support.base.types.scores import DummyScores, DummyScoreType
 
-
-@pytest.fixture
-def ensure_artifact_registration():
-    from tests._support.base.artifacts.scores.custom import (
-        CustomScoreArtifact,
-        CustomScoreHyperparams,
-    )
-    from tests._support.base.artifacts.scores.dummy import DummyScoreArtifact, DummyScoreHyperparams
-    from tests._support.base.artifacts.scores.no_hyperparams import NoHyperparamsArtifact
-
-    _ = CustomScoreArtifact, CustomScoreHyperparams
-    _ = DummyScoreArtifact, DummyScoreHyperparams
-    _ = NoHyperparamsArtifact
-    yield
+REGISTERED_ARTIFACTS = (DummyScoreArtifact, NoHyperparamsArtifact)
 
 
 @pytest.mark.parametrize(
     "score_type, resource_spec, resources, expected_result",
     [
         (
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScores.DUMMY_SCORE_ARTIFACT,
             DummyResourceSpec(scale=1),
             DummyArtifactResources(valid=True, x=1),
             1,
         ),
         (
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScores.DUMMY_SCORE_ARTIFACT,
             DummyResourceSpec(scale=2),
             DummyArtifactResources(valid=True, x=1),
             2,
         ),
         (
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScores.DUMMY_SCORE_ARTIFACT,
             DummyResourceSpec(scale=2),
             DummyArtifactResources(valid=True, x=2),
             4,
         ),
         (
-            DummyScoreType.NO_HYPERPARAMS_ARTIFACT,
+            DummyScores.NO_HYPERPARAMS_ARTIFACT,
             DummyResourceSpec(scale=1),
             DummyArtifactResources(valid=True, x=1),
             1,
         ),
         (
-            DummyScoreType.NO_HYPERPARAMS_ARTIFACT,
+            DummyScores.NO_HYPERPARAMS_ARTIFACT,
             DummyResourceSpec(scale=2),
             DummyArtifactResources(valid=True, x=2),
             4,
         ),
         (
-            "CUSTOM_SCORE_ARTIFACT",
+            CustomScores.CUSTOM_SCORE_ARTIFACT,
             DummyResourceSpec(scale=1),
             DummyArtifactResources(valid=True, x=100),
             0,
@@ -66,8 +56,7 @@ def ensure_artifact_registration():
     ],
 )
 def test_produce_score(
-    ensure_artifact_registration,
-    score_type: DummyScoreType,
+    score_type: DummyScoreType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: float,
@@ -77,25 +66,18 @@ def test_produce_score(
     assert result == expected_result
 
 
-@pytest.mark.parametrize(
-    "score_type", [DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"]
-)
-def test_produce_score_with_hyperparams(ensure_artifact_registration, score_type: Any) -> None:
-    from tests._support.base.artifacts.scores.dummy import DummyScoreHyperparams
-
+def test_produce_score_with_hyperparams() -> None:
     engine = DummyArtifactEngine.build(resource_spec=DummyResourceSpec(scale=2))
-    resources = DummyArtifactResources(valid=True, x=3)
 
-    def produce(
-        hyperparams: DummyScoreHyperparams | Mapping[str, Any] | None = None,
-    ) -> float:
+    def produce(hyperparams: DummyScoreHyperparams | None = None) -> float:
         return engine.produce_score(
-            score_type=score_type, resources=resources, hyperparams=hyperparams
+            score_type=DummyScores.DUMMY_SCORE_ARTIFACT,
+            resources=DummyArtifactResources(valid=True, x=3),
+            hyperparams=hyperparams,
         )
 
     assert produce(hyperparams=DummyScoreHyperparams(adjust_scale=False)) == 3
     assert produce(hyperparams=DummyScoreHyperparams(adjust_scale=True)) == 6
-    assert produce(hyperparams={"adjust_scale": False}) == 3
     assert produce() == 6
 
 
@@ -103,20 +85,19 @@ def test_produce_score_with_hyperparams(ensure_artifact_registration, score_type
     "score_type, resource_spec, resources",
     [
         (
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScores.DUMMY_SCORE_ARTIFACT,
             DummyResourceSpec(scale=1),
             DummyArtifactResources(valid=False, x=1),
         ),
         (
-            DummyScoreType.NO_HYPERPARAMS_ARTIFACT,
+            DummyScores.NO_HYPERPARAMS_ARTIFACT,
             DummyResourceSpec(scale=2),
             DummyArtifactResources(valid=False, x=1),
         ),
     ],
 )
 def test_produce_score_invalid_resources(
-    ensure_artifact_registration,
-    score_type: DummyScoreType,
+    score_type: DummyScoreType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
 ) -> None:

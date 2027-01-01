@@ -14,12 +14,12 @@ from artifact_core.binary_classification._registries.array_collections import (
     BinaryClassificationArrayCollectionRegistry,
 )
 from artifact_core.binary_classification._types.array_collections import (
-    BinaryClassificationArrayCollectionType,
+    BinaryClassificationArrayCollections,
 )
 
 
 @BinaryClassificationArrayCollectionRegistry.register_artifact(
-    BinaryClassificationArrayCollectionType.CONFUSION_MATRICES
+    artifact_type=BinaryClassificationArrayCollections.CONFUSION_MATRICES
 )
 class ConfusionMatrixCollection(
     BinaryClassificationArrayCollection[ConfusionMatrixCollectionHyperparams]

@@ -13,7 +13,7 @@ import pandas as pd
 
 from artifact_core.table_comparison import (
     TableComparisonEngine,
-    TableComparisonScoreCollectionType,
+    TableComparisonScoreCollections,
     TabularDataSpec
 )
 
@@ -30,7 +30,7 @@ data_spec = TabularDataSpec.from_df(
 engine = TableComparisonEngine.build(resource_spec=data_spec)
 
 dict_js_distance_per_feature = engine.produce_dataset_comparison_score_collection(
-    score_collection_type=TableComparisonScoreCollectionType.JS_DISTANCE,
+    score_collection_type=TableComparisonScoreCollections.JS_DISTANCE,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
 )
@@ -44,11 +44,11 @@ dict_js_distance_per_feature
 
 ```python
 from artifact_core.table_comparison import (
-    TableComparisonPlotType,
+    TableComparisonPlots,
 )
 
 pca_plot = engine.produce_dataset_comparison_plot(
-    plot_type=TableComparisonPlotType.PCA_JUXTAPOSITION,
+    plot_type=TableComparisonPlots.PCA_JUXTAPOSITION,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
 )
@@ -62,7 +62,7 @@ pca_plot
 
 ```python
 pdf_plot = engine.produce_dataset_comparison_plot(
-    plot_type=TableComparisonPlotType.PDF,
+    plot_type=TableComparisonPlots.PDF,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
 )

@@ -107,17 +107,29 @@ from artifact_core.binary_classification._registries.score_collections import (
 from artifact_core.binary_classification._registries.scores import BinaryClassificationScoreRegistry
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources
 from artifact_core.binary_classification._types.array_collections import (
+    BinaryClassificationArrayCollections,
     BinaryClassificationArrayCollectionType,
 )
-from artifact_core.binary_classification._types.arrays import BinaryClassificationArrayType
+from artifact_core.binary_classification._types.arrays import (
+    BinaryClassificationArrays,
+    BinaryClassificationArrayType,
+)
 from artifact_core.binary_classification._types.plot_collections import (
+    BinaryClassificationPlotCollections,
     BinaryClassificationPlotCollectionType,
 )
-from artifact_core.binary_classification._types.plots import BinaryClassificationPlotType
+from artifact_core.binary_classification._types.plots import (
+    BinaryClassificationPlots,
+    BinaryClassificationPlotType,
+)
 from artifact_core.binary_classification._types.score_collections import (
+    BinaryClassificationScoreCollections,
     BinaryClassificationScoreCollectionType,
 )
-from artifact_core.binary_classification._types.scores import BinaryClassificationScoreType
+from artifact_core.binary_classification._types.scores import (
+    BinaryClassificationScores,
+    BinaryClassificationScoreType,
+)
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
@@ -138,32 +150,32 @@ def id_to_probs_pos() -> Mapping[IdentifierType, float]:
 
 
 SCORE_TEST_CASES = [
-    (BinaryClassificationScoreType.ACCURACY, AccuracyScore),
-    (BinaryClassificationScoreType.BALANCED_ACCURACY, BalancedAccuracyScore),
-    (BinaryClassificationScoreType.PRECISION, PrecisionScore),
-    (BinaryClassificationScoreType.NPV, NPVScore),
-    (BinaryClassificationScoreType.RECALL, RecallScore),
-    (BinaryClassificationScoreType.TNR, TNRScore),
-    (BinaryClassificationScoreType.FPR, FPRScore),
-    (BinaryClassificationScoreType.FNR, FNRScore),
-    (BinaryClassificationScoreType.F1, F1ScoreScore),
-    (BinaryClassificationScoreType.MCC, MCCScore),
-    (BinaryClassificationScoreType.ROC_AUC, ROCAUCScore),
-    (BinaryClassificationScoreType.PR_AUC, PRAUCScore),
-    (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MEAN, GroundTruthProbMean),
-    (BinaryClassificationScoreType.GROUND_TRUTH_PROB_STD, GroundTruthProbSTD),
-    (BinaryClassificationScoreType.GROUND_TRUTH_PROB_VARIANCE, GroundTruthProbVariance),
-    (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MEDIAN, GroundTruthProbMedian),
+    (BinaryClassificationScores.ACCURACY, AccuracyScore),
+    (BinaryClassificationScores.BALANCED_ACCURACY, BalancedAccuracyScore),
+    (BinaryClassificationScores.PRECISION, PrecisionScore),
+    (BinaryClassificationScores.NPV, NPVScore),
+    (BinaryClassificationScores.RECALL, RecallScore),
+    (BinaryClassificationScores.TNR, TNRScore),
+    (BinaryClassificationScores.FPR, FPRScore),
+    (BinaryClassificationScores.FNR, FNRScore),
+    (BinaryClassificationScores.F1, F1ScoreScore),
+    (BinaryClassificationScores.MCC, MCCScore),
+    (BinaryClassificationScores.ROC_AUC, ROCAUCScore),
+    (BinaryClassificationScores.PR_AUC, PRAUCScore),
+    (BinaryClassificationScores.GROUND_TRUTH_PROB_MEAN, GroundTruthProbMean),
+    (BinaryClassificationScores.GROUND_TRUTH_PROB_STD, GroundTruthProbSTD),
+    (BinaryClassificationScores.GROUND_TRUTH_PROB_VARIANCE, GroundTruthProbVariance),
+    (BinaryClassificationScores.GROUND_TRUTH_PROB_MEDIAN, GroundTruthProbMedian),
     (
-        BinaryClassificationScoreType.GROUND_TRUTH_PROB_FIRST_QUARTILE,
+        BinaryClassificationScores.GROUND_TRUTH_PROB_FIRST_QUARTILE,
         GroundTruthProbFirstQuartile,
     ),
     (
-        BinaryClassificationScoreType.GROUND_TRUTH_PROB_THIRD_QUARTILE,
+        BinaryClassificationScores.GROUND_TRUTH_PROB_THIRD_QUARTILE,
         GroundTruthProbThirdQuartile,
     ),
-    (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MIN, GroundTruthProbMin),
-    (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MAX, GroundTruthProbMax),
+    (BinaryClassificationScores.GROUND_TRUTH_PROB_MIN, GroundTruthProbMin),
+    (BinaryClassificationScores.GROUND_TRUTH_PROB_MAX, GroundTruthProbMax),
 ]
 
 
@@ -173,7 +185,7 @@ def test_produce_score(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationScoreType,
+    artifact_type: BinaryClassificationScoreType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = 0.85
@@ -203,7 +215,7 @@ def test_produce_classification_score(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationScoreType,
+    artifact_type: BinaryClassificationScoreType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = 0.85
@@ -234,7 +246,7 @@ def test_produce_binary_classification_score(
     id_to_true: Mapping[IdentifierType, str],
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
-    artifact_type: BinaryClassificationScoreType,
+    artifact_type: BinaryClassificationScoreType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = 0.85
@@ -260,7 +272,7 @@ def test_produce_binary_classification_score(
 
 
 ARRAY_TEST_CASES = [
-    (BinaryClassificationArrayType.CONFUSION_MATRIX, ConfusionMatrix),
+    (BinaryClassificationArrays.CONFUSION_MATRIX, ConfusionMatrix),
 ]
 
 
@@ -270,7 +282,7 @@ def test_produce_array(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationArrayType,
+    artifact_type: BinaryClassificationArrayType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = np.array([[1, 0], [0, 1]])
@@ -300,7 +312,7 @@ def test_produce_classification_array(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationArrayType,
+    artifact_type: BinaryClassificationArrayType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = np.array([[1, 0], [0, 1]])
@@ -331,7 +343,7 @@ def test_produce_binary_classification_array(
     id_to_true: Mapping[IdentifierType, str],
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
-    artifact_type: BinaryClassificationArrayType,
+    artifact_type: BinaryClassificationArrayType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = np.array([[1, 0], [0, 1]])
@@ -357,14 +369,14 @@ def test_produce_binary_classification_array(
 
 
 PLOT_TEST_CASES = [
-    (BinaryClassificationPlotType.CONFUSION_MATRIX_PLOT, ConfusionMatrixPlot),
-    (BinaryClassificationPlotType.ROC_CURVE, ROCCurve),
-    (BinaryClassificationPlotType.PR_CURVE, PRCurve),
-    (BinaryClassificationPlotType.DET_CURVE, DETCurve),
-    (BinaryClassificationPlotType.RECALL_THRESHOLD_CURVE, RecallThresholdCurve),
-    (BinaryClassificationPlotType.PRECISION_THRESHOLD_CURVE, PrecisionThresholdCurve),
-    (BinaryClassificationPlotType.SCORE_PDF, ScoreDistributionPlot),
-    (BinaryClassificationPlotType.GROUND_TRUTH_PROB_PDF, GroundTruthProbPDFPlot),
+    (BinaryClassificationPlots.CONFUSION_MATRIX_PLOT, ConfusionMatrixPlot),
+    (BinaryClassificationPlots.ROC_CURVE, ROCCurve),
+    (BinaryClassificationPlots.PR_CURVE, PRCurve),
+    (BinaryClassificationPlots.DET_CURVE, DETCurve),
+    (BinaryClassificationPlots.RECALL_THRESHOLD_CURVE, RecallThresholdCurve),
+    (BinaryClassificationPlots.PRECISION_THRESHOLD_CURVE, PrecisionThresholdCurve),
+    (BinaryClassificationPlots.SCORE_PDF, ScoreDistributionPlot),
+    (BinaryClassificationPlots.GROUND_TRUTH_PROB_PDF, GroundTruthProbPDFPlot),
 ]
 
 
@@ -374,7 +386,7 @@ def test_produce_plot(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationPlotType,
+    artifact_type: BinaryClassificationPlotType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = Figure()
@@ -404,7 +416,7 @@ def test_produce_classification_plot(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationPlotType,
+    artifact_type: BinaryClassificationPlotType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = Figure()
@@ -435,7 +447,7 @@ def test_produce_binary_classification_plot(
     id_to_true: Mapping[IdentifierType, str],
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
-    artifact_type: BinaryClassificationPlotType,
+    artifact_type: BinaryClassificationPlotType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result = Figure()
@@ -462,36 +474,36 @@ def test_produce_binary_classification_plot(
 
 SCORE_COLLECTION_TEST_CASES = [
     (
-        BinaryClassificationScoreCollectionType.NORMALIZED_CONFUSION_COUNTS,
+        BinaryClassificationScoreCollections.NORMALIZED_CONFUSION_COUNTS,
         NormalizedConfusionCounts,
     ),
     (
-        BinaryClassificationScoreCollectionType.BINARY_PREDICTION_SCORES,
+        BinaryClassificationScoreCollections.BINARY_PREDICTION_SCORES,
         BinaryPredictionScores,
     ),
     (
-        BinaryClassificationScoreCollectionType.THRESHOLD_VARIATION_SCORES,
+        BinaryClassificationScoreCollections.THRESHOLD_VARIATION_SCORES,
         ThresholdVariationScores,
     ),
-    (BinaryClassificationScoreCollectionType.SCORE_STATS, ScoreStats),
+    (BinaryClassificationScoreCollections.SCORE_STATS, ScoreStats),
     (
-        BinaryClassificationScoreCollectionType.POSITIVE_CLASS_SCORE_STATS,
+        BinaryClassificationScoreCollections.POSITIVE_CLASS_SCORE_STATS,
         PositiveClassScoreStats,
     ),
     (
-        BinaryClassificationScoreCollectionType.NEGATIVE_CLASS_SCORE_STATS,
+        BinaryClassificationScoreCollections.NEGATIVE_CLASS_SCORE_STATS,
         NegativeClassScoreStats,
     ),
-    (BinaryClassificationScoreCollectionType.SCORE_MEANS, ScoreMeans),
-    (BinaryClassificationScoreCollectionType.SCORE_STDS, ScoreStds),
-    (BinaryClassificationScoreCollectionType.SCORE_VARIANCES, ScoreVariances),
-    (BinaryClassificationScoreCollectionType.SCORE_MEDIANS, ScoreMedians),
-    (BinaryClassificationScoreCollectionType.SCORE_FIRST_QUARTILES, ScoreFirstQuartiles),
-    (BinaryClassificationScoreCollectionType.SCORE_THIRD_QUARTILES, ScoreThirdQuartiles),
-    (BinaryClassificationScoreCollectionType.SCORE_MINIMA, ScoreMinima),
-    (BinaryClassificationScoreCollectionType.SCORE_MAXIMA, ScoreMaxima),
+    (BinaryClassificationScoreCollections.SCORE_MEANS, ScoreMeans),
+    (BinaryClassificationScoreCollections.SCORE_STDS, ScoreStds),
+    (BinaryClassificationScoreCollections.SCORE_VARIANCES, ScoreVariances),
+    (BinaryClassificationScoreCollections.SCORE_MEDIANS, ScoreMedians),
+    (BinaryClassificationScoreCollections.SCORE_FIRST_QUARTILES, ScoreFirstQuartiles),
+    (BinaryClassificationScoreCollections.SCORE_THIRD_QUARTILES, ScoreThirdQuartiles),
+    (BinaryClassificationScoreCollections.SCORE_MINIMA, ScoreMinima),
+    (BinaryClassificationScoreCollections.SCORE_MAXIMA, ScoreMaxima),
     (
-        BinaryClassificationScoreCollectionType.GROUND_TRUTH_PROB_STATS,
+        BinaryClassificationScoreCollections.GROUND_TRUTH_PROB_STATS,
         GroundTruthProbStats,
     ),
 ]
@@ -503,7 +515,7 @@ def test_produce_score_collection(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationScoreCollectionType,
+    artifact_type: BinaryClassificationScoreCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"tp": 0.5, "tn": 0.3}
@@ -535,7 +547,7 @@ def test_produce_classification_score_collection(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationScoreCollectionType,
+    artifact_type: BinaryClassificationScoreCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"tp": 0.5, "tn": 0.3}
@@ -566,7 +578,7 @@ def test_produce_binary_classification_score_collection(
     id_to_true: Mapping[IdentifierType, str],
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
-    artifact_type: BinaryClassificationScoreCollectionType,
+    artifact_type: BinaryClassificationScoreCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"tp": 0.5, "tn": 0.3}
@@ -593,7 +605,7 @@ def test_produce_binary_classification_score_collection(
 
 ARRAY_COLLECTION_TEST_CASES = [
     (
-        BinaryClassificationArrayCollectionType.CONFUSION_MATRICES,
+        BinaryClassificationArrayCollections.CONFUSION_MATRICES,
         ConfusionMatrixCollection,
     ),
 ]
@@ -605,7 +617,7 @@ def test_produce_array_collection(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationArrayCollectionType,
+    artifact_type: BinaryClassificationArrayCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"all": np.array([[1, 0], [0, 1]])}
@@ -638,7 +650,7 @@ def test_produce_classification_array_collection(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationArrayCollectionType,
+    artifact_type: BinaryClassificationArrayCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"all": np.array([[1, 0], [0, 1]])}
@@ -670,7 +682,7 @@ def test_produce_binary_classification_array_collection(
     id_to_true: Mapping[IdentifierType, str],
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
-    artifact_type: BinaryClassificationArrayCollectionType,
+    artifact_type: BinaryClassificationArrayCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"all": np.array([[1, 0], [0, 1]])}
@@ -698,14 +710,14 @@ def test_produce_binary_classification_array_collection(
 
 PLOT_COLLECTION_TEST_CASES = [
     (
-        BinaryClassificationPlotCollectionType.CONFUSION_MATRIX_PLOTS,
+        BinaryClassificationPlotCollections.CONFUSION_MATRIX_PLOTS,
         ConfusionMatrixPlotCollection,
     ),
     (
-        BinaryClassificationPlotCollectionType.THRESHOLD_VARIATION_CURVES,
+        BinaryClassificationPlotCollections.THRESHOLD_VARIATION_CURVES,
         ThresholdVariationCurves,
     ),
-    (BinaryClassificationPlotCollectionType.SCORE_PDF_PLOTS, ScoreDistributionPlots),
+    (BinaryClassificationPlotCollections.SCORE_PDF_PLOTS, ScoreDistributionPlots),
 ]
 
 
@@ -715,7 +727,7 @@ def test_produce_plot_collection(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationPlotCollectionType,
+    artifact_type: BinaryClassificationPlotCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"all": Figure()}
@@ -745,7 +757,7 @@ def test_produce_classification_plot_collection(
     resource_spec: BinaryClassSpecProtocol,
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
-    artifact_type: BinaryClassificationPlotCollectionType,
+    artifact_type: BinaryClassificationPlotCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"all": Figure()}
@@ -776,7 +788,7 @@ def test_produce_binary_classification_plot_collection(
     id_to_true: Mapping[IdentifierType, str],
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
-    artifact_type: BinaryClassificationPlotCollectionType,
+    artifact_type: BinaryClassificationPlotCollectionType[Any],
     artifact_class: type[BinaryClassificationArtifact],
 ) -> None:
     fake_result: Any = {"all": Figure()}

@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import Generic, Self, TypeVar
+from typing import Generic, TypeVar
 
 import numpy as np
 
@@ -11,23 +11,20 @@ from artifact_core._utils.collections.entity_store import EntityStore, Identifie
 ClassDistribution = Sequence[float] | Array
 
 
-ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
+ClassSpecProtocolTCov = TypeVar("ClassSpecProtocolTCov", bound=ClassSpecProtocol, covariant=True)
 
 
-class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
+class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov]):
     def __init__(
         self,
-        class_spec: ClassSpecProtocolT,
-        id_to_logits: Mapping[IdentifierType, Array] | None = None,
+        class_spec: ClassSpecProtocolTCov,
+        id_to_logits: Mapping[IdentifierT, Array] | None = None,
     ):
         self._class_spec = class_spec
         super().__init__(initial=None)
         if id_to_logits is not None:
             self.set_logits_multiple(id_to_logits=id_to_logits)
-
-    @classmethod
-    def build_empty(cls, class_spec: ClassSpecProtocolT) -> Self:
-        return cls(class_spec=class_spec)
 
     def __repr__(self) -> str:
         return (
@@ -37,7 +34,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
         )
 
     @property
-    def class_spec(self) -> ClassSpecProtocolT:
+    def class_spec(self) -> ClassSpecProtocolTCov:
         return self._class_spec
 
     @property
@@ -124,11 +121,11 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
         class_idx = self._class_spec.get_class_idx(class_name=class_name)
         self.set_concentrated_idx(identifier=identifier, class_idx=class_idx)
 
-    def set_logits_multiple(self, id_to_logits: Mapping[IdentifierType, ClassDistribution]) -> None:
+    def set_logits_multiple(self, id_to_logits: Mapping[IdentifierT, ClassDistribution]) -> None:
         for identifier, logits in id_to_logits.items():
             self.set_logits(identifier=identifier, logits=logits)
 
-    def set_probs_multiple(self, id_to_probs: Mapping[IdentifierType, ClassDistribution]) -> None:
+    def set_probs_multiple(self, id_to_probs: Mapping[IdentifierT, ClassDistribution]) -> None:
         for identifier, probs in id_to_probs.items():
             self.set_probs(identifier=identifier, probs=probs)
 

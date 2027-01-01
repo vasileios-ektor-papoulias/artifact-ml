@@ -2,8 +2,8 @@ def test_public_api_exports() -> None:
     import artifact_core.spi.orchestration as module
 
     expected_all = [
+        "ArtifactCatalog",
         "ArtifactEngine",
-        "ArtifactKey",
         "ArtifactRegistry",
         "ArtifactType",
         "ClassificationEngine",

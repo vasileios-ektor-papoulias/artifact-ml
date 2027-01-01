@@ -31,6 +31,7 @@ graph TB
     subgraph "Framework Infrastructure Layer"
         A[Artifact]
         AREG[ArtifactRegistry]
+        AC[ArtifactCatalog]
         AT[ArtifactType]
         AR[ArtifactResources]
         ARS[ResourceSpecProtocol]
@@ -44,6 +45,7 @@ graph TB
     
     %% Dependencies (A uses B)
     AE --> AREG
+    AC --> AT
     AREG --> AT
     AREG --> A
     A --> AR

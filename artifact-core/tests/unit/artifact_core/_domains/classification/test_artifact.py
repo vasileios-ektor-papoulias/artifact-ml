@@ -2,10 +2,8 @@ import pytest
 from artifact_core._domains.classification.resources import ClassificationArtifactResources
 from artifact_core._utils.collections.entity_store import IdentifierType
 
-from tests._support.classification.artifacts.scores.dummy import (
-    DummyClassificationScore,
-    DummyClassificationScoreHyperparams,
-)
+from tests._support.classification.artifacts.scores.dummy import DummyClassificationScore
+from tests._support.classification.hyperparams.scores import DummyClassificationScoreHyperparams
 from tests._support.classification.resource_spec import DummyClassSpec
 from tests._support.classification.stores import (
     make_class_store,

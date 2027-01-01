@@ -1,41 +1,91 @@
-from collections.abc import Callable
-from enum import Enum
-from typing import Any, Protocol, Self, TypeVar
+from collections.abc import Callable, Iterator, Sequence
+from typing import Any, Generic, TypeVar
 
-from artifact_core._base.primitives.artifact_key import ArtifactKey
+from artifact_core._base.core.hyperparams import ArtifactHyperparams
+from artifact_core._base.core.resources import ArtifactResources
+from artifact_core._base.typing.artifact_result import ArtifactResult
 
-ArtifactKeyT = TypeVar("ArtifactKeyT", bound=ArtifactKey[Any])
-ArtifactKeyTCov = TypeVar("ArtifactKeyTCov", bound=ArtifactKey[Any], covariant=True)
+ArtifactResourcesTContr = TypeVar(
+    "ArtifactResourcesTContr", bound=ArtifactResources, contravariant=True
+)
+ArtifactResultTCov = TypeVar("ArtifactResultTCov", bound=ArtifactResult, covariant=True)
+ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
-ArtifactTypeTCov = TypeVar("ArtifactTypeTCov", covariant=True)
 
+class ArtifactType(Generic[ArtifactResourcesTContr, ArtifactResultTCov, ArtifactHyperparamsT]):
+    def __init__(self, *, hyperparams_class: type[ArtifactHyperparamsT]):
+        self._hyperparams_class = hyperparams_class
+        self._catalog: type[ArtifactCatalog] | None = None
+        self._name: str | None = None
 
-class KeyedArtifactType(Protocol[ArtifactTypeTCov, ArtifactKeyTCov]):
+    def __set_name__(self, owner: type[Any], name: str) -> None:
+        if self._catalog is None and issubclass(owner, ArtifactCatalog):
+            self._catalog = owner
+            self._name = name
+
+    def __reduce__(self) -> tuple[Callable[..., Any], tuple[type[Any], str]]:
+        # Artifact types are compared by identity, so they are pickled by name.
+        return getattr, (self.catalog, self.name)
+
+    def __repr__(self) -> str:
+        if self._catalog is None:
+            return f"{type(self).__name__}(hyperparams_class={self._hyperparams_class.__name__})"
+        return f"{self._catalog.__name__}.{self._name}"
+
     @property
-    def member(self) -> ArtifactTypeTCov: ...
+    def name(self) -> str:
+        if self._name is None:
+            raise ValueError(f"Artifact type in no catalog: {self!r}")
+        return self._name
 
     @property
-    def name(self) -> str: ...
+    def catalog(self) -> type[Any]:
+        if self._catalog is None:
+            raise ValueError(f"Artifact type in no catalog: {self!r}")
+        return self._catalog
 
     @property
-    def value(self) -> ArtifactKeyTCov: ...
+    def hyperparams_class(self) -> type[ArtifactHyperparamsT]:
+        return self._hyperparams_class
 
 
-class ArtifactType(Enum):
-    @property
-    def member(self) -> Self:
-        return self
+class ArtifactCatalog:
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        cls._require_own_artifact_types()
+        cls._require_distinct_names()
 
-    @property
-    def has_artifact_key(self) -> bool:
-        return isinstance(self.value, ArtifactKey)
+    @classmethod
+    def get_artifact_types(cls) -> Sequence[ArtifactType[Any, Any, Any]]:
+        return [
+            artifact_type
+            for catalog in reversed(cls.__mro__)
+            for _, artifact_type in cls._iter_defined_in(catalog=catalog)
+        ]
 
-    @property
-    def artifact_key(self: KeyedArtifactType[Any, ArtifactKeyT]) -> ArtifactKeyT:
-        if not isinstance(self.value, ArtifactKey):
-            raise ValueError(f"Artifact type {self.name} has no artifact key")
-        return self.value
+    @classmethod
+    def _require_own_artifact_types(cls) -> None:
+        for name, artifact_type in cls._iter_defined_in(catalog=cls):
+            if artifact_type.catalog is not cls or artifact_type.name != name:
+                raise ValueError(
+                    f"Artifact type {cls.__name__}.{name} is already defined as {artifact_type!r}"
+                )
 
-    def __reduce_ex__(self, proto: Any) -> tuple[Callable[..., Any], tuple[type[Enum], str]]:
-        # Artifact keys are compared by identity, so members are pickled by name.
-        return getattr, (self.__class__, self.name)
+    @classmethod
+    def _require_distinct_names(cls) -> None:
+        name_to_type: dict[str, ArtifactType[Any, Any, Any]] = {}
+        for artifact_type in cls.get_artifact_types():
+            taken_by = name_to_type.setdefault(artifact_type.name, artifact_type)
+            if taken_by is not artifact_type:
+                raise ValueError(
+                    f"Artifact type name {artifact_type.name} in catalog {cls.__name__} "
+                    f"is taken by {taken_by!r}"
+                )
+
+    @staticmethod
+    def _iter_defined_in(
+        catalog: type[Any],
+    ) -> Iterator[tuple[str, ArtifactType[Any, Any, Any]]]:
+        for name, attribute in vars(catalog).items():
+            if isinstance(attribute, ArtifactType):
+                yield name, attribute

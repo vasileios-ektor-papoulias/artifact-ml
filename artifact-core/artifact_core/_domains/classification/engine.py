@@ -1,11 +1,8 @@
-from collections.abc import Mapping
-from typing import Any, Generic, TypeVar, overload
+from typing import Generic, TypeVar
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.orchestration.engine import ArtifactEngine
-from artifact_core._base.orchestration.registry import ArtifactType
-from artifact_core._base.primitives.artifact_key import ArtifactKey
-from artifact_core._base.primitives.artifact_type import KeyedArtifactType
+from artifact_core._base.primitives.artifact_type import ArtifactType
 from artifact_core._base.typing.artifact_result import (
     Array,
     ArrayCollection,
@@ -14,7 +11,7 @@ from artifact_core._base.typing.artifact_result import (
     Score,
     ScoreCollection,
 )
-from artifact_core._domains.classification.artifact import ClassificationArtifactResources
+from artifact_core._domains.classification.resources import ClassificationArtifactResources
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
@@ -22,216 +19,94 @@ from artifact_core._libs.resources.classification.classification_results import 
 )
 
 ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
-ClassStoreT = TypeVar("ClassStoreT", bound=ClassStore)
-ClassificationResultsT = TypeVar("ClassificationResultsT", bound=ClassificationResults)
+ClassStoreT = TypeVar("ClassStoreT", bound=ClassStore[ClassSpecProtocol])
+ClassificationResultsT = TypeVar(
+    "ClassificationResultsT", bound=ClassificationResults[ClassSpecProtocol]
+)
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
-ScoreTypeT = TypeVar("ScoreTypeT", bound=ArtifactType)
-ArrayTypeT = TypeVar("ArrayTypeT", bound=ArtifactType)
-PlotTypeT = TypeVar("PlotTypeT", bound=ArtifactType)
-ScoreCollectionTypeT = TypeVar("ScoreCollectionTypeT", bound=ArtifactType)
-ArrayCollectionTypeT = TypeVar("ArrayCollectionTypeT", bound=ArtifactType)
-PlotCollectionTypeT = TypeVar("PlotCollectionTypeT", bound=ArtifactType)
 
 
 class ClassificationEngine(
     ArtifactEngine[
         ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
         ClassSpecProtocolT,
-        ScoreTypeT,
-        ArrayTypeT,
-        PlotTypeT,
-        ScoreCollectionTypeT,
-        ArrayCollectionTypeT,
-        PlotCollectionTypeT,
     ],
     Generic[
         ClassStoreT,
         ClassificationResultsT,
         ClassSpecProtocolT,
-        ScoreTypeT,
-        ArrayTypeT,
-        PlotTypeT,
-        ScoreCollectionTypeT,
-        ArrayCollectionTypeT,
-        PlotCollectionTypeT,
     ],
 ):
-    @overload
     def produce_classification_score(
         self,
-        score_type: KeyedArtifactType[ScoreTypeT, ArtifactKey[ArtifactHyperparamsT]],
+        score_type: ArtifactType[
+            ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
+            Score,
+            ArtifactHyperparamsT,
+        ],
         true_class_store: ClassStoreT,
         classification_results: ClassificationResultsT,
         *,
-        hyperparams: ArtifactHyperparamsT,
-    ) -> Score: ...
-
-    @overload
-    def produce_classification_score(
-        self,
-        score_type: str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
-    ) -> Score: ...
-
-    @overload
-    def produce_classification_score(
-        self,
-        score_type: ScoreTypeT | str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: None = None,
-    ) -> Score: ...
-
-    def produce_classification_score(
-        self,
-        score_type: Any,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
+        hyperparams: ArtifactHyperparamsT | None = None,
     ) -> Score:
-        resources = ClassificationArtifactResources(
+        resources = ClassificationArtifactResources[ClassStoreT, ClassificationResultsT](
             true_class_store=true_class_store, classification_results=classification_results
         )
         return super().produce_score(
             score_type=score_type, resources=resources, hyperparams=hyperparams
         )
 
-    @overload
     def produce_classification_array(
         self,
-        array_type: KeyedArtifactType[ArrayTypeT, ArtifactKey[ArtifactHyperparamsT]],
+        array_type: ArtifactType[
+            ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
+            Array,
+            ArtifactHyperparamsT,
+        ],
         true_class_store: ClassStoreT,
         classification_results: ClassificationResultsT,
         *,
-        hyperparams: ArtifactHyperparamsT,
-    ) -> Array: ...
-
-    @overload
-    def produce_classification_array(
-        self,
-        array_type: str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
-    ) -> Array: ...
-
-    @overload
-    def produce_classification_array(
-        self,
-        array_type: ArrayTypeT | str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: None = None,
-    ) -> Array: ...
-
-    def produce_classification_array(
-        self,
-        array_type: Any,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
+        hyperparams: ArtifactHyperparamsT | None = None,
     ) -> Array:
-        resources = ClassificationArtifactResources(
+        resources = ClassificationArtifactResources[ClassStoreT, ClassificationResultsT](
             true_class_store=true_class_store, classification_results=classification_results
         )
         return super().produce_array(
             array_type=array_type, resources=resources, hyperparams=hyperparams
         )
 
-    @overload
     def produce_classification_plot(
         self,
-        plot_type: KeyedArtifactType[PlotTypeT, ArtifactKey[ArtifactHyperparamsT]],
+        plot_type: ArtifactType[
+            ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
+            Plot,
+            ArtifactHyperparamsT,
+        ],
         true_class_store: ClassStoreT,
         classification_results: ClassificationResultsT,
         *,
-        hyperparams: ArtifactHyperparamsT,
-    ) -> Plot: ...
-
-    @overload
-    def produce_classification_plot(
-        self,
-        plot_type: str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
-    ) -> Plot: ...
-
-    @overload
-    def produce_classification_plot(
-        self,
-        plot_type: PlotTypeT | str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: None = None,
-    ) -> Plot: ...
-
-    def produce_classification_plot(
-        self,
-        plot_type: Any,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
+        hyperparams: ArtifactHyperparamsT | None = None,
     ) -> Plot:
-        resources = ClassificationArtifactResources(
+        resources = ClassificationArtifactResources[ClassStoreT, ClassificationResultsT](
             true_class_store=true_class_store, classification_results=classification_results
         )
         return super().produce_plot(
             plot_type=plot_type, resources=resources, hyperparams=hyperparams
         )
 
-    @overload
     def produce_classification_score_collection(
         self,
-        score_collection_type: KeyedArtifactType[
-            ScoreCollectionTypeT, ArtifactKey[ArtifactHyperparamsT]
+        score_collection_type: ArtifactType[
+            ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
+            ScoreCollection,
+            ArtifactHyperparamsT,
         ],
         true_class_store: ClassStoreT,
         classification_results: ClassificationResultsT,
         *,
-        hyperparams: ArtifactHyperparamsT,
-    ) -> ScoreCollection: ...
-
-    @overload
-    def produce_classification_score_collection(
-        self,
-        score_collection_type: str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
-    ) -> ScoreCollection: ...
-
-    @overload
-    def produce_classification_score_collection(
-        self,
-        score_collection_type: ScoreCollectionTypeT | str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: None = None,
-    ) -> ScoreCollection: ...
-
-    def produce_classification_score_collection(
-        self,
-        score_collection_type: Any,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
+        hyperparams: ArtifactHyperparamsT | None = None,
     ) -> ScoreCollection:
-        resources = ClassificationArtifactResources(
+        resources = ClassificationArtifactResources[ClassStoreT, ClassificationResultsT](
             true_class_store=true_class_store, classification_results=classification_results
         )
         return super().produce_score_collection(
@@ -240,47 +115,19 @@ class ClassificationEngine(
             hyperparams=hyperparams,
         )
 
-    @overload
     def produce_classification_array_collection(
         self,
-        array_collection_type: KeyedArtifactType[
-            ArrayCollectionTypeT, ArtifactKey[ArtifactHyperparamsT]
+        array_collection_type: ArtifactType[
+            ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
+            ArrayCollection,
+            ArtifactHyperparamsT,
         ],
         true_class_store: ClassStoreT,
         classification_results: ClassificationResultsT,
         *,
-        hyperparams: ArtifactHyperparamsT,
-    ) -> ArrayCollection: ...
-
-    @overload
-    def produce_classification_array_collection(
-        self,
-        array_collection_type: str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
-    ) -> ArrayCollection: ...
-
-    @overload
-    def produce_classification_array_collection(
-        self,
-        array_collection_type: ArrayCollectionTypeT | str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: None = None,
-    ) -> ArrayCollection: ...
-
-    def produce_classification_array_collection(
-        self,
-        array_collection_type: Any,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
+        hyperparams: ArtifactHyperparamsT | None = None,
     ) -> ArrayCollection:
-        resources = ClassificationArtifactResources(
+        resources = ClassificationArtifactResources[ClassStoreT, ClassificationResultsT](
             true_class_store=true_class_store, classification_results=classification_results
         )
         return super().produce_array_collection(
@@ -289,47 +136,19 @@ class ClassificationEngine(
             hyperparams=hyperparams,
         )
 
-    @overload
     def produce_classification_plot_collection(
         self,
-        plot_collection_type: KeyedArtifactType[
-            PlotCollectionTypeT, ArtifactKey[ArtifactHyperparamsT]
+        plot_collection_type: ArtifactType[
+            ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
+            PlotCollection,
+            ArtifactHyperparamsT,
         ],
         true_class_store: ClassStoreT,
         classification_results: ClassificationResultsT,
         *,
-        hyperparams: ArtifactHyperparamsT,
-    ) -> PlotCollection: ...
-
-    @overload
-    def produce_classification_plot_collection(
-        self,
-        plot_collection_type: str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
-    ) -> PlotCollection: ...
-
-    @overload
-    def produce_classification_plot_collection(
-        self,
-        plot_collection_type: PlotCollectionTypeT | str,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: None = None,
-    ) -> PlotCollection: ...
-
-    def produce_classification_plot_collection(
-        self,
-        plot_collection_type: Any,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-        *,
-        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
+        hyperparams: ArtifactHyperparamsT | None = None,
     ) -> PlotCollection:
-        resources = ClassificationArtifactResources(
+        resources = ClassificationArtifactResources[ClassStoreT, ClassificationResultsT](
             true_class_store=true_class_store, classification_results=classification_results
         )
         return super().produce_plot_collection(

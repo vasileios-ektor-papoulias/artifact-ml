@@ -12,10 +12,12 @@ from artifact_core.table_comparison._artifacts.base import (
     TableComparisonPlot,
 )
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
-from artifact_core.table_comparison._types.plots import TableComparisonPlotType
+from artifact_core.table_comparison._types.plots import TableComparisonPlots
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.DESCRIPTIVE_STATS_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(
+    artifact_type=TableComparisonPlots.DESCRIPTIVE_STATS_ALIGNMENT
+)
 class DescriptiveStatsAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -28,7 +30,7 @@ class DescriptiveStatsAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.MEAN_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(artifact_type=TableComparisonPlots.MEAN_ALIGNMENT)
 class MeanAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -42,7 +44,7 @@ class MeanAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.STD_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(artifact_type=TableComparisonPlots.STD_ALIGNMENT)
 class STDAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -56,7 +58,9 @@ class STDAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.VARIANCE_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(
+    artifact_type=TableComparisonPlots.VARIANCE_ALIGNMENT
+)
 class VarianceAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -70,7 +74,7 @@ class VarianceAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.MEDIAN_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(artifact_type=TableComparisonPlots.MEDIAN_ALIGNMENT)
 class MedianAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -84,7 +88,9 @@ class MedianAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.FIRST_QUARTILE_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(
+    artifact_type=TableComparisonPlots.FIRST_QUARTILE_ALIGNMENT
+)
 class FirstQuartileAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -98,7 +104,9 @@ class FirstQuartileAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.THIRD_QUARTILE_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(
+    artifact_type=TableComparisonPlots.THIRD_QUARTILE_ALIGNMENT
+)
 class ThirdQuartileAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -112,7 +120,7 @@ class ThirdQuartileAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.MAX_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(artifact_type=TableComparisonPlots.MAX_ALIGNMENT)
 class MaxAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -126,7 +134,7 @@ class MaxAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
         return plot
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.MIN_ALIGNMENT)
+@TableComparisonPlotRegistry.register_artifact(artifact_type=TableComparisonPlots.MIN_ALIGNMENT)
 class MinAlignmentPlot(TableComparisonPlot[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame

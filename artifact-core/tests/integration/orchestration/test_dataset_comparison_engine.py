@@ -3,7 +3,10 @@ import pytest
 from tests._support.dataset_comparison.engine.engine import DummyDatasetComparisonEngine
 from tests._support.dataset_comparison.resource_spec import DummyDatasetSpec
 from tests._support.dataset_comparison.resources import DummyDataset
-from tests._support.dataset_comparison.types.scores import DummyDatasetComparisonScoreType
+from tests._support.dataset_comparison.types.scores import (
+    DummyDatasetComparisonScores,
+    DummyDatasetComparisonScoreType,
+)
 
 
 @pytest.fixture
@@ -21,28 +24,28 @@ def ensure_artifact_registration():
     "score_type, resource_spec, dataset_real, dataset_synthetic, expected_result",
     [
         (
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=1),
             DummyDataset(x=1.0),
             DummyDataset(x=1.0),
             0,
         ),
         (
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=2),
             DummyDataset(x=1.0),
             DummyDataset(x=1.0),
             0,
         ),
         (
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=2),
             DummyDataset(x=3.0),
             DummyDataset(x=1.0),
             4,
         ),
         (
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=1),
             DummyDataset(x=5.0),
             DummyDataset(x=2.0),
@@ -69,19 +72,19 @@ def test_produce_dataset_comparison_score(
     "score_type, resource_spec, dataset_real, dataset_synthetic",
     [
         (
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=1),
             DummyDataset(x="invalid"),
             DummyDataset(x=1.0),
         ),
         (
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=2),
             DummyDataset(x=1.0),
             DummyDataset(x="invalid"),
         ),
         (
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=1),
             DummyDataset(x="invalid"),
             DummyDataset(x="invalid"),

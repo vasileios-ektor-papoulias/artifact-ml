@@ -14,12 +14,12 @@ from artifact_core.binary_classification._registries.score_collections import (
     BinaryClassificationScoreCollectionRegistry,
 )
 from artifact_core.binary_classification._types.score_collections import (
-    BinaryClassificationScoreCollectionType,
+    BinaryClassificationScoreCollections,
 )
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_STATS
+    artifact_type=BinaryClassificationScoreCollections.SCORE_STATS
 )
 class ScoreStats(BinaryClassificationScoreCollection[ScoreStatsByStatHyperparams]):
     def _evaluate_classification(
@@ -38,7 +38,7 @@ class ScoreStats(BinaryClassificationScoreCollection[ScoreStatsByStatHyperparams
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.POSITIVE_CLASS_SCORE_STATS
+    artifact_type=BinaryClassificationScoreCollections.POSITIVE_CLASS_SCORE_STATS
 )
 class PositiveClassScoreStats(BinaryClassificationScoreCollection[ScoreStatsByStatHyperparams]):
     def _evaluate_classification(
@@ -57,7 +57,7 @@ class PositiveClassScoreStats(BinaryClassificationScoreCollection[ScoreStatsBySt
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.NEGATIVE_CLASS_SCORE_STATS
+    artifact_type=BinaryClassificationScoreCollections.NEGATIVE_CLASS_SCORE_STATS
 )
 class NegativeClassScoreStats(BinaryClassificationScoreCollection[ScoreStatsByStatHyperparams]):
     def _evaluate_classification(

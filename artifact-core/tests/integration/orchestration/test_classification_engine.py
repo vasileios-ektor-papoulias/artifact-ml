@@ -7,7 +7,10 @@ from tests._support.classification.stores import (
     make_class_store,
     make_classification_results,
 )
-from tests._support.classification.types.scores import DummyClassificationScoreType
+from tests._support.classification.types.scores import (
+    DummyClassificationScores,
+    DummyClassificationScoreType,
+)
 
 
 @pytest.fixture
@@ -25,28 +28,28 @@ def ensure_artifact_registration():
     "score_type, resource_spec, id_to_class_idx, id_to_predicted_class_idx, expected_result",
     [
         (
-            DummyClassificationScoreType.DUMMY_SCORE,
+            DummyClassificationScores.DUMMY_SCORE,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             {0: 0, 1: 1},
             {0: 0, 1: 1},
             1.0,
         ),
         (
-            DummyClassificationScoreType.DUMMY_SCORE,
+            DummyClassificationScores.DUMMY_SCORE,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             {0: 0, 1: 1},
             {0: 0, 1: 0},
             0.5,
         ),
         (
-            DummyClassificationScoreType.DUMMY_SCORE,
+            DummyClassificationScores.DUMMY_SCORE,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             {0: 0, 1: 1},
             {0: 1, 1: 0},
             0.0,
         ),
         (
-            DummyClassificationScoreType.DUMMY_SCORE,
+            DummyClassificationScores.DUMMY_SCORE,
             DummyClassSpec(class_names=["a", "b", "c"], label_name="label"),
             {0: 0, 1: 1, 2: 2},
             {0: 0, 1: 1, 2: 0},

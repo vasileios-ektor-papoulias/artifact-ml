@@ -1,9 +1,14 @@
-from collections.abc import Sequence
-from typing import Any, Self
+from collections.abc import Mapping, Sequence
+from typing import Any, Self, TypedDict
 
 from artifact_core._interfaces.serializable import Serializable
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.tools.schema.feature_spec.categorical import CategoricalFeatureSpec
+
+
+class ClassSpecData(TypedDict):
+    label_name: str
+    categorical_spec: Mapping[str, Any]
 
 
 class ClassSpec(Serializable, ClassSpecProtocol):
@@ -56,14 +61,13 @@ class ClassSpec(Serializable, ClassSpecProtocol):
     def has_class(self, class_name: str) -> bool:
         return class_name in self._categorical_spec.ls_categories
 
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            self._label_name_key: self._label_name,
-            self._categorical_spec_key: (self._categorical_spec.to_dict()),
-        }
+    def to_dict(self) -> ClassSpecData:
+        return ClassSpecData(
+            label_name=self._label_name, categorical_spec=self._categorical_spec.to_dict()
+        )
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> Self:
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
         label_name = cls._get_from_data(key=cls._label_name_key, data=data)
         categorical_spec_data = cls._get_from_data(key=cls._categorical_spec_key, data=data)
         categorical_spec = CategoricalFeatureSpec.from_dict(categorical_spec_data)

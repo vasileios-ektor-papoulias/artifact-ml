@@ -3,15 +3,11 @@ from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
     ClassificationResults,
 )
-from artifact_core._libs.resources.classification.distribution_store import ClassDistributionStore
 
 from tests._support.classification.resource_spec import DummyClassSpec
 
 DummyClassStore = ClassStore[DummyClassSpec]
-DummyDistributionStore = ClassDistributionStore[DummyClassSpec]
-DummyClassificationResults = ClassificationResults[
-    DummyClassSpec, DummyClassStore, DummyDistributionStore
-]
+DummyClassificationResults = ClassificationResults[DummyClassSpec]
 DummyClassificationArtifactResources = ClassificationArtifactResources[
     DummyClassStore, DummyClassificationResults
 ]

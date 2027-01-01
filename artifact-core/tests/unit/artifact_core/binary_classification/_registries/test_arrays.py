@@ -1,24 +1,27 @@
+from typing import Any
+
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
 )
 from artifact_core.binary_classification._artifacts.arrays.confusion import ConfusionMatrix
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationArray
-from artifact_core.binary_classification._registries.arrays import (
-    BinaryClassificationArrayRegistry,
+from artifact_core.binary_classification._registries.arrays import BinaryClassificationArrayRegistry
+from artifact_core.binary_classification._types.arrays import (
+    BinaryClassificationArrays,
+    BinaryClassificationArrayType,
 )
-from artifact_core.binary_classification._types.arrays import BinaryClassificationArrayType
 
 
 @pytest.mark.parametrize(
     "artifact_type, artifact_class",
     [
-        (BinaryClassificationArrayType.CONFUSION_MATRIX, ConfusionMatrix),
+        (BinaryClassificationArrays.CONFUSION_MATRIX, ConfusionMatrix),
     ],
 )
 def test_get(
     resource_spec: BinaryClassSpecProtocol,
-    artifact_type: BinaryClassificationArrayType,
+    artifact_type: BinaryClassificationArrayType[Any],
     artifact_class: type[BinaryClassificationArray],
 ) -> None:
     artifact = BinaryClassificationArrayRegistry.get(

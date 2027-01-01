@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any, Self
 
 import pytest
@@ -14,9 +14,9 @@ class DummySerializable(Serializable):
         return {"name": self.name, "value": self.value}
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> Self:
-        name = cls._get_from_data("name", data)
-        value = cls._get_from_data("value", data)
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
+        name = cls._get_from_data(key="name", data=data)
+        value = cls._get_from_data(key="value", data=data)
         return cls(name=name, value=value)
 
     def __eq__(self, other: object) -> bool:

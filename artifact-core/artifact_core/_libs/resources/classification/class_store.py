@@ -1,26 +1,23 @@
 from collections.abc import Mapping, Sequence
-from typing import Generic, Self, TypeVar
+from typing import Generic, TypeVar
 
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._utils.collections.entity_store import EntityStore, IdentifierType
 
-ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
+ClassSpecProtocolTCov = TypeVar("ClassSpecProtocolTCov", bound=ClassSpecProtocol, covariant=True)
 
 
-class ClassStore(EntityStore[int], Generic[ClassSpecProtocolT]):
+class ClassStore(EntityStore[int], Generic[ClassSpecProtocolTCov]):
     def __init__(
         self,
-        class_spec: ClassSpecProtocolT,
-        id_to_class_idx: Mapping[IdentifierType, int] | None = None,
+        class_spec: ClassSpecProtocolTCov,
+        id_to_class_idx: Mapping[IdentifierT, int] | None = None,
     ):
         super().__init__(initial=None)
         self._class_spec = class_spec
         if id_to_class_idx is not None:
             self.set_multiple_idx(id_to_class_idx=id_to_class_idx)
-
-    @classmethod
-    def build_empty(cls, class_spec: ClassSpecProtocolT) -> Self:
-        return cls(class_spec=class_spec)
 
     def __repr__(self) -> str:
         return (
@@ -29,7 +26,7 @@ class ClassStore(EntityStore[int], Generic[ClassSpecProtocolT]):
         )
 
     @property
-    def class_spec(self) -> ClassSpecProtocolT:
+    def class_spec(self) -> ClassSpecProtocolTCov:
         return self._class_spec
 
     @property
@@ -81,11 +78,11 @@ class ClassStore(EntityStore[int], Generic[ClassSpecProtocolT]):
         class_idx = self._class_spec.get_class_idx(class_name=class_name)
         self.set(identifier=identifier, value=class_idx)
 
-    def set_multiple_idx(self, id_to_class_idx: Mapping[IdentifierType, int]) -> None:
+    def set_multiple_idx(self, id_to_class_idx: Mapping[IdentifierT, int]) -> None:
         for identifier, class_idx in id_to_class_idx.items():
             self.set_class_idx(identifier=identifier, class_idx=class_idx)
 
-    def set_multiple_cat(self, id_to_class: Mapping[IdentifierType, str]) -> None:
+    def set_multiple_cat(self, id_to_class: Mapping[IdentifierT, str]) -> None:
         for identifier, class_name in id_to_class.items():
             class_name = self._validate_class(class_name=class_name)
             self.set_class(identifier=identifier, class_name=class_name)

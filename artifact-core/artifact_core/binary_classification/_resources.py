@@ -1,7 +1,10 @@
 from collections.abc import Mapping, Sequence
-from typing import Any, Self
+from typing import Self, TypeVar
 
-from artifact_core._domains.classification.resources import ClassificationArtifactResources
+from artifact_core._domains.classification.resources import (
+    ClassificationArtifactResources,
+    ClassificationRecord,
+)
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
 )
@@ -12,18 +15,22 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 )
 from artifact_core._utils.collections.entity_store import IdentifierType
 
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 
-class BinaryClassificationArtifactResources(
-    ClassificationArtifactResources[BinaryClassStore, BinaryClassificationResults]
-):
+BinaryClassificationArtifactResourcesBase = ClassificationArtifactResources[
+    BinaryClassStore, BinaryClassificationResults
+]
+
+
+class BinaryClassificationArtifactResources(BinaryClassificationArtifactResourcesBase):
     @classmethod
     def build(
         cls,
         class_names: Sequence[str],
         positive_class: str,
-        true: Mapping[IdentifierType, str],
-        predicted: Mapping[IdentifierType, str],
-        probs_pos: Mapping[IdentifierType, float] | None = None,
+        true: Mapping[IdentifierT, str],
+        predicted: Mapping[IdentifierT, str],
+        probs_pos: Mapping[IdentifierT, float] | None = None,
     ) -> Self:
         class_spec = BinaryClassSpec(class_names=class_names, positive_class=positive_class)
         resources = cls.from_spec(
@@ -35,9 +42,9 @@ class BinaryClassificationArtifactResources(
     def from_spec(
         cls,
         class_spec: BinaryClassSpecProtocol,
-        true: Mapping[IdentifierType, str],
-        predicted: Mapping[IdentifierType, str],
-        probs_pos: Mapping[IdentifierType, float] | None = None,
+        true: Mapping[IdentifierT, str],
+        predicted: Mapping[IdentifierT, str],
+        probs_pos: Mapping[IdentifierT, float] | None = None,
     ) -> Self:
         true_class_store = BinaryClassStore.from_class_names_and_spec(
             class_spec=class_spec, id_to_class=true
@@ -61,7 +68,7 @@ class BinaryClassificationArtifactResources(
         )
         return artifact_resources
 
-    def serialize(self) -> Mapping[str, Any]:
+    def serialize(self) -> Mapping[str, ClassificationRecord]:
         dict_artifact_resources = super().serialize()
         probs = self.classification_results.id_to_prob_pos
         probs = {str(identifier): prob for identifier, prob in probs.items()}

@@ -1,9 +1,20 @@
-from artifact_core._base.primitives.artifact_key import ArtifactKey
-from artifact_core._base.primitives.artifact_type import ArtifactType
+from typing import TypeVar
+
+from artifact_core._base.core.hyperparams import ArtifactHyperparams
+from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
+from artifact_core._base.typing.artifact_result import ScoreCollection
 from artifact_core.table_comparison._hyperparams.score_collections import (
     JSDistanceScoresHyperparams,
 )
+from artifact_core.table_comparison._resources import TableComparisonArtifactResources
+
+ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
 
-class TableComparisonScoreCollectionType(ArtifactType):
-    JS_DISTANCE = ArtifactKey(hyperparams_class=JSDistanceScoresHyperparams)
+class TableComparisonScoreCollectionType(
+    ArtifactType[TableComparisonArtifactResources, ScoreCollection, ArtifactHyperparamsT]
+): ...
+
+
+class TableComparisonScoreCollections(ArtifactCatalog):
+    JS_DISTANCE = TableComparisonScoreCollectionType(hyperparams_class=JSDistanceScoresHyperparams)

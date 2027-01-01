@@ -1,7 +1,7 @@
 from collections.abc import Iterable
-from typing import Any
 
 from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
     ClassificationResults,
@@ -13,8 +13,8 @@ class GroundTruthProbCalculator:
     @classmethod
     def compute_ground_truth_prob(
         cls,
-        classification_results: ClassificationResults[Any, Any, Any],
-        true_class_store: ClassStore,
+        classification_results: ClassificationResults[ClassSpecProtocol],
+        true_class_store: ClassStore[ClassSpecProtocol],
         identifier: IdentifierType,
     ) -> float:
         true_idx = cls._get_true_idx(true_class_store, identifier)
@@ -25,8 +25,8 @@ class GroundTruthProbCalculator:
     @classmethod
     def compute_ground_truth_logit(
         cls,
-        classification_results: ClassificationResults[Any, Any, Any],
-        true_class_store: ClassStore,
+        classification_results: ClassificationResults[ClassSpecProtocol],
+        true_class_store: ClassStore[ClassSpecProtocol],
         identifier: IdentifierType,
     ) -> float:
         true_idx = cls._get_true_idx(true_class_store, identifier)
@@ -37,8 +37,8 @@ class GroundTruthProbCalculator:
     @classmethod
     def compute_id_to_prob_ground_truth(
         cls,
-        classification_results: ClassificationResults[Any, Any, Any],
-        true_class_store: ClassStore,
+        classification_results: ClassificationResults[ClassSpecProtocol],
+        true_class_store: ClassStore[ClassSpecProtocol],
     ) -> dict[IdentifierType, float]:
         iter_id = cls._iter_common_ids(classification_results, true_class_store)
         id_to_prob_ground_truth: dict[IdentifierType, float] = {}
@@ -53,8 +53,8 @@ class GroundTruthProbCalculator:
     @classmethod
     def compute_id_to_logit_ground_truth(
         cls,
-        classification_results: ClassificationResults[Any, Any, Any],
-        true_class_store: ClassStore,
+        classification_results: ClassificationResults[ClassSpecProtocol],
+        true_class_store: ClassStore[ClassSpecProtocol],
     ) -> dict[IdentifierType, float]:
         iter_ids = cls._iter_common_ids(
             classification_results=classification_results, true_class_store=true_class_store
@@ -69,7 +69,9 @@ class GroundTruthProbCalculator:
         return id_to_logit_ground_truth
 
     @staticmethod
-    def _get_true_idx(true_class_store: ClassStore, identifier: IdentifierType) -> int:
+    def _get_true_idx(
+        true_class_store: ClassStore[ClassSpecProtocol], identifier: IdentifierType
+    ) -> int:
         return true_class_store.get_class_idx(identifier=identifier)
 
     @staticmethod
@@ -81,8 +83,8 @@ class GroundTruthProbCalculator:
 
     @staticmethod
     def _iter_common_ids(
-        classification_results: ClassificationResults[Any, Any, Any],
-        true_class_store: ClassStore,
+        classification_results: ClassificationResults[ClassSpecProtocol],
+        true_class_store: ClassStore[ClassSpecProtocol],
     ) -> Iterable[IdentifierType]:
         cr_ids = set(classification_results.ids)
         gt_ids = set(true_class_store.id_to_class_idx.keys())

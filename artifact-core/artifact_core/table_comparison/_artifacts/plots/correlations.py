@@ -11,11 +11,11 @@ from artifact_core.table_comparison._hyperparams.plots import (
     CorrelationHeatmapJuxtapositionPlotHyperparams,
 )
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
-from artifact_core.table_comparison._types.plots import TableComparisonPlotType
+from artifact_core.table_comparison._types.plots import TableComparisonPlots
 
 
 @TableComparisonPlotRegistry.register_artifact(
-    TableComparisonPlotType.CORRELATION_HEATMAP_JUXTAPOSITION
+    artifact_type=TableComparisonPlots.CORRELATION_HEATMAP_JUXTAPOSITION
 )
 class CorrelationHeatmapJuxtapositionPlot(
     TableComparisonPlot[CorrelationHeatmapJuxtapositionPlotHyperparams]

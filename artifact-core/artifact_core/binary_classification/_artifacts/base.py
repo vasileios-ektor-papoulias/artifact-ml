@@ -19,6 +19,9 @@ from artifact_core._libs.resources.binary_classification.class_store import Bina
 from artifact_core._libs.resources.binary_classification.classification_results import (
     BinaryClassificationResults,
 )
+from artifact_core.binary_classification._resources import (
+    BinaryClassificationArtifactResourcesBase,
+)
 
 ArtifactResultT = TypeVar("ArtifactResultT", bound=ArtifactResult)
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
@@ -26,8 +29,7 @@ ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams
 
 class BinaryClassificationArtifact(
     ClassificationArtifact[
-        BinaryClassStore,
-        BinaryClassificationResults,
+        BinaryClassificationArtifactResourcesBase,
         BinaryClassSpecProtocol,
         ArtifactHyperparamsT,
         ArtifactResultT,
@@ -40,6 +42,12 @@ class BinaryClassificationArtifact(
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
     ) -> ArtifactResultT: ...
+
+    def _compute(self, resources: BinaryClassificationArtifactResourcesBase) -> ArtifactResultT:
+        return self._evaluate_classification(
+            true_class_store=resources.true_class_store,
+            classification_results=resources.classification_results,
+        )
 
 
 BinaryClassificationScore = BinaryClassificationArtifact[ArtifactHyperparamsT, Score]

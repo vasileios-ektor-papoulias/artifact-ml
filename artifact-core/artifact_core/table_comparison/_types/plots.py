@@ -1,31 +1,41 @@
-from artifact_core._base.core.hyperparams import NoArtifactHyperparams
-from artifact_core._base.primitives.artifact_key import ArtifactKey
-from artifact_core._base.primitives.artifact_type import ArtifactType
+from typing import TypeVar
+
+from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
+from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
+from artifact_core._base.typing.artifact_result import Plot
 from artifact_core.table_comparison._hyperparams.plots import (
     CorrelationHeatmapJuxtapositionPlotHyperparams,
     PCAJuxtapositionPlotHyperparams,
     TruncatedSVDJuxtapositionPlotHyperparams,
     TSNEJuxtapositionPlotHyperparams,
 )
+from artifact_core.table_comparison._resources import TableComparisonArtifactResources
+
+ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
 
-class TableComparisonPlotType(ArtifactType):
-    PDF = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    CDF = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    DESCRIPTIVE_STATS_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    MEAN_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    STD_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    VARIANCE_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    MEDIAN_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    FIRST_QUARTILE_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    THIRD_QUARTILE_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    MIN_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    MAX_ALIGNMENT = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    CORRELATION_HEATMAP_JUXTAPOSITION = ArtifactKey(
+class TableComparisonPlotType(
+    ArtifactType[TableComparisonArtifactResources, Plot, ArtifactHyperparamsT]
+): ...
+
+
+class TableComparisonPlots(ArtifactCatalog):
+    PDF = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    CDF = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    DESCRIPTIVE_STATS_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    MEAN_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    STD_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    VARIANCE_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    MEDIAN_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    FIRST_QUARTILE_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    THIRD_QUARTILE_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    MIN_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    MAX_ALIGNMENT = TableComparisonPlotType(hyperparams_class=NoArtifactHyperparams)
+    CORRELATION_HEATMAP_JUXTAPOSITION = TableComparisonPlotType(
         hyperparams_class=CorrelationHeatmapJuxtapositionPlotHyperparams
     )
-    PCA_JUXTAPOSITION = ArtifactKey(hyperparams_class=PCAJuxtapositionPlotHyperparams)
-    TRUNCATED_SVD_JUXTAPOSITION = ArtifactKey(
+    PCA_JUXTAPOSITION = TableComparisonPlotType(hyperparams_class=PCAJuxtapositionPlotHyperparams)
+    TRUNCATED_SVD_JUXTAPOSITION = TableComparisonPlotType(
         hyperparams_class=TruncatedSVDJuxtapositionPlotHyperparams
     )
-    TSNE_JUXTAPOSITION = ArtifactKey(hyperparams_class=TSNEJuxtapositionPlotHyperparams)
+    TSNE_JUXTAPOSITION = TableComparisonPlotType(hyperparams_class=TSNEJuxtapositionPlotHyperparams)

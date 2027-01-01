@@ -7,31 +7,18 @@ from artifact_core._base.core.hyperparams import (
     ArtifactHyperparams,
     NoArtifactHyperparams,
 )
-from artifact_core._base.typing.artifact_result import ArtifactResult, Score
+from artifact_core._base.primitives.artifact_type import ArtifactCatalog
+from artifact_core._base.typing.artifact_result import Score
 from pytest_mock import MockerFixture
 
 from tests._support.base.artifacts.base import DummyArtifact
 from tests._support.base.artifacts.scores.alternative import AlternativeRegistryArtifact
-from tests._support.base.artifacts.scores.custom import CustomScoreArtifact, CustomScoreHyperparams
-from tests._support.base.artifacts.scores.dummy import DummyScoreArtifact, DummyScoreHyperparams
-from tests._support.base.artifacts.scores.keyed import (
-    IdentityScoreArtifact,
-    NegatedScoreArtifact,
-    OffsetScoreArtifact,
-    StringValuedScoreArtifact,
-    StringValuedScoreHyperparams,
-)
+from tests._support.base.artifacts.scores.custom import CustomScoreArtifact, CustomScores
+from tests._support.base.artifacts.scores.dummy import DummyScoreArtifact
 from tests._support.base.artifacts.scores.no_hyperparams import NoHyperparamsArtifact
-from tests._support.base.artifacts.scores.no_hyperparams_custom import (
-    NoHyperparamsCustomScoreArtifact,
-)
-from tests._support.base.artifacts.scores.unregistered import (
-    UnregisteredArtifact,
-    UnregisteredArtifactHyperparams,
-)
-from tests._support.base.hyperparams.keyed_scores import OffsetScoreHyperparams
+from tests._support.base.artifacts.scores.unregistered import UnregisteredArtifact
+from tests._support.base.hyperparams.scores import CustomScoreHyperparams, DummyScoreHyperparams
 from tests._support.base.registries.base import DummyArtifactRegistry
-from tests._support.base.registries.keyed_scores import DummyKeyedScoreRegistry
 from tests._support.base.registries.scores import (
     AlternativeDummyScoreRegistry,
     DummyScoreRegistry,
@@ -39,8 +26,12 @@ from tests._support.base.registries.scores import (
     MissingParamDummyScoreRegistry,
 )
 from tests._support.base.resource_spec import DummyResourceSpec
-from tests._support.base.types.keyed_scores import DummyKeyedScoreType
-from tests._support.base.types.scores import DummyScoreType
+from tests._support.base.types.scores import DummyScores, DummyScoreType
+
+
+class NewScores(ArtifactCatalog):
+    FIRST = DummyScoreType(hyperparams_class=NoArtifactHyperparams)
+    SECOND = DummyScoreType(hyperparams_class=NoArtifactHyperparams)
 
 
 @pytest.mark.parametrize(
@@ -49,88 +40,51 @@ from tests._support.base.types.scores import DummyScoreType
     [
         (
             DummyScoreRegistry,
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScores.DUMMY_SCORE_ARTIFACT,
             DummyResourceSpec(scale=1),
             DummyScoreArtifact,
             DummyScoreHyperparams(adjust_scale=True),
         ),
         (
             DummyScoreRegistry,
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
+            DummyScores.DUMMY_SCORE_ARTIFACT,
             DummyResourceSpec(scale=10),
             DummyScoreArtifact,
             DummyScoreHyperparams(adjust_scale=True),
         ),
         (
             DummyScoreRegistry,
-            DummyScoreType.NO_HYPERPARAMS_ARTIFACT,
+            DummyScores.NO_HYPERPARAMS_ARTIFACT,
             DummyResourceSpec(scale=1),
             NoHyperparamsArtifact,
             NO_ARTIFACT_HYPERPARAMS,
         ),
         (
             AlternativeDummyScoreRegistry,
-            DummyScoreType.IN_ALTERNATIVE_REGISTRY,
+            DummyScores.IN_ALTERNATIVE_REGISTRY,
             DummyResourceSpec(scale=1),
             AlternativeRegistryArtifact,
             NO_ARTIFACT_HYPERPARAMS,
         ),
         (
             DummyScoreRegistry,
-            "CUSTOM_SCORE_ARTIFACT",
+            CustomScores.CUSTOM_SCORE_ARTIFACT,
             DummyResourceSpec(scale=1),
             CustomScoreArtifact,
             CustomScoreHyperparams(result=0),
         ),
-        (
-            DummyScoreRegistry,
-            "NO_HYPERPARAMS_CUSTOM_SCORE_ARTIFACT",
-            DummyResourceSpec(scale=1),
-            NoHyperparamsCustomScoreArtifact,
-            NO_ARTIFACT_HYPERPARAMS,
-        ),
     ],
 )
 def test_get(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType | str,
+    artifact_registry: type[DummyArtifactRegistry[Score]],
+    artifact_type: DummyScoreType[Any],
     resource_spec: DummyResourceSpec,
-    expected_artifact_class: type[DummyArtifact[Any, ArtifactResult]],
-    expected_hyperparams: DummyScoreHyperparams | NoArtifactHyperparams,
+    expected_artifact_class: type[DummyArtifact[Any, Score]],
+    expected_hyperparams: ArtifactHyperparams,
 ) -> None:
     artifact = artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
     assert isinstance(artifact, expected_artifact_class)
     assert artifact.resource_spec == resource_spec
-    assert artifact.hyperparams == expected_hyperparams
-
-
-@pytest.mark.parametrize(
-    "artifact_type, expected_artifact_class, expected_hyperparams",
-    [
-        (
-            DummyKeyedScoreType.OFFSET_SCORE,
-            OffsetScoreArtifact,
-            OffsetScoreHyperparams(offset=10.0),
-        ),
-        ("OFFSET_SCORE", OffsetScoreArtifact, OffsetScoreHyperparams(offset=10.0)),
-        (DummyKeyedScoreType.IDENTITY_SCORE, IdentityScoreArtifact, NO_ARTIFACT_HYPERPARAMS),
-        (DummyKeyedScoreType.NEGATED_SCORE, NegatedScoreArtifact, NO_ARTIFACT_HYPERPARAMS),
-        (
-            DummyKeyedScoreType.STRING_VALUED_SCORE,
-            StringValuedScoreArtifact,
-            StringValuedScoreHyperparams(factor=10.0),
-        ),
-    ],
-)
-def test_get_registered_by_key(
-    artifact_type: DummyKeyedScoreType | str,
-    expected_artifact_class: type[DummyArtifact[Any, ArtifactResult]],
-    expected_hyperparams: ArtifactHyperparams,
-) -> None:
-    artifact = DummyKeyedScoreRegistry.get(
-        artifact_type=artifact_type, resource_spec=DummyResourceSpec(scale=1)
-    )
-    assert isinstance(artifact, expected_artifact_class)
     assert artifact.hyperparams == expected_hyperparams
 
 
@@ -143,310 +97,110 @@ def test_get_registered_by_key(
         InvalidParamDummyScoreRegistry,
     ],
 )
-@pytest.mark.parametrize(
-    "artifact_type", [DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"]
-)
-@pytest.mark.parametrize(
-    "hyperparams, expected_hyperparams",
-    [
-        (DummyScoreHyperparams(adjust_scale=False), DummyScoreHyperparams(adjust_scale=False)),
-        ({"adjust_scale": False}, DummyScoreHyperparams(adjust_scale=False)),
-    ],
-)
-def test_get_with_hyperparams(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType | str,
-    hyperparams: ArtifactHyperparams | Mapping[str, Any],
-    expected_hyperparams: ArtifactHyperparams,
-) -> None:
+def test_get_with_hyperparams(artifact_registry: type[DummyArtifactRegistry[Score]]) -> None:
+    hyperparams = DummyScoreHyperparams(adjust_scale=False)
     artifact = artifact_registry.get(
-        artifact_type=artifact_type,
+        artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT,
         resource_spec=DummyResourceSpec(scale=1),
         hyperparams=hyperparams,
     )
     assert isinstance(artifact, DummyScoreArtifact)
-    assert artifact.hyperparams == expected_hyperparams
+    assert artifact.hyperparams is hyperparams
 
 
 def test_get_reads_configurations_only_without_hyperparams(mocker: MockerFixture) -> None:
-    mocker.patch.object(
-        target=DummyKeyedScoreRegistry, attribute="_artifact_configurations", new={}
-    )
-    spy = mocker.spy(obj=DummyKeyedScoreRegistry, name="_get_artifact_configurations")
+    class Registry(DummyArtifactRegistry[Score]):
+        @classmethod
+        def _get_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
+            return read_configurations()
+
+    read_configurations = mocker.Mock(return_value={"DUMMY_SCORE_ARTIFACT": {"adjust_scale": True}})
+    Registry.register_artifact(artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT)(DummyScoreArtifact)
     resource_spec = DummyResourceSpec(scale=1)
 
-    DummyKeyedScoreRegistry.get(
-        artifact_type=DummyKeyedScoreType.OFFSET_SCORE,
+    Registry.get(
+        artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT,
         resource_spec=resource_spec,
-        hyperparams=OffsetScoreHyperparams(offset=1.0),
+        hyperparams=DummyScoreHyperparams(adjust_scale=False),
     )
-    spy.assert_not_called()
+    read_configurations.assert_not_called()
 
-    artifact = DummyKeyedScoreRegistry.get(
-        artifact_type=DummyKeyedScoreType.OFFSET_SCORE, resource_spec=resource_spec
-    )
-    spy.assert_called_once_with()
-    assert artifact.hyperparams == OffsetScoreHyperparams(offset=10.0)
+    for _ in range(2):
+        artifact = Registry.get(
+            artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT, resource_spec=resource_spec
+        )
+        assert artifact.hyperparams == DummyScoreHyperparams(adjust_scale=True)
+    read_configurations.assert_called_once_with()
 
 
 @pytest.mark.parametrize(
-    "artifact_registry, artifact_type, resource_spec",
+    "artifact_registry, artifact_type",
     [
-        (
-            DummyScoreRegistry,
-            DummyScoreType.IN_ALTERNATIVE_REGISTRY,
-            DummyResourceSpec(scale=1),
-        ),
-        (
-            DummyScoreRegistry,
-            DummyScoreType.NOT_REGISTERED,
-            DummyResourceSpec(scale=1),
-        ),
+        (DummyScoreRegistry, DummyScores.IN_ALTERNATIVE_REGISTRY),
+        (DummyScoreRegistry, DummyScores.NOT_REGISTERED),
+        (AlternativeDummyScoreRegistry, CustomScores.CUSTOM_SCORE_ARTIFACT),
     ],
 )
 def test_get_unregistered_artifact(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType | str,
-    resource_spec: DummyResourceSpec,
+    artifact_registry: type[DummyArtifactRegistry[Score]], artifact_type: DummyScoreType[Any]
 ) -> None:
-    str_artifact_type = artifact_type if isinstance(artifact_type, str) else artifact_type.name
-    with pytest.raises(ValueError, match=f"Artifact {str_artifact_type} not registered"):
-        artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
+    with pytest.raises(ValueError, match=f"^Artifact {artifact_type.name} not registered$"):
+        artifact_registry.get(artifact_type=artifact_type, resource_spec=DummyResourceSpec(scale=1))
 
 
 @pytest.mark.parametrize(
-    "artifact_registry, artifact_type, resource_spec, expected_hyperparams_class",
+    "artifact_registry, expected_error_message",
     [
         (
             AlternativeDummyScoreRegistry,
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
-            DummyResourceSpec(scale=1),
-            DummyScoreHyperparams,
+            "Missing config for hyperparams type DummyScoreHyperparams",
         ),
+        (MissingParamDummyScoreRegistry, "Error instantiating 'DummyScoreHyperparams'"),
+        (InvalidParamDummyScoreRegistry, "Error instantiating 'DummyScoreHyperparams'"),
     ],
 )
-def test_get_missing_config(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType | str,
-    resource_spec: DummyResourceSpec,
-    expected_hyperparams_class: type[ArtifactHyperparams],
+def test_get_with_invalid_config(
+    artifact_registry: type[DummyArtifactRegistry[Score]], expected_error_message: str
 ) -> None:
-    with pytest.raises(
-        ValueError,
-        match=f"Missing config for hyperparams type {expected_hyperparams_class.__name__}",
-    ):
-        artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type, resource_spec, expected_hyperparams_class",
-    [
-        (
-            MissingParamDummyScoreRegistry,
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
-            DummyResourceSpec(scale=1),
-            DummyScoreHyperparams,
-        ),
-        (
-            InvalidParamDummyScoreRegistry,
-            DummyScoreType.DUMMY_SCORE_ARTIFACT,
-            DummyResourceSpec(scale=1),
-            DummyScoreHyperparams,
-        ),
-    ],
-)
-def test_get_invalid_param(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType | str,
-    resource_spec: DummyResourceSpec,
-    expected_hyperparams_class: type[ArtifactHyperparams],
-) -> None:
-    with pytest.raises(
-        ValueError,
-        match=f"Error instantiating '{expected_hyperparams_class.__name__}'",
-    ):
-        artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type, artifact_class, resource_spec",
-    [
-        (
-            AlternativeDummyScoreRegistry,
-            DummyScoreType.NOT_REGISTERED,
-            NoHyperparamsArtifact,
-            DummyResourceSpec(scale=1.0),
-        ),
-        (
-            AlternativeDummyScoreRegistry,
-            DummyScoreType.NEW_SCORE,
-            UnregisteredArtifact,
-            DummyResourceSpec(scale=5.0),
-        ),
-    ],
-)
-def test_register_artifact(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType,
-    artifact_class: type[DummyArtifact[Any, Score]],
-    resource_spec: DummyResourceSpec,
-) -> None:
-    decorator = artifact_registry.register_artifact(artifact_type=artifact_type)
-    result = decorator(artifact_class)
-    assert result is artifact_class
-
-    artifact = artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
-    assert isinstance(artifact, artifact_class)
-    assert artifact.resource_spec == resource_spec
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type",
-    [
-        (DummyScoreRegistry, DummyScoreType.DUMMY_SCORE_ARTIFACT),
-        (DummyScoreRegistry, DummyScoreType.NO_HYPERPARAMS_ARTIFACT),
-    ],
-)
-def test_register_artifact_duplicate(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType,
-) -> None:
-    str_artifact_type = artifact_type.name
-    with pytest.warns(
-        UserWarning,
-        match=f"Artifact already registered for artifact_type={str_artifact_type}",
-    ):
-        decorator = artifact_registry.register_artifact(artifact_type)
-        result = decorator(UnregisteredArtifact)
-        assert result is UnregisteredArtifact
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type, hyperparams_class",
-    [
-        (
-            AlternativeDummyScoreRegistry,
-            DummyScoreType.NOT_REGISTERED,
-            UnregisteredArtifactHyperparams,
-        ),
-        (
-            AlternativeDummyScoreRegistry,
-            DummyScoreType.NEW_SCORE,
-            DummyScoreHyperparams,
-        ),
-    ],
-)
-def test_register_artifact_hyperparams(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType,
-    hyperparams_class: type[ArtifactHyperparams],
-) -> None:
-    decorator = artifact_registry.register_artifact_hyperparams(artifact_type=artifact_type)
-    result = decorator(hyperparams_class)
-    assert result is hyperparams_class
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type",
-    [(DummyScoreRegistry, DummyScoreType.DUMMY_SCORE_ARTIFACT)],
-)
-def test_register_artifact_hyperparams_duplicate(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: DummyScoreType,
-) -> None:
-    with pytest.warns(
-        UserWarning,
-        match=f"Hyperparams already registered for artifact_type={artifact_type.name}",
-    ):
-        decorator = artifact_registry.register_artifact_hyperparams(artifact_type=artifact_type)
-        result = decorator(UnregisteredArtifactHyperparams)
-        assert result is UnregisteredArtifactHyperparams
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type, artifact_class, resource_spec",
-    [
-        (
-            AlternativeDummyScoreRegistry,
-            "NEW_CUSTOM_1",
-            NoHyperparamsArtifact,
-            DummyResourceSpec(scale=1.0),
-        ),
-        (
-            AlternativeDummyScoreRegistry,
-            "NEW_CUSTOM_2",
-            UnregisteredArtifact,
-            DummyResourceSpec(scale=2.0),
-        ),
-    ],
-)
-def test_register_custom_artifact(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: str,
-    artifact_class: type[DummyArtifact[Any, Score]],
-    resource_spec: DummyResourceSpec,
-) -> None:
-    decorator = artifact_registry.register_custom_artifact(artifact_type=artifact_type)
-    result = decorator(artifact_class)
-    assert result is artifact_class
-    artifact = artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
-    assert isinstance(artifact, artifact_class)
-    assert artifact.resource_spec == resource_spec
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type",
-    [
-        (DummyScoreRegistry, "CUSTOM_SCORE_ARTIFACT"),
-        (DummyScoreRegistry, "NO_HYPERPARAMS_CUSTOM_SCORE_ARTIFACT"),
-    ],
-)
-def test_register_custom_artifact_duplicate(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: str,
-) -> None:
-    with pytest.warns(
-        UserWarning,
-        match=f"Artifact already registered for artifact_type={artifact_type}",
-    ):
-        decorator = artifact_registry.register_custom_artifact(artifact_type=artifact_type)
-        result = decorator(UnregisteredArtifact)
-        assert result is UnregisteredArtifact
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type, hyperparams_class",
-    [
-        (AlternativeDummyScoreRegistry, "NEW_CUSTOM_PARAMS_1", UnregisteredArtifactHyperparams),
-        (AlternativeDummyScoreRegistry, "NEW_CUSTOM_PARAMS_2", DummyScoreHyperparams),
-    ],
-)
-def test_register_custom_artifact_hyperparams(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: str,
-    hyperparams_class: type[ArtifactHyperparams],
-) -> None:
-    decorator = artifact_registry.register_custom_artifact_hyperparams(artifact_type=artifact_type)
-    result = decorator(hyperparams_class)
-    assert result is hyperparams_class
-
-
-@pytest.mark.parametrize(
-    "artifact_registry, artifact_type",
-    [
-        (DummyScoreRegistry, "CUSTOM_SCORE_ARTIFACT"),
-    ],
-)
-def test_register_custom_artifact_hyperparams_duplicate(
-    artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
-    artifact_type: str,
-) -> None:
-    with pytest.warns(
-        UserWarning,
-        match=f"Hyperparams already registered for artifact_type={artifact_type}",
-    ):
-        decorator = artifact_registry.register_custom_artifact_hyperparams(
-            artifact_type=artifact_type
+    with pytest.raises(ValueError, match=f"^{expected_error_message}"):
+        artifact_registry.get(
+            artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT,
+            resource_spec=DummyResourceSpec(scale=1),
         )
-        result = decorator(UnregisteredArtifactHyperparams)
-        assert result is UnregisteredArtifactHyperparams
+
+
+def test_register_artifact() -> None:
+    class Registry(DummyArtifactRegistry[Score]):
+        @classmethod
+        def _get_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
+            return {}
+
+    class OtherRegistry(Registry): ...
+
+    registration = Registry.register_artifact(artifact_type=NewScores.FIRST)
+    assert registration(UnregisteredArtifact) is UnregisteredArtifact
+    Registry.register_artifact(artifact_type=NewScores.SECOND)(NoHyperparamsArtifact)
+
+    resource_spec = DummyResourceSpec(scale=5)
+    first = Registry.get(artifact_type=NewScores.FIRST, resource_spec=resource_spec)
+    second = Registry.get(artifact_type=NewScores.SECOND, resource_spec=resource_spec)
+    assert isinstance(first, UnregisteredArtifact)
+    assert isinstance(second, NoHyperparamsArtifact)
+    with pytest.raises(ValueError, match="^Artifact FIRST not registered$"):
+        OtherRegistry.get(artifact_type=NewScores.FIRST, resource_spec=resource_spec)
+
+
+def test_register_another_class_for_an_artifact_type() -> None:
+    with pytest.warns(
+        UserWarning,
+        match="^Artifact already registered for DummyScores.NO_HYPERPARAMS_ARTIFACT$",
+    ) as caught_warnings:
+
+        @DummyScoreRegistry.register_artifact(artifact_type=DummyScores.NO_HYPERPARAMS_ARTIFACT)
+        class Another(DummyArtifact[NoArtifactHyperparams, float]): ...  # pyright: ignore[reportUnusedClass]
+
+    assert caught_warnings[0].filename == __file__
+    artifact = DummyScoreRegistry.get(
+        artifact_type=DummyScores.NO_HYPERPARAMS_ARTIFACT, resource_spec=DummyResourceSpec(scale=1)
+    )
+    assert isinstance(artifact, NoHyperparamsArtifact)
