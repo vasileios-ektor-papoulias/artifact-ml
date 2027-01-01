@@ -1,7 +1,7 @@
 from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from artifact_core.spi.resources import ArtifactResources, ResourceSpecProtocol
 from artifact_experiment.spi.plans import ArtifactPlan, ArtifactPlanBuildContext
@@ -25,7 +25,6 @@ ResourceSpecProtocolTContr = TypeVar(
     "ResourceSpecProtocolTContr", bound=ResourceSpecProtocol, contravariant=True
 )
 ExportTContr = TypeVar("ExportTContr", contravariant=True)
-ArtifactRoutineT = TypeVar("ArtifactRoutineT", bound="ArtifactRoutine[Any, Any, Any, Any, Any]")
 
 
 @dataclass
@@ -76,11 +75,11 @@ class ArtifactRoutine(
 
     @classmethod
     def build(
-        cls: type[ArtifactRoutineT],
+        cls,
         data: Mapping[DataSplit, ArtifactRoutineDataTContr],
         data_spec: ResourceSpecProtocolTContr,
         tracking_queue: TrackingQueue | None = None,
-    ) -> ArtifactRoutineT:
+    ) -> Self:
         plan_build_context = ArtifactPlanBuildContext(
             tracking_queue=tracking_queue, resource_spec=data_spec
         )

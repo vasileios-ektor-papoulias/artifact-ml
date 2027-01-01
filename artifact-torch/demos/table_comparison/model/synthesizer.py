@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Self
 
 import pandas as pd
 from artifact_torch.table_comparison import TabularDataSpec
@@ -12,8 +12,6 @@ from demos.table_comparison.contracts.model import (
 from demos.table_comparison.libs.transformers.discretizer import Discretizer
 from demos.table_comparison.libs.transformers.encoder import Encoder
 from demos.table_comparison.model.vae import VAEArchitectureConfig, VariationalAutoencoder
-
-TabularVAESynthesizerT = TypeVar("TabularVAESynthesizerT", bound="TabularVAESynthesizer")
 
 
 class TabularVAESynthesizer(
@@ -37,12 +35,12 @@ class TabularVAESynthesizer(
 
     @classmethod
     def build(
-        cls: type[TabularVAESynthesizerT],
+        cls,
         data_spec: TabularDataSpec,
         discretizer: Discretizer,
         encoder: Encoder,
         architecture_config: VAEArchitectureConfig = VAEArchitectureConfig(),
-    ) -> TabularVAESynthesizerT:
+    ) -> Self:
         vae = VariationalAutoencoder.build(data_spec=data_spec, config=architecture_config)
         synthesizer = cls(
             data_spec=data_spec,

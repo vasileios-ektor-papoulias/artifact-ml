@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 import pandas as pd
 import torch
@@ -30,7 +30,6 @@ ModelInputTContr = TypeVar("ModelInputTContr", bound=ModelInput, contravariant=T
 ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravariant=True)
 StopperUpdateDataT = TypeVar("StopperUpdateDataT", bound=StopperUpdateData)
 ModelTrackingCriterionT = TypeVar("ModelTrackingCriterionT", bound=ModelTrackingCriterion)
-TrainerT = TypeVar("TrainerT", bound="Trainer")
 
 
 class Trainer(
@@ -65,7 +64,7 @@ class Trainer(
 
     @classmethod
     def build(
-        cls: type[TrainerT],
+        cls,
         model: ModelTContr,
         train_loader: DataLoader[ModelInputTContr],
         train_diagnostics_routine: TrainDiagnosticsRoutine[
@@ -76,7 +75,7 @@ class Trainer(
         | None = None,
         artifact_routine: ArtifactRoutine[ModelTContr, Any, Any, Any, Any] | None = None,
         file_writer: FileWriter | None = None,
-    ) -> TrainerT:
+    ) -> Self:
         optimizer = cls._get_optimizer(model=model)
         scheduler = cls._get_scheduler(optimizer=optimizer)
         training_state = TrainingState[ModelTContr](

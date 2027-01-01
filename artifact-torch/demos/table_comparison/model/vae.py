@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import TypeVar
+from typing import Self
 
 import torch
 import torch.nn as nn
@@ -37,9 +37,6 @@ class VAEArchitectureConfig:
     dropout_rate: float = DROPOUT_RATE
 
 
-VariationalAutoencoderT = TypeVar("VariationalAutoencoderT", bound="VariationalAutoencoder")
-
-
 class VariationalAutoencoder(nn.Module):
     _sampling_strategy = SamplingStrategy.RANDOM_SAMPLE
 
@@ -64,10 +61,10 @@ class VariationalAutoencoder(nn.Module):
 
     @classmethod
     def build(
-        cls: type[VariationalAutoencoderT],
+        cls,
         data_spec: TabularDataSpec,
         config: VAEArchitectureConfig = VAEArchitectureConfig(),
-    ) -> VariationalAutoencoderT:
+    ) -> Self:
         ls_n_cat_n_embd = cls._get_ls_n_cat_n_embd(
             dict_unique_counts=data_spec.cat_unique_count_map, n_embd=config.n_embd
         )
@@ -149,7 +146,7 @@ class VariationalAutoencoder(nn.Module):
 
     @classmethod
     def _build(
-        cls: type[VariationalAutoencoderT],
+        cls,
         ls_n_cat_n_embd: list[tuple[int, int]],
         ls_encoder_layer_sizes: list[int],
         latent_dim: int,
@@ -158,7 +155,7 @@ class VariationalAutoencoder(nn.Module):
         bn_momentum: float,
         bn_epsilon: float,
         dropout_rate: float,
-    ) -> VariationalAutoencoderT:
+    ) -> Self:
         if len(ls_encoder_layer_sizes) < 1:
             raise ValueError("ls_encoder_layer_sizes must contain at least one hidden layer.")
         input_dim = ls_encoder_layer_sizes[0]

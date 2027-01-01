@@ -1,11 +1,9 @@
 from collections.abc import Sequence
-from typing import Any, TypeVar
+from typing import Any, Self
 
 import numpy as np
 import pandas as pd
 from artifact_core.typing import Array
-
-DiscretizerT = TypeVar("DiscretizerT", bound="Discretizer")
 
 
 class Discretizer:
@@ -18,11 +16,11 @@ class Discretizer:
         self._is_fitted: bool = False
 
     def fit(
-        self: DiscretizerT,
+        self,
         df: pd.DataFrame,
         n_bins: int | None = None,
         cts_features: Sequence[str] | None = None,
-    ) -> DiscretizerT:
+    ) -> Self:
         if cts_features is not None:
             self._ls_cts_features = list(cts_features)
         if n_bins is not None:

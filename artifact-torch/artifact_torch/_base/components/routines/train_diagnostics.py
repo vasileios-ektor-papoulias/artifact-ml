@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from artifact_experiment.tracking.spi import TrackingQueue
 
@@ -20,9 +20,6 @@ from artifact_torch._base.model.io import ModelInput, ModelOutput
 ModelTContr = TypeVar("ModelTContr", bound=Model[Any, Any], contravariant=True)
 ModelInputTContr = TypeVar("ModelInputTContr", bound=ModelInput, contravariant=True)
 ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravariant=True)
-TrainDiagnosticsRoutineT = TypeVar(
-    "TrainDiagnosticsRoutineT", bound="TrainDiagnosticsRoutine[Any, Any, Any]"
-)
 
 
 class TrainDiagnosticsRoutine(
@@ -47,9 +44,7 @@ class TrainDiagnosticsRoutine(
         super().__init__(plans=plans)
 
     @classmethod
-    def build(
-        cls: type[TrainDiagnosticsRoutineT], tracking_queue: TrackingQueue | None = None
-    ) -> TrainDiagnosticsRoutineT:
+    def build(cls, tracking_queue: TrackingQueue | None = None) -> Self:
         model_io_build_context = ModelIOPlanBuildContext(tracking_queue=tracking_queue)
         forward_hook_build_context = ForwardHookPlanBuildContext(tracking_queue=tracking_queue)
         backward_hook_build_context = BackwardHookPlanBuildContext(tracking_queue=tracking_queue)
