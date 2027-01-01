@@ -48,10 +48,10 @@ class DemoTrainer(
 
     @staticmethod
     def _get_model_tracker() -> ModelTracker[ModelTrackingCriterion] | None:
-        return None
+        pass
 
     def _get_model_tracking_criterion(self) -> ModelTrackingCriterion | None:
-        return None
+        pass
 
     @staticmethod
     def _get_early_stopper() -> EarlyStopper[StopperUpdateData]:
