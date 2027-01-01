@@ -39,6 +39,8 @@ class NewDomainCallbackFactory(ArtifactCallbackFactory[...]):
     ...
 ```
 
+If your factory overrides a `build_*_callback` method, accept its optional `hyperparams` argument and hand it on, so that plans can override the hyperparameters of their artifacts.
+
 Domains living outside this repository need nothing beyond the public modules: the plan, callback, handler and resource bases under `artifact_experiment.spi.*`, and the abstract `TrackingClient` (for annotating code that accepts any tracking client) from `artifact_experiment.tracking`.
 
 Users instantiate the finished plan with `NewDomainPlan.create(resource_spec=..., tracking_client=...)`; the `build(context=...)` classmethod it delegates to is framework-internal.
