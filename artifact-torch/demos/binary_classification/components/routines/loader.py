@@ -19,6 +19,7 @@ class DemoLoaderRoutine(DataLoaderRoutine[Model[Any, Any], WorkflowInput, Workfl
             return DataLoaderModelIOPlan
         elif data_split is DataSplit.VALIDATION:
             return DataLoaderModelIOPlan
+        return None
 
     @classmethod
     def _get_forward_hook_plan(
@@ -26,3 +27,4 @@ class DemoLoaderRoutine(DataLoaderRoutine[Model[Any, Any], WorkflowInput, Workfl
     ) -> type[ForwardHookPlan[Model[Any, Any]]] | None:
         if data_split is DataSplit.TRAIN:
             return DataLoaderForwardHookPlan
+        return None

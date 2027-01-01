@@ -17,7 +17,7 @@ class SynthesisExperiment(
     TabularSynthesisExperiment[ConstantSynthesizer, PairInput, PairOutput, RowCount]
 ):
     @classmethod
-    def _get_trainer(cls) -> type[FullTrainer]:
+    def _get_trainer(cls) -> type[TwoEpochTrainer]:
         return FullTrainer
 
     @classmethod

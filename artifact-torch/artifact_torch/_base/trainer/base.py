@@ -41,7 +41,7 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
         return self._training_state.optimizer
 
     @property
-    def scheduler(self) -> optim.lr_scheduler._LRScheduler | None:
+    def scheduler(self) -> optim.lr_scheduler.LRScheduler | None:
         return self._training_state.scheduler
 
     @property
@@ -102,7 +102,7 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
     def _training_step(
         t_loss: torch.Tensor,
         optimizer: optim.Optimizer,
-        scheduler: optim.lr_scheduler._LRScheduler | None = None,
+        scheduler: optim.lr_scheduler.LRScheduler | None = None,
     ):
         optimizer.zero_grad()
         t_loss.backward()
@@ -111,7 +111,7 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
             scheduler.step()
 
     @staticmethod
-    def _get_loss(model_output: ModelOutputTContr) -> torch.Tensor:
+    def _get_loss(model_output: ModelOutput) -> torch.Tensor:
         loss = model_output.get("t_loss")
         assert loss is not None
         return loss

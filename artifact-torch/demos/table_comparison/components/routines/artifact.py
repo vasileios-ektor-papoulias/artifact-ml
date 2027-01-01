@@ -15,6 +15,7 @@ class DemoTableComparisonRoutine(TableComparisonRoutine[WorkflowGenerationParams
     def _get_period(cls, data_split: DataSplit) -> int | None:
         if data_split is DataSplit.TRAIN:
             return ARTIFACT_ROUTINE_PERIOD
+        return None
 
     @classmethod
     def _get_generation_params(cls) -> WorkflowGenerationParams:
@@ -26,3 +27,4 @@ class DemoTableComparisonRoutine(TableComparisonRoutine[WorkflowGenerationParams
     def _get_artifact_plan(cls, data_split: DataSplit) -> type[TableComparisonPlan] | None:
         if data_split is DataSplit.TRAIN:
             return DemoTableComparisonPlan
+        return None

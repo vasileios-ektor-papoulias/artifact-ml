@@ -18,7 +18,7 @@ class TrainingState(Generic[ModelTCov]):
         self,
         model: ModelTCov,
         optimizer: optim.Optimizer,
-        scheduler: optim.lr_scheduler._LRScheduler | None,
+        scheduler: optim.lr_scheduler.LRScheduler | None,
     ):
         self._model = model
         self._optimizer = optimizer
@@ -34,7 +34,7 @@ class TrainingState(Generic[ModelTCov]):
         return self._optimizer
 
     @property
-    def scheduler(self) -> optim.lr_scheduler._LRScheduler | None:
+    def scheduler(self) -> optim.lr_scheduler.LRScheduler | None:
         return self._scheduler
 
     def serialize(self) -> dict[str, Any]:
@@ -78,7 +78,7 @@ class TrainingState(Generic[ModelTCov]):
             raise ValueError("Optimizer not properly tied to model params.")
 
     @staticmethod
-    def _validate_scheduler(scheduler: optim.lr_scheduler._LRScheduler, optimizer: optim.Optimizer):
+    def _validate_scheduler(scheduler: optim.lr_scheduler.LRScheduler, optimizer: optim.Optimizer):
         if scheduler.optimizer is not optimizer:
             raise ValueError("Scheduler not properly tied to optimizer.")
 

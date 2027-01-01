@@ -37,6 +37,7 @@ class AllActivationsPDF(ForwardHookPlotCallback[Model[Any, Any]]):
         if ls_t_out:
             t_layer_activations = torch.cat(ls_t_out, dim=0)
             return {cls._hook_result_key: t_layer_activations}
+        return None
 
     @classmethod
     def _aggregate(

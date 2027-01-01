@@ -164,3 +164,4 @@ class ArtifactRoutine(
         plan_class = cls._get_artifact_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)
+        return None

@@ -19,6 +19,7 @@ class DemoLoaderRoutine(
     ) -> type[ModelIOPlan[WorkflowInput, WorkflowOutput]] | None:
         if data_split is DataSplit.TRAIN:
             return DemoModelIOPlan
+        return None
 
     @classmethod
     def _get_forward_hook_plan(
@@ -26,3 +27,4 @@ class DemoLoaderRoutine(
     ) -> type[ForwardHookPlan[Model[Any, Any]]] | None:
         if data_split is DataSplit.TRAIN:
             return DemoForwardHookPlan
+        return None

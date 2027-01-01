@@ -519,7 +519,7 @@ class TabularVAETrainer(
         return optim.Adam(params=model.parameters(), lr=LEARNING_RATE)
 
     @staticmethod
-    def _get_scheduler(optimizer: optim.Optimizer) -> optim.lr_scheduler._LRScheduler | None:
+    def _get_scheduler(optimizer: optim.Optimizer) -> optim.lr_scheduler.LRScheduler | None:
         _ = optimizer
 
     @staticmethod

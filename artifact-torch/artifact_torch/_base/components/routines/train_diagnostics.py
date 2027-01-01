@@ -104,6 +104,7 @@ class TrainDiagnosticsRoutine(
         plan_class = cls._get_model_io_plan()
         if plan_class is not None:
             return plan_class.build(context=context)
+        return None
 
     @classmethod
     def _build_forward_hook_plan(
@@ -113,6 +114,7 @@ class TrainDiagnosticsRoutine(
         plan_class = cls._get_forward_hook_plan()
         if plan_class is not None:
             return plan_class.build(context=context)
+        return None
 
     @classmethod
     def _build_backward_hook_plan(
@@ -122,3 +124,4 @@ class TrainDiagnosticsRoutine(
         plan_class = cls._get_backward_hook_plan()
         if plan_class is not None:
             return plan_class.build(context=context)
+        return None

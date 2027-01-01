@@ -38,7 +38,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
 
     @property
     def scores(self) -> dict[str, Score]:
-        scores = {}
+        scores: dict[str, Score] = {}
         if self._train_diagnostics_routine is not None:
             scores.update(self._train_diagnostics_routine.scores)
         if self._loader_routine is not None:
@@ -49,7 +49,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
 
     @property
     def arrays(self) -> dict[str, Array]:
-        arrays = {}
+        arrays: dict[str, Array] = {}
         if self._train_diagnostics_routine is not None:
             arrays.update(self._train_diagnostics_routine.arrays)
         if self._loader_routine is not None:
@@ -60,7 +60,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
 
     @property
     def plots(self) -> dict[str, Plot]:
-        plots = {}
+        plots: dict[str, Plot] = {}
         if self._train_diagnostics_routine is not None:
             plots.update(self._train_diagnostics_routine.plots)
         if self._loader_routine is not None:
@@ -71,7 +71,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
 
     @property
     def score_collections(self) -> dict[str, ScoreCollection]:
-        score_collections = {}
+        score_collections: dict[str, ScoreCollection] = {}
         if self._train_diagnostics_routine is not None:
             score_collections.update(self._train_diagnostics_routine.score_collections)
         if self._loader_routine is not None:
@@ -82,7 +82,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
 
     @property
     def array_collections(self) -> dict[str, ArrayCollection]:
-        array_collections = {}
+        array_collections: dict[str, ArrayCollection] = {}
         if self._train_diagnostics_routine is not None:
             array_collections.update(self._train_diagnostics_routine.array_collections)
         if self._loader_routine is not None:
@@ -93,7 +93,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
 
     @property
     def plot_collections(self) -> dict[str, PlotCollection]:
-        plot_collections = {}
+        plot_collections: dict[str, PlotCollection] = {}
         if self._train_diagnostics_routine is not None:
             plot_collections.update(self._train_diagnostics_routine.plot_collections)
         if self._loader_routine is not None:

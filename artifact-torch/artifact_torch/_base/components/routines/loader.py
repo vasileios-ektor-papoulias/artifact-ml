@@ -53,20 +53,20 @@ class DataLoaderRoutine(
         model_io_build_context = ModelIOPlanBuildContext(tracking_queue=tracking_queue)
         forward_hook_build_context = ForwardHookPlanBuildContext(tracking_queue=tracking_queue)
         model_io_plans = {
-            data_split: plan
+            data_split: model_io_plan
             for data_split in DataSplit
             if (
-                plan := cls._build_model_io_plan(
+                model_io_plan := cls._build_model_io_plan(
                     data_split=data_split, context=model_io_build_context
                 )
             )
             is not None
         }
         forward_hook_plans = {
-            data_split: plan
+            data_split: forward_hook_plan
             for data_split in DataSplit
             if (
-                plan := cls._build_forward_hook_plan(
+                forward_hook_plan := cls._build_forward_hook_plan(
                     data_split=data_split, context=forward_hook_build_context
                 )
             )
@@ -163,6 +163,7 @@ class DataLoaderRoutine(
         plan_class = cls._get_model_io_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)
+        return None
 
     @classmethod
     def _build_forward_hook_plan(
@@ -171,3 +172,4 @@ class DataLoaderRoutine(
         plan_class = cls._get_forward_hook_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)
+        return None

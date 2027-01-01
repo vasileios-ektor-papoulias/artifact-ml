@@ -115,6 +115,7 @@ class Trainer(
     def best_model_state(self) -> dict[str, Any] | None:
         if self._model_tracker is not None:
             return self._model_tracker.best_model_state
+        return None
 
     @staticmethod
     @abstractmethod
@@ -124,7 +125,7 @@ class Trainer(
     @abstractmethod
     def _get_scheduler(
         optimizer: optim.Optimizer,
-    ) -> optim.lr_scheduler._LRScheduler | None: ...
+    ) -> optim.lr_scheduler.LRScheduler | None: ...
 
     @staticmethod
     @abstractmethod
@@ -156,6 +157,7 @@ class Trainer(
         period = cls._get_checkpoint_period()
         if period is not None and writer is not None:
             return CheckpointCallback(writer=writer, period=period)
+        return None
 
     def _should_stop(self) -> bool:
         return self._early_stopper.stopped

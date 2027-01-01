@@ -26,6 +26,7 @@ class ScoreCache(AlignedCache[float]):
             series = self._df_scores[key].dropna()
             if not series.empty:
                 return float(series.iloc[-1])
+        return None
 
     @staticmethod
     def _build_df(cache: dict[str, list[float | None]]) -> pd.DataFrame:

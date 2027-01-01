@@ -22,6 +22,7 @@ class DemoBinaryClassificationRoutine(
             return ARTIFACT_ROUTINE_PERIOD
         elif data_split is DataSplit.VALIDATION:
             return ARTIFACT_ROUTINE_PERIOD
+        return None
 
     @classmethod
     def _get_artifact_plan(cls, data_split: DataSplit) -> type[BinaryClassificationPlan] | None:
@@ -29,6 +30,7 @@ class DemoBinaryClassificationRoutine(
             return DemoBinaryClassificationPlan
         elif data_split is DataSplit.VALIDATION:
             return DemoBinaryClassificationPlan
+        return None
 
     @classmethod
     def _get_classification_params(cls) -> WorkflowClassificationParams:

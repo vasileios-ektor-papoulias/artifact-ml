@@ -34,15 +34,16 @@ class PatienceStopper(
     def latest_criterion(self) -> PatienceStopperCriterionT | None:
         if not self._queue_is_empty():
             return self._criterion_history[-1]
+        return None
 
     @property
     def earliest_criterion(self) -> PatienceStopperCriterionT | None:
         if not self._queue_is_empty():
             return self._criterion_history[0]
+        return None
 
     @abstractmethod
-    def stopping_condition_met(self) -> bool:
-        pass
+    def stopping_condition_met(self) -> bool: ...
 
     def _update(self, update_data: PatienceStopperUpdateData[PatienceStopperCriterionT]):
         super()._update(update_data=update_data)

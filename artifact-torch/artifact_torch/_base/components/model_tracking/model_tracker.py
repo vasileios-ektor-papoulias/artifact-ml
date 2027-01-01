@@ -51,5 +51,5 @@ class ModelTracker(ABC, Generic[ModelTrackingCriterionT]):
 
     def reset(self):
         self._best_model_state = {}
-        self._best_criterion = self._get_initial_best_criterion()
+        self._best_criterion: ModelTrackingCriterionT = self._get_initial_best_criterion()
         self._best_epoch = 0

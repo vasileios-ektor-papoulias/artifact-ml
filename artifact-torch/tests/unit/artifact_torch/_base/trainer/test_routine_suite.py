@@ -6,6 +6,7 @@ from artifact_torch._base.trainer.routine_suite import RoutineSuite
 from artifact_torch.table_comparison import TableComparisonRoutineData
 
 from tests._support.data import build_batch, build_loader
+from tests._support.models import PairInput, PairOutput
 from tests._support.routines import (
     JuxtapositionRoutine,
     LossDiagnosticsRoutine,
@@ -26,7 +27,7 @@ MODALITIES = [
 def test_execute_valid() -> None:
     model = ConstantSynthesizer(constant=1.0)
     df_real = pd.DataFrame({"value": [0.0, 1.0, 2.0]})
-    suite = RoutineSuite(
+    suite = RoutineSuite[ConstantSynthesizer, PairInput, PairOutput](
         train_diagnostics_routine=LossDiagnosticsRoutine.build(),
         loader_routine=ValidationLossRoutine.build(
             data_loaders={DataSplit.VALIDATION: build_loader(features=[0.0], targets=[3.0])}
@@ -50,7 +51,7 @@ def test_execute_valid() -> None:
 
 def test_execute_valid_without_routines() -> None:
     model = ConstantSynthesizer()
-    suite = RoutineSuite()
+    suite = RoutineSuite[ConstantSynthesizer, PairInput, PairOutput]()
     suite.attach_train_diagnostics_hooks(model=model, n_epochs_elapsed=0)
     suite.execute(model=model, n_epochs_elapsed=1)
     suite.clear_cache()

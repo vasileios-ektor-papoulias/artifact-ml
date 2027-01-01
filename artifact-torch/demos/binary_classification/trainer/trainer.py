@@ -34,8 +34,9 @@ class DemoTrainer(
     @staticmethod
     def _get_scheduler(
         optimizer: optim.Optimizer,
-    ) -> optim.lr_scheduler._LRScheduler | None:
+    ) -> optim.lr_scheduler.LRScheduler | None:
         _ = optimizer
+        return None
 
     @staticmethod
     def _get_device() -> torch.device:

@@ -65,7 +65,7 @@ class BackwardHookCallback(
                 sink[module_name].append(hook_return_value)
 
         for module in cls._get_layers(model):
-            handle = module.register_full_backward_hook(_wrapped_hook)  # type: ignore[reportArgumentType]
+            handle = module.register_full_backward_hook(_wrapped_hook)  # type: ignore[arg-type]
             handles.append(handle)
 
 
