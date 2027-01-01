@@ -28,15 +28,12 @@ from artifact_experiment._utils.concurrency.typed_queue import TypedQueue
 
 
 class TrackingWorker(ABC):
-    _join_timeout_secs = 5
-
     def __init__(
         self, queue: TypedQueue[TrackingQueueItem[TrackingData]], temp_dir: TrackingTempDir
     ):
         self._queue = queue
         self._temp_dir = temp_dir
         self._thread: Thread | None = None
-        self._stop_flag = False
 
     @abstractmethod
     def _log_score(self, name: str, value: Score): ...
@@ -61,25 +58,20 @@ class TrackingWorker(ABC):
 
     def start(self):
         if self._thread is None or not self._thread.is_alive():
-            self._stop_flag = False
             self._thread = Thread(target=self._start, daemon=True)
             self._thread.start()
 
     def stop(self):
         if self._thread is not None and self._thread.is_alive():
-            self._stop_flag = True
-            try:
-                self._queue.put(StopFlag(), block=False)
-            except Exception:
-                pass
-            self._thread.join(timeout=self._join_timeout_secs)
+            self._queue.put(item=StopFlag())
+            self._thread.join()
             self._temp_dir.cleanup()
             self._thread = None
 
     def _start(self):
-        while not self._stop_flag:
+        while True:
             queue_item: TrackingQueueItem[TrackingData] = self._queue.get()
-            if self._should_stop(queue_item=queue_item):
+            if isinstance(queue_item, StopFlag):
                 break
             self._process_item(queue_item=queue_item)
 
@@ -101,6 +93,3 @@ class TrackingWorker(ABC):
             self._temp_dir.remove_file(queue_item.value.path_source)
         else:
             raise TypeError(f"Unsupported queue item type: {type(queue_item).__name__}. ")
-
-    def _should_stop(self, queue_item: TrackingQueueItem[TrackingData]) -> bool:
-        return isinstance(queue_item, StopFlag) or self._stop_flag
