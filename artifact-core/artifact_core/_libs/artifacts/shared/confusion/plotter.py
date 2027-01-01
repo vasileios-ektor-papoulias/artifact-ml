@@ -25,6 +25,8 @@ class ConfusionMatrixPlotConfig:
 class ConfusionMatrixPlotter:
     _figsize_two_classes = (5.0, 4.0)
     _size_per_further_class = 0.7
+    _n_characters_that_fit = 10
+    _size_per_further_character = 0.1
 
     @classmethod
     def plot(
@@ -34,7 +36,7 @@ class ConfusionMatrixPlotter:
         normalization: ConfusionMatrixNormalizationStrategy,
         config: ConfusionMatrixPlotConfig = ConfusionMatrixPlotConfig(),
     ) -> Figure:
-        fig, ax = plt.subplots(figsize=cls._get_figsize(n_classes=len(class_names)), dpi=config.dpi)
+        fig, ax = plt.subplots(figsize=cls._get_figsize(class_names=class_names), dpi=config.dpi)
         image = cls._draw_matrix(ax=ax, arr_cm=arr_cm)
         cls._decorate_axes(ax=ax, title=config.title, class_names=class_names)
         fig.colorbar(mappable=image, ax=ax, fraction=0.046, pad=0.04)
@@ -45,15 +47,24 @@ class ConfusionMatrixPlotter:
                 is_count=normalization is ConfusionMatrixNormalizationStrategy.NONE,
                 value_fmt=config.value_fmt,
             )
-        fig.tight_layout()
+        cls._arrange(fig=fig, ax=ax)
         plt.close(fig)
         return fig
 
     @classmethod
-    def _get_figsize(cls, n_classes: int) -> tuple[float, float]:
+    def _get_figsize(cls, class_names: Sequence[str]) -> tuple[float, float]:
         width, height = cls._figsize_two_classes
-        extra = cls._size_per_further_class * max(n_classes - 2, 0)
+        n_further_classes = max(len(class_names) - 2, 0)
+        n_further_characters = cls._count_further_characters(class_names=class_names)
+        extra = (
+            cls._size_per_further_class * n_further_classes
+            + cls._size_per_further_character * n_further_characters
+        )
         return width + extra, height + extra
+
+    @classmethod
+    def _count_further_characters(cls, class_names: Sequence[str]) -> int:
+        return max(max(map(len, class_names)) - cls._n_characters_that_fit, 0)
 
     @staticmethod
     def _draw_matrix(ax: Axes, arr_cm: Array) -> AxesImage:
@@ -66,18 +77,19 @@ class ConfusionMatrixPlotter:
         norm = TwoSlopeNorm(vmin=-max_abs, vcenter=0.0, vmax=max_abs)
         return ax.imshow(signed, cmap=colormap, norm=norm, interpolation="nearest")
 
-    @staticmethod
-    def _decorate_axes(ax: Axes, title: str | None, class_names: Sequence[str]) -> None:
+    @classmethod
+    def _decorate_axes(cls, ax: Axes, title: str | None, class_names: Sequence[str]) -> None:
         n_classes = len(class_names)
-        ax.set_title(title or "")
-        ax.set_xlabel("Predicted label")
-        ax.set_ylabel("True label")
-        ax.set_xticks(range(n_classes), labels=list(class_names))
-        ax.set_yticks(range(n_classes), labels=list(class_names))
-        if n_classes > 2:
-            ax.tick_params(axis="x", labelrotation=45)
-        ax.set_xticks(np.arange(-0.5, n_classes, 1), minor=True)
-        ax.set_yticks(np.arange(-0.5, n_classes, 1), minor=True)
+        ax.set_title(label=title or "")
+        ax.set_xlabel(xlabel="Predicted label")
+        ax.set_ylabel(ylabel="True label")
+        ax.set_xticks(ticks=range(n_classes), labels=class_names, parse_math=False)
+        ax.set_yticks(ticks=range(n_classes), labels=class_names, parse_math=False)
+        if n_classes > 2 or cls._count_further_characters(class_names=class_names) > 0:
+            for label in ax.get_xticklabels():
+                label.set(rotation=45, ha="right", rotation_mode="anchor")
+        ax.set_xticks(ticks=np.arange(-0.5, n_classes, 1), minor=True)
+        ax.set_yticks(ticks=np.arange(-0.5, n_classes, 1), minor=True)
         ax.grid(which="minor", color="w", linestyle="-", linewidth=2, alpha=0.5)
         ax.tick_params(axis="both", which="both", length=0)
 
@@ -94,3 +106,10 @@ class ConfusionMatrixPlotter:
                 color="white" if value > threshold else "black",
                 fontsize=10,
             )
+
+    @staticmethod
+    def _arrange(fig: Figure, ax: Axes) -> None:
+        # Made square after the layout, the matrix only shrinks, so that its labels still fit.
+        ax.set_aspect(aspect="auto")
+        fig.tight_layout()
+        ax.set_aspect(aspect="equal")

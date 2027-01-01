@@ -78,7 +78,17 @@ class CurveDrawer:
     @staticmethod
     def draw_note(note: str, config: CurveConfig) -> Figure:
         fig, ax = plt.subplots(figsize=config.figsize, dpi=config.dpi)
-        ax.text(x=0.5, y=0.5, s=note, ha="center", va="center", fontsize=11, alpha=0.8)
+        ax.text(
+            x=0.5,
+            y=0.5,
+            s=note,
+            ha="center",
+            va="center",
+            fontsize=11,
+            alpha=0.8,
+            wrap=True,
+            parse_math=False,
+        )
         ax.axis("off")
         fig.tight_layout()
         plt.close(fig)
@@ -101,7 +111,7 @@ class CurveDrawer:
 
     @staticmethod
     def _finish(fig: Figure, ax: Axes, labels: CurveLabels) -> Figure:
-        ax.set_title(label=labels.title)
+        ax.set_title(label=labels.title, wrap=True, parse_math=False)
         ax.set_xlabel(xlabel=labels.x_axis)
         ax.set_ylabel(ylabel=labels.y_axis)
         ax.grid(visible=True, linestyle="--", linewidth=0.7, alpha=0.6)

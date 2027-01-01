@@ -47,7 +47,7 @@ class OneVsRestCurvePlotter:
                 )
             else:
                 class_to_plot[class_name] = CurveDrawer.draw_note(
-                    note=f"Precision–Recall Curve: {class_name} (needs items of the class)",
+                    note=f"Precision–Recall Curve\n{class_name}\n(needs items of the class)",
                     config=config,
                 )
         return class_to_plot

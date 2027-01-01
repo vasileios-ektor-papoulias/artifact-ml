@@ -8,6 +8,7 @@ from artifact_core._libs.artifacts.shared.confusion.plotter import (
     ConfusionMatrixPlotConfig,
     ConfusionMatrixPlotter,
 )
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 
 
 @pytest.mark.parametrize(
@@ -72,3 +73,31 @@ def test_plot_without_items(
         normalization=ConfusionMatrixNormalizationStrategy.NONE,
     )
     assert result.axes[0].images[0].get_clim() == (-1.0, 1.0)
+
+
+@pytest.mark.parametrize(
+    "class_names",
+    [
+        ["a class with a long name", "another class with a long name"],
+        ["a", "$10-$20", "a class with a long name of many characters"],
+    ],
+)
+def test_plot_with_long_class_names(
+    set_agg_backend: None, close_all_figs_after_test: None, class_names: list[str]
+) -> None:
+    n_classes = len(class_names)
+    result = ConfusionMatrixPlotter.plot(
+        arr_cm=np.eye(N=n_classes),
+        class_names=class_names,
+        normalization=ConfusionMatrixNormalizationStrategy.NONE,
+    )
+    FigureCanvasAgg(figure=result).draw()
+    ax = result.axes[0]
+    right_ends = [label.get_window_extent().x1 for label in ax.get_xticklabels()]
+    columns = [ax.transData.transform((column, 0))[0] for column in range(n_classes)]
+    column_width = columns[1] - columns[0]
+    assert right_ends == pytest.approx(columns, abs=column_width / 4)
+    assert ax.yaxis.label.get_window_extent().x0 >= 0
+    assert ax.xaxis.label.get_window_extent().y0 >= 0
+    assert not any(label.get_parse_math() for label in ax.get_xticklabels())
+    assert not any(label.get_parse_math() for label in ax.get_yticklabels())

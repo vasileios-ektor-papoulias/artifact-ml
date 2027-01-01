@@ -31,7 +31,7 @@ def arr_curve() -> Array:
     "subject, expected_title",
     [
         (None, "Receiver Operator Characteristic (ROC) Curve"),
-        ("A", "Receiver Operator Characteristic (ROC) Curve: A"),
+        ("A", "Receiver Operator Characteristic (ROC) Curve\nA"),
     ],
 )
 def test_plot_roc(
@@ -58,7 +58,7 @@ def test_plot_roc(
 
 @pytest.mark.parametrize(
     "subject, expected_title",
-    [(None, "Precision–Recall Curve"), ("A", "Precision–Recall Curve: A")],
+    [(None, "Precision–Recall Curve"), ("A", "Precision–Recall Curve\nA")],
 )
 def test_plot_pr(
     mocker: MockerFixture,
@@ -83,10 +83,23 @@ def test_plot_pr(
     ]
 
 
+@pytest.mark.parametrize(
+    "subject, expected_note",
+    [
+        (None, "needs both classes"),
+        ("A", "Curve\nA\n(needs items of the class and of other classes)"),
+    ],
+)
 def test_plot_roc_without_both_classes(
-    set_agg_backend: None, close_all_figs_after_test: None, probs: Mapping[Hashable, float]
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
+    probs: Mapping[Hashable, float],
+    subject: str | None,
+    expected_note: str,
 ) -> None:
-    result = ROCPRCurvePlotter.plot_roc(true=dict.fromkeys(probs, False), probs=probs, subject="A")
+    result = ROCPRCurvePlotter.plot_roc(
+        true=dict.fromkeys(probs, False), probs=probs, subject=subject
+    )
     ax = result.axes[0]
     assert len(ax.lines) == 0
-    assert "needs both classes" in ax.texts[0].get_text()
+    assert expected_note in ax.texts[0].get_text()

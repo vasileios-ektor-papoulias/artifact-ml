@@ -31,7 +31,12 @@ class ROCPRCurvePlotter:
         arr_curve = ROCPRCurveCalculator.compute_roc(true=true, probs=probs)
         title = cls._get_title(title=cls._roc_title, subject=subject)
         if len(arr_curve) == 0:
-            return CurveDrawer.draw_note(note=f"{title} (needs both classes)", config=config)
+            reason = (
+                "needs both classes"
+                if subject is None
+                else "needs items of the class and of other classes"
+            )
+            return CurveDrawer.draw_note(note=f"{title}\n({reason})", config=config)
         roc_auc = ThresholdVariationMetricCalculator.compute(
             metric_type=ThresholdVariationMetric.ROC_AUC, true=true, probs=probs
         )
@@ -75,4 +80,4 @@ class ROCPRCurvePlotter:
     def _get_title(title: str, subject: str | None) -> str:
         if subject is None:
             return title
-        return f"{title}: {subject}"
+        return f"{title}\n{subject}"

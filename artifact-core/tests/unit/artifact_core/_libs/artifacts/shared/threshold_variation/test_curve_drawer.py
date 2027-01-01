@@ -73,3 +73,14 @@ def test_draw_note(set_agg_backend: None, close_all_figs_after_test: None) -> No
     ax = result.axes[0]
     assert len(ax.lines) == 0
     assert [text.get_text() for text in ax.texts] == ["Needs both classes"]
+
+
+def test_draw_shows_dollar_signs(
+    set_agg_backend: None, close_all_figs_after_test: None, arr_points: Array, labels: CurveLabels
+) -> None:
+    curve = CurveDrawer.draw_with_diagonal(
+        arr_points=arr_points, labels=labels, config=CurveConfig(), diagonal=((0, 0), (1, 1))
+    )
+    note = CurveDrawer.draw_note(note="$10-$20", config=CurveConfig())
+    assert not curve.axes[0].title.get_parse_math()
+    assert not note.axes[0].texts[0].get_parse_math()
