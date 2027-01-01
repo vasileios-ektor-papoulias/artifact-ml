@@ -7,7 +7,7 @@ from artifact_core.table_comparison import (
     TableComparisonScoreType,
     TabularDataSpec,
 )
-from artifact_experiment.table_comparison._plan import TableComparisonPlan
+from artifact_experiment.table_comparison import TableComparisonPlan
 
 from artifact_torch._domains.generation.model import GenerationParams
 from artifact_torch.table_comparison._experiment import TabularSynthesisExperiment
