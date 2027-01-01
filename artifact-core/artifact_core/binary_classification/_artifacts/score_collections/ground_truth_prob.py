@@ -1,4 +1,4 @@
-from artifact_core._libs.artifacts.classification.ground_truth_prob.stats_calculator import (
+from artifact_core._libs.artifacts.shared.ground_truth_prob.stats_calculator import (
     GroundTruthProbStatsCalculator,
 )
 from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore

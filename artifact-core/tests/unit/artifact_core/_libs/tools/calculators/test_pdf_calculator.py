@@ -24,6 +24,10 @@ _kde_b = gaussian_kde(dataset=[1.0, 3.0])
             ),
         ),
         ([[2.0, 2.0]], np.array([[0.0, 1.5, 2.0, 0.0, np.nan], [0.0, 2.0, 2.5, 2.0, np.nan]])),
+        (
+            [[2.0, 2.0 + 1e-15]],
+            np.array([[0.0, 1.5, 2.0, 0.0, np.nan], [0.0, 2.0, 2.5, 2.0, np.nan]]),
+        ),
         ([[2.0]], np.array([[0.0, 1.5, 2.0, 0.0, np.nan], [0.0, 2.0, 2.5, 2.0, np.nan]])),
         ([[np.nan]], np.empty(shape=(0, 5))),
         ([[np.inf, -np.inf]], np.empty(shape=(0, 5))),
@@ -54,7 +58,7 @@ def test_compute_curves(sample: list[float]) -> None:
 
 @pytest.mark.parametrize(
     "sample, expected_n_rows",
-    [([2.0, 2.0], 200), ([1e-200, 2e-200], 200), ([], 0), ([np.inf], 0)],
+    [([2.0, 2.0], 200), ([1.0 - 1e-15, 1.0], 200), ([1e-200, 2e-200], 200), ([], 0), ([np.inf], 0)],
 )
 def test_compute_curves_without_spread(sample: list[float], expected_n_rows: int) -> None:
     result = PDFCalculator.compute_curves(seq_samples=[pd.Series(sample, dtype=float)])

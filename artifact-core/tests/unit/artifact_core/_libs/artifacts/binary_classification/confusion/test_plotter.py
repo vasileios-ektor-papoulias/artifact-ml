@@ -1,16 +1,17 @@
-import numpy as np
 import pytest
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
     NormalizedConfusionCalculator,
 )
-from artifact_core._libs.artifacts.binary_classification.confusion.normalizer import (
+from artifact_core._libs.artifacts.binary_classification.confusion.plotter import (
+    BinaryConfusionMatrixPlotter,
+)
+from artifact_core._libs.artifacts.shared.confusion.normalizer import (
     ConfusionMatrixNormalizationStrategy,
 )
-from artifact_core._libs.artifacts.binary_classification.confusion.plotter import (
+from artifact_core._libs.artifacts.shared.confusion.plotter import (
     ConfusionMatrixPlotConfig,
     ConfusionMatrixPlotter,
 )
-from artifact_core._libs.artifacts.binary_classification.confusion.raw import RawConfusionCalculator
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
@@ -31,16 +32,19 @@ def test_plot(
     normalization: ConfusionMatrixNormalizationStrategy,
 ) -> None:
     id_to_is_pos, id_to_pred_pos, _ = binary_data_dispatcher
-    spy_raw = mocker.spy(obj=RawConfusionCalculator, name="compute_confusion_matrix")
+    spy_plotter = mocker.spy(obj=ConfusionMatrixPlotter, name="plot")
     spy_normalized = mocker.spy(
         obj=NormalizedConfusionCalculator, name="compute_normalized_confusion_matrix"
     )
-    result = ConfusionMatrixPlotter.plot(
+    result = BinaryConfusionMatrixPlotter.plot(
         true=id_to_is_pos, predicted=id_to_pred_pos, normalization=normalization
     )
     assert isinstance(result, Figure)
-    spy_raw.assert_called_once()
     spy_normalized.assert_called_once()
+    assert spy_plotter.call_args.kwargs["arr_cm"] is spy_normalized.spy_return
+    assert spy_plotter.call_args.kwargs["normalization"] is normalization
+    labels = [label.get_text() for label in result.axes[0].get_xticklabels()]
+    assert labels == ["Positive (true)", "Negative (true)"]
 
 
 @pytest.mark.parametrize(
@@ -67,7 +71,7 @@ def test_plot_multiple(
     spy_normalized = mocker.spy(
         obj=NormalizedConfusionCalculator, name="compute_normalized_confusion_matrix"
     )
-    result = ConfusionMatrixPlotter.plot_multiple(
+    result = BinaryConfusionMatrixPlotter.plot_multiple(
         true=id_to_is_pos, predicted=id_to_pred_pos, normalization_types=normalization_types
     )
     assert set(result.keys()) == set(normalization_types)
@@ -90,24 +94,10 @@ def test_plot_with_custom_config(
         dpi=100,
         show_values=False,
     )
-    result = ConfusionMatrixPlotter.plot(
+    result = BinaryConfusionMatrixPlotter.plot(
         true=id_to_is_pos,
         predicted=id_to_pred_pos,
         normalization=ConfusionMatrixNormalizationStrategy.NONE,
         config=config,
     )
     assert isinstance(result, Figure)
-
-
-def test_plot_empty_matrix(mocker: MockerFixture) -> None:
-    mocker.patch.object(
-        target=NormalizedConfusionCalculator,
-        attribute="compute_normalized_confusion_matrix",
-        return_value=np.zeros((2, 2)),
-    )
-    fig = ConfusionMatrixPlotter.plot(
-        true={0: True},
-        predicted={0: True},
-        normalization=ConfusionMatrixNormalizationStrategy.NONE,
-    )
-    assert fig.axes[0].images[0].get_clim() == (-1.0, 1.0)

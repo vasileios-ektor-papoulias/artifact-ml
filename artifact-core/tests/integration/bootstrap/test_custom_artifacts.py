@@ -97,14 +97,61 @@ for hyperparams in [None, CustomScoreHyperparams(threshold=0.9), None]:
     print(score)
 """
 
+MULTICLASS_CLASSIFICATION_ARTIFACT = """
+from dataclasses import dataclass
+
+from artifact_core.multiclass_classification import MulticlassClassificationScoreType
+from artifact_core.multiclass_classification.spi import (
+    MulticlassClassificationScore,
+    MulticlassClassificationScoreRegistry,
+)
+from artifact_core.spi.artifact import ArtifactHyperparams
+from artifact_core.spi.orchestration import ArtifactCatalog
+
+
+@dataclass(frozen=True)
+class CustomScoreHyperparams(ArtifactHyperparams):
+    threshold: float
+
+
+class CustomScores(ArtifactCatalog):
+    CUSTOM_SCORE = MulticlassClassificationScoreType(hyperparams_class=CustomScoreHyperparams)
+
+
+@MulticlassClassificationScoreRegistry.register_artifact(artifact_type=CustomScores.CUSTOM_SCORE)
+class CustomScore(MulticlassClassificationScore[CustomScoreHyperparams]):
+    def _evaluate_classification(self, true_class_store, classification_results) -> float:
+        return self._hyperparams.threshold
+"""
+
+MULTICLASS_CLASSIFICATION_SCRIPT = """
+from artifact_core.multiclass_classification import ClassSpec, MulticlassClassificationEngine
+
+resource_spec = ClassSpec(class_names=["a", "b", "c"])
+engine = MulticlassClassificationEngine.build(resource_spec=resource_spec)
+for hyperparams in [None, CustomScoreHyperparams(threshold=0.9), None]:
+    score = engine.produce_multiclass_classification_score(
+        score_type=CustomScores.CUSTOM_SCORE,
+        true={0: "a", 1: "c"},
+        predicted={0: "a", 1: "c"},
+        hyperparams=hyperparams,
+    )
+    print(score)
+"""
+
 
 parametrize_toolkits = pytest.mark.parametrize(
     "toolkit, artifact, script",
     [
         ("table_comparison", TABLE_COMPARISON_ARTIFACT, TABLE_COMPARISON_SCRIPT),
         ("binary_classification", BINARY_CLASSIFICATION_ARTIFACT, BINARY_CLASSIFICATION_SCRIPT),
+        (
+            "multiclass_classification",
+            MULTICLASS_CLASSIFICATION_ARTIFACT,
+            MULTICLASS_CLASSIFICATION_SCRIPT,
+        ),
     ],
-    ids=["table_comparison", "binary_classification"],
+    ids=["table_comparison", "binary_classification", "multiclass_classification"],
 )
 
 

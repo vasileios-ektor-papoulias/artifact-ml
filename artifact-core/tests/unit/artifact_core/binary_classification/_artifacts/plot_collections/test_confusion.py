@@ -1,9 +1,9 @@
 import pytest
-from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
-    ConfusionMatrixNormalizationStrategy,
-)
 from artifact_core._libs.artifacts.binary_classification.confusion.plotter import (
-    ConfusionMatrixPlotter,
+    BinaryConfusionMatrixPlotter,
+)
+from artifact_core._libs.artifacts.shared.confusion.normalizer import (
+    ConfusionMatrixNormalizationStrategy,
 )
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -43,7 +43,7 @@ def test_compute(
         ConfusionMatrixNormalizationStrategy.TRUE: Figure(),
     }
     patch_plot = mocker.patch.object(
-        target=ConfusionMatrixPlotter,
+        target=BinaryConfusionMatrixPlotter,
         attribute="plot_multiple",
         return_value=fake_plots,
     )

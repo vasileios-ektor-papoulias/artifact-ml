@@ -58,3 +58,4 @@ pca_plot
 
 - [Table Comparison Toolkit](table_comparison.md) — toolkit supporting tabular data synthesis workflows.
 - [Binary Classification](binary_classification.md) — toolkit supporting binary classification workflows.
+- [Multiclass Classification](multiclass_classification.md) — toolkit supporting the evaluation of models that assign one of several classes.

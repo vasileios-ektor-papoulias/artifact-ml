@@ -24,6 +24,7 @@ In line with our [design philosophy](https://artifact-ml.readthedocs.io/en/lates
 - [Domain Toolkits](domain_toolkits/index.md)
     - [Table Comparison Toolkit](domain_toolkits/table_comparison.md) — guide to the tabular synthesis validation toolkit.
     - [Binary Classification Toolkit](domain_toolkits/binary_classification.md) — guide to the binary classification validation toolkit.
+    - [Multiclass Classification Toolkit](domain_toolkits/multiclass_classification.md) — guide to the multiclass classification validation toolkit.
 - [Architecture](architecture.md) — high level framework architecture.  
 - [Core Entities](core_entities.md) — framework core entity specification.
 - [Development Guide](development_guide.md) — low-level development guidelines.

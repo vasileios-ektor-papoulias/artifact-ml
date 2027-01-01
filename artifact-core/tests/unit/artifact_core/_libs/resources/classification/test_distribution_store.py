@@ -66,6 +66,7 @@ def test_set_and_get_logits(
         (0, [0.2, 0.3, 0.5]),
         (1, [0.33, 0.33, 0.34]),
         (99, [1.0, 0.0, 0.0]),
+        (5, [0.1, 0.5, 0.4]),
     ],
 )
 def test_set_and_get_probs(
@@ -73,8 +74,39 @@ def test_set_and_get_probs(
 ) -> None:
     arr_probs = np.array(probs)
     distribution_store.set_probs(identifier=identifier, probs=arr_probs)
-    retrieved = distribution_store.get_probs(identifier=identifier)
-    np.testing.assert_array_almost_equal(retrieved, arr_probs)
+    np.testing.assert_array_equal(distribution_store.get_probs(identifier=identifier), probs)
+    np.testing.assert_array_equal(distribution_store.id_to_probs[identifier], probs)
+    np.testing.assert_array_equal(distribution_store.arr_probs, [probs])
+
+
+def test_probabilities_are_copied(distribution_store: ClassDistributionStore) -> None:
+    given = np.array([0.2, 0.3, 0.5])
+    distribution_store.set_probs(identifier=0, probs=given)
+    given[0] = 1.0
+    distribution_store.get_probs(identifier=0)[0] = 1.0
+    np.testing.assert_array_equal(distribution_store.get_probs(identifier=0), [0.2, 0.3, 0.5])
+
+
+def test_logits_replace_the_probabilities(distribution_store: ClassDistributionStore) -> None:
+    distribution_store.set_probs(identifier=0, probs=[0.2, 0.3, 0.5])
+    distribution_store.set_logits(identifier=0, logits=[0.0, 0.0, 0.0])
+    np.testing.assert_allclose(distribution_store.get_probs(identifier=0), [1 / 3] * 3)
+
+
+def test_delete(distribution_store: ClassDistributionStore) -> None:
+    distribution_store.set_probs_multiple(id_to_probs={0: [0.2, 0.3, 0.5], 1: [0.1, 0.5, 0.4]})
+    distribution_store.delete(identifier=0)
+    assert list(distribution_store.id_to_probs) == [1]
+    with pytest.raises(KeyError, match="Unknown identifier"):
+        distribution_store.get_probs(identifier=0)
+
+
+def test_clear(distribution_store: ClassDistributionStore) -> None:
+    distribution_store.set_probs(identifier=0, probs=[0.2, 0.3, 0.5])
+    distribution_store.clear()
+    assert distribution_store.id_to_probs == {}
+    with pytest.raises(KeyError, match="Unknown identifier"):
+        distribution_store.get_probs(identifier=0)
 
 
 @pytest.mark.parametrize(
@@ -180,9 +212,9 @@ def test_arr_logits_and_probs(
     np.testing.assert_array_almost_equal(arr_probs.sum(axis=1), expected_sums)
 
 
-def test_arr_logits_empty(distribution_store: ClassDistributionStore) -> None:
-    arr_logits = distribution_store.arr_logits
-    assert arr_logits.shape == (0, distribution_store.n_classes)
+def test_arr_logits_and_probs_empty(distribution_store: ClassDistributionStore) -> None:
+    assert distribution_store.arr_logits.shape == (0, distribution_store.n_classes)
+    assert distribution_store.arr_probs.shape == (0, distribution_store.n_classes)
 
 
 @pytest.mark.parametrize(

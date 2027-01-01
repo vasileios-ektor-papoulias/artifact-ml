@@ -1,5 +1,5 @@
 import pytest
-from artifact_core._libs.artifacts.binary_classification.threshold_variation.calculator import (
+from artifact_core._libs.artifacts.shared.threshold_variation.calculator import (
     ThresholdVariationMetric,
 )
 from artifact_core._libs.resource_specs.binary_classification.protocol import (

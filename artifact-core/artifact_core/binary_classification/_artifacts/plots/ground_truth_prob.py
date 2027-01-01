@@ -1,7 +1,7 @@
 from matplotlib.figure import Figure
 
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
-from artifact_core._libs.artifacts.classification.ground_truth_prob.plotter import (
+from artifact_core._libs.artifacts.shared.ground_truth_prob.plotter import (
     GroundTruthProbPDFPlotter,
 )
 from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore
