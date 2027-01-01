@@ -1,0 +1,34 @@
+{
+  "custom_artifacts_dir": null,
+  "scores": {},
+  "arrays": {},
+  "plots": {},
+  "score_collections": {
+    "RESIDUAL_STATS": {
+      "stat_types": [
+        "MEAN",
+        "STD",
+        "VARIANCE",
+        "MEDIAN",
+        "Q1",
+        "Q3",
+        "MIN",
+        "MAX"
+      ]
+    },
+    "ABSOLUTE_ERROR_QUANTILES": {
+      "quantiles": [
+        0.5,
+        0.75,
+        0.9,
+        0.95,
+        0.99
+      ]
+    },
+    "MAE_BY_TRUE_VALUE_BIN": {
+      "n_bins": 4
+    }
+  },
+  "array_collections": {},
+  "plot_collections": {}
+}
