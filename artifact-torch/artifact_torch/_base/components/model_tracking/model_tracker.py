@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
@@ -16,6 +17,8 @@ class NoTrackingCriterion(ModelTrackingCriterion): ...
 
 
 class ModelTracker(ABC, Generic[ModelTrackingCriterionT]):
+    _best_criterion: ModelTrackingCriterionT
+
     def __init__(self):
         self.reset()
 
@@ -45,11 +48,11 @@ class ModelTracker(ABC, Generic[ModelTrackingCriterionT]):
         if self._new_criterion_is_best(
             new_criterion=criterion, best_criterion=self._best_criterion
         ):
-            self._best_score = criterion
-            self._best_model_state = model.state_dict()
+            self._best_criterion = criterion
+            self._best_model_state = deepcopy(model.state_dict())
             self._best_epoch = epoch
 
     def reset(self):
         self._best_model_state = {}
-        self._best_criterion: ModelTrackingCriterionT = self._get_initial_best_criterion()
+        self._best_criterion = self._get_initial_best_criterion()
         self._best_epoch = 0

@@ -100,10 +100,6 @@ class ArtifactRoutine(
         )
         return routine
 
-    @property
-    def _data_splits(self) -> list[DataSplit]:
-        return list(self._data.keys())
-
     @classmethod
     @abstractmethod
     def _get_period(cls, data_split: DataSplit) -> int | None: ...
@@ -137,6 +133,8 @@ class ArtifactRoutine(
 
     def execute(self, resources: RoutineResources[ModelTContr]):
         data_splits = self._get_active_splits(n_epochs_elapsed=resources.n_epochs_elapsed)
+        if not data_splits:
+            return
         artifact_resources_by_split = self._generate_artifact_resources(model=resources.model)
         for data_split in data_splits:
             artifact_plan = self._artifact_plans[data_split]
@@ -146,10 +144,9 @@ class ArtifactRoutine(
     def _get_active_splits(self, n_epochs_elapsed: int) -> set[DataSplit]:
         return {
             split
-            for split in self._data_splits
-            if PeriodicActionTrigger.should_trigger(
-                step=n_epochs_elapsed, period=self._periods[split]
-            )
+            for split, period in self._periods.items()
+            if split in self._artifact_plans
+            and PeriodicActionTrigger.should_trigger(step=n_epochs_elapsed, period=period)
         }
 
     @classmethod
