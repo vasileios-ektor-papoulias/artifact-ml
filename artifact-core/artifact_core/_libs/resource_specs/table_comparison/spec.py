@@ -135,9 +135,6 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
             self._cts_feature_specs[feature] = self._get_cts_spec_from_data(sr_data=df[feature])
         for feature in set_cat_features:
             self._cat_feature_specs[feature] = self._get_cat_spec_from_data(sr_data=df[feature])
-            self._assert_known_categories(
-                sr_data=df[feature], cat_feature_spec=self._cat_feature_specs[feature], name=feature
-            )
         self._features_order = self._get_features_order_from_data(
             df_data=df, cont_set=set_cts_features, cat_set=set_cat_features
         )
@@ -214,15 +211,6 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
             if feature_name in cont_set or feature_name in cat_set
         ]
 
-    def _assert_known_categories(
-        self, sr_data: pd.Series, cat_feature_spec: CategoricalFeatureSpec, name: str
-    ) -> None:
-        idx_unknown = pd.Index(sr_data.dropna().astype(str).unique()).difference(
-            cat_feature_spec.ls_categories
-        )
-        if len(idx_unknown):
-            raise ValueError(f"Categorical '{name}' has unseen values: {list(idx_unknown)}")
-
     @staticmethod
     def _assert_prescribed_features_exist(
         df: pd.DataFrame,
@@ -267,14 +255,8 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
 
     @classmethod
     def _build_hardcoded(
-        cls,
-        cts_features: Sequence[str] | None = None,
-        cat_features: Sequence[str] | None = None,
+        cls, cts_features: Sequence[str], cat_features: Sequence[str]
     ) -> dict[str, Any]:
-        if cts_features is None:
-            cts_features = []
-        if cat_features is None:
-            cat_features = []
         cont_set = set(cts_features)
         cat_set = set(cat_features)
         intersection = cont_set.intersection(cat_set)

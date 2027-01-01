@@ -93,11 +93,6 @@ class ConfusionMatrixPlotter:
         return fig, ax
 
     @staticmethod
-    def _draw_matrix(ax: Axes, cm: Array, cmap: str):
-        im = ax.imshow(cm, interpolation="nearest", cmap=cmap)
-        return im
-
-    @staticmethod
     def _decorate_axes(ax: Axes, title: str | None, tick_labels: tuple[str, str]) -> None:
         ax.set_title(title or "")
         ax.set_xlabel("Predicted label")
