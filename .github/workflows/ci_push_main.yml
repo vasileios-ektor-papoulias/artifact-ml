@@ -125,6 +125,14 @@ jobs:
           use_oidc: true
           fail_ci_if_error: true
 
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarqube-scan-action@v6
+        with:
+          projectBaseDir: ${{ matrix.component }}
+        env:
+          SONAR_HOST_URL: https://sonarcloud.io
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
       - name: Build Package
         run: |
           cd ${{ matrix.component }}
