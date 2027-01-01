@@ -22,6 +22,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
         id_to_logits: Mapping[IdentifierT, Array] | None = None,
     ):
         self._class_spec = class_spec
+        self._id_to_given_probs: dict[IdentifierType, Array] = {}
         super().__init__(initial=None)
         if id_to_logits is not None:
             self.set_logits_multiple(id_to_logits=id_to_logits)
@@ -55,10 +56,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
 
     @property
     def id_to_probs(self) -> dict[IdentifierType, Array]:
-        return {
-            identifier: SoftmaxCalculator.compute_probs(logits=logits)
-            for identifier, logits in self._data.items()
-        }
+        return {identifier: self.get_probs(identifier=identifier) for identifier in self._data}
 
     @property
     def arr_logits(self) -> Array:
@@ -68,7 +66,9 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
 
     @property
     def arr_probs(self) -> Array:
-        return SoftmaxCalculator.compute_probs(logits=self.arr_logits)
+        if not self._data:
+            return np.empty((0, self._class_spec.n_classes), dtype=float)
+        return np.vstack([probs for probs in self.id_to_probs.values()])
 
     def get_logits(self, identifier: IdentifierType) -> Array:
         self._require_id(identifier=identifier)
@@ -76,8 +76,10 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
         return arr_logits.copy()
 
     def get_probs(self, identifier: IdentifierType) -> Array:
-        logits = self.get_logits(identifier=identifier)
-        return SoftmaxCalculator.compute_probs(logits)
+        self._require_id(identifier=identifier)
+        if identifier in self._id_to_given_probs:
+            return self._id_to_given_probs[identifier].copy()
+        return SoftmaxCalculator.compute_probs(logits=self._data[identifier])
 
     def get_logit(self, class_name: str, identifier: IdentifierType) -> float:
         logits = self.get_logits(identifier=identifier)
@@ -93,6 +95,10 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
         prob = float(probs[class_idx])
         return prob
 
+    def set(self, identifier: IdentifierType, value: Array) -> None:
+        self._id_to_given_probs.pop(identifier, None)
+        super().set(identifier=identifier, value=value)
+
     def set_logits(self, identifier: IdentifierType, logits: ClassDistribution) -> None:
         arr_logits = self._normalize_distn_shape(arr_distn=logits)
         self._validate_distn_array(arr_distn=arr_logits, n_classes=self._class_spec.n_classes)
@@ -104,6 +110,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
         self._validate_probs(arr_probs=arr_probs)
         arr_logits = SoftmaxCalculator.compute_logits(probs=arr_probs)
         self.set_logits(identifier=identifier, logits=arr_logits)
+        self._id_to_given_probs[identifier] = arr_probs
 
     def set_nan(self, identifier: IdentifierType) -> None:
         arr_logits = np.full(self._class_spec.n_classes, np.nan, dtype=float)
@@ -128,6 +135,14 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
     def set_probs_multiple(self, id_to_probs: Mapping[IdentifierT, ClassDistribution]) -> None:
         for identifier, probs in id_to_probs.items():
             self.set_probs(identifier=identifier, probs=probs)
+
+    def delete(self, identifier: IdentifierType) -> None:
+        super().delete(identifier=identifier)
+        self._id_to_given_probs.pop(identifier, None)
+
+    def clear(self) -> None:
+        super().clear()
+        self._id_to_given_probs.clear()
 
     def _require_id(self, identifier: IdentifierType) -> None:
         if identifier not in self._data:
