@@ -1,5 +1,5 @@
-from artifact_experiment.binary_classification._callback_resources import (
-    BinaryClassificationCallbackResources,
+from artifact_experiment.table_comparison._callback_resources import (
+    TableComparisonCallbackResources,
 )
 
-__all__ = ["BinaryClassificationCallbackResources"]
+__all__ = ["TableComparisonCallbackResources"]
