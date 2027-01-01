@@ -373,3 +373,10 @@ def test_produce_with_hyperparams(
     )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result is expected_result
+
+
+@pytest.mark.unit
+def test_build():
+    resource_spec = DummyResourceSpec(scale=2)
+    engine = DummyArtifactEngine.build(resource_spec=resource_spec)
+    assert engine.resource_spec is resource_spec

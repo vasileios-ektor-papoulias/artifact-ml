@@ -169,3 +169,18 @@ def test_get_overlaid_pdf_plot(
         assert "Probability Density Function Comparison" in result.texts[0].get_text()
     else:
         assert len(result.axes) == 0
+
+
+@pytest.mark.unit
+def test_get_overlaid_pdf_plot_collection_skips_untyped_features(
+    df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame
+):
+    plots = TabularOverlaidPDFPlotter.get_overlaid_pdf_plot_collection(
+        dataset_real=df_small_real,
+        dataset_synthetic=df_small_synthetic,
+        features_order=["cts_1", "cts_2"],
+        cts_features=["cts_1"],
+        cat_features=[],
+        cat_unique_map={},
+    )
+    assert list(plots) == ["cts_1"]

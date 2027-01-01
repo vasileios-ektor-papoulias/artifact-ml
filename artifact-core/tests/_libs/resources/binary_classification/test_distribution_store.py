@@ -287,3 +287,16 @@ def test_inherits_distribution_store_methods(
     np.testing.assert_almost_equal(actual=probs.sum(), desired=1.0)
 
     assert binary_distribution_store.n_classes == 2
+
+
+class UnknownPositiveClassSpec(BinaryClassSpec):
+    @property
+    def positive_class(self) -> str:
+        return "unknown"
+
+
+@pytest.mark.unit
+def test_init_raises_on_unknown_positive_class():
+    class_spec = UnknownPositiveClassSpec(class_names=["neg", "pos"], positive_class="pos")
+    with pytest.raises(ValueError, match="'unknown' not found"):
+        BinaryDistributionStore(class_spec=class_spec)

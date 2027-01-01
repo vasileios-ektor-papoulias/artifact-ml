@@ -965,3 +965,12 @@ def test_export_load(
         assert loaded_spec.cat_unique_map == spec.cat_unique_map
         assert loaded_spec.cat_unique_count_map == spec.cat_unique_count_map
         assert loaded_spec.seq_n_cat == spec.seq_n_cat
+
+
+@pytest.mark.unit
+def test_export_load_adds_suffix(tmp_path: Path, simple_df: pd.DataFrame):
+    spec = TabularDataSpec.from_df(df=simple_df)
+    spec.export(filepath=tmp_path / "spec")
+    loaded_spec = TabularDataSpec.load(filepath=tmp_path / "spec")
+    assert (tmp_path / "spec.json").exists()
+    assert loaded_spec.to_dict() == spec.to_dict()

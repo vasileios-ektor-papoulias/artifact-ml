@@ -9,6 +9,7 @@ from artifact_core._libs.resources.binary_classification.class_store import Bina
 from artifact_core._libs.resources.binary_classification.classification_results import (
     BinaryClassificationResults,
 )
+from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources
 
 
 @pytest.fixture
@@ -56,3 +57,12 @@ def classification_results(resource_spec: BinaryClassSpecProtocol) -> BinaryClas
         id_to_prob_pos=id_to_prob_pos,
     )
     return results
+
+
+@pytest.fixture
+def resources(
+    true_class_store: BinaryClassStore, classification_results: BinaryClassificationResults
+) -> BinaryClassificationArtifactResources:
+    return BinaryClassificationArtifactResources.from_stores(
+        true_class_store=true_class_store, classification_results=classification_results
+    )

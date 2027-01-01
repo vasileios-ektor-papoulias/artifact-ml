@@ -4,6 +4,8 @@ import matplotlib.pyplot as plt
 import pytest
 from artifact_core._base.typing.artifact_result import PlotCollection
 from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConfig, PlotCombiner
+from matplotlib.backends.backend_svg import FigureCanvasSVG
+from matplotlib.figure import Figure
 
 
 @pytest.fixture
@@ -56,3 +58,11 @@ def test_plot_combiner_factory(
         assert any(t.get_text() == combined_title for t in combined_fig.texts), (
             f"Expected combined title '{combined_title}' not found in figure texts."
         )
+
+
+@pytest.mark.unit
+def test_combine_raises_outside_agg():
+    fig = Figure()
+    fig.set_canvas(FigureCanvasSVG(figure=fig))
+    with pytest.raises(RuntimeError, match="only supports Agg"):
+        PlotCombiner.combine(plots={"plot": fig}, config=PlotCombinationConfig())

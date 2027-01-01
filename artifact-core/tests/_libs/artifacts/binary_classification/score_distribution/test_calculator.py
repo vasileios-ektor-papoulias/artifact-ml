@@ -163,3 +163,37 @@ def test_compute_as_dict_empty_splits():
         splits=[],
     )
     assert result == {}
+
+
+@pytest.mark.unit
+def test_compute_as_df_empty_splits():
+    result = ScoreStatsCalculator.compute_as_df(
+        id_to_is_pos={0: True},
+        id_to_prob_pos={0: 0.5},
+        stats=[DescriptiveStatistic.MEAN],
+        splits=[],
+    )
+    assert list(result.index) == ["MEAN"]
+    assert list(result.columns) == []
+
+
+@pytest.mark.unit
+def test_compute_by_split_empty_stats():
+    result = ScoreStatsCalculator.compute_by_split(
+        id_to_is_pos={0: True},
+        id_to_prob_pos={0: 0.5},
+        stats=[],
+        split=BinarySampleSplit.ALL,
+    )
+    assert result == {}
+
+
+@pytest.mark.unit
+def test_compute_by_stat_empty_splits():
+    result = ScoreStatsCalculator.compute_by_stat(
+        id_to_is_pos={0: True},
+        id_to_prob_pos={0: 0.5},
+        stat=DescriptiveStatistic.MEAN,
+        splits=[],
+    )
+    assert result == {}

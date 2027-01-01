@@ -134,3 +134,13 @@ def test_validate(
                 assert all(isinstance(val, str) for val in non_nan_values), (
                     f"Column {col} should contain strings"
                 )
+
+
+@pytest.mark.unit
+def test_validate_warns_on_continuous_feature_without_numbers(capsys: pytest.CaptureFixture[str]):
+    df = pd.DataFrame({"cts_1": ["a", "b"]})
+    result = TableValidator.validate(
+        df=df, ls_features=["cts_1"], ls_cts_features=["cts_1"], ls_cat_features=[]
+    )
+    assert result["cts_1"].isna().all()
+    assert "'cts_1' contains no numeric data" in capsys.readouterr().out

@@ -161,3 +161,15 @@ def test_get_pdf_plot(
         assert "Probability Density Functions" in result.texts[0].get_text()
     else:
         assert len(result.axes) == 0
+
+
+@pytest.mark.unit
+def test_get_pdf_plot_collection_skips_untyped_features(df_simple: pd.DataFrame):
+    plots = TabularPDFPlotter.get_pdf_plot_collection(
+        dataset=df_simple,
+        features_order=["cts_1", "cts_2"],
+        cts_features=["cts_1"],
+        cat_features=[],
+        cat_unique_map={},
+    )
+    assert list(plots) == ["cts_1"]

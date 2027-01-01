@@ -60,3 +60,12 @@ def test_compute(
     else:
         with pytest.raises(ValueError, match="Invalid Resources"):
             artifact.compute(resources=artifact_resources)
+
+
+@pytest.mark.unit
+def test_call():
+    artifact = DummyScoreArtifact(
+        resource_spec=DummyResourceSpec(scale=2),
+        hyperparams=DummyScoreHyperparams(adjust_scale=True),
+    )
+    assert artifact(DummyArtifactResources(valid=True, x=3)) == 6

@@ -99,3 +99,12 @@ def test_plot_with_custom_config(
         config=config,
     )
     assert isinstance(result, Figure)
+
+
+@pytest.mark.unit
+def test_plot_without_samples():
+    fig = ConfusionMatrixPlotter.plot(
+        true={}, predicted={}, normalization=ConfusionMatrixNormalizationStrategy.NONE
+    )
+    cell_labels = [text.get_text() for text in fig.axes[0].texts]
+    assert cell_labels == ["0", "0", "0", "0"]

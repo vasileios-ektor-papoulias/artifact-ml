@@ -116,3 +116,13 @@ def test_plot_with_custom_config(
     )
     assert isinstance(result, Figure)
     spy_plot_roc.assert_called_once()
+
+
+@pytest.mark.unit
+def test_plot_raises_on_unknown_curve():
+    with pytest.raises(ValueError, match="Unsupported curve type"):
+        ThresholdVariationCurvePlotter.plot(
+            curve_type="UNKNOWN",  # type: ignore
+            true={0: True},
+            probs={0: 0.5},
+        )
