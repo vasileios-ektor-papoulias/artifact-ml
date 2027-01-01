@@ -11,6 +11,7 @@ from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 
 class PDFCalculator:
     _n_curve_points = 200
+    _relative_rounding_error = 1e-12
 
     @classmethod
     def compute(cls, seq_samples: Sequence[pd.Series], n_bins: int) -> Array:
@@ -51,10 +52,13 @@ class PDFCalculator:
         )
         return np.column_stack([arr_bins, smoothed_density])
 
-    @staticmethod
-    def _compute_bins(values: Array, n_bins: int) -> Array:
+    @classmethod
+    def _compute_bins(cls, values: Array, n_bins: int) -> Array:
         if values.size == 0:
             return np.empty(shape=(0, 3))
+        if cls._are_equal(values=values):
+            # Values this close leave no room for the edges of bins between them.
+            values = np.full_like(a=values, fill_value=values[0])
         density, edges = np.histogram(a=values, bins=n_bins, density=True)
         return np.column_stack([edges[:-1], edges[1:], density])
 
@@ -66,15 +70,20 @@ class PDFCalculator:
         smoothed_density = cls._compute_smoothed_density(values=values, points=points)
         return np.column_stack([points, smoothed_density])
 
-    @staticmethod
-    def _compute_smoothed_density(values: Array, points: Array) -> Array:
+    @classmethod
+    def _compute_smoothed_density(cls, values: Array, points: Array) -> Array:
         # A smoothed density needs values that differ.
-        if values.size == 0 or values.min() == values.max():
+        if values.size == 0 or cls._are_equal(values=values):
             return np.full(shape=len(points), fill_value=np.nan)
         try:
             return gaussian_kde(dataset=values).evaluate(points=points)
         except LinAlgError:
             return np.full(shape=len(points), fill_value=np.nan)
+
+    @classmethod
+    def _are_equal(cls, values: Array) -> bool:
+        spread = values.max() - values.min()
+        return bool(spread <= cls._relative_rounding_error * np.abs(values).max())
 
     @staticmethod
     def _get_finite_values(sr_data: pd.Series) -> Array:

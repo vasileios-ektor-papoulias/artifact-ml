@@ -117,7 +117,7 @@ Each plot has an array with the numbers that the plot draws.
 | `GROUND_TRUTH_PROB_PDF` | bin | series (always 0), left edge of the bin, right edge, density, smoothed density at the centre of the bin |
 
 - The classes in the confusion matrix are in the order of the class specification.
-- The smoothed density is NaN if all values are equal. The line in the plot is the same smoothed density, calculated at 200 points.
+- The smoothed density is NaN if all values are equal, or differ only by rounding. The line in the plot is the same smoothed density, calculated at 200 points.
 
 ### Plots
 
