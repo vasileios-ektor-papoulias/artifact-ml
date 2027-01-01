@@ -1,5 +1,6 @@
 from collections.abc import Iterable
 
+from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
     ClassificationResults,
@@ -10,7 +11,9 @@ from artifact_core._utils.collections.entity_store import IdentifierType
 class ClassificationResourceValidator:
     @classmethod
     def validate(
-        cls, true_class_store: ClassStore, classification_results: ClassificationResults
+        cls,
+        true_class_store: ClassStore[ClassSpecProtocol],
+        classification_results: ClassificationResults[ClassSpecProtocol],
     ) -> None:
         cls._require_non_empty_true(true_class_store)
         cls._require_non_empty_results(classification_results)
@@ -21,12 +24,14 @@ class ClassificationResourceValidator:
         )
 
     @staticmethod
-    def _require_non_empty_true(true_category_store: ClassStore) -> None:
+    def _require_non_empty_true(true_category_store: ClassStore[ClassSpecProtocol]) -> None:
         if len(true_category_store) == 0:
             raise ValueError("Expected non-empty true_categories store.")
 
     @staticmethod
-    def _require_non_empty_results(classification_results: ClassificationResults) -> None:
+    def _require_non_empty_results(
+        classification_results: ClassificationResults[ClassSpecProtocol],
+    ) -> None:
         if len(classification_results) == 0:
             raise ValueError("Expected non-empty classification_results.")
 
@@ -47,7 +52,8 @@ class ClassificationResourceValidator:
 
     @staticmethod
     def _require_compatible_specs(
-        true_class_store: ClassStore, classification_results: ClassificationResults
+        true_class_store: ClassStore[ClassSpecProtocol],
+        classification_results: ClassificationResults[ClassSpecProtocol],
     ) -> None:
         spec_true = true_class_store.class_spec
         spec_pred = classification_results.class_spec

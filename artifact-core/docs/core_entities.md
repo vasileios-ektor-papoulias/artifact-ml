@@ -16,7 +16,7 @@
 engine = TableComparisonEngine.build(resource_spec=spec)
 
 pca_plot = engine.produce_dataset_comparison_plot(
-    plot_type=TableComparisonPlotType.PCA_JUXTAPOSITION,
+    plot_type=TableComparisonPlots.PCA_JUXTAPOSITION,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
 )
@@ -41,11 +41,11 @@ pca_plot = engine.produce_dataset_comparison_plot(
 
 - **ArtifactResources**: data containers providing the inputs required for artifact computation.  
 
-- **ArtifactType**: Enumeration system that assigns unique identifiers to artifact implementations.
+- **ArtifactType**: The identifier of an artifact. It holds the hyperparameters class of the artifact, and it is generic over the resources, the result type and the hyperparameters: `ArtifactType[ArtifactResources, Result, ArtifactHyperparams]`.
 
-- **ArtifactKey**: The value of an `ArtifactType` member. It names the hyperparameters class of the artifact. It is relevant when [building a toolkit](development_guide.md)---to compute an artifact, its type is all you need.
+- **ArtifactCatalog**: A class that lists artifact types by name, e.g. `TableComparisonPlots`. An artifact type takes its name from the attribute that it is assigned to. `get_artifact_types()` returns all types of the catalog.
 
-- **ArtifactRegistry**: The management layer that organizes, registers, and instantiates artifacts by type (`ArtifactRegistry[ArtifactResources, ResourceSpecProtocol, ArtifactType, Result]`). Each registry groups artifacts sharing compatible resource types, return modalities, and resource specifications.
+- **ArtifactRegistry**: The management layer that organizes, registers, and instantiates artifacts by type (`ArtifactRegistry[ArtifactResources, ResourceSpecProtocol, Result]`). Each registry groups artifacts sharing compatible resource types, return modalities, and resource specifications.
 
 
 ### External Dependencies
@@ -84,7 +84,7 @@ Registries build artifacts with the hyperparameters provided by the caller. If n
 
 Artifact retrieval requires:
 
-- The artifact identifier, provided as an `ArtifactType` enum instance.
+- The artifact identifier, provided as an `ArtifactType` instance (e.g. `TableComparisonPlots.PDF`).
 - The resource specification, provided as a `ResourceSpec` instance.  
 
 **Artifact Engines** orchestrate artifact execution across modalities within a given domain.
@@ -97,7 +97,7 @@ Engines are constructed via the `build()` classmethod, which requires:
 
 Once built, an engine exposes `produce_*` methods (one for each modality)---e.g. `produce_dataset_comparison_score()` and `produce_dataset_comparison_plot()` for table comparison, or `produce_binary_classification_score()` and `produce_binary_classification_plot()` for binary classification.
 
-When called with an `ArtifactType` enum and corresponding resources, the engine:
+When called with an `ArtifactType` and corresponding resources, the engine:
 
 - Retrieves the appropriate artifact instance from the relevant `ArtifactRegistry` (which builds it with the engine's resource specification and with the hyperparameters of the call, or the configured ones if the call provides none).
 - Executes the artifact’s validation workflow by calling `artifact.compute(resources=...)` with the provided `ArtifactResources`, and returns the result.

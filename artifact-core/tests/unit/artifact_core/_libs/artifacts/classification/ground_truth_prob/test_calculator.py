@@ -176,7 +176,7 @@ def test_compute_ground_truth_prob_raises_on_class_outside_distribution(
     classification_results: ClassificationResults,
 ) -> None:
     class_spec = ClassSpec(class_names=["A", "B", "C", "D"], label_name="target")
-    true_class_store = ClassStore.build_empty(class_spec=class_spec)
+    true_class_store = ClassStore(class_spec=class_spec)
     true_class_store.set_class(identifier=0, class_name="D")
     classification_results.set_single(identifier=0, predicted_class="A")
     with pytest.raises(IndexError, match="out of bounds"):

@@ -1,9 +1,11 @@
+from typing import Any
+
 import pytest
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.typing.artifact_result import Score
 
-from tests._support.dataset_comparison.artifacts.scores.dummy import (
-    DummyDatasetComparisonScore,
+from tests._support.dataset_comparison.artifacts.scores.dummy import DummyDatasetComparisonScore
+from tests._support.dataset_comparison.hyperparams.scores import (
     DummyDatasetComparisonScoreHyperparams,
 )
 from tests._support.dataset_comparison.registries.base import DummyDatasetComparisonRegistry
@@ -11,7 +13,10 @@ from tests._support.dataset_comparison.registries.scores import (
     DummyDatasetComparisonScoreRegistry,
 )
 from tests._support.dataset_comparison.resource_spec import DummyDatasetSpec
-from tests._support.dataset_comparison.types.scores import DummyDatasetComparisonScoreType
+from tests._support.dataset_comparison.types.scores import (
+    DummyDatasetComparisonScores,
+    DummyDatasetComparisonScoreType,
+)
 
 
 @pytest.mark.parametrize(
@@ -20,14 +25,14 @@ from tests._support.dataset_comparison.types.scores import DummyDatasetCompariso
     [
         (
             DummyDatasetComparisonScoreRegistry,
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=1),
             DummyDatasetComparisonScore,
             DummyDatasetComparisonScoreHyperparams(adjust_scale=True),
         ),
         (
             DummyDatasetComparisonScoreRegistry,
-            DummyDatasetComparisonScoreType.DUMMY_SCORE,
+            DummyDatasetComparisonScores.DUMMY_SCORE,
             DummyDatasetSpec(scale=10),
             DummyDatasetComparisonScore,
             DummyDatasetComparisonScoreHyperparams(adjust_scale=True),
@@ -35,8 +40,8 @@ from tests._support.dataset_comparison.types.scores import DummyDatasetCompariso
     ],
 )
 def test_get(
-    artifact_registry: type[DummyDatasetComparisonRegistry[DummyDatasetComparisonScoreType, Score]],
-    artifact_type: DummyDatasetComparisonScoreType | str,
+    artifact_registry: type[DummyDatasetComparisonRegistry[Score]],
+    artifact_type: DummyDatasetComparisonScoreType[Any],
     resource_spec: DummyDatasetSpec,
     expected_artifact_class: type,
     expected_hyperparams: ArtifactHyperparams,

@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.array_collections.descriptive_stats import (
@@ -15,6 +17,9 @@ from artifact_core.table_comparison._artifacts.base import (
 )
 from artifact_core.table_comparison._registries.array_collections import (
     TableComparisonArrayCollectionRegistry,
+)
+from artifact_core.table_comparison._types.array_collections import (
+    TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
 )
 
@@ -22,25 +27,25 @@ from artifact_core.table_comparison._registries.array_collections import (
 @pytest.mark.parametrize(
     "artifact_type, artifact_class",
     [
-        (TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION, MeanJuxtapositionArrays),
-        (TableComparisonArrayCollectionType.STD_JUXTAPOSITION, STDJuxtapositionArrays),
-        (TableComparisonArrayCollectionType.VARIANCE_JUXTAPOSITION, VarianceJuxtapositionArrays),
-        (TableComparisonArrayCollectionType.MEDIAN_JUXTAPOSITION, MedianJuxtapositionArrays),
+        (TableComparisonArrayCollections.MEAN_JUXTAPOSITION, MeanJuxtapositionArrays),
+        (TableComparisonArrayCollections.STD_JUXTAPOSITION, STDJuxtapositionArrays),
+        (TableComparisonArrayCollections.VARIANCE_JUXTAPOSITION, VarianceJuxtapositionArrays),
+        (TableComparisonArrayCollections.MEDIAN_JUXTAPOSITION, MedianJuxtapositionArrays),
         (
-            TableComparisonArrayCollectionType.FIRST_QUARTILE_JUXTAPOSITION,
+            TableComparisonArrayCollections.FIRST_QUARTILE_JUXTAPOSITION,
             FirstQuartileJuxtapositionArrays,
         ),
         (
-            TableComparisonArrayCollectionType.THIRD_QUARTILE_JUXTAPOSITION,
+            TableComparisonArrayCollections.THIRD_QUARTILE_JUXTAPOSITION,
             ThirdQuartileJuxtapositionArrays,
         ),
-        (TableComparisonArrayCollectionType.MIN_JUXTAPOSITION, MinJuxtapositionArrays),
-        (TableComparisonArrayCollectionType.MAX_JUXTAPOSITION, MaxJuxtapositionArrays),
+        (TableComparisonArrayCollections.MIN_JUXTAPOSITION, MinJuxtapositionArrays),
+        (TableComparisonArrayCollections.MAX_JUXTAPOSITION, MaxJuxtapositionArrays),
     ],
 )
 def test_get(
     resource_spec: TabularDataSpecProtocol,
-    artifact_type: TableComparisonArrayCollectionType,
+    artifact_type: TableComparisonArrayCollectionType[Any],
     artifact_class: type[TableComparisonArrayCollection],
 ) -> None:
     artifact = TableComparisonArrayCollectionRegistry.get(

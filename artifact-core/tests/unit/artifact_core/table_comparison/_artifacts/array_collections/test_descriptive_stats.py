@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS
+from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._libs.artifacts.table_comparison.descriptive_stats.calculator import (
     DescriptiveStatistic,
     TableStatsCalculator,
@@ -17,10 +18,7 @@ from artifact_core.table_comparison._artifacts.array_collections.descriptive_sta
     ThirdQuartileJuxtapositionArrays,
     VarianceJuxtapositionArrays,
 )
-from artifact_core.table_comparison._artifacts.base import (
-    DatasetComparisonArtifactResources,
-    TableComparisonArrayCollection,
-)
+from artifact_core.table_comparison._artifacts.base import TableComparisonArrayCollection
 from pytest_mock import MockerFixture
 
 

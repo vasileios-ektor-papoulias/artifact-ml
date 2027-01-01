@@ -10,10 +10,12 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationPlot
 from artifact_core.binary_classification._registries.plots import BinaryClassificationPlotRegistry
-from artifact_core.binary_classification._types.plots import BinaryClassificationPlotType
+from artifact_core.binary_classification._types.plots import BinaryClassificationPlots
 
 
-@BinaryClassificationPlotRegistry.register_artifact(BinaryClassificationPlotType.SCORE_PDF)
+@BinaryClassificationPlotRegistry.register_artifact(
+    artifact_type=BinaryClassificationPlots.SCORE_PDF
+)
 class ScoreDistributionPlot(BinaryClassificationPlot[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,

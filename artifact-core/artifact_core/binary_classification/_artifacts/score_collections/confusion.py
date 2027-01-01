@@ -13,12 +13,12 @@ from artifact_core.binary_classification._registries.score_collections import (
     BinaryClassificationScoreCollectionRegistry,
 )
 from artifact_core.binary_classification._types.score_collections import (
-    BinaryClassificationScoreCollectionType,
+    BinaryClassificationScoreCollections,
 )
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.NORMALIZED_CONFUSION_COUNTS
+    artifact_type=BinaryClassificationScoreCollections.NORMALIZED_CONFUSION_COUNTS
 )
 class NormalizedConfusionCounts(
     BinaryClassificationScoreCollection[NormalizedConfusionCountsHyperparams]

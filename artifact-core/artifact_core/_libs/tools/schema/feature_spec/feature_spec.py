@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from typing import Any, Self
 
 from artifact_core._interfaces.serializable import Serializable
@@ -23,7 +24,7 @@ class FeatureSpec(Serializable):
         return self._dtype == other._dtype
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> Self:
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
         dtype_name = cls._get_from_data(key=cls._dtype_key, data=data)
         dtype = TabularDataTypeSerializer.get_dtype(dtype_name=dtype_name)
         return cls(dtype=dtype)

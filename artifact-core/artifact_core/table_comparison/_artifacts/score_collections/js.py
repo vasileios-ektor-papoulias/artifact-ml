@@ -10,12 +10,12 @@ from artifact_core.table_comparison._registries.score_collections import (
     TableComparisonScoreCollectionRegistry,
 )
 from artifact_core.table_comparison._types.score_collections import (
-    TableComparisonScoreCollectionType,
+    TableComparisonScoreCollections,
 )
 
 
 @TableComparisonScoreCollectionRegistry.register_artifact(
-    TableComparisonScoreCollectionType.JS_DISTANCE
+    artifact_type=TableComparisonScoreCollections.JS_DISTANCE
 )
 class JSDistanceScores(TableComparisonScoreCollection[JSDistanceScoresHyperparams]):
     def _compare_datasets(

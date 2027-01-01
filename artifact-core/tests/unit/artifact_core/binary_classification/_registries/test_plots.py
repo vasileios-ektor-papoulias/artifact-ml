@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -17,28 +19,29 @@ from artifact_core.binary_classification._artifacts.plots.threshold_variation im
     RecallThresholdCurve,
     ROCCurve,
 )
-from artifact_core.binary_classification._registries.plots import (
-    BinaryClassificationPlotRegistry,
+from artifact_core.binary_classification._registries.plots import BinaryClassificationPlotRegistry
+from artifact_core.binary_classification._types.plots import (
+    BinaryClassificationPlots,
+    BinaryClassificationPlotType,
 )
-from artifact_core.binary_classification._types.plots import BinaryClassificationPlotType
 
 
 @pytest.mark.parametrize(
     "artifact_type, artifact_class",
     [
-        (BinaryClassificationPlotType.CONFUSION_MATRIX_PLOT, ConfusionMatrixPlot),
-        (BinaryClassificationPlotType.ROC_CURVE, ROCCurve),
-        (BinaryClassificationPlotType.PR_CURVE, PRCurve),
-        (BinaryClassificationPlotType.DET_CURVE, DETCurve),
-        (BinaryClassificationPlotType.RECALL_THRESHOLD_CURVE, RecallThresholdCurve),
-        (BinaryClassificationPlotType.PRECISION_THRESHOLD_CURVE, PrecisionThresholdCurve),
-        (BinaryClassificationPlotType.SCORE_PDF, ScoreDistributionPlot),
-        (BinaryClassificationPlotType.GROUND_TRUTH_PROB_PDF, GroundTruthProbPDFPlot),
+        (BinaryClassificationPlots.CONFUSION_MATRIX_PLOT, ConfusionMatrixPlot),
+        (BinaryClassificationPlots.ROC_CURVE, ROCCurve),
+        (BinaryClassificationPlots.PR_CURVE, PRCurve),
+        (BinaryClassificationPlots.DET_CURVE, DETCurve),
+        (BinaryClassificationPlots.RECALL_THRESHOLD_CURVE, RecallThresholdCurve),
+        (BinaryClassificationPlots.PRECISION_THRESHOLD_CURVE, PrecisionThresholdCurve),
+        (BinaryClassificationPlots.SCORE_PDF, ScoreDistributionPlot),
+        (BinaryClassificationPlots.GROUND_TRUTH_PROB_PDF, GroundTruthProbPDFPlot),
     ],
 )
 def test_get(
     resource_spec: BinaryClassSpecProtocol,
-    artifact_type: BinaryClassificationPlotType,
+    artifact_type: BinaryClassificationPlotType[Any],
     artifact_class: type[BinaryClassificationPlot],
 ) -> None:
     artifact = BinaryClassificationPlotRegistry.get(

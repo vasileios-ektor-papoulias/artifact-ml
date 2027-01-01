@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
+from artifact_core._base.primitives.artifact_type import ArtifactCatalog
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._domains.dataset_comparison.artifact import DatasetComparisonArtifactResources
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
@@ -60,14 +61,26 @@ from artifact_core.table_comparison._engine.engine import (
     TableComparisonScoreRegistry,
 )
 from artifact_core.table_comparison._types.array_collections import (
+    TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
 )
-from artifact_core.table_comparison._types.plot_collections import TableComparisonPlotCollectionType
-from artifact_core.table_comparison._types.plots import TableComparisonPlotType
+from artifact_core.table_comparison._types.arrays import TableComparisonArrayType
+from artifact_core.table_comparison._types.plot_collections import (
+    TableComparisonPlotCollections,
+    TableComparisonPlotCollectionType,
+)
+from artifact_core.table_comparison._types.plots import (
+    TableComparisonPlots,
+    TableComparisonPlotType,
+)
 from artifact_core.table_comparison._types.score_collections import (
+    TableComparisonScoreCollections,
     TableComparisonScoreCollectionType,
 )
-from artifact_core.table_comparison._types.scores import TableComparisonScoreType
+from artifact_core.table_comparison._types.scores import (
+    TableComparisonScores,
+    TableComparisonScoreType,
+)
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
@@ -79,59 +92,63 @@ class CustomArray(TableComparisonArray[NoArtifactHyperparams]):
         return dataset_real.to_numpy()
 
 
+class CustomArrays(ArtifactCatalog):
+    CUSTOM_ARRAY = TableComparisonArrayType(hyperparams_class=NoArtifactHyperparams)
+
+
 SCORE_TEST_CASES = [
-    (TableComparisonScoreType.MEAN_JS_DISTANCE, MeanJSDistanceScore, 0.123),
-    (TableComparisonScoreType.CORRELATION_DISTANCE, CorrelationDistanceScore, 0.456),
+    (TableComparisonScores.MEAN_JS_DISTANCE, MeanJSDistanceScore, 0.123),
+    (TableComparisonScores.CORRELATION_DISTANCE, CorrelationDistanceScore, 0.456),
 ]
 
-ARRAY_TEST_CASES = [("CUSTOM_ARRAY", CustomArray, np.array([[1, 2], [3, 4]]))]
+ARRAY_TEST_CASES = [(CustomArrays.CUSTOM_ARRAY, CustomArray, np.array([[1, 2], [3, 4]]))]
 
 PLOT_TEST_CASES = [
-    (TableComparisonPlotType.PDF, PDFPlot),
-    (TableComparisonPlotType.CDF, CDFPlot),
-    (TableComparisonPlotType.DESCRIPTIVE_STATS_ALIGNMENT, DescriptiveStatsAlignmentPlot),
-    (TableComparisonPlotType.MEAN_ALIGNMENT, MeanAlignmentPlot),
-    (TableComparisonPlotType.STD_ALIGNMENT, STDAlignmentPlot),
-    (TableComparisonPlotType.VARIANCE_ALIGNMENT, VarianceAlignmentPlot),
-    (TableComparisonPlotType.MEDIAN_ALIGNMENT, MedianAlignmentPlot),
-    (TableComparisonPlotType.FIRST_QUARTILE_ALIGNMENT, FirstQuartileAlignmentPlot),
-    (TableComparisonPlotType.THIRD_QUARTILE_ALIGNMENT, ThirdQuartileAlignmentPlot),
-    (TableComparisonPlotType.MIN_ALIGNMENT, MinAlignmentPlot),
-    (TableComparisonPlotType.MAX_ALIGNMENT, MaxAlignmentPlot),
+    (TableComparisonPlots.PDF, PDFPlot),
+    (TableComparisonPlots.CDF, CDFPlot),
+    (TableComparisonPlots.DESCRIPTIVE_STATS_ALIGNMENT, DescriptiveStatsAlignmentPlot),
+    (TableComparisonPlots.MEAN_ALIGNMENT, MeanAlignmentPlot),
+    (TableComparisonPlots.STD_ALIGNMENT, STDAlignmentPlot),
+    (TableComparisonPlots.VARIANCE_ALIGNMENT, VarianceAlignmentPlot),
+    (TableComparisonPlots.MEDIAN_ALIGNMENT, MedianAlignmentPlot),
+    (TableComparisonPlots.FIRST_QUARTILE_ALIGNMENT, FirstQuartileAlignmentPlot),
+    (TableComparisonPlots.THIRD_QUARTILE_ALIGNMENT, ThirdQuartileAlignmentPlot),
+    (TableComparisonPlots.MIN_ALIGNMENT, MinAlignmentPlot),
+    (TableComparisonPlots.MAX_ALIGNMENT, MaxAlignmentPlot),
     (
-        TableComparisonPlotType.CORRELATION_HEATMAP_JUXTAPOSITION,
+        TableComparisonPlots.CORRELATION_HEATMAP_JUXTAPOSITION,
         CorrelationHeatmapJuxtapositionPlot,
     ),
-    (TableComparisonPlotType.PCA_JUXTAPOSITION, PCAJuxtapositionPlot),
-    (TableComparisonPlotType.TRUNCATED_SVD_JUXTAPOSITION, TruncatedSVDJuxtapositionPlot),
-    (TableComparisonPlotType.TSNE_JUXTAPOSITION, TSNEJuxtapositionPlot),
+    (TableComparisonPlots.PCA_JUXTAPOSITION, PCAJuxtapositionPlot),
+    (TableComparisonPlots.TRUNCATED_SVD_JUXTAPOSITION, TruncatedSVDJuxtapositionPlot),
+    (TableComparisonPlots.TSNE_JUXTAPOSITION, TSNEJuxtapositionPlot),
 ]
 
 SCORE_COLLECTION_TEST_CASES = [
-    (TableComparisonScoreCollectionType.JS_DISTANCE, JSDistanceScores, {"a": 0.1, "b": 0.2}),
+    (TableComparisonScoreCollections.JS_DISTANCE, JSDistanceScores, {"a": 0.1, "b": 0.2}),
 ]
 
 ARRAY_COLLECTION_TEST_CASES = [
-    (TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION, MeanJuxtapositionArrays),
-    (TableComparisonArrayCollectionType.STD_JUXTAPOSITION, STDJuxtapositionArrays),
-    (TableComparisonArrayCollectionType.VARIANCE_JUXTAPOSITION, VarianceJuxtapositionArrays),
-    (TableComparisonArrayCollectionType.MEDIAN_JUXTAPOSITION, MedianJuxtapositionArrays),
+    (TableComparisonArrayCollections.MEAN_JUXTAPOSITION, MeanJuxtapositionArrays),
+    (TableComparisonArrayCollections.STD_JUXTAPOSITION, STDJuxtapositionArrays),
+    (TableComparisonArrayCollections.VARIANCE_JUXTAPOSITION, VarianceJuxtapositionArrays),
+    (TableComparisonArrayCollections.MEDIAN_JUXTAPOSITION, MedianJuxtapositionArrays),
     (
-        TableComparisonArrayCollectionType.FIRST_QUARTILE_JUXTAPOSITION,
+        TableComparisonArrayCollections.FIRST_QUARTILE_JUXTAPOSITION,
         FirstQuartileJuxtapositionArrays,
     ),
     (
-        TableComparisonArrayCollectionType.THIRD_QUARTILE_JUXTAPOSITION,
+        TableComparisonArrayCollections.THIRD_QUARTILE_JUXTAPOSITION,
         ThirdQuartileJuxtapositionArrays,
     ),
-    (TableComparisonArrayCollectionType.MIN_JUXTAPOSITION, MinJuxtapositionArrays),
-    (TableComparisonArrayCollectionType.MAX_JUXTAPOSITION, MaxJuxtapositionArrays),
+    (TableComparisonArrayCollections.MIN_JUXTAPOSITION, MinJuxtapositionArrays),
+    (TableComparisonArrayCollections.MAX_JUXTAPOSITION, MaxJuxtapositionArrays),
 ]
 
 PLOT_COLLECTION_TEST_CASES = [
-    (TableComparisonPlotCollectionType.PDF, PDFPlots),
-    (TableComparisonPlotCollectionType.CDF, CDFPlots),
-    (TableComparisonPlotCollectionType.CORRELATION_HEATMAPS, CorrelationHeatmaps),
+    (TableComparisonPlotCollections.PDF, PDFPlots),
+    (TableComparisonPlotCollections.CDF, CDFPlots),
+    (TableComparisonPlotCollections.CORRELATION_HEATMAPS, CorrelationHeatmaps),
 ]
 
 
@@ -141,7 +158,7 @@ def test_produce_score(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: TableComparisonScoreType,
+    artifact_type: TableComparisonScoreType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ) -> None:
@@ -167,7 +184,7 @@ def test_produce_dataset_comparison_score(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: TableComparisonScoreType,
+    artifact_type: TableComparisonScoreType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ) -> None:
@@ -197,7 +214,9 @@ def fake_array() -> np.ndarray:
 def register_custom_array(mocker: MockerFixture):
     registry: Any = TableComparisonArrayRegistry
     mocker.patch.dict(in_dict=registry._artifact_repository)
-    TableComparisonArrayRegistry.register_custom_artifact(artifact_type="CUSTOM_ARRAY")(CustomArray)
+    TableComparisonArrayRegistry.register_artifact(artifact_type=CustomArrays.CUSTOM_ARRAY)(
+        CustomArray
+    )
 
 
 @pytest.mark.usefixtures("register_custom_array")
@@ -207,7 +226,7 @@ def test_produce_array(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: str,
+    artifact_type: TableComparisonArrayType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ) -> None:
@@ -234,7 +253,7 @@ def test_produce_dataset_comparison_array(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: str,
+    artifact_type: TableComparisonArrayType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ) -> None:
@@ -267,7 +286,7 @@ def test_produce_plot(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     fake_figure: Figure,
-    artifact_type: TableComparisonPlotType,
+    artifact_type: TableComparisonPlotType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
 ) -> None:
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -293,7 +312,7 @@ def test_produce_dataset_comparison_plot(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     fake_figure: Figure,
-    artifact_type: TableComparisonPlotType,
+    artifact_type: TableComparisonPlotType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
 ) -> None:
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -319,7 +338,7 @@ def test_produce_score_collection(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: TableComparisonScoreCollectionType,
+    artifact_type: TableComparisonScoreCollectionType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: dict[str, float],
 ) -> None:
@@ -348,7 +367,7 @@ def test_produce_dataset_comparison_score_collection(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_type: TableComparisonScoreCollectionType,
+    artifact_type: TableComparisonScoreCollectionType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: dict[str, float],
 ) -> None:
@@ -382,7 +401,7 @@ def test_produce_array_collection(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     fake_array_collection: dict[str, np.ndarray],
-    artifact_type: TableComparisonArrayCollectionType,
+    artifact_type: TableComparisonArrayCollectionType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
 ) -> None:
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -412,7 +431,7 @@ def test_produce_dataset_comparison_array_collection(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     fake_array_collection: dict[str, np.ndarray],
-    artifact_type: TableComparisonArrayCollectionType,
+    artifact_type: TableComparisonArrayCollectionType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
 ) -> None:
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -448,7 +467,7 @@ def test_produce_plot_collection(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     fake_plot_collection: dict[str, Figure],
-    artifact_type: TableComparisonPlotCollectionType,
+    artifact_type: TableComparisonPlotCollectionType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
 ) -> None:
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -474,7 +493,7 @@ def test_produce_dataset_comparison_plot_collection(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     fake_plot_collection: dict[str, Figure],
-    artifact_type: TableComparisonPlotCollectionType,
+    artifact_type: TableComparisonPlotCollectionType[Any],
     artifact_class: type[TableComparisonArtifact[Any, Any]],
 ) -> None:
     engine = TableComparisonEngine.build(resource_spec=resource_spec)

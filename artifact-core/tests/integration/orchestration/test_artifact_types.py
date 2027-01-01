@@ -6,14 +6,14 @@ import artifact_core.binary_classification.hyperparams as binary_classification_
 import artifact_core.table_comparison.hyperparams as table_comparison_hyperparams
 import pytest
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
-from artifact_core._base.primitives.artifact_type import ArtifactType
+from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core.binary_classification import (
-    BinaryClassificationArrayCollectionType,
-    BinaryClassificationArrayType,
-    BinaryClassificationPlotCollectionType,
-    BinaryClassificationPlotType,
-    BinaryClassificationScoreCollectionType,
-    BinaryClassificationScoreType,
+    BinaryClassificationArrayCollections,
+    BinaryClassificationArrays,
+    BinaryClassificationPlotCollections,
+    BinaryClassificationPlots,
+    BinaryClassificationScoreCollections,
+    BinaryClassificationScores,
 )
 from artifact_core.binary_classification.spi import (
     BinaryClassificationArrayCollectionRegistry,
@@ -25,12 +25,12 @@ from artifact_core.binary_classification.spi import (
 )
 from artifact_core.spi.orchestration import ArtifactRegistry
 from artifact_core.table_comparison import (
-    TableComparisonArrayCollectionType,
-    TableComparisonArrayType,
-    TableComparisonPlotCollectionType,
-    TableComparisonPlotType,
-    TableComparisonScoreCollectionType,
-    TableComparisonScoreType,
+    TableComparisonArrayCollections,
+    TableComparisonArrays,
+    TableComparisonPlotCollections,
+    TableComparisonPlots,
+    TableComparisonScoreCollections,
+    TableComparisonScores,
 )
 from artifact_core.table_comparison.spi import (
     TableComparisonArrayCollectionRegistry,
@@ -42,38 +42,38 @@ from artifact_core.table_comparison.spi import (
 )
 from pytest_mock import MockerFixture
 
-TypeAndRegistry = tuple[type[ArtifactType], type[ArtifactRegistry[Any, Any, Any, Any]]]
+CatalogAndRegistry = tuple[type[ArtifactCatalog], type[ArtifactRegistry[Any, Any, Any]]]
 
-TOOLKITS: list[tuple[ModuleType, list[TypeAndRegistry]]] = [
+TOOLKITS: list[tuple[ModuleType, list[CatalogAndRegistry]]] = [
     (
         table_comparison_hyperparams,
         [
-            (TableComparisonScoreType, TableComparisonScoreRegistry),
-            (TableComparisonArrayType, TableComparisonArrayRegistry),
-            (TableComparisonPlotType, TableComparisonPlotRegistry),
-            (TableComparisonScoreCollectionType, TableComparisonScoreCollectionRegistry),
-            (TableComparisonArrayCollectionType, TableComparisonArrayCollectionRegistry),
-            (TableComparisonPlotCollectionType, TableComparisonPlotCollectionRegistry),
+            (TableComparisonScores, TableComparisonScoreRegistry),
+            (TableComparisonArrays, TableComparisonArrayRegistry),
+            (TableComparisonPlots, TableComparisonPlotRegistry),
+            (TableComparisonScoreCollections, TableComparisonScoreCollectionRegistry),
+            (TableComparisonArrayCollections, TableComparisonArrayCollectionRegistry),
+            (TableComparisonPlotCollections, TableComparisonPlotCollectionRegistry),
         ],
     ),
     (
         binary_classification_hyperparams,
         [
-            (BinaryClassificationScoreType, BinaryClassificationScoreRegistry),
-            (BinaryClassificationArrayType, BinaryClassificationArrayRegistry),
-            (BinaryClassificationPlotType, BinaryClassificationPlotRegistry),
-            (BinaryClassificationScoreCollectionType, BinaryClassificationScoreCollectionRegistry),
-            (BinaryClassificationArrayCollectionType, BinaryClassificationArrayCollectionRegistry),
-            (BinaryClassificationPlotCollectionType, BinaryClassificationPlotCollectionRegistry),
+            (BinaryClassificationScores, BinaryClassificationScoreRegistry),
+            (BinaryClassificationArrays, BinaryClassificationArrayRegistry),
+            (BinaryClassificationPlots, BinaryClassificationPlotRegistry),
+            (BinaryClassificationScoreCollections, BinaryClassificationScoreCollectionRegistry),
+            (BinaryClassificationArrayCollections, BinaryClassificationArrayCollectionRegistry),
+            (BinaryClassificationPlotCollections, BinaryClassificationPlotCollectionRegistry),
         ],
     ),
 ]
 
 ARTIFACT_TYPES = [
-    pytest.param(artifact_type, module, registry, id=str(artifact_type))
+    pytest.param(artifact_type, module, registry, id=repr(artifact_type))
     for module, pairs in TOOLKITS
-    for artifact_type_class, registry in pairs
-    for artifact_type in artifact_type_class
+    for catalog, registry in pairs
+    for artifact_type in catalog.get_artifact_types()
 ]
 
 
@@ -85,12 +85,11 @@ def _find_enums(annotation: Any) -> list[type[Enum]]:
 
 @pytest.mark.parametrize("artifact_type, module, registry", ARTIFACT_TYPES)
 def test_hyperparams_class_is_exported(
-    artifact_type: ArtifactType,
+    artifact_type: ArtifactType[Any, Any, Any],
     module: ModuleType,
-    registry: type[ArtifactRegistry[Any, Any, Any, Any]],
+    registry: type[ArtifactRegistry[Any, Any, Any]],
 ) -> None:
-    assert artifact_type.has_artifact_key
-    hyperparams_class = artifact_type.artifact_key.hyperparams_class
+    hyperparams_class = artifact_type.hyperparams_class
     if hyperparams_class is NoArtifactHyperparams:
         return
     assert hyperparams_class.__name__ in module.__all__
@@ -102,20 +101,19 @@ def test_hyperparams_class_is_exported(
 
 
 @pytest.mark.parametrize("artifact_type, module, registry", ARTIFACT_TYPES)
-def test_configured_hyperparams_are_of_the_class_in_the_key(
+def test_configured_hyperparams_are_of_the_class_of_the_artifact_type(
     mocker: MockerFixture,
-    artifact_type: ArtifactType,
+    artifact_type: ArtifactType[Any, Any, Any],
     module: ModuleType,
-    registry: type[ArtifactRegistry[Any, Any, Any, Any]],
+    registry: type[ArtifactRegistry[Any, Any, Any]],
 ) -> None:
     resource_spec = mocker.Mock()
     configured = registry.get(artifact_type=artifact_type, resource_spec=resource_spec)
-    assert type(configured.hyperparams) is artifact_type.artifact_key.hyperparams_class
-    for requested_type in (artifact_type, artifact_type.name):
-        artifact = registry.get(
-            artifact_type=requested_type,
-            resource_spec=resource_spec,
-            hyperparams=configured.hyperparams,
-        )
-        assert type(artifact) is type(configured)
-        assert artifact.hyperparams is configured.hyperparams
+    assert type(configured.hyperparams) is artifact_type.hyperparams_class
+    artifact = registry.get(
+        artifact_type=artifact_type,
+        resource_spec=resource_spec,
+        hyperparams=configured.hyperparams,
+    )
+    assert type(artifact) is type(configured)
+    assert artifact.hyperparams is configured.hyperparams

@@ -9,10 +9,12 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScore
 from artifact_core.binary_classification._registries.scores import BinaryClassificationScoreRegistry
-from artifact_core.binary_classification._types.scores import BinaryClassificationScoreType
+from artifact_core.binary_classification._types.scores import BinaryClassificationScores
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.ACCURACY)
+@BinaryClassificationScoreRegistry.register_artifact(
+    artifact_type=BinaryClassificationScores.ACCURACY
+)
 class AccuracyScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -28,7 +30,7 @@ class AccuracyScore(BinaryClassificationScore[NoArtifactHyperparams]):
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.BALANCED_ACCURACY
+    artifact_type=BinaryClassificationScores.BALANCED_ACCURACY
 )
 class BalancedAccuracyScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -44,7 +46,9 @@ class BalancedAccuracyScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.PRECISION)
+@BinaryClassificationScoreRegistry.register_artifact(
+    artifact_type=BinaryClassificationScores.PRECISION
+)
 class PrecisionScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -59,7 +63,7 @@ class PrecisionScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.NPV)
+@BinaryClassificationScoreRegistry.register_artifact(artifact_type=BinaryClassificationScores.NPV)
 class NPVScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -74,7 +78,9 @@ class NPVScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.RECALL)
+@BinaryClassificationScoreRegistry.register_artifact(
+    artifact_type=BinaryClassificationScores.RECALL
+)
 class RecallScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -89,7 +95,7 @@ class RecallScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.TNR)
+@BinaryClassificationScoreRegistry.register_artifact(artifact_type=BinaryClassificationScores.TNR)
 class TNRScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -104,7 +110,7 @@ class TNRScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.FPR)
+@BinaryClassificationScoreRegistry.register_artifact(artifact_type=BinaryClassificationScores.FPR)
 class FPRScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -119,7 +125,7 @@ class FPRScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.FNR)
+@BinaryClassificationScoreRegistry.register_artifact(artifact_type=BinaryClassificationScores.FNR)
 class FNRScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -134,7 +140,7 @@ class FNRScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.F1)
+@BinaryClassificationScoreRegistry.register_artifact(artifact_type=BinaryClassificationScores.F1)
 class F1ScoreScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -149,7 +155,7 @@ class F1ScoreScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.MCC)
+@BinaryClassificationScoreRegistry.register_artifact(artifact_type=BinaryClassificationScores.MCC)
 class MCCScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,

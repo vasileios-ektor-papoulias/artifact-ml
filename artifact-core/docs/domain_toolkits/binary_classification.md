@@ -13,7 +13,7 @@ import pandas as pd
 
 from artifact_core.binary_classification import (
     BinaryClassificationEngine,
-    BinaryClassificationPlotType,
+    BinaryClassificationPlots,
     BinaryClassSpec
 )
 
@@ -32,7 +32,7 @@ class_spec = BinaryClassSpec(
 engine = BinaryClassificationEngine.build(resource_spec=class_spec)
 
 score_pdf_plot = engine.produce_binary_classification_plot(
-    plot_type=BinaryClassificationPlotType.SCORE_PDF,
+    plot_type=BinaryClassificationPlots.SCORE_PDF,
     true=true,
     predicted=predicted,
     probs_pos=probs_pos,
@@ -47,7 +47,7 @@ score_pdf_plot
 
 ```python
 roc_plot = engine.produce_binary_classification_plot(
-    plot_type=BinaryClassificationPlotType.ROC_CURVE,
+    plot_type=BinaryClassificationPlots.ROC_CURVE,
     true=true,
     predicted=predicted,
     probs_pos=probs_pos,

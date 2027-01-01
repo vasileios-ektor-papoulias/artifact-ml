@@ -15,12 +15,12 @@ from artifact_core.binary_classification._registries.plot_collections import (
     BinaryClassificationPlotCollectionRegistry,
 )
 from artifact_core.binary_classification._types.plot_collections import (
-    BinaryClassificationPlotCollectionType,
+    BinaryClassificationPlotCollections,
 )
 
 
 @BinaryClassificationPlotCollectionRegistry.register_artifact(
-    BinaryClassificationPlotCollectionType.THRESHOLD_VARIATION_CURVES
+    artifact_type=BinaryClassificationPlotCollections.THRESHOLD_VARIATION_CURVES
 )
 class ThresholdVariationCurves(
     BinaryClassificationPlotCollection[ThresholdVariationCurvesHyperparams]

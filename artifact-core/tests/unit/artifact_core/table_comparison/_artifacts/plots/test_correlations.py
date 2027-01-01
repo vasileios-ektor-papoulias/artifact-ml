@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._libs.artifacts.table_comparison.correlations.calculator import (
     CategoricalAssociationType,
     ContinuousAssociationType,
@@ -8,9 +9,6 @@ from artifact_core._libs.artifacts.table_comparison.correlations.heatmap_plotter
     CorrelationHeatmapPlotter,
 )
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
-from artifact_core.table_comparison._artifacts.base import (
-    DatasetComparisonArtifactResources,
-)
 from artifact_core.table_comparison._artifacts.plots.correlations import (
     CorrelationHeatmapJuxtapositionPlot,
     CorrelationHeatmapJuxtapositionPlotHyperparams,

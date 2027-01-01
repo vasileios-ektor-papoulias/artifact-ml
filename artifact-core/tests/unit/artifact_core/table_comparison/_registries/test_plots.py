@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.base import (
@@ -28,8 +30,9 @@ from artifact_core.table_comparison._artifacts.plots.truncated_svd import (
 from artifact_core.table_comparison._artifacts.plots.tsne import (
     TSNEJuxtapositionPlot,
 )
-from artifact_core.table_comparison._registries.plots import (
-    TableComparisonPlotRegistry,
+from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
+from artifact_core.table_comparison._types.plots import (
+    TableComparisonPlots,
     TableComparisonPlotType,
 )
 
@@ -37,29 +40,29 @@ from artifact_core.table_comparison._registries.plots import (
 @pytest.mark.parametrize(
     "artifact_type, artifact_class",
     [
-        (TableComparisonPlotType.PDF, PDFPlot),
-        (TableComparisonPlotType.CDF, CDFPlot),
-        (TableComparisonPlotType.DESCRIPTIVE_STATS_ALIGNMENT, DescriptiveStatsAlignmentPlot),
-        (TableComparisonPlotType.MEAN_ALIGNMENT, MeanAlignmentPlot),
-        (TableComparisonPlotType.STD_ALIGNMENT, STDAlignmentPlot),
-        (TableComparisonPlotType.VARIANCE_ALIGNMENT, VarianceAlignmentPlot),
-        (TableComparisonPlotType.MEDIAN_ALIGNMENT, MedianAlignmentPlot),
-        (TableComparisonPlotType.FIRST_QUARTILE_ALIGNMENT, FirstQuartileAlignmentPlot),
-        (TableComparisonPlotType.THIRD_QUARTILE_ALIGNMENT, ThirdQuartileAlignmentPlot),
-        (TableComparisonPlotType.MIN_ALIGNMENT, MinAlignmentPlot),
-        (TableComparisonPlotType.MAX_ALIGNMENT, MaxAlignmentPlot),
+        (TableComparisonPlots.PDF, PDFPlot),
+        (TableComparisonPlots.CDF, CDFPlot),
+        (TableComparisonPlots.DESCRIPTIVE_STATS_ALIGNMENT, DescriptiveStatsAlignmentPlot),
+        (TableComparisonPlots.MEAN_ALIGNMENT, MeanAlignmentPlot),
+        (TableComparisonPlots.STD_ALIGNMENT, STDAlignmentPlot),
+        (TableComparisonPlots.VARIANCE_ALIGNMENT, VarianceAlignmentPlot),
+        (TableComparisonPlots.MEDIAN_ALIGNMENT, MedianAlignmentPlot),
+        (TableComparisonPlots.FIRST_QUARTILE_ALIGNMENT, FirstQuartileAlignmentPlot),
+        (TableComparisonPlots.THIRD_QUARTILE_ALIGNMENT, ThirdQuartileAlignmentPlot),
+        (TableComparisonPlots.MIN_ALIGNMENT, MinAlignmentPlot),
+        (TableComparisonPlots.MAX_ALIGNMENT, MaxAlignmentPlot),
         (
-            TableComparisonPlotType.CORRELATION_HEATMAP_JUXTAPOSITION,
+            TableComparisonPlots.CORRELATION_HEATMAP_JUXTAPOSITION,
             CorrelationHeatmapJuxtapositionPlot,
         ),
-        (TableComparisonPlotType.PCA_JUXTAPOSITION, PCAJuxtapositionPlot),
-        (TableComparisonPlotType.TRUNCATED_SVD_JUXTAPOSITION, TruncatedSVDJuxtapositionPlot),
-        (TableComparisonPlotType.TSNE_JUXTAPOSITION, TSNEJuxtapositionPlot),
+        (TableComparisonPlots.PCA_JUXTAPOSITION, PCAJuxtapositionPlot),
+        (TableComparisonPlots.TRUNCATED_SVD_JUXTAPOSITION, TruncatedSVDJuxtapositionPlot),
+        (TableComparisonPlots.TSNE_JUXTAPOSITION, TSNEJuxtapositionPlot),
     ],
 )
 def test_get(
     resource_spec: TabularDataSpecProtocol,
-    artifact_type: TableComparisonPlotType,
+    artifact_type: TableComparisonPlotType[Any],
     artifact_class: type[TableComparisonPlot],
 ) -> None:
     artifact = TableComparisonPlotRegistry.get(

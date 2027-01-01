@@ -1,4 +1,3 @@
-from abc import abstractmethod
 from typing import Generic, TypeVar
 
 from artifact_core._base.core.artifact import Artifact
@@ -14,8 +13,12 @@ from artifact_core._libs.validation.classification.resource_validator import (
     ClassificationResourceValidator,
 )
 
-ClassStoreT = TypeVar("ClassStoreT", bound=ClassStore)
-ClassificationResultsT = TypeVar("ClassificationResultsT", bound=ClassificationResults)
+ClassificationArtifactResourcesT = TypeVar(
+    "ClassificationArtifactResourcesT",
+    bound=ClassificationArtifactResources[
+        ClassStore[ClassSpecProtocol], ClassificationResults[ClassSpecProtocol]
+    ],
+)
 ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 ArtifactResultT = TypeVar("ArtifactResultT", bound=ArtifactResult)
@@ -23,39 +26,15 @@ ArtifactResultT = TypeVar("ArtifactResultT", bound=ArtifactResult)
 
 class ClassificationArtifact(
     Artifact[
-        ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
-        ClassSpecProtocolT,
-        ArtifactHyperparamsT,
-        ArtifactResultT,
+        ClassificationArtifactResourcesT, ClassSpecProtocolT, ArtifactHyperparamsT, ArtifactResultT
     ],
     Generic[
-        ClassStoreT,
-        ClassificationResultsT,
-        ClassSpecProtocolT,
-        ArtifactHyperparamsT,
-        ArtifactResultT,
+        ClassificationArtifactResourcesT, ClassSpecProtocolT, ArtifactHyperparamsT, ArtifactResultT
     ],
 ):
-    @abstractmethod
-    def _evaluate_classification(
-        self,
-        true_class_store: ClassStoreT,
-        classification_results: ClassificationResultsT,
-    ) -> ArtifactResultT: ...
-
-    def _compute(
-        self,
-        resources: ClassificationArtifactResources[ClassStoreT, ClassificationResultsT],
-    ) -> ArtifactResultT:
-        result = self._evaluate_classification(
-            true_class_store=resources.true_class_store,
-            classification_results=resources.classification_results,
-        )
-        return result
-
     def _validate(
-        self, resources: ClassificationArtifactResources[ClassStoreT, ClassificationResultsT]
-    ) -> ClassificationArtifactResources[ClassStoreT, ClassificationResultsT]:
+        self, resources: ClassificationArtifactResourcesT
+    ) -> ClassificationArtifactResourcesT:
         ClassificationResourceValidator.validate(
             true_class_store=resources.true_class_store,
             classification_results=resources.classification_results,

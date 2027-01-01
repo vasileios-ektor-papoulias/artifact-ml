@@ -11,11 +11,11 @@ from artifact_core.table_comparison._hyperparams.plot_collections import (
 from artifact_core.table_comparison._registries.plot_collections import (
     TableComparisonPlotCollectionRegistry,
 )
-from artifact_core.table_comparison._types.plot_collections import TableComparisonPlotCollectionType
+from artifact_core.table_comparison._types.plot_collections import TableComparisonPlotCollections
 
 
 @TableComparisonPlotCollectionRegistry.register_artifact(
-    TableComparisonPlotCollectionType.CORRELATION_HEATMAPS
+    artifact_type=TableComparisonPlotCollections.CORRELATION_HEATMAPS
 )
 class CorrelationHeatmaps(TableComparisonPlotCollection[CorrelationHeatmapsHyperparams]):
     def _compare_datasets(

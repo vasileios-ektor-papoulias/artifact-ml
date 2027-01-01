@@ -14,14 +14,17 @@ def class_spec() -> ClassSpec:
 
 @pytest.fixture
 def class_store(class_spec: ClassSpec) -> ClassStore:
-    return ClassStore.build_empty(class_spec=class_spec)
+    return ClassStore(class_spec=class_spec)
 
 
 @pytest.fixture
 def distribution_store(class_spec: ClassSpec) -> ClassDistributionStore:
-    return ClassDistributionStore.build_empty(class_spec=class_spec)
+    return ClassDistributionStore(class_spec=class_spec)
 
 
 @pytest.fixture
 def classification_results(class_spec: ClassSpec) -> ClassificationResults:
-    return ClassificationResults.build_empty(class_spec=class_spec)
+    return ClassificationResults(
+        pred_store=ClassStore(class_spec=class_spec),
+        distn_store=ClassDistributionStore(class_spec=class_spec),
+    )

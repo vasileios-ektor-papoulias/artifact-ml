@@ -11,12 +11,12 @@ from artifact_core.table_comparison._registries.array_collections import (
     TableComparisonArrayCollectionRegistry,
 )
 from artifact_core.table_comparison._types.array_collections import (
-    TableComparisonArrayCollectionType,
+    TableComparisonArrayCollections,
 )
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.MEAN_JUXTAPOSITION
 )
 class MeanJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(
@@ -32,7 +32,7 @@ class MeanJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperpara
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.STD_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.STD_JUXTAPOSITION
 )
 class STDJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(
@@ -48,7 +48,7 @@ class STDJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparam
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.VARIANCE_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.VARIANCE_JUXTAPOSITION
 )
 class VarianceJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(
@@ -64,7 +64,7 @@ class VarianceJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyper
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.MEDIAN_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.MEDIAN_JUXTAPOSITION
 )
 class MedianJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(
@@ -80,7 +80,7 @@ class MedianJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperpa
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.FIRST_QUARTILE_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.FIRST_QUARTILE_JUXTAPOSITION
 )
 class FirstQuartileJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(
@@ -96,7 +96,7 @@ class FirstQuartileJuxtapositionArrays(TableComparisonArrayCollection[NoArtifact
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.THIRD_QUARTILE_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.THIRD_QUARTILE_JUXTAPOSITION
 )
 class ThirdQuartileJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(
@@ -112,7 +112,7 @@ class ThirdQuartileJuxtapositionArrays(TableComparisonArrayCollection[NoArtifact
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.MIN_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.MIN_JUXTAPOSITION
 )
 class MinJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(
@@ -128,7 +128,7 @@ class MinJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparam
 
 
 @TableComparisonArrayCollectionRegistry.register_artifact(
-    TableComparisonArrayCollectionType.MAX_JUXTAPOSITION
+    artifact_type=TableComparisonArrayCollections.MAX_JUXTAPOSITION
 )
 class MaxJuxtapositionArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
     def _compare_datasets(

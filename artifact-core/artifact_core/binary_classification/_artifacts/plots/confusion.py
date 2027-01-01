@@ -10,11 +10,11 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationPlot
 from artifact_core.binary_classification._hyperparams.plots import ConfusionMatrixPlotHyperparams
 from artifact_core.binary_classification._registries.plots import BinaryClassificationPlotRegistry
-from artifact_core.binary_classification._types.plots import BinaryClassificationPlotType
+from artifact_core.binary_classification._types.plots import BinaryClassificationPlots
 
 
 @BinaryClassificationPlotRegistry.register_artifact(
-    BinaryClassificationPlotType.CONFUSION_MATRIX_PLOT
+    artifact_type=BinaryClassificationPlots.CONFUSION_MATRIX_PLOT
 )
 class ConfusionMatrixPlot(BinaryClassificationPlot[ConfusionMatrixPlotHyperparams]):
     def _evaluate_classification(

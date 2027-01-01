@@ -25,24 +25,6 @@ def test_init_empty(class_names: list[str], label_name: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "class_names, label_name",
-    [
-        (["A", "B", "C"], "target"),
-        (["neg", "pos"], "label"),
-        (["cat", "dog", "bird", "fish"], "animal"),
-    ],
-)
-def test_build_empty(class_names: list[str], label_name: str) -> None:
-    spec = ClassSpec(class_names=class_names, label_name=label_name)
-    store = ClassStore.build_empty(class_spec=spec)
-    assert store.class_spec == spec
-    assert store.n_items == 0
-    assert store.label_name == label_name
-    assert list(store.class_names) == class_names
-    assert store.n_classes == len(class_names)
-
-
-@pytest.mark.parametrize(
     "class_names, label_name, id_to_class_idx",
     [
         (["A", "B", "C"], "target", {0: 0, 1: 1, 2: 2}),

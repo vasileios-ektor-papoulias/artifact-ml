@@ -6,6 +6,7 @@ from artifact_core._libs.resources.classification.class_store import (  # noqa: 
 from artifact_core._libs.resources.classification.classification_results import (  # noqa: E501
     ClassificationResults,
 )
+from artifact_core._libs.resources.classification.distribution_store import ClassDistributionStore
 
 
 @pytest.fixture
@@ -20,9 +21,12 @@ def class_spec(class_names: list[str]) -> ClassSpec:
 
 @pytest.fixture
 def true_class_store(class_spec: ClassSpec) -> ClassStore:
-    return ClassStore.build_empty(class_spec=class_spec)
+    return ClassStore(class_spec=class_spec)
 
 
 @pytest.fixture
 def classification_results(class_spec: ClassSpec) -> ClassificationResults:
-    return ClassificationResults.build_empty(class_spec=class_spec)
+    return ClassificationResults(
+        pred_store=ClassStore(class_spec=class_spec),
+        distn_store=ClassDistributionStore(class_spec=class_spec),
+    )

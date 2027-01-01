@@ -4,10 +4,10 @@ from artifact_core._base.core.hyperparams import ArtifactHyperparams
 
 
 @dataclass(frozen=True)
-class OffsetScoreHyperparams(ArtifactHyperparams):
-    offset: float
+class DummyScoreHyperparams(ArtifactHyperparams):
+    adjust_scale: bool
 
 
 @dataclass(frozen=True)
-class PowerScoreHyperparams(ArtifactHyperparams):
-    exponent: int
+class CustomScoreHyperparams(ArtifactHyperparams):
+    result: float

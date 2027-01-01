@@ -16,12 +16,12 @@ from artifact_core.binary_classification._registries.score_collections import (
     BinaryClassificationScoreCollectionRegistry,
 )
 from artifact_core.binary_classification._types.score_collections import (
-    BinaryClassificationScoreCollectionType,
+    BinaryClassificationScoreCollections,
 )
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_MEANS
+    artifact_type=BinaryClassificationScoreCollections.SCORE_MEANS
 )
 class ScoreMeans(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(
@@ -40,7 +40,7 @@ class ScoreMeans(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparam
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_STDS
+    artifact_type=BinaryClassificationScoreCollections.SCORE_STDS
 )
 class ScoreStds(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(
@@ -59,7 +59,7 @@ class ScoreStds(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_VARIANCES
+    artifact_type=BinaryClassificationScoreCollections.SCORE_VARIANCES
 )
 class ScoreVariances(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(
@@ -78,7 +78,7 @@ class ScoreVariances(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperp
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_MEDIANS
+    artifact_type=BinaryClassificationScoreCollections.SCORE_MEDIANS
 )
 class ScoreMedians(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(
@@ -97,7 +97,7 @@ class ScoreMedians(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperpar
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_FIRST_QUARTILES
+    artifact_type=BinaryClassificationScoreCollections.SCORE_FIRST_QUARTILES
 )
 class ScoreFirstQuartiles(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(
@@ -116,7 +116,7 @@ class ScoreFirstQuartiles(BinaryClassificationScoreCollection[ScoreStatsBySplitH
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_THIRD_QUARTILES
+    artifact_type=BinaryClassificationScoreCollections.SCORE_THIRD_QUARTILES
 )
 class ScoreThirdQuartiles(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(
@@ -135,7 +135,7 @@ class ScoreThirdQuartiles(BinaryClassificationScoreCollection[ScoreStatsBySplitH
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_MINIMA
+    artifact_type=BinaryClassificationScoreCollections.SCORE_MINIMA
 )
 class ScoreMinima(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(
@@ -154,7 +154,7 @@ class ScoreMinima(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperpara
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.SCORE_MAXIMA
+    artifact_type=BinaryClassificationScoreCollections.SCORE_MAXIMA
 )
 class ScoreMaxima(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams]):
     def _evaluate_classification(

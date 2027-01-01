@@ -10,10 +10,12 @@ from artifact_core.table_comparison._hyperparams.plots import (
     TruncatedSVDJuxtapositionPlotHyperparams,
 )
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
-from artifact_core.table_comparison._types.plots import TableComparisonPlotType
+from artifact_core.table_comparison._types.plots import TableComparisonPlots
 
 
-@TableComparisonPlotRegistry.register_artifact(TableComparisonPlotType.TRUNCATED_SVD_JUXTAPOSITION)
+@TableComparisonPlotRegistry.register_artifact(
+    artifact_type=TableComparisonPlots.TRUNCATED_SVD_JUXTAPOSITION
+)
 class TruncatedSVDJuxtapositionPlot(TableComparisonPlot[TruncatedSVDJuxtapositionPlotHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame

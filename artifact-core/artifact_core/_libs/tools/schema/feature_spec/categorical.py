@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, Self
 
 from artifact_core._libs.tools.schema.data_types.serializer import TabularDataTypeSerializer
@@ -28,7 +28,7 @@ class CategoricalFeatureSpec(FeatureSpec):
         return super().__eq__(other) and self._ls_categories == other._ls_categories
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> Self:
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
         dtype_name = cls._get_from_data(key=cls._dtype_key, data=data)
         dtype = TabularDataTypeSerializer.get_dtype(dtype_name=dtype_name)
         ls_categories = cls._get_from_data(key=cls._ls_categories_key, data=data)

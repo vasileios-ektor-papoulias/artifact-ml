@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import Self
+from typing import Self, TypeVar
 
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -7,6 +7,8 @@ from artifact_core._libs.resource_specs.binary_classification.protocol import (
 from artifact_core._libs.resource_specs.binary_classification.spec import BinaryClassSpec
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._utils.collections.entity_store import IdentifierType
+
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 
 
 class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
@@ -16,7 +18,7 @@ class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
         class_names: Sequence[str],
         positive_class: str,
         label_name: str | None = None,
-        id_to_class_idx: Mapping[IdentifierType, int] | None = None,
+        id_to_class_idx: Mapping[IdentifierT, int] | None = None,
     ) -> Self:
         class_spec = BinaryClassSpec(
             class_names=class_names, positive_class=positive_class, label_name=label_name
@@ -30,9 +32,11 @@ class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
     def from_class_indices_and_spec(
         cls,
         class_spec: BinaryClassSpecProtocol,
-        id_to_class_idx: Mapping[IdentifierType, int] | None = None,
+        id_to_class_idx: Mapping[IdentifierT, int] | None = None,
     ) -> Self:
-        store = cls(class_spec=class_spec, id_to_class_idx=id_to_class_idx)
+        store = cls(class_spec=class_spec)
+        if id_to_class_idx is not None:
+            store.set_multiple_idx(id_to_class_idx=id_to_class_idx)
         return store
 
     @classmethod
@@ -41,7 +45,7 @@ class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
         class_names: Sequence[str],
         positive_class: str,
         label_name: str | None = None,
-        id_to_class: Mapping[IdentifierType, str] | None = None,
+        id_to_class: Mapping[IdentifierT, str] | None = None,
     ) -> Self:
         class_spec = BinaryClassSpec(
             class_names=class_names, positive_class=positive_class, label_name=label_name
@@ -53,7 +57,7 @@ class BinaryClassStore(ClassStore[BinaryClassSpecProtocol]):
     def from_class_names_and_spec(
         cls,
         class_spec: BinaryClassSpecProtocol,
-        id_to_class: Mapping[IdentifierType, str] | None = None,
+        id_to_class: Mapping[IdentifierT, str] | None = None,
     ) -> Self:
         if id_to_class is None:
             id_to_class = {}

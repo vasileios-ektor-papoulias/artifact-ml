@@ -1,46 +1,22 @@
-from tests._support.dataset_comparison.engine.base import DummyDatasetComparisonEngineBase
+from artifact_core._domains.dataset_comparison.engine import DatasetComparisonEngine
+
 from tests._support.dataset_comparison.registries.array_collections import (
     DummyDatasetComparisonArrayCollectionRegistry,
 )
-from tests._support.dataset_comparison.registries.arrays import (
-    DummyDatasetComparisonArrayRegistry,
-)
+from tests._support.dataset_comparison.registries.arrays import DummyDatasetComparisonArrayRegistry
 from tests._support.dataset_comparison.registries.plot_collections import (
     DummyDatasetComparisonPlotCollectionRegistry,
 )
-from tests._support.dataset_comparison.registries.plots import (
-    DummyDatasetComparisonPlotRegistry,
-)
+from tests._support.dataset_comparison.registries.plots import DummyDatasetComparisonPlotRegistry
 from tests._support.dataset_comparison.registries.score_collections import (
     DummyDatasetComparisonScoreCollectionRegistry,
 )
-from tests._support.dataset_comparison.registries.scores import (
-    DummyDatasetComparisonScoreRegistry,
-)
-from tests._support.dataset_comparison.types.array_collections import (
-    DummyDatasetComparisonArrayCollectionType,
-)
-from tests._support.dataset_comparison.types.arrays import DummyDatasetComparisonArrayType
-from tests._support.dataset_comparison.types.plot_collections import (
-    DummyDatasetComparisonPlotCollectionType,
-)
-from tests._support.dataset_comparison.types.plots import DummyDatasetComparisonPlotType
-from tests._support.dataset_comparison.types.score_collections import (
-    DummyDatasetComparisonScoreCollectionType,
-)
-from tests._support.dataset_comparison.types.scores import DummyDatasetComparisonScoreType
+from tests._support.dataset_comparison.registries.scores import DummyDatasetComparisonScoreRegistry
+from tests._support.dataset_comparison.resource_spec import DummyDatasetSpec
+from tests._support.dataset_comparison.resources import DummyDataset
 
 
-class DummyDatasetComparisonEngine(
-    DummyDatasetComparisonEngineBase[
-        DummyDatasetComparisonScoreType,
-        DummyDatasetComparisonArrayType,
-        DummyDatasetComparisonPlotType,
-        DummyDatasetComparisonScoreCollectionType,
-        DummyDatasetComparisonArrayCollectionType,
-        DummyDatasetComparisonPlotCollectionType,
-    ]
-):
+class DummyDatasetComparisonEngine(DatasetComparisonEngine[DummyDataset, DummyDatasetSpec]):
     @classmethod
     def _get_score_registry(cls) -> type[DummyDatasetComparisonScoreRegistry]:
         return DummyDatasetComparisonScoreRegistry

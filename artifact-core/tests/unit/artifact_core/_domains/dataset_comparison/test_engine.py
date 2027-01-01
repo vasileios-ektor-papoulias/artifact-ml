@@ -23,17 +23,29 @@ from tests._support.dataset_comparison.registries.base import DummyDatasetCompar
 from tests._support.dataset_comparison.resource_spec import DummyDatasetSpec
 from tests._support.dataset_comparison.resources import DummyDataset
 from tests._support.dataset_comparison.types.array_collections import (
+    DummyDatasetComparisonArrayCollections,
     DummyDatasetComparisonArrayCollectionType,
 )
-from tests._support.dataset_comparison.types.arrays import DummyDatasetComparisonArrayType
+from tests._support.dataset_comparison.types.arrays import (
+    DummyDatasetComparisonArrays,
+    DummyDatasetComparisonArrayType,
+)
 from tests._support.dataset_comparison.types.plot_collections import (
+    DummyDatasetComparisonPlotCollections,
     DummyDatasetComparisonPlotCollectionType,
 )
-from tests._support.dataset_comparison.types.plots import DummyDatasetComparisonPlotType
+from tests._support.dataset_comparison.types.plots import (
+    DummyDatasetComparisonPlots,
+    DummyDatasetComparisonPlotType,
+)
 from tests._support.dataset_comparison.types.score_collections import (
+    DummyDatasetComparisonScoreCollections,
     DummyDatasetComparisonScoreCollectionType,
 )
-from tests._support.dataset_comparison.types.scores import DummyDatasetComparisonScoreType
+from tests._support.dataset_comparison.types.scores import (
+    DummyDatasetComparisonScores,
+    DummyDatasetComparisonScoreType,
+)
 
 
 @pytest.fixture
@@ -49,9 +61,9 @@ def engine_factory(
         return_value: ArtifactResult,
     ) -> tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine]:
         artifact = mocker.Mock(name="artifact", spec_set=DummyDatasetComparisonArtifact[Any, Any])
-        registry = mocker.Mock(name="registry", spec_set=DummyDatasetComparisonRegistry[Any, Any])
+        registry = mocker.Mock(name="registry", spec_set=DummyDatasetComparisonRegistry[Any])
         other_registry = mocker.Mock(
-            name="other_registry", spec_set=DummyDatasetComparisonRegistry[Any, Any]
+            name="other_registry", spec_set=DummyDatasetComparisonRegistry[Any]
         )
         artifact.compute.return_value = return_value
         registry.get.return_value = artifact
@@ -76,9 +88,27 @@ def engine_factory(
 @pytest.mark.parametrize(
     "artifact_type, resource_spec, dataset_real, dataset_synthetic, expected_result",
     [
-        ("SCORE_TYPE_1", DummyDatasetSpec(scale=1.0), DummyDataset(x=1), DummyDataset(x=1), 1),
-        ("SCORE_TYPE_2", DummyDatasetSpec(scale=2.0), DummyDataset(x=2), DummyDataset(x=2), 2),
-        ("CUSTOM_SCORE", DummyDatasetSpec(scale=3.0), DummyDataset(x=3), DummyDataset(x=3), 3),
+        (
+            DummyDatasetComparisonScores.DUMMY_SCORE,
+            DummyDatasetSpec(scale=1.0),
+            DummyDataset(x=1),
+            DummyDataset(x=1),
+            1,
+        ),
+        (
+            DummyDatasetComparisonScores.DUMMY_SCORE,
+            DummyDatasetSpec(scale=2.0),
+            DummyDataset(x=2),
+            DummyDataset(x=2),
+            2,
+        ),
+        (
+            DummyDatasetComparisonScores.DUMMY_SCORE,
+            DummyDatasetSpec(scale=3.0),
+            DummyDataset(x=3),
+            DummyDataset(x=3),
+            3,
+        ),
     ],
 )
 def test_produce_dataset_comparison_score(
@@ -86,7 +116,7 @@ def test_produce_dataset_comparison_score(
         [str, DummyDatasetSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine],
     ],
-    artifact_type: DummyDatasetComparisonScoreType | str,
+    artifact_type: DummyDatasetComparisonScoreType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -113,21 +143,21 @@ def test_produce_dataset_comparison_score(
     "artifact_type, resource_spec, dataset_real, dataset_synthetic, expected_result",
     [
         (
-            "ARRAY_TYPE_1",
+            DummyDatasetComparisonArrays.DUMMY_ARRAY,
             DummyDatasetSpec(scale=1.0),
             DummyDataset(x=1),
             DummyDataset(x=1),
             np.array([1]),
         ),
         (
-            "ARRAY_TYPE_2",
+            DummyDatasetComparisonArrays.DUMMY_ARRAY,
             DummyDatasetSpec(scale=2.0),
             DummyDataset(x=2),
             DummyDataset(x=2),
             np.array([2]),
         ),
         (
-            "CUSTOM_ARRAY",
+            DummyDatasetComparisonArrays.DUMMY_ARRAY,
             DummyDatasetSpec(scale=3.0),
             DummyDataset(x=3),
             DummyDataset(x=3),
@@ -140,7 +170,7 @@ def test_produce_dataset_comparison_array(
         [str, DummyDatasetSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine],
     ],
-    artifact_type: DummyDatasetComparisonArrayType | str,
+    artifact_type: DummyDatasetComparisonArrayType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -167,21 +197,21 @@ def test_produce_dataset_comparison_array(
     "artifact_type, resource_spec, dataset_real, dataset_synthetic, expected_result",
     [
         (
-            "PLOT_TYPE_1",
+            DummyDatasetComparisonPlots.DUMMY_PLOT,
             DummyDatasetSpec(scale=1.0),
             DummyDataset(x=1),
             DummyDataset(x=1),
             Figure(),
         ),
         (
-            "PLOT_TYPE_2",
+            DummyDatasetComparisonPlots.DUMMY_PLOT,
             DummyDatasetSpec(scale=2.0),
             DummyDataset(x=2),
             DummyDataset(x=2),
             Figure(),
         ),
         (
-            "CUSTOM_PLOT",
+            DummyDatasetComparisonPlots.DUMMY_PLOT,
             DummyDatasetSpec(scale=3.0),
             DummyDataset(x=3),
             DummyDataset(x=3),
@@ -194,7 +224,7 @@ def test_produce_dataset_comparison_plot(
         [str, DummyDatasetSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine],
     ],
-    artifact_type: DummyDatasetComparisonPlotType | str,
+    artifact_type: DummyDatasetComparisonPlotType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -221,21 +251,21 @@ def test_produce_dataset_comparison_plot(
     "artifact_type, resource_spec, dataset_real, dataset_synthetic, expected_result",
     [
         (
-            "SCORE_COLLECTION_TYPE_1",
+            DummyDatasetComparisonScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyDatasetSpec(scale=1.0),
             DummyDataset(x=1),
             DummyDataset(x=1),
             {"item": 1},
         ),
         (
-            "SCORE_COLLECTION_TYPE_2",
+            DummyDatasetComparisonScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyDatasetSpec(scale=2.0),
             DummyDataset(x=2),
             DummyDataset(x=2),
             {"item": 2},
         ),
         (
-            "CUSTOM_SCORE_COLLECTION",
+            DummyDatasetComparisonScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyDatasetSpec(scale=3.0),
             DummyDataset(x=3),
             DummyDataset(x=3),
@@ -248,7 +278,7 @@ def test_produce_dataset_comparison_score_collection(
         [str, DummyDatasetSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine],
     ],
-    artifact_type: DummyDatasetComparisonScoreCollectionType | str,
+    artifact_type: DummyDatasetComparisonScoreCollectionType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -277,21 +307,21 @@ def test_produce_dataset_comparison_score_collection(
     "artifact_type, resource_spec, dataset_real, dataset_synthetic, expected_result",
     [
         (
-            "ARRAY_COLLECTION_TYPE_1",
+            DummyDatasetComparisonArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyDatasetSpec(scale=1.0),
             DummyDataset(x=1),
             DummyDataset(x=1),
             {"item": np.array([1])},
         ),
         (
-            "ARRAY_COLLECTION_TYPE_2",
+            DummyDatasetComparisonArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyDatasetSpec(scale=2.0),
             DummyDataset(x=2),
             DummyDataset(x=2),
             {"item": np.array([2])},
         ),
         (
-            "CUSTOM_ARRAY_COLLECTION",
+            DummyDatasetComparisonArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyDatasetSpec(scale=3.0),
             DummyDataset(x=3),
             DummyDataset(x=3),
@@ -304,7 +334,7 @@ def test_produce_dataset_comparison_array_collection(
         [str, DummyDatasetSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine],
     ],
-    artifact_type: DummyDatasetComparisonArrayCollectionType | str,
+    artifact_type: DummyDatasetComparisonArrayCollectionType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -334,21 +364,21 @@ def test_produce_dataset_comparison_array_collection(
     "artifact_type, resource_spec, dataset_real, dataset_synthetic, expected_result",
     [
         (
-            "PLOT_COLLECTION_TYPE_1",
+            DummyDatasetComparisonPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyDatasetSpec(scale=1.0),
             DummyDataset(x=1),
             DummyDataset(x=1),
             {"item": Figure()},
         ),
         (
-            "PLOT_COLLECTION_TYPE_2",
+            DummyDatasetComparisonPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyDatasetSpec(scale=2.0),
             DummyDataset(x=2),
             DummyDataset(x=2),
             {"item": Figure()},
         ),
         (
-            "CUSTOM_PLOT_COLLECTION",
+            DummyDatasetComparisonPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyDatasetSpec(scale=3.0),
             DummyDataset(x=3),
             DummyDataset(x=3),
@@ -361,7 +391,7 @@ def test_produce_dataset_comparison_plot_collection(
         [str, DummyDatasetSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine],
     ],
-    artifact_type: DummyDatasetComparisonPlotCollectionType | str,
+    artifact_type: DummyDatasetComparisonPlotCollectionType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -398,6 +428,7 @@ def test_produce_dataset_comparison_plot_collection(
     ],
 )
 def test_produce_with_hyperparams(
+    mocker: MockerFixture,
     engine_factory: Callable[
         [str, DummyDatasetSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyDatasetComparisonEngine],
@@ -405,6 +436,7 @@ def test_produce_with_hyperparams(
     modality: str,
     expected_result: ArtifactResult,
 ) -> None:
+    artifact_type = mocker.sentinel.artifact_type
     resource_spec = DummyDatasetSpec(scale=1.0)
     dataset_real, dataset_synthetic = DummyDataset(x=1), DummyDataset(x=2)
     artifact, registry, other_registry, engine = engine_factory(
@@ -412,14 +444,14 @@ def test_produce_with_hyperparams(
     )
     produce = getattr(engine, f"produce_dataset_comparison_{modality}")
     result = produce(
-        **{f"{modality}_type": "ARTIFACT_TYPE"},
+        **{f"{modality}_type": artifact_type},
         dataset_real=dataset_real,
         dataset_synthetic=dataset_synthetic,
         hyperparams=NO_ARTIFACT_HYPERPARAMS,
     )
     other_registry.get.assert_not_called()
     registry.get.assert_called_once_with(
-        artifact_type="ARTIFACT_TYPE",
+        artifact_type=artifact_type,
         resource_spec=resource_spec,
         hyperparams=NO_ARTIFACT_HYPERPARAMS,
     )

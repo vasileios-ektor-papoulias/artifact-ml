@@ -20,12 +20,18 @@ from tests._support.base.engine.engine import DummyArtifactEngine
 from tests._support.base.registries.base import DummyArtifactRegistry
 from tests._support.base.resource_spec import DummyResourceSpec
 from tests._support.base.resources import DummyArtifactResources
-from tests._support.base.types.array_collections import DummyArrayCollectionType
-from tests._support.base.types.arrays import DummyArrayType
-from tests._support.base.types.plot_collections import DummyPlotCollectionType
-from tests._support.base.types.plots import DummyPlotType
-from tests._support.base.types.score_collections import DummyScoreCollectionType
-from tests._support.base.types.scores import DummyScoreType
+from tests._support.base.types.array_collections import (
+    DummyArrayCollections,
+    DummyArrayCollectionType,
+)
+from tests._support.base.types.arrays import DummyArrays, DummyArrayType
+from tests._support.base.types.plot_collections import DummyPlotCollections, DummyPlotCollectionType
+from tests._support.base.types.plots import DummyPlots, DummyPlotType
+from tests._support.base.types.score_collections import (
+    DummyScoreCollections,
+    DummyScoreCollectionType,
+)
+from tests._support.base.types.scores import DummyScores, DummyScoreType
 
 
 @pytest.fixture
@@ -41,10 +47,8 @@ def engine_factory(
         return_value: ArtifactResult,
     ) -> tuple[MockType, MockType, MockType, DummyArtifactEngine]:
         artifact = mocker.Mock(name="artifact", spec_set=DummyArtifact[Any, Any])
-        registry = mocker.Mock(name="registry", spec_set=DummyArtifactRegistry[Any, Any])
-        other_registry = mocker.Mock(
-            name="other_registry", spec_set=DummyArtifactRegistry[Any, Any]
-        )
+        registry = mocker.Mock(name="registry", spec_set=DummyArtifactRegistry[Any])
+        other_registry = mocker.Mock(name="other_registry", spec_set=DummyArtifactRegistry[Any])
         artifact.compute.return_value = return_value
         registry.get.return_value = artifact
         registries = {
@@ -68,10 +72,20 @@ def engine_factory(
 @pytest.mark.parametrize(
     "artifact_type, resource_spec, resources, expected_result",
     [
-        ("SCORE_TYPE_1", DummyResourceSpec(scale=1.0), DummyArtifactResources(valid=True, x=1), 1),
-        ("SCORE_TYPE_2", DummyResourceSpec(scale=2.0), DummyArtifactResources(valid=True, x=2), 2),
         (
-            "CUSTOM_SCORE_ARTIFACT",
+            DummyScores.DUMMY_SCORE_ARTIFACT,
+            DummyResourceSpec(scale=1.0),
+            DummyArtifactResources(valid=True, x=1),
+            1,
+        ),
+        (
+            DummyScores.NO_HYPERPARAMS_ARTIFACT,
+            DummyResourceSpec(scale=2.0),
+            DummyArtifactResources(valid=True, x=2),
+            2,
+        ),
+        (
+            DummyScores.DUMMY_SCORE_ARTIFACT,
             DummyResourceSpec(scale=3.0),
             DummyArtifactResources(valid=False, x=3),
             3,
@@ -83,7 +97,7 @@ def test_produce_score(
         [str, DummyResourceSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyArtifactEngine],
     ],
-    artifact_type: DummyScoreType | str,
+    artifact_type: DummyScoreType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: float,
@@ -104,19 +118,19 @@ def test_produce_score(
     "artifact_type, resource_spec, resources, expected_result",
     [
         (
-            "ARRAY_TYPE_1",
+            DummyArrays.DUMMY_ARRAY,
             DummyResourceSpec(scale=1.0),
             DummyArtifactResources(valid=True, x=1),
             np.array([1]),
         ),
         (
-            "ARRAY_TYPE_2",
+            DummyArrays.DUMMY_ARRAY,
             DummyResourceSpec(scale=2.0),
             DummyArtifactResources(valid=True, x=10),
             np.array([10, 20]),
         ),
         (
-            "CUSTOM_ARRAY",
+            DummyArrays.DUMMY_ARRAY,
             DummyResourceSpec(scale=3.0),
             DummyArtifactResources(valid=False, x=3),
             np.array([1, 2, 3]),
@@ -128,7 +142,7 @@ def test_produce_array(
         [str, DummyResourceSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyArtifactEngine],
     ],
-    artifact_type: DummyArrayType | str,
+    artifact_type: DummyArrayType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: Array,
@@ -149,19 +163,19 @@ def test_produce_array(
     "artifact_type, resource_spec, resources, expected_result",
     [
         (
-            "PLOT_TYPE_1",
+            DummyPlots.DUMMY_PLOT,
             DummyResourceSpec(scale=1.0),
             DummyArtifactResources(valid=True, x=1),
             Figure(),
         ),
         (
-            "PLOT_TYPE_2",
+            DummyPlots.DUMMY_PLOT,
             DummyResourceSpec(scale=2.0),
             DummyArtifactResources(valid=True, x=10),
             Figure(),
         ),
         (
-            "CUSTOM_PLOT",
+            DummyPlots.DUMMY_PLOT,
             DummyResourceSpec(scale=3.0),
             DummyArtifactResources(valid=False, x=3),
             Figure(),
@@ -173,7 +187,7 @@ def test_produce_plot(
         [str, DummyResourceSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyArtifactEngine],
     ],
-    artifact_type: DummyPlotType | str,
+    artifact_type: DummyPlotType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: Plot,
@@ -194,19 +208,19 @@ def test_produce_plot(
     "artifact_type, resource_spec, resources, expected_result",
     [
         (
-            "SCORE_COLLECTION_TYPE_1",
+            DummyScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyResourceSpec(scale=1.0),
             DummyArtifactResources(valid=True, x=1),
             {"item": 1},
         ),
         (
-            "SCORE_COLLECTION_TYPE_2",
+            DummyScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyResourceSpec(scale=2.0),
             DummyArtifactResources(valid=True, x=10),
             {"item": 2},
         ),
         (
-            "CUSTOM_SCORE_COLLECTION",
+            DummyScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyResourceSpec(scale=3.0),
             DummyArtifactResources(valid=False, x=3),
             {"item": 3},
@@ -218,7 +232,7 @@ def test_produce_score_collection(
         [str, DummyResourceSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyArtifactEngine],
     ],
-    artifact_type: DummyScoreCollectionType | str,
+    artifact_type: DummyScoreCollectionType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: ScoreCollection,
@@ -241,19 +255,19 @@ def test_produce_score_collection(
     "artifact_type, resource_spec, resources, expected_result",
     [
         (
-            "ARRAY_COLLECTION_TYPE_1",
+            DummyArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyResourceSpec(scale=1.0),
             DummyArtifactResources(valid=True, x=1),
             {"item": np.array([1])},
         ),
         (
-            "ARRAY_COLLECTION_TYPE_2",
+            DummyArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyResourceSpec(scale=2.0),
             DummyArtifactResources(valid=True, x=10),
             {"item": np.array([10])},
         ),
         (
-            "CUSTOM_ARRAY_COLLECTION",
+            DummyArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyResourceSpec(scale=3.0),
             DummyArtifactResources(valid=False, x=3),
             {"item": np.array([1, 2, 3])},
@@ -265,7 +279,7 @@ def test_produce_array_collection(
         [str, DummyResourceSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyArtifactEngine],
     ],
-    artifact_type: DummyArrayCollectionType | str,
+    artifact_type: DummyArrayCollectionType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: ArrayCollection,
@@ -289,19 +303,19 @@ def test_produce_array_collection(
     "artifact_type, resource_spec, resources, expected_result",
     [
         (
-            "PLOT_COLLECTION_TYPE_1",
+            DummyPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyResourceSpec(scale=1.0),
             DummyArtifactResources(valid=True, x=1),
             {"item": Figure()},
         ),
         (
-            "PLOT_COLLECTION_TYPE_2",
+            DummyPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyResourceSpec(scale=2.0),
             DummyArtifactResources(valid=True, x=10),
             {"item": Figure()},
         ),
         (
-            "CUSTOM_PLOT_COLLECTION",
+            DummyPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyResourceSpec(scale=3.0),
             DummyArtifactResources(valid=False, x=3),
             {"item": Figure()},
@@ -313,7 +327,7 @@ def test_produce_plot_collection(
         [str, DummyResourceSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyArtifactEngine],
     ],
-    artifact_type: DummyPlotCollectionType | str,
+    artifact_type: DummyPlotCollectionType[Any],
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: PlotCollection,
@@ -342,6 +356,7 @@ def test_produce_plot_collection(
     ],
 )
 def test_produce_with_hyperparams(
+    mocker: MockerFixture,
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyArtifactEngine],
@@ -349,6 +364,7 @@ def test_produce_with_hyperparams(
     modality: str,
     expected_result: ArtifactResult,
 ) -> None:
+    artifact_type = mocker.sentinel.artifact_type
     resource_spec = DummyResourceSpec(scale=1.0)
     resources = DummyArtifactResources(valid=True, x=1)
     hyperparams = DummyScoreHyperparams(adjust_scale=False)
@@ -357,11 +373,11 @@ def test_produce_with_hyperparams(
     )
     produce = getattr(engine, f"produce_{modality}")
     result = produce(
-        **{f"{modality}_type": "ARTIFACT_TYPE"}, resources=resources, hyperparams=hyperparams
+        **{f"{modality}_type": artifact_type}, resources=resources, hyperparams=hyperparams
     )
     other_registry.get.assert_not_called()
     registry.get.assert_called_once_with(
-        artifact_type="ARTIFACT_TYPE", resource_spec=resource_spec, hyperparams=hyperparams
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=hyperparams
     )
     artifact.compute.assert_called_once_with(resources=resources)
     assert result is expected_result

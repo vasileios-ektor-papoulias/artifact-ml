@@ -11,7 +11,7 @@ Contributions are strongly encouraged and highly appreciated.
 To contribute new artifacts to the `artifact-core` project:
 
 1. Create your hyperparameters class (inheriting from `ArtifactHyperparams`) in the module of its modality (e.g. `artifact_core/table_comparison/_hyperparams/scores.py`)
-2. Add a member to the appropriate existing Enum, with a key that names your hyperparameters class (e.g. in `artifact_core/table_comparison/_types/scores.py`)
+2. Add an artifact type that names your hyperparameters class to the appropriate catalog (e.g. to `TableComparisonScores` in `artifact_core/table_comparison/_types/scores.py`)
 3. Add the default configuration values in the appropriate config file (e.g. in `artifact_core/table_comparison/_config/raw.json`)
 4. Create and register your artifact class (inheriting from `Artifact` with the appropriate generics matching the engine of interest)
 5. Export your hyperparameters class (e.g. in `artifact_core/table_comparison/hyperparams/__init__.py`)
@@ -32,26 +32,21 @@ class MyCustomScoreHyperparams(ArtifactHyperparams):
     use_weights: bool
 ```
 
-Then add your score type to the existing enum in `artifact_core/table_comparison/_types/scores.py`. Its value is an `ArtifactKey` that names your hyperparameters class:
+Then add your score to the catalog in `artifact_core/table_comparison/_types/scores.py`, with an artifact type that holds your hyperparameters class:
 
 ```python
-from artifact_core._base.primitives.artifact_key import ArtifactKey
-from artifact_core._base.primitives.artifact_type import ArtifactType
-from artifact_core.table_comparison._hyperparams.scores import (
-    CorrelationDistanceScoreHyperparams,
-    MeanJSDistanceScoreHyperparams,
-    MyCustomScoreHyperparams,
-)
-
-
-class TableComparisonScoreType(ArtifactType):
-    MEAN_JS_DISTANCE = ArtifactKey(hyperparams_class=MeanJSDistanceScoreHyperparams)
-    CORRELATION_DISTANCE = ArtifactKey(hyperparams_class=CorrelationDistanceScoreHyperparams)
-    # Add your score type
-    MY_CUSTOM_SCORE = ArtifactKey(hyperparams_class=MyCustomScoreHyperparams)
+class TableComparisonScores(ArtifactCatalog):
+    MEAN_JS_DISTANCE = TableComparisonScoreType(hyperparams_class=MeanJSDistanceScoreHyperparams)
+    CORRELATION_DISTANCE = TableComparisonScoreType(
+        hyperparams_class=CorrelationDistanceScoreHyperparams
+    )
+    # Add your score
+    MY_CUSTOM_SCORE = TableComparisonScoreType(hyperparams_class=MyCustomScoreHyperparams)
 ```
 
-The corresponding contribution to the configuration file (`artifact_core/table_comparison/_config/raw.json`) should then look like the following---note that configuration keys are the enum member *names*:
+The artifact type takes its name from the attribute, here `MY_CUSTOM_SCORE`.
+
+The corresponding contribution to the configuration file (`artifact_core/table_comparison/_config/raw.json`) should then look like the following---note that configuration keys are the *names* of the artifact types:
 
 ```json
 {
@@ -64,7 +59,7 @@ The corresponding contribution to the configuration file (`artifact_core/table_c
 }
 ```
 
-Should your contribution not require any hyperparameters, simply use the following in the key and as the generic parameter:
+Should your contribution not require any hyperparameters, simply use the following in the artifact type and as the generic parameter:
 
 ```python
 from artifact_core.spi.artifact import NoArtifactHyperparams
@@ -112,11 +107,11 @@ from artifact_core.table_comparison.spi import (
     TableComparisonScoreRegistry,
 )
 from artifact_core.table_comparison._hyperparams.scores import MyCustomScoreHyperparams
-from artifact_core.table_comparison._types.scores import TableComparisonScoreType
+from artifact_core.table_comparison._types.scores import TableComparisonScores
 
 
 @TableComparisonScoreRegistry.register_artifact(
-    artifact_type=TableComparisonScoreType.MY_CUSTOM_SCORE
+    artifact_type=TableComparisonScores.MY_CUSTOM_SCORE
     )
 class MyCustomScore(
     TableComparisonScore[

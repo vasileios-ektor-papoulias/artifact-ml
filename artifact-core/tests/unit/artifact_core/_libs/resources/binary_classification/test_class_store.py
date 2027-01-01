@@ -20,11 +20,11 @@ from tests._support.binary_classification.spec_params import BinarySpecParams
         (["no", "yes"], "yes", "result"),
     ],
 )
-def test_build_empty(class_names: list[str], positive_class: str, label_name: str) -> None:
+def test_init_empty(class_names: list[str], positive_class: str, label_name: str) -> None:
     spec = BinaryClassSpec(
         class_names=class_names, positive_class=positive_class, label_name=label_name
     )
-    store = BinaryClassStore.build_empty(class_spec=spec)
+    store = BinaryClassStore(class_spec=spec)
     assert store.class_spec == spec
     assert store.n_items == 0
     assert store.label_name == label_name

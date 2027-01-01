@@ -5,11 +5,17 @@ def test_public_api_exports() -> None:
         "BinaryClassSpec",
         "BinaryClassificationEngine",
         "BinaryClassificationArrayCollectionType",
+        "BinaryClassificationArrayCollections",
         "BinaryClassificationArrayType",
+        "BinaryClassificationArrays",
         "BinaryClassificationPlotCollectionType",
+        "BinaryClassificationPlotCollections",
         "BinaryClassificationPlotType",
+        "BinaryClassificationPlots",
         "BinaryClassificationScoreCollectionType",
+        "BinaryClassificationScoreCollections",
         "BinaryClassificationScoreType",
+        "BinaryClassificationScores",
     ]
     assert hasattr(module, "__all__")
     assert set(module.__all__) == set(expected_all)
