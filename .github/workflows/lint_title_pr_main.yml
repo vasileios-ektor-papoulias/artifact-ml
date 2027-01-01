@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   lint-pr-title:
     runs-on: ubuntu-latest
@@ -18,10 +21,9 @@ jobs:
         
       - name: Check PR Title
         id: check_pr_title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          PR_TITLE="${{ github.event.pull_request.title }}"
-          BRANCH_NAME="${{ github.head_ref }}"
-          
           # Lint the PR title, passing the branch name to check for root component
-          BUMP_TYPE=$(.github/scripts/linting/lint_pr_title.sh "$PR_TITLE" "$BRANCH_NAME")
+          BUMP_TYPE=$(.github/scripts/linting/lint_pr_title.sh "$PR_TITLE" "$GITHUB_HEAD_REF")
           echo "Bump type: $BUMP_TYPE"

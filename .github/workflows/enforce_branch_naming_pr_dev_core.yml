@@ -6,6 +6,9 @@ on:
     branches:
       - dev-core
 
+permissions:
+  contents: read
+
 jobs:
   enforce-branch-naming:
     runs-on: ubuntu-latest
@@ -24,6 +27,6 @@ jobs:
       - name: Check branch naming convention
         run: |
           .github/scripts/linting/lint_branch_name.sh \
-            "${{ github.head_ref }}" \
+            "$GITHUB_HEAD_REF" \
             "${{ env.ALLOWED_COMPONENTS }}" \
             "${{ env.ALLOWED_BRANCH_TYPES }}"

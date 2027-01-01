@@ -1,0 +1,24 @@
+name: LINT_WORKFLOWS_PR[MAIN]
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check workflow syntax with actionlint
+        run: pipx run --spec actionlint-py==1.7.12.25 actionlint -shellcheck= -pyflakes=
+
+      - name: Check workflow security with zizmor
+        run: pipx run --spec zizmor==1.34.0 zizmor --offline --min-severity medium .github/workflows

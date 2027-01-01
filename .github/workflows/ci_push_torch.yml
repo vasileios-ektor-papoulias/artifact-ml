@@ -15,6 +15,10 @@ concurrency:
 env:
   COMPONENT: artifact-torch
 
+permissions:
+  contents: read
+  pull-requests: read  # Required to look for an open pull request
+
 jobs:
   ci-component:
     runs-on: ubuntu-latest
@@ -24,7 +28,7 @@ jobs:
       - name: Check for open PR
         id: pr_check
         run: |
-          PR=$(gh pr list --repo "${{ github.repository }}" --head "${{ github.ref_name }}" --state open --json number --jq '.[0].number' 2>/dev/null || echo "")
+          PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number' 2>/dev/null || echo "")
           if [[ -n "$PR" ]]; then
             echo "has_pr=true" >> $GITHUB_OUTPUT
             echo "::notice::Skipping CI_PUSH - PR #$PR exists for this branch. CI_PR workflow will handle CI."

@@ -16,6 +16,9 @@ env:
   FLAG: experiment
   PROJECT_KEY: vasileios-ektor-papoulias_artifact-experiment
 
+permissions:
+  contents: read
+
 jobs:
   ci-component:
     runs-on: ubuntu-latest
@@ -36,8 +39,8 @@ jobs:
         id: changes
         run: |
           chmod +x .github/scripts/enforce_path/check_component_changed.sh
-          git fetch origin ${{ github.base_ref }} --depth=1
-          RESULT=$(.github/scripts/enforce_path/check_component_changed.sh "${{ env.COMPONENT }}" "origin/${{ github.base_ref }}")
+          git fetch origin "$GITHUB_BASE_REF" --depth=1
+          RESULT=$(.github/scripts/enforce_path/check_component_changed.sh "${{ env.COMPONENT }}" "origin/$GITHUB_BASE_REF")
           echo "has_changes=$RESULT" >> $GITHUB_OUTPUT
           if [ "$RESULT" = "true" ]; then
             echo "✅ Component ${{ env.COMPONENT }} has changes"
