@@ -1,4 +1,4 @@
-from typing import Type, TypeVar
+from typing import TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -51,7 +51,7 @@ class TrackingQueue:
         self._temp_dir = temp_dir
 
     @classmethod
-    def build(cls: Type[TrackingQueueT]) -> TrackingQueueT:
+    def build(cls: type[TrackingQueueT]) -> TrackingQueueT:
         queue: TypedQueue[TrackingQueueItem[TrackingData]] = TypedQueue()
         temp_dir = TrackingTempDir()
         score_writer = ScoreWriter(queue=queue)

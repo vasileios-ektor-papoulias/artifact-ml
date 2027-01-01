@@ -1,4 +1,5 @@
-from typing import List, Mapping, Optional, Type, TypeVar
+from collections.abc import Mapping
+from typing import TypeVar
 
 from artifact_core.binary_classification.collections import (
     BinaryClassificationResults,
@@ -24,12 +25,12 @@ class BinaryClassificationCallbackResources(
 ):
     @classmethod
     def build(
-        cls: Type[ClassificationCallbackResourcesT],
-        class_names: List[str],
+        cls: type[ClassificationCallbackResourcesT],
+        class_names: list[str],
         positive_class: str,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
     ) -> ClassificationCallbackResourcesT:
         artifact_resources = BinaryClassificationArtifactResources.build(
             class_names=class_names,
@@ -43,11 +44,11 @@ class BinaryClassificationCallbackResources(
 
     @classmethod
     def from_spec(
-        cls: Type[ClassificationCallbackResourcesT],
+        cls: type[ClassificationCallbackResourcesT],
         class_spec: BinaryClassSpecProtocol,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
     ) -> ClassificationCallbackResourcesT:
         artifact_resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=class_spec, true=true, predicted=predicted, probs_pos=probs_pos
@@ -57,7 +58,7 @@ class BinaryClassificationCallbackResources(
 
     @classmethod
     def from_stores(
-        cls: Type[ClassificationCallbackResourcesT],
+        cls: type[ClassificationCallbackResourcesT],
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
     ) -> ClassificationCallbackResourcesT:

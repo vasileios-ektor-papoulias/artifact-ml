@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Type, TypeVar
+from typing import TypeVar
 
 import pandas as pd
 from artifact_core.table_comparison.spi import TableComparisonArtifactResources
@@ -17,7 +17,7 @@ TableComparisonCallbackResourcesT = TypeVar(
 class TableComparisonCallbackResources(DatasetComparisonCallbackResources[pd.DataFrame]):
     @classmethod
     def build(
-        cls: Type[TableComparisonCallbackResourcesT],
+        cls: type[TableComparisonCallbackResourcesT],
         dataset_real: pd.DataFrame,
         dataset_synthetic: pd.DataFrame,
     ) -> TableComparisonCallbackResourcesT:

@@ -1,4 +1,5 @@
-from typing import Any, Generic, List, Mapping, Sequence, Type, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import Any, Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -48,7 +49,7 @@ class CallbackHandlerSuite(
 
     @classmethod
     def build(
-        cls: Type[CallbackHandlerSuiteT],
+        cls: type[CallbackHandlerSuiteT],
         score_callbacks: Sequence[CacheCallbackTCov],
         array_callbacks: Sequence[CacheCallbackTCov],
         plot_callbacks: Sequence[CacheCallbackTCov],
@@ -91,7 +92,7 @@ class CallbackHandlerSuite(
         return self._plot_collection_handler.active_cache
 
     @property
-    def _ls_handlers(self) -> List[CacheCallbackHandlerTCov]:
+    def _ls_handlers(self) -> list[CacheCallbackHandlerTCov]:
         return [
             self._score_handler,
             self._array_handler,

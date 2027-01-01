@@ -1,5 +1,6 @@
+from collections.abc import Mapping, Sequence
 from copy import deepcopy
-from typing import Dict, List, Mapping, Sequence, Type, TypeVar
+from typing import TypeVar
 
 from artifact_experiment._impl.backends.clear_ml.stores.store import ClearMLStore
 
@@ -12,11 +13,11 @@ class ClearMLScoreSeries:
         self._data = raw_series_data
 
     @property
-    def x(self) -> List[float]:
+    def x(self) -> list[float]:
         return list(self._data["x"])
 
     @property
-    def y(self) -> List[float]:
+    def y(self) -> list[float]:
         return list(self._data["y"])
 
     @property
@@ -28,12 +29,12 @@ class ClearMLScoreSeries:
 
 
 class ClearMLScore:
-    def __init__(self, dict_score_data: Dict[str, ClearMLScoreSeries]):
+    def __init__(self, dict_score_data: dict[str, ClearMLScoreSeries]):
         self._dict_score_data = dict_score_data
 
     @classmethod
     def build(
-        cls: Type[ClearMLScoreT], raw_score_data: Mapping[str, Mapping[str, Sequence[float]]]
+        cls: type[ClearMLScoreT], raw_score_data: Mapping[str, Mapping[str, Sequence[float]]]
     ) -> ClearMLScoreT:
         dict_score_data = {
             series_name: ClearMLScoreSeries(raw_series_data=raw_series_data)
@@ -47,7 +48,7 @@ class ClearMLScore:
         return len(self._dict_score_data)
 
     @property
-    def dict_series(self) -> Dict[str, ClearMLScoreSeries]:
+    def dict_series(self) -> dict[str, ClearMLScoreSeries]:
         return deepcopy(self._dict_score_data)
 
     def __len__(self) -> int:
@@ -64,13 +65,13 @@ class ClearMLScore:
 
 
 class ClearMLScoreStore(ClearMLStore[ClearMLScore]):
-    def __init__(self, root_dir: str, dict_store_data: Dict[str, ClearMLScore]):
+    def __init__(self, root_dir: str, dict_store_data: dict[str, ClearMLScore]):
         super().__init__(root_dir=root_dir)
         self._dict_store_data = dict_store_data
 
     @classmethod
     def build(
-        cls: Type[ClearMLScoreStoreT],
+        cls: type[ClearMLScoreStoreT],
         raw_store_data: Mapping[str, Mapping[str, Mapping[str, Sequence[float]]]],
         root_dir: str = "",
     ) -> ClearMLScoreStoreT:

@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Type, TypeVar
+from typing import Any, TypeVar
 
 from artifact_experiment._impl.backends.clear_ml.stores.store import ClearMLStore
 
@@ -6,11 +6,11 @@ ClearMLPlotStoreT = TypeVar("ClearMLPlotStoreT", bound="ClearMLPlotStore")
 
 
 class ClearMLPlot:
-    def __init__(self, dict_plot_metadata: Dict[str, Any]):
+    def __init__(self, dict_plot_metadata: dict[str, Any]):
         self._metadata = dict_plot_metadata
 
     @property
-    def metadata(self) -> Dict[str, Any]:
+    def metadata(self) -> dict[str, Any]:
         return self._metadata.copy()
 
     @property
@@ -22,16 +22,16 @@ class ClearMLPlot:
         return self._metadata["iter"]
 
 
-ClearMLPlotSeries = List[ClearMLPlot]
+ClearMLPlotSeries = list[ClearMLPlot]
 
 
 class ClearMLPlotStore(ClearMLStore[ClearMLPlotSeries]):
-    def __init__(self, root_dir: str, ls_all_plots: List[ClearMLPlot]):
+    def __init__(self, root_dir: str, ls_all_plots: list[ClearMLPlot]):
         super().__init__(root_dir=root_dir)
         self._ls_all_plots = ls_all_plots
 
     @property
-    def ls_all_plots(self) -> List[ClearMLPlot]:
+    def ls_all_plots(self) -> list[ClearMLPlot]:
         return self._ls_all_plots
 
     @property
@@ -40,8 +40,8 @@ class ClearMLPlotStore(ClearMLStore[ClearMLPlotSeries]):
 
     @classmethod
     def build(
-        cls: Type[ClearMLPlotStoreT],
-        raw_plot_data: List[Dict[str, Any]],
+        cls: type[ClearMLPlotStoreT],
+        raw_plot_data: list[dict[str, Any]],
         root_dir: str = "",
     ) -> ClearMLPlotStoreT:
         if root_dir is None:
@@ -62,6 +62,6 @@ class ClearMLPlotStore(ClearMLStore[ClearMLPlotSeries]):
         return series
 
     @classmethod
-    def _get_series(cls, ls_all_plots: List[ClearMLPlot], path: str) -> ClearMLPlotSeries:
+    def _get_series(cls, ls_all_plots: list[ClearMLPlot], path: str) -> ClearMLPlotSeries:
         ls_series_plots = [plot for plot in ls_all_plots if plot.path == path]
         return ls_series_plots

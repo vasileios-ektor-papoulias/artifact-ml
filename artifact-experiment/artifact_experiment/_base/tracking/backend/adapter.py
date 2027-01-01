@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Generic, Iterator, Optional, Type, TypeVar
+from typing import Generic, TypeVar
 from uuid import uuid4
 
 NativeRunT = TypeVar("NativeRunT")
@@ -17,9 +18,7 @@ class RunAdapter(ABC, Generic[NativeRunT]):
         self._native_run = native_run
 
     @classmethod
-    def build(
-        cls: Type[RunAdapterT], experiment_id: str, run_id: Optional[str] = None
-    ) -> RunAdapterT:
+    def build(cls: type[RunAdapterT], experiment_id: str, run_id: str | None = None) -> RunAdapterT:
         if run_id is None:
             run_id = cls._generate_random_id()
         native_run = cls._build_native_run(experiment_id=experiment_id, run_id=run_id)
@@ -27,7 +26,7 @@ class RunAdapter(ABC, Generic[NativeRunT]):
         return run_adapter
 
     @classmethod
-    def from_native_run(cls: Type[RunAdapterT], native_run: NativeRunT) -> RunAdapterT:
+    def from_native_run(cls: type[RunAdapterT], native_run: NativeRunT) -> RunAdapterT:
         run_adapter = cls(native_run=native_run)
         return run_adapter
 

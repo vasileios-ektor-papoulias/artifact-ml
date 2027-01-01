@@ -1,5 +1,3 @@
-from typing import Type
-
 from artifact_core.binary_classification import (
     BinaryClassificationArrayCollectionType,
     BinaryClassificationArrayType,
@@ -35,25 +33,25 @@ class BinaryClassificationCallbackFactory(
     ]
 ):
     @staticmethod
-    def _get_score_registry() -> Type[BinaryClassificationScoreRegistry]:
+    def _get_score_registry() -> type[BinaryClassificationScoreRegistry]:
         return BinaryClassificationScoreRegistry
 
     @staticmethod
-    def _get_array_registry() -> Type[BinaryClassificationArrayRegistry]:
+    def _get_array_registry() -> type[BinaryClassificationArrayRegistry]:
         return BinaryClassificationArrayRegistry
 
     @staticmethod
-    def _get_plot_registry() -> Type[BinaryClassificationPlotRegistry]:
+    def _get_plot_registry() -> type[BinaryClassificationPlotRegistry]:
         return BinaryClassificationPlotRegistry
 
     @staticmethod
-    def _get_score_collection_registry() -> Type[BinaryClassificationScoreCollectionRegistry]:
+    def _get_score_collection_registry() -> type[BinaryClassificationScoreCollectionRegistry]:
         return BinaryClassificationScoreCollectionRegistry
 
     @staticmethod
-    def _get_array_collection_registry() -> Type[BinaryClassificationArrayCollectionRegistry]:
+    def _get_array_collection_registry() -> type[BinaryClassificationArrayCollectionRegistry]:
         return BinaryClassificationArrayCollectionRegistry
 
     @staticmethod
-    def _get_plot_collection_registry() -> Type[BinaryClassificationPlotCollectionRegistry]:
+    def _get_plot_collection_registry() -> type[BinaryClassificationPlotCollectionRegistry]:
         return BinaryClassificationPlotCollectionRegistry

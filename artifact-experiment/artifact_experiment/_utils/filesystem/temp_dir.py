@@ -3,16 +3,16 @@ import shutil
 import tempfile
 from pathlib import Path
 from types import TracebackType
-from typing import Optional, Type, TypeVar, Union
+from typing import TypeVar
 from uuid import uuid4
 
-PathType = Union[Path, str]
+PathType = Path | str
 
 ManagedTempDirT = TypeVar("ManagedTempDirT", bound="ManagedTempDir")
 
 
 class ManagedTempDir:
-    def __init__(self, name: Optional[str] = None):
+    def __init__(self, name: str | None = None):
         self._name = name
         self._temp_dir = self._normalize_path(tempfile.mkdtemp(prefix=self.name))
 
@@ -29,9 +29,9 @@ class ManagedTempDir:
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc: Optional[BaseException],
-        tb: Optional[TracebackType],
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
     ):
         _ = exc_type
         _ = exc

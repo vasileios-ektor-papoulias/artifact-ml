@@ -1,4 +1,5 @@
-from typing import Any, Dict, Generic, Mapping, Optional, Sequence, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import Any, Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -27,14 +28,14 @@ class CacheCallbackHandler(
     CallbackHandler[CacheCallbackTCov, CacheCallbackResourcesTContr],
     Generic[CacheCallbackTCov, CacheCallbackResourcesTContr, CacheDataTCov],
 ):
-    def __init__(self, callbacks: Optional[Sequence[CacheCallbackTCov]] = None):
+    def __init__(self, callbacks: Sequence[CacheCallbackTCov] | None = None):
         super().__init__(callbacks=callbacks)
-        self._cache: Dict[str, Optional[CacheDataTCov]] = {
+        self._cache: dict[str, CacheDataTCov | None] = {
             callback.key: callback.value for callback in self._ls_callbacks
         }
 
     @property
-    def cache(self) -> Mapping[str, Optional[CacheDataTCov]]:
+    def cache(self) -> Mapping[str, CacheDataTCov | None]:
         return self._cache
 
     @property
@@ -68,8 +69,8 @@ class CacheCallbackHandler(
 
     @staticmethod
     def _get_active_cache(
-        cache: Dict[str, Optional[CacheDataTCov]],
-    ) -> Dict[str, CacheDataTCov]:
+        cache: dict[str, CacheDataTCov | None],
+    ) -> dict[str, CacheDataTCov]:
         active_cache = {key: value for key, value in cache.items() if value is not None}
         return active_cache
 

@@ -1,4 +1,4 @@
-from typing import Optional, Type, TypeVar
+from typing import TypeVar
 
 from artifact_experiment._base.tracking.backend.client import TrackingClient
 from artifact_experiment._base.tracking.backend.worker import BackendLoggingWorker
@@ -15,7 +15,7 @@ FilesystemTrackingClientT = TypeVar("FilesystemTrackingClientT", bound="Filesyst
 class FilesystemTrackingClient(TrackingClient[FilesystemRunAdapter]):
     @classmethod
     def build(
-        cls: Type[FilesystemTrackingClientT], experiment_id: str, run_id: Optional[str] = None
+        cls: type[FilesystemTrackingClientT], experiment_id: str, run_id: str | None = None
     ) -> FilesystemTrackingClientT:
         run = FilesystemRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
@@ -23,7 +23,7 @@ class FilesystemTrackingClient(TrackingClient[FilesystemRunAdapter]):
 
     @classmethod
     def from_native_run(
-        cls: Type[FilesystemTrackingClientT], native_run: FilesystemRun
+        cls: type[FilesystemTrackingClientT], native_run: FilesystemRun
     ) -> FilesystemTrackingClientT:
         run = FilesystemRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)

@@ -1,4 +1,4 @@
-from typing import Optional, Type, TypeVar
+from typing import TypeVar
 
 from clearml import Task
 
@@ -14,7 +14,7 @@ ClearMLTrackingClientT = TypeVar("ClearMLTrackingClientT", bound="ClearMLTrackin
 class ClearMLTrackingClient(TrackingClient[ClearMLRunAdapter]):
     @classmethod
     def build(
-        cls: Type[ClearMLTrackingClientT], experiment_id: str, run_id: Optional[str] = None
+        cls: type[ClearMLTrackingClientT], experiment_id: str, run_id: str | None = None
     ) -> ClearMLTrackingClientT:
         run = ClearMLRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
@@ -22,7 +22,7 @@ class ClearMLTrackingClient(TrackingClient[ClearMLRunAdapter]):
 
     @classmethod
     def from_native_run(
-        cls: Type[ClearMLTrackingClientT], native_run: Task
+        cls: type[ClearMLTrackingClientT], native_run: Task
     ) -> ClearMLTrackingClientT:
         run = ClearMLRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)

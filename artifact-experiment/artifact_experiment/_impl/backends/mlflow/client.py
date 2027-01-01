@@ -1,4 +1,4 @@
-from typing import Optional, Type, TypeVar
+from typing import TypeVar
 
 from mlflow.tracking import MlflowClient
 
@@ -14,7 +14,7 @@ MlflowTrackingClientT = TypeVar("MlflowTrackingClientT", bound="MlflowTrackingCl
 class MlflowTrackingClient(TrackingClient[MlflowRunAdapter]):
     @classmethod
     def build(
-        cls: Type[MlflowTrackingClientT], experiment_id: str, run_id: Optional[str] = None
+        cls: type[MlflowTrackingClientT], experiment_id: str, run_id: str | None = None
     ) -> MlflowTrackingClientT:
         run = MlflowRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
@@ -22,7 +22,7 @@ class MlflowTrackingClient(TrackingClient[MlflowRunAdapter]):
 
     @classmethod
     def from_native_run(
-        cls: Type[MlflowTrackingClientT], native_run: MlflowNativeRun
+        cls: type[MlflowTrackingClientT], native_run: MlflowNativeRun
     ) -> MlflowTrackingClientT:
         run = MlflowRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)
@@ -30,7 +30,7 @@ class MlflowTrackingClient(TrackingClient[MlflowRunAdapter]):
 
     @classmethod
     def from_run_uuid(
-        cls: Type[MlflowTrackingClientT], client: MlflowClient, run_uuid: str
+        cls: type[MlflowTrackingClientT], client: MlflowClient, run_uuid: str
     ) -> MlflowTrackingClientT:
         run = MlflowRunAdapter.from_run_uuid(client=client, run_uuid=run_uuid)
         tracking_client = cls._build(run=run)

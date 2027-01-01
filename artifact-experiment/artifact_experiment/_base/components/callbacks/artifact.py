@@ -1,4 +1,4 @@
-from typing import Any, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.spi.artifact import Artifact
 from artifact_core.spi.resources import ArtifactResources, ResourceSpecProtocol
@@ -35,7 +35,7 @@ class ArtifactCallback(
         artifact: Artifact[
             ArtifactResourcesTContr, ResourceSpecProtocolTContr, Any, ArtifactResultTCov
         ],
-        writer: Optional[TrackingQueueWriter[ArtifactResultTCov]] = None,
+        writer: TrackingQueueWriter[ArtifactResultTCov] | None = None,
     ):
         super().__init__(base_key=base_key, writer=writer)
         self._artifact = artifact

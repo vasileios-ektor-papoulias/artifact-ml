@@ -1,4 +1,4 @@
-from typing import Optional, Type, TypeVar
+from typing import TypeVar
 
 import neptune
 
@@ -14,7 +14,7 @@ NeptuneTrackingClientT = TypeVar("NeptuneTrackingClientT", bound="NeptuneTrackin
 class NeptuneTrackingClient(TrackingClient[NeptuneRunAdapter]):
     @classmethod
     def build(
-        cls: Type[NeptuneTrackingClientT], experiment_id: str, run_id: Optional[str] = None
+        cls: type[NeptuneTrackingClientT], experiment_id: str, run_id: str | None = None
     ) -> NeptuneTrackingClientT:
         run = NeptuneRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
@@ -22,7 +22,7 @@ class NeptuneTrackingClient(TrackingClient[NeptuneRunAdapter]):
 
     @classmethod
     def from_native_run(
-        cls: Type[NeptuneTrackingClientT], native_run: neptune.Run
+        cls: type[NeptuneTrackingClientT], native_run: neptune.Run
     ) -> NeptuneTrackingClientT:
         run = NeptuneRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)

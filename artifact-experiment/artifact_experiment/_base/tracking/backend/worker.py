@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Generic, Type, TypeVar
+from typing import Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -49,7 +49,7 @@ class BackendLoggingWorker(TrackingWorker, Generic[RunAdapterT]):
 
     @classmethod
     def build(
-        cls: Type[BackendLoggingWorkerT],
+        cls: type[BackendLoggingWorkerT],
         run: RunAdapterT,
         queue: TypedQueue[TrackingQueueItem[TrackingData]],
         temp_dir: TrackingTempDir,

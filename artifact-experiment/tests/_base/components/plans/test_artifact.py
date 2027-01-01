@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Union
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -48,7 +48,7 @@ def callback_factory(mocker: MockerFixture) -> MagicMock:
     return callback_factory
 
 
-def _get_build_arguments(callback_factory: MagicMock, modality: str) -> List[Dict[str, Any]]:
+def _get_build_arguments(callback_factory: MagicMock, modality: str) -> list[dict[str, Any]]:
     build_callback = getattr(callback_factory, f"build_{modality}_callback")
     return [call.kwargs for call in build_callback.call_args_list]
 
@@ -151,7 +151,7 @@ def test_create_refuses_override_outside_plan(
     callback_factory: MagicMock,
     resource_spec: DummyResourceSpec,
     hook: str,
-    artifact_type: Union[ArtifactType, str],
+    artifact_type: ArtifactType | str,
 ):
     name = artifact_type if isinstance(artifact_type, str) else artifact_type.name
     mocker.patch.object(target=AllModalitiesPlan, attribute=hook, return_value={artifact_type: {}})

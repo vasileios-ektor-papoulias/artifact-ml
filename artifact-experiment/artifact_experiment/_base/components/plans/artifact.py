@@ -1,6 +1,7 @@
 from abc import abstractmethod
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Dict, Generic, Mapping, Optional, Sequence, Type, TypeVar, Union
+from typing import Any, Generic, TypeVar
 
 from artifact_core.shared.collections import SequenceConcatenator
 from artifact_core.spi.artifact import ArtifactHyperparams
@@ -85,9 +86,9 @@ class ArtifactPlan(
 
     @classmethod
     def create(
-        cls: Type[ArtifactPlanT],
+        cls: type[ArtifactPlanT],
         resource_spec: ResourceSpecProtocolTContr,
-        tracking_client: Optional[TrackingClient] = None,
+        tracking_client: TrackingClient | None = None,
     ) -> ArtifactPlanT:
         tracking_queue = tracking_client.queue if tracking_client is not None else None
         context = ArtifactPlanBuildContext(
@@ -98,7 +99,7 @@ class ArtifactPlan(
 
     @staticmethod
     @abstractmethod
-    def _get_callback_factory() -> Type[
+    def _get_callback_factory() -> type[
         ArtifactCallbackFactory[
             ArtifactResourcesTContr,
             ResourceSpecProtocolTContr,
@@ -139,7 +140,7 @@ class ArtifactPlan(
     @abstractmethod
     def _get_export_callback(
         cls, context: ArtifactPlanBuildContext[ResourceSpecProtocolTContr]
-    ) -> Optional[ExportCallback[ExportCallbackResources[ResourceExportT]]]: ...
+    ) -> ExportCallback[ExportCallbackResources[ResourceExportT]] | None: ...
 
     @classmethod
     @abstractmethod
@@ -230,7 +231,7 @@ class ArtifactPlan(
         self._export_resources(resources=resources)
 
     def execute_artifacts(
-        self, resources: ArtifactResourcesTContr, data_split: Optional[DataSplit] = None
+        self, resources: ArtifactResourcesTContr, data_split: DataSplit | None = None
     ):
         callback_resources = ArtifactCallbackResources[ArtifactResourcesTContr](
             artifact_resources=resources, data_split=data_split
@@ -245,7 +246,7 @@ class ArtifactPlan(
     @classmethod
     def _get_handler_suite(
         cls,
-    ) -> Type[ArtifactCallbackHandlerSuite[ArtifactResourcesTContr, ResourceSpecProtocolTContr]]:
+    ) -> type[ArtifactCallbackHandlerSuite[ArtifactResourcesTContr, ResourceSpecProtocolTContr]]:
         return ArtifactCallbackHandlerSuite
 
     @classmethod
@@ -253,7 +254,7 @@ class ArtifactPlan(
         cls, context: ArtifactPlanBuildContext[ResourceSpecProtocolTContr]
     ) -> Sequence[ArtifactScoreCallback[ArtifactResourcesTContr, ResourceSpecProtocolTContr]]:
         callback_factory = cls._get_callback_factory()
-        ls_score_types: Sequence[Union[ScoreTypeT, str]] = SequenceConcatenator.concatenate(
+        ls_score_types: Sequence[ScoreTypeT | str] = SequenceConcatenator.concatenate(
             cls._get_score_types(), cls._get_custom_score_types()
         )
         hyperparams_overrides = cls._merge_hyperparams_overrides(
@@ -279,7 +280,7 @@ class ArtifactPlan(
         cls, context: ArtifactPlanBuildContext[ResourceSpecProtocolTContr]
     ) -> Sequence[ArtifactArrayCallback[ArtifactResourcesTContr, ResourceSpecProtocolTContr]]:
         callback_factory = cls._get_callback_factory()
-        ls_array_types: Sequence[Union[ArrayTypeT, str]] = SequenceConcatenator.concatenate(
+        ls_array_types: Sequence[ArrayTypeT | str] = SequenceConcatenator.concatenate(
             cls._get_array_types(), cls._get_custom_array_types()
         )
         hyperparams_overrides = cls._merge_hyperparams_overrides(
@@ -305,7 +306,7 @@ class ArtifactPlan(
         cls, context: ArtifactPlanBuildContext[ResourceSpecProtocolTContr]
     ) -> Sequence[ArtifactPlotCallback[ArtifactResourcesTContr, ResourceSpecProtocolTContr]]:
         callback_factory = cls._get_callback_factory()
-        ls_plot_types: Sequence[Union[PlotTypeT, str]] = SequenceConcatenator.concatenate(
+        ls_plot_types: Sequence[PlotTypeT | str] = SequenceConcatenator.concatenate(
             cls._get_plot_types(), cls._get_custom_plot_types()
         )
         hyperparams_overrides = cls._merge_hyperparams_overrides(
@@ -333,7 +334,7 @@ class ArtifactPlan(
         ArtifactScoreCollectionCallback[ArtifactResourcesTContr, ResourceSpecProtocolTContr]
     ]:
         callback_factory = cls._get_callback_factory()
-        ls_score_collection_types: Sequence[Union[ScoreCollectionTypeT, str]] = (
+        ls_score_collection_types: Sequence[ScoreCollectionTypeT | str] = (
             SequenceConcatenator.concatenate(
                 cls._get_score_collection_types(), cls._get_custom_score_collection_types()
             )
@@ -363,7 +364,7 @@ class ArtifactPlan(
         ArtifactArrayCollectionCallback[ArtifactResourcesTContr, ResourceSpecProtocolTContr]
     ]:
         callback_factory = cls._get_callback_factory()
-        ls_array_collection_types: Sequence[Union[ArrayCollectionTypeT, str]] = (
+        ls_array_collection_types: Sequence[ArrayCollectionTypeT | str] = (
             SequenceConcatenator.concatenate(
                 cls._get_array_collection_types(), cls._get_custom_array_collection_types()
             )
@@ -393,7 +394,7 @@ class ArtifactPlan(
         ArtifactPlotCollectionCallback[ArtifactResourcesTContr, ResourceSpecProtocolTContr]
     ]:
         callback_factory = cls._get_callback_factory()
-        ls_plot_collection_types: Sequence[Union[PlotCollectionTypeT, str]] = (
+        ls_plot_collection_types: Sequence[PlotCollectionTypeT | str] = (
             SequenceConcatenator.concatenate(
                 cls._get_plot_collection_types(), cls._get_custom_plot_collection_types()
             )
@@ -418,11 +419,11 @@ class ArtifactPlan(
 
     @staticmethod
     def _merge_hyperparams_overrides(
-        artifact_types: Sequence[Union[ArtifactType, str]],
+        artifact_types: Sequence[ArtifactType | str],
         overrides: Mapping[Any, ArtifactHyperparams],
         custom_overrides: Mapping[str, Mapping[str, Any]],
-    ) -> Mapping[Union[ArtifactType, str], Union[ArtifactHyperparams, Mapping[str, Any]]]:
-        merged: Dict[Any, Any] = {**overrides, **custom_overrides}
+    ) -> Mapping[ArtifactType | str, ArtifactHyperparams | Mapping[str, Any]]:
+        merged: dict[Any, Any] = {**overrides, **custom_overrides}
         ls_outside_plan = [
             artifact_type if isinstance(artifact_type, str) else artifact_type.name
             for artifact_type in merged
@@ -436,8 +437,8 @@ class ArtifactPlan(
 
     @staticmethod
     def _get_hyperparams_kwargs(
-        artifact_type: Union[ArtifactType, str],
-        overrides: Mapping[Union[ArtifactType, str], Union[ArtifactHyperparams, Mapping[str, Any]]],
+        artifact_type: ArtifactType | str,
+        overrides: Mapping[ArtifactType | str, ArtifactHyperparams | Mapping[str, Any]],
     ) -> Mapping[str, Any]:
         # Factories whose build methods take no hyperparams work with plans that override none.
         if artifact_type not in overrides:

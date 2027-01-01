@@ -1,4 +1,5 @@
-from typing import Any, Sequence, Type, TypeVar
+from collections.abc import Sequence
+from typing import Any, TypeVar
 
 from artifact_experiment._base.components.callbacks.tracking import (
     TrackingCallback,
@@ -28,7 +29,7 @@ class TrackingCallbackHandlerSuite(
 ):
     @classmethod
     def build(
-        cls: Type[TrackingCallbackHandlerSuiteT],
+        cls: type[TrackingCallbackHandlerSuiteT],
         score_callbacks: Sequence[TrackingCallbackTCov],
         array_callbacks: Sequence[TrackingCallbackTCov],
         plot_callbacks: Sequence[TrackingCallbackTCov],

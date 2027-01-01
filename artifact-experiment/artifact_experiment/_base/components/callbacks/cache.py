@@ -1,5 +1,6 @@
 from abc import abstractmethod
-from typing import Dict, Generic, Mapping, Optional, TypeVar
+from collections.abc import Mapping
+from typing import Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -25,7 +26,7 @@ class CacheCallback(
 ):
     def __init__(self, base_key: str):
         self._base_key = base_key
-        self._cache: Dict[str, Optional[CacheDataTCov]] = {self._base_key: None}
+        self._cache: dict[str, CacheDataTCov | None] = {self._base_key: None}
 
     @abstractmethod
     def _compute(self, resources: CacheCallbackResourcesTContr) -> CacheDataTCov: ...
@@ -39,11 +40,11 @@ class CacheCallback(
         return next(iter(self._cache.keys()), self._base_key)
 
     @property
-    def value(self) -> Optional[CacheDataTCov]:
+    def value(self) -> CacheDataTCov | None:
         return next(iter(self._cache.values()), None)
 
     @property
-    def cache(self) -> Mapping[str, Optional[CacheDataTCov]]:
+    def cache(self) -> Mapping[str, CacheDataTCov | None]:
         return self._cache.copy()
 
     def execute(self, resources: CacheCallbackResourcesTContr):

@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from threading import Thread
-from typing import Optional
 
 from artifact_core.typing import (
     Array,
@@ -36,7 +35,7 @@ class TrackingWorker(ABC):
     ):
         self._queue = queue
         self._temp_dir = temp_dir
-        self._thread: Optional[Thread] = None
+        self._thread: Thread | None = None
         self._stop_flag = False
 
     @abstractmethod

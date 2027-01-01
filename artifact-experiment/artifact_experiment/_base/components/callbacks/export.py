@@ -1,7 +1,7 @@
 import os
 import tempfile
 from abc import abstractmethod
-from typing import Any, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_experiment._base.components.callbacks.tracking import TrackingCallback
 from artifact_experiment._base.components.resources.export import ExportCallbackResources
@@ -22,7 +22,7 @@ class ExportCallback(
         super().__init__(base_key=self._get_export_name())
         self._writer = writer
         self._extension = self._get_extension()
-        self._tmpdir: Optional[str] = None
+        self._tmpdir: str | None = None
 
     @classmethod
     @abstractmethod

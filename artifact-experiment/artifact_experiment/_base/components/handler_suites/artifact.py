@@ -1,4 +1,5 @@
-from typing import Any, Generic, Sequence, Type, TypeVar
+from collections.abc import Sequence
+from typing import Any, Generic, TypeVar
 
 from artifact_core.spi.resources import ArtifactResources, ResourceSpecProtocol
 
@@ -38,7 +39,7 @@ class ArtifactCallbackHandlerSuite(
 ):
     @classmethod
     def build(
-        cls: Type[ArtifactCallbackHandlerSuiteT],
+        cls: type[ArtifactCallbackHandlerSuiteT],
         score_callbacks: Sequence[
             ArtifactScoreCallback[ArtifactResourcesTContr, ResourceSpecProtocolTContr]
         ],
