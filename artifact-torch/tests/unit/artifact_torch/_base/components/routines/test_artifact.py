@@ -5,8 +5,15 @@ from artifact_experiment.tracking import DataSplit
 from artifact_torch._base.components.routines.routine import RoutineResources
 from artifact_torch.table_comparison import TableComparisonRoutineData
 
+from tests._support.artifact_plans import MeanJuxtapositionPlan
 from tests._support.routines import JuxtapositionRoutine
 from tests._support.synthesizer import ConstantSynthesizer
+
+
+class TrainOnlyRoutine(JuxtapositionRoutine):
+    @classmethod
+    def _get_artifact_plan(cls, data_split: DataSplit) -> type[MeanJuxtapositionPlan] | None:
+        return MeanJuxtapositionPlan if data_split is DataSplit.TRAIN else None
 
 
 @pytest.fixture
@@ -34,6 +41,15 @@ def test_execute_valid(df_real: pd.DataFrame, n_epochs_elapsed: int, expected: s
         resources=RoutineResources(model=ConstantSynthesizer(), n_epochs_elapsed=n_epochs_elapsed)
     )
     assert set(routine.scores) == expected
+
+
+def test_execute_valid_with_plan_for_one_split(df_real: pd.DataFrame) -> None:
+    routine = TrainOnlyRoutine.build(
+        data={DataSplit.TRAIN: TableComparisonRoutineData(df_real=df_real)},
+        data_spec=TabularDataSpec.from_df(df=df_real),
+    )
+    routine.execute(resources=RoutineResources(model=ConstantSynthesizer(), n_epochs_elapsed=1))
+    assert set(routine.scores) == {"MEAN_JS_DISTANCE_TRAIN"}
 
 
 def test_clear_cache_valid(df_real: pd.DataFrame) -> None:

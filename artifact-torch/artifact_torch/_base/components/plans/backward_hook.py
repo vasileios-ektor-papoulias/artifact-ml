@@ -1,6 +1,7 @@
 from abc import abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Generic, Sequence, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.typing import ArtifactResult
 from artifact_experiment.spi.plans import CallbackExecutionPlan, PlanBuildContext
@@ -77,5 +78,5 @@ class BackwardHookPlan(
         return self._handler_suite.attach(resources=resources)
 
     @classmethod
-    def _get_handler_suite(cls) -> Type[HookCallbackHandlerSuite[ModelTContr]]:
+    def _get_handler_suite(cls) -> type[HookCallbackHandlerSuite[ModelTContr]]:
         return HookCallbackHandlerSuite

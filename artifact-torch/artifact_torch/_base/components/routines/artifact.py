@@ -1,6 +1,7 @@
 from abc import abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Generic, List, Mapping, Optional, Set, Type, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from artifact_core.spi.resources import ArtifactResources, ResourceSpecProtocol
 from artifact_experiment.spi.plans import ArtifactPlan, ArtifactPlanBuildContext
@@ -24,7 +25,6 @@ ResourceSpecProtocolTContr = TypeVar(
     "ResourceSpecProtocolTContr", bound=ResourceSpecProtocol, contravariant=True
 )
 ExportTContr = TypeVar("ExportTContr", contravariant=True)
-ArtifactRoutineT = TypeVar("ArtifactRoutineT", bound="ArtifactRoutine[Any, Any, Any, Any, Any]")
 
 
 @dataclass
@@ -75,11 +75,11 @@ class ArtifactRoutine(
 
     @classmethod
     def build(
-        cls: Type[ArtifactRoutineT],
+        cls,
         data: Mapping[DataSplit, ArtifactRoutineDataTContr],
         data_spec: ResourceSpecProtocolTContr,
-        tracking_queue: Optional[TrackingQueue] = None,
-    ) -> ArtifactRoutineT:
+        tracking_queue: TrackingQueue | None = None,
+    ) -> Self:
         plan_build_context = ArtifactPlanBuildContext(
             tracking_queue=tracking_queue, resource_spec=data_spec
         )
@@ -101,32 +101,25 @@ class ArtifactRoutine(
         return routine
 
     @property
-    def _data_splits(self) -> List[DataSplit]:
+    def _data_splits(self) -> list[DataSplit]:
         return list(self._data.keys())
 
     @classmethod
     @abstractmethod
-    def _get_period(cls, data_split: DataSplit) -> Optional[int]: ...
+    def _get_period(cls, data_split: DataSplit) -> int | None: ...
 
     @classmethod
     @abstractmethod
     def _get_artifact_plan(
         cls, data_split: DataSplit
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             ArtifactPlan[
-                ArtifactResourcesTCov,
-                ResourceSpecProtocolTContr,
-                Any,
-                Any,
-                Any,
-                Any,
-                Any,
-                Any,
-                Any,
+                ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any, Any, Any, Any, Any, Any, Any
             ]
         ]
-    ]: ...
+        | None
+    ): ...
 
     @classmethod
     @abstractmethod
@@ -150,7 +143,7 @@ class ArtifactRoutine(
             artifact_resources = artifact_resources_by_split[data_split]
             artifact_plan.execute_artifacts(resources=artifact_resources, data_split=data_split)
 
-    def _get_active_splits(self, n_epochs_elapsed: int) -> Set[DataSplit]:
+    def _get_active_splits(self, n_epochs_elapsed: int) -> set[DataSplit]:
         return {
             split
             for split in self._data_splits
@@ -162,11 +155,13 @@ class ArtifactRoutine(
     @classmethod
     def _build_artifact_plan(
         cls, data_split: DataSplit, context: ArtifactPlanBuildContext[ResourceSpecProtocolTContr]
-    ) -> Optional[
+    ) -> (
         ArtifactPlan[
             ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any, Any, Any, Any, Any, Any, Any
         ]
-    ]:
+        | None
+    ):
         plan_class = cls._get_artifact_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)
+        return None

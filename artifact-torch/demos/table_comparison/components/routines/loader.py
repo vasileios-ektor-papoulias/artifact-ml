@@ -1,4 +1,4 @@
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_experiment.tracking import DataSplit
 from artifact_torch.nn import Model
@@ -16,13 +16,15 @@ class DemoLoaderRoutine(
     @classmethod
     def _get_model_io_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ModelIOPlan[WorkflowInput, WorkflowOutput]]]:
+    ) -> type[ModelIOPlan[WorkflowInput, WorkflowOutput]] | None:
         if data_split is DataSplit.TRAIN:
             return DemoModelIOPlan
+        return None
 
     @classmethod
     def _get_forward_hook_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ForwardHookPlan[Model[Any, Any]]]]:
+    ) -> type[ForwardHookPlan[Model[Any, Any]]] | None:
         if data_split is DataSplit.TRAIN:
             return DemoForwardHookPlan
+        return None

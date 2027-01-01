@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import pandas as pd
 import torch
@@ -22,26 +22,27 @@ class AllActivationsPDF(ForwardHookPlotCallback[Model[Any, Any]]):
         return cls._base_key
 
     @classmethod
-    def _get_layers(cls, model: Module) -> List[Module]:
+    def _get_layers(cls, model: Module) -> list[Module]:
         return [m for m in model.modules() if not any(m.children())]
 
     @classmethod
     def _hook(
-        cls, module: Module, inputs: Tuple[Any, ...], output: Any
-    ) -> Optional[Dict[str, Tensor]]:
+        cls, module: Module, inputs: tuple[Any, ...], output: Any
+    ) -> dict[str, Tensor] | None:
         _ = module
         _ = inputs
-        ls_t_out: List[Tensor] = []
+        ls_t_out: list[Tensor] = []
         for t in TensorFlattener.flatten_tensors(x=output):
             ls_t_out.append(t.detach().reshape(-1).cpu())
         if ls_t_out:
             t_layer_activations = torch.cat(ls_t_out, dim=0)
             return {cls._hook_result_key: t_layer_activations}
+        return None
 
     @classmethod
     def _aggregate(
         cls,
-        hook_results: Dict[str, List[Dict[str, Tensor]]],
+        hook_results: dict[str, list[dict[str, Tensor]]],
     ) -> Plot:
         collected = cls._collect_activations(hook_results)
         sr = cls._activations_to_series(collected)
@@ -50,9 +51,9 @@ class AllActivationsPDF(ForwardHookPlotCallback[Model[Any, Any]]):
     @classmethod
     def _collect_activations(
         cls,
-        hook_results: Dict[str, List[Dict[str, Tensor]]],
-    ) -> List[Tensor]:
-        collected: List[Tensor] = []
+        hook_results: dict[str, list[dict[str, Tensor]]],
+    ) -> list[Tensor]:
+        collected: list[Tensor] = []
         for ls_activations in hook_results.values():
             for activation in ls_activations:
                 vals = activation.get(cls._hook_result_key, None)
@@ -69,7 +70,7 @@ class AllActivationsPDF(ForwardHookPlotCallback[Model[Any, Any]]):
         return t_activations.index_select(0, idx)
 
     @classmethod
-    def _activations_to_series(cls, collected: List[Tensor]) -> pd.Series:
+    def _activations_to_series(cls, collected: list[Tensor]) -> pd.Series:
         if not collected:
             return pd.Series(dtype=float)
         t_all = torch.cat(collected, dim=0)

@@ -1,6 +1,7 @@
 from abc import abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Generic, Mapping, Optional, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 import pandas as pd
 from artifact_core.table_comparison._artifacts.base import TableComparisonArtifactResources
@@ -45,11 +46,11 @@ class TableComparisonRoutine(
     def _get_period(
         cls,
         data_split: DataSplit,
-    ) -> Optional[int]: ...
+    ) -> int | None: ...
 
     @classmethod
     @abstractmethod
-    def _get_artifact_plan(cls, data_split: DataSplit) -> Optional[Type[TableComparisonPlan]]: ...
+    def _get_artifact_plan(cls, data_split: DataSplit) -> type[TableComparisonPlan] | None: ...
 
     @classmethod
     @abstractmethod

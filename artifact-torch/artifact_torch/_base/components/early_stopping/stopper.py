@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 
 StopperUpdateDataTContr = TypeVar(
     "StopperUpdateDataTContr", bound="StopperUpdateData", contravariant=True
@@ -13,7 +13,7 @@ class StopperUpdateData:
 
 
 class EarlyStopper(ABC, Generic[StopperUpdateDataTContr]):
-    def __init__(self, max_n_epochs: Optional[int] = None):
+    def __init__(self, max_n_epochs: int | None = None):
         super().__init__()
         self._stopped: bool = False
         self._n_epochs_elapsed: int = 0
@@ -28,7 +28,7 @@ class EarlyStopper(ABC, Generic[StopperUpdateDataTContr]):
         return self._n_epochs_elapsed
 
     @property
-    def max_n_epochs(self) -> Optional[int]:
+    def max_n_epochs(self) -> int | None:
         return self._max_n_epochs
 
     @abstractmethod

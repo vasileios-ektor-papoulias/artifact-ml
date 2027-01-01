@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Dict, Generic, Optional, Type, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 import pandas as pd
 import torch
@@ -30,7 +30,6 @@ ModelInputTContr = TypeVar("ModelInputTContr", bound=ModelInput, contravariant=T
 ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravariant=True)
 StopperUpdateDataT = TypeVar("StopperUpdateDataT", bound=StopperUpdateData)
 ModelTrackingCriterionT = TypeVar("ModelTrackingCriterionT", bound=ModelTrackingCriterion)
-TrainerT = TypeVar("TrainerT", bound="Trainer")
 
 
 class Trainer(
@@ -52,8 +51,8 @@ class Trainer(
         train_loader: DataLoader[ModelInputTContr],
         device: torch.device,
         early_stopper: EarlyStopper[StopperUpdateDataT],
-        model_tracker: Optional[ModelTracker[ModelTrackingCriterionT]],
-        checkpoint_callback: Optional[CheckpointCallback],
+        model_tracker: ModelTracker[ModelTrackingCriterionT] | None,
+        checkpoint_callback: CheckpointCallback | None,
         routine_suite: RoutineSuite[ModelTContr, ModelInputTContr, ModelOutputTContr],
     ):
         super().__init__(training_state=training_state, train_loader=train_loader, device=device)
@@ -65,18 +64,18 @@ class Trainer(
 
     @classmethod
     def build(
-        cls: Type[TrainerT],
+        cls,
         model: ModelTContr,
         train_loader: DataLoader[ModelInputTContr],
-        train_diagnostics_routine: Optional[
-            TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ] = None,
-        loader_routine: Optional[
-            DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ] = None,
-        artifact_routine: Optional[ArtifactRoutine[ModelTContr, Any, Any, Any, Any]] = None,
-        file_writer: Optional[FileWriter] = None,
-    ) -> TrainerT:
+        train_diagnostics_routine: TrainDiagnosticsRoutine[
+            ModelTContr, ModelInputTContr, ModelOutputTContr
+        ]
+        | None = None,
+        loader_routine: DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
+        | None = None,
+        artifact_routine: ArtifactRoutine[ModelTContr, Any, Any, Any, Any] | None = None,
+        file_writer: FileWriter | None = None,
+    ) -> Self:
         optimizer = cls._get_optimizer(model=model)
         scheduler = cls._get_scheduler(optimizer=optimizer)
         training_state = TrainingState[ModelTContr](
@@ -109,13 +108,14 @@ class Trainer(
         return self._epoch_score_cache.scores
 
     @property
-    def latest_model_state(self) -> Dict[str, Any]:
+    def latest_model_state(self) -> dict[str, Any]:
         return self._training_state.model.state_dict()
 
     @property
-    def best_model_state(self) -> Optional[Dict[str, Any]]:
+    def best_model_state(self) -> dict[str, Any] | None:
         if self._model_tracker is not None:
             return self._model_tracker.best_model_state
+        return None
 
     @staticmethod
     @abstractmethod
@@ -125,7 +125,7 @@ class Trainer(
     @abstractmethod
     def _get_scheduler(
         optimizer: optim.Optimizer,
-    ) -> Optional[optim.lr_scheduler._LRScheduler]: ...
+    ) -> optim.lr_scheduler.LRScheduler | None: ...
 
     @staticmethod
     @abstractmethod
@@ -133,7 +133,7 @@ class Trainer(
 
     @staticmethod
     @abstractmethod
-    def _get_checkpoint_period() -> Optional[int]: ...
+    def _get_checkpoint_period() -> int | None: ...
 
     @staticmethod
     @abstractmethod
@@ -144,19 +144,20 @@ class Trainer(
 
     @staticmethod
     @abstractmethod
-    def _get_model_tracker() -> Optional[ModelTracker[ModelTrackingCriterionT]]: ...
+    def _get_model_tracker() -> ModelTracker[ModelTrackingCriterionT] | None: ...
 
     @abstractmethod
-    def _get_model_tracking_criterion(self) -> Optional[ModelTrackingCriterionT]: ...
+    def _get_model_tracking_criterion(self) -> ModelTrackingCriterionT | None: ...
 
     @classmethod
     def _get_checkpoint_callback(
         cls,
-        writer: Optional[FileWriter],
-    ) -> Optional[CheckpointCallback]:
+        writer: FileWriter | None,
+    ) -> CheckpointCallback | None:
         period = cls._get_checkpoint_period()
         if period is not None and writer is not None:
             return CheckpointCallback(writer=writer, period=period)
+        return None
 
     def _should_stop(self) -> bool:
         return self._early_stopper.stopped

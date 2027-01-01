@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from collections.abc import Sequence
-from typing import Any, Dict, Generic, List, Optional, Tuple, TypeVar
+from typing import Any, Generic, TypeVar
 
 import torch
 import torch.nn as nn
@@ -38,18 +38,18 @@ class ForwardHookCallback(
     @classmethod
     @abstractmethod
     def _hook(
-        cls, module: nn.Module, inputs: Tuple[Any, ...], output: Any
-    ) -> Optional[HookResultT]: ...
+        cls, module: nn.Module, inputs: tuple[Any, ...], output: Any
+    ) -> HookResultT | None: ...
 
     @classmethod
     @abstractmethod
-    def _aggregate(cls, hook_results: Dict[str, List[HookResultT]]) -> CacheDataTCov: ...
+    def _aggregate(cls, hook_results: dict[str, list[HookResultT]]) -> CacheDataTCov: ...
 
     @classmethod
     def _attach(
-        cls, model: ModelTContr, sink: Dict[str, List[HookResultT]], handles: List[RemovableHandle]
+        cls, model: ModelTContr, sink: dict[str, list[HookResultT]], handles: list[RemovableHandle]
     ):
-        def _wrapped_hook(module: nn.Module, inputs: Tuple[Any, ...], output: Any) -> None:
+        def _wrapped_hook(module: nn.Module, inputs: tuple[Any, ...], output: Any) -> None:
             hook_return_value = cls._hook(module, inputs, output)
             if hook_return_value is not None:
                 module_name = f"{module.__class__.__name__}"
@@ -61,24 +61,24 @@ class ForwardHookCallback(
             handles.append(module.register_forward_hook(_wrapped_hook))
 
 
-ForwardHookScoreCallback = ForwardHookCallback[ModelTContr, Score, Dict[str, torch.Tensor]]
+ForwardHookScoreCallback = ForwardHookCallback[ModelTContr, Score, dict[str, torch.Tensor]]
 
-ForwardHookArrayCallback = ForwardHookCallback[ModelTContr, Array, Dict[str, torch.Tensor]]
+ForwardHookArrayCallback = ForwardHookCallback[ModelTContr, Array, dict[str, torch.Tensor]]
 
 
-ForwardHookPlotCallback = ForwardHookCallback[ModelTContr, Plot, Dict[str, torch.Tensor]]
+ForwardHookPlotCallback = ForwardHookCallback[ModelTContr, Plot, dict[str, torch.Tensor]]
 
 
 ForwardHookScoreCollectionCallback = ForwardHookCallback[
-    ModelTContr, ScoreCollection, Dict[str, torch.Tensor]
+    ModelTContr, ScoreCollection, dict[str, torch.Tensor]
 ]
 
 
 ForwardHookArrayCollectionCallback = ForwardHookCallback[
-    ModelTContr, ArrayCollection, Dict[str, torch.Tensor]
+    ModelTContr, ArrayCollection, dict[str, torch.Tensor]
 ]
 
 
 ForwardHookPlotCollectionCallback = ForwardHookCallback[
-    ModelTContr, PlotCollection, Dict[str, torch.Tensor]
+    ModelTContr, PlotCollection, dict[str, torch.Tensor]
 ]

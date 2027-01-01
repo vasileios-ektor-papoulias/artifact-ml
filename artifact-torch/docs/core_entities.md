@@ -18,7 +18,6 @@
 
 ```python
 from dataclasses import dataclass
-from typing import Optional
 
 import pandas as pd
 import torch
@@ -31,7 +30,7 @@ class TabularVAEInput(ModelInput):
 
 
 class TabularVAEOutput(ModelOutput):
-    t_loss: Optional[torch.Tensor]
+    t_loss: torch.Tensor | None
 
 
 @dataclass
@@ -55,7 +54,7 @@ class TabularVAESynthesizer(
 - **Experiment**: The top-level orchestrator (base class in `artifact_torch.spi`, domain specializations `TabularSynthesisExperiment` and `BinaryClassificationExperiment` in the respective domain packages). Users subclass a domain experiment and declare—via classmethod hooks—which trainer and routine *classes* make up the workflow: `_get_trainer`, `_get_train_diagnostics_routine`, `_get_loader_routine`, `_get_artifact_routine`. The framework builds and wires all components in `Experiment.build(...)`; training runs with `experiment.run()`.
 
 ```python
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_torch.table_comparison import (
     TableComparisonRoutine,
@@ -88,14 +87,14 @@ class TabularVAEExperiment(
     @classmethod
     def _get_artifact_routine(
         cls,
-    ) -> Optional[Type[TableComparisonRoutine[TabularVAEGenerationParams]]]:
+    ) -> type[TableComparisonRoutine[TabularVAEGenerationParams]] | None:
         return TabularVAEComparisonRoutine
 ```
 
 - **Trainer**: Orchestrates the complete training process while providing configuration hooks for declarative customization (exposed via `artifact_torch.nn`). It is generic in `[ModelT, ModelInputT, ModelOutputT, StopperUpdateDataT, ModelTrackingCriterionT]`. Users implement hook methods for optimizer selection, scheduling, device placement, checkpointing period, early stopping and model tracking, while the framework handles training loop execution, device management, and gradient computation. Routines are *not* configured on the trainer: they are injected via `Trainer.build(..., train_diagnostics_routine=..., loader_routine=..., artifact_routine=..., file_writer=...)`—typically by the `Experiment`—and grouped internally in a `RoutineSuite`.
 
 ```python
-from typing import Any, Optional
+from typing import Any
 
 import torch
 from artifact_torch.nn import Trainer
@@ -119,7 +118,7 @@ class TabularVAETrainer(
         return optim.Adam(params=model.parameters(), lr=LEARNING_RATE)
 
     @staticmethod
-    def _get_scheduler(optimizer: optim.Optimizer) -> Optional[optim.lr_scheduler._LRScheduler]:
+    def _get_scheduler(optimizer: optim.Optimizer) -> optim.lr_scheduler.LRScheduler | None:
         _ = optimizer
 
     @staticmethod
@@ -127,7 +126,7 @@ class TabularVAETrainer(
         return DEVICE
 
     @staticmethod
-    def _get_checkpoint_period() -> Optional[int]:
+    def _get_checkpoint_period() -> int | None:
         return CHECKPOINT_PERIOD
 
     @staticmethod
@@ -138,10 +137,10 @@ class TabularVAETrainer(
         return StopperUpdateData(n_epochs_elapsed=self.n_epochs_elapsed)
 
     @staticmethod
-    def _get_model_tracker() -> Optional[ModelTracker[ModelTrackingCriterion]]:
+    def _get_model_tracker() -> ModelTracker[ModelTrackingCriterion] | None:
         pass
 
-    def _get_model_tracking_criterion(self) -> Optional[ModelTrackingCriterion]:
+    def _get_model_tracking_criterion(self) -> ModelTrackingCriterion | None:
         pass
 ```
 
@@ -151,7 +150,7 @@ class TabularVAETrainer(
   - **ArtifactRoutine**: periodic execution of domain-specific validation workflows provided by `artifact-core` (e.g. `TableComparisonRoutine`, `BinaryClassificationRoutine`). Users implement `_get_period(data_split)` and `_get_artifact_plan(data_split)` (returning an artifact plan *class*, e.g. a `TableComparisonPlan` subclass), plus domain hooks such as `_get_generation_params()`. Routines are built via `.build(data=..., data_spec=..., tracking_queue=...)` with `DataSplit`-keyed data.
 
 ```python
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_experiment.tracking import DataSplit
 from artifact_torch.nn import Model
@@ -165,14 +164,14 @@ class TabularVAELoaderRoutine(
     @classmethod
     def _get_model_io_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ModelIOPlan[TabularVAEInput, TabularVAEOutput]]]:
+    ) -> type[ModelIOPlan[TabularVAEInput, TabularVAEOutput]] | None:
         if data_split is DataSplit.TRAIN:
             return TabularVAEModelIOPlan
 
     @classmethod
     def _get_forward_hook_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ForwardHookPlan[Model[Any, Any]]]]:
+    ) -> type[ForwardHookPlan[Model[Any, Any]]] | None:
         if data_split is DataSplit.TRAIN:
             return TabularVAEForwardHookPlan
 ```
@@ -180,8 +179,6 @@ class TabularVAELoaderRoutine(
 - **Plans**: Declarative groupings of callbacks (exposed via `artifact_torch.nn.plans`): `ModelIOPlan[ModelInputT, ModelOutputT]`, `ForwardHookPlan[ModelT]` and `BackwardHookPlan[ModelT]`. Users implement classmethod hooks (`_get_score_callbacks`, `_get_array_callbacks`, `_get_plot_callbacks` and their collection counterparts) that receive a build context exposing tracking writers (`context.score_writer`, `context.plot_writer`, ...). Plans are returned as *classes* from routine hooks; the framework instantiates them with the appropriate context.
 
 ```python
-from typing import List
-
 from artifact_torch.nn.callbacks.model_io import LossCallback, ModelIOScoreCallback
 from artifact_torch.nn.plans import ModelIOPlan, ModelIOPlanBuildContext
 
@@ -190,7 +187,7 @@ class TabularVAEModelIOPlan(ModelIOPlan[TabularVAEInput, TabularVAEOutput]):
     @classmethod
     def _get_score_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCallback[TabularVAEInput, TabularVAEOutput]]:
+    ) -> list[ModelIOScoreCallback[TabularVAEInput, TabularVAEOutput]]:
         return [LossCallback(period=TRAIN_LOADER_ROUTINE_PERIOD, writer=context.score_writer)]
 
     # ... analogous hooks for arrays, plots and their collections ...
@@ -207,7 +204,7 @@ class TabularVAEModelIOPlan(ModelIOPlan[TabularVAEInput, TabularVAEOutput]):
   - **In-Memory Caching**: The `ScoreCache` (an `AlignedCache` specialization) accumulates per-epoch validation scores, exposed as a dataframe via `trainer.epoch_scores`/`experiment.epoch_scores`.
   - **Early Stopping**: Configurable training termination (`artifact_torch.nn.early_stopping`): the `EarlyStopper[StopperUpdateDataT]` base plus implementations such as `EpochBoundStopper(max_n_epochs=...)`, `ScoreMinimizationStopper` and `ScoreMaximizationStopper`.
   - **Model Tracking**: Best-model state management (`artifact_torch.nn.model_tracking`): the `ModelTracker[ModelTrackingCriterionT]` base with implementations such as `SingleScoreTracker`; best state is exposed via `trainer.best_model_state`.
-  - **Checkpointing**: Users only implement `_get_checkpoint_period() -> Optional[int]` on the trainer; the framework builds the `CheckpointCallback` itself when a file writer is available (i.e. when a tracking client is passed to the experiment).
+  - **Checkpointing**: Users only implement `_get_checkpoint_period() -> int | None` on the trainer; the framework builds the `CheckpointCallback` itself when a file writer is available (i.e. when a tracking client is passed to the experiment).
 
 ### External Integration Layer
 

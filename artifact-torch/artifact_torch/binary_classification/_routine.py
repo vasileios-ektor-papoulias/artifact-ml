@@ -1,6 +1,7 @@
 from abc import abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Generic, Mapping, Optional, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.binary_classification.collections import BinaryClassStore
 from artifact_core.binary_classification.spi import (
@@ -60,13 +61,11 @@ class BinaryClassificationRoutine(
     def _get_period(
         cls,
         data_split: DataSplit,
-    ) -> Optional[int]: ...
+    ) -> int | None: ...
 
     @classmethod
     @abstractmethod
-    def _get_artifact_plan(
-        cls, data_split: DataSplit
-    ) -> Optional[Type[BinaryClassificationPlan]]: ...
+    def _get_artifact_plan(cls, data_split: DataSplit) -> type[BinaryClassificationPlan] | None: ...
 
     @classmethod
     @abstractmethod

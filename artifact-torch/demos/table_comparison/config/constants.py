@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from typing import List
 
 import torch
 
@@ -22,15 +21,15 @@ with _config_file.open() as f:
 
     # Data Config
     TRAINING_DATASET_PATH: Path = _artifact_torch_root / Path(_data_config["training_dataset_path"])
-    LS_CTS_FEATURES: List[str] = _data_config["ls_cts_features"]
-    LS_CAT_FEATURES: List[str] = _data_config["ls_cat_features"]
+    LS_CTS_FEATURES: list[str] = _data_config["ls_cts_features"]
+    LS_CAT_FEATURES: list[str] = _data_config["ls_cat_features"]
 
     # Transformers Config
     N_BINS_CTS: int = _transformers_config["n_bins_cts"]
 
     # Architecture Config
     N_EMBD: int = _architecture_config["n_embd"]
-    LS_ENCODER_LAYER_SIZES: List[int] = _architecture_config["ls_encoder_layer_sizes"]
+    LS_ENCODER_LAYER_SIZES: list[int] = _architecture_config["ls_encoder_layer_sizes"]
     LATENT_DIM: int = _architecture_config["latent_dim"]
     LOSS_BETA: float = _architecture_config["loss_beta"]
     LEAKY_RELU_SLOPE: float = _architecture_config["leaky_relu_slope"]

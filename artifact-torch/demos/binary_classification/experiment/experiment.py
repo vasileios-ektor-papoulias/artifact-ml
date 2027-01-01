@@ -1,4 +1,4 @@
-from typing import Any, Optional, Type
+from typing import Any
 
 import pandas as pd
 from artifact_torch.binary_classification import (
@@ -39,7 +39,7 @@ class DemoBinaryClassificationExperiment(
     @classmethod
     def _get_trainer(
         cls,
-    ) -> Type[
+    ) -> type[
         Trainer[
             BinaryClassifier[
                 Any,
@@ -58,43 +58,35 @@ class DemoBinaryClassificationExperiment(
     @classmethod
     def _get_train_diagnostics_routine(
         cls,
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             TrainDiagnosticsRoutine[
-                BinaryClassifier[
-                    Any,
-                    WorkflowOutput,
-                    WorkflowClassificationParams,
-                    pd.DataFrame,
-                ],
+                BinaryClassifier[Any, WorkflowOutput, WorkflowClassificationParams, pd.DataFrame],
                 WorkflowInput,
                 WorkflowOutput,
             ]
         ]
-    ]:
+        | None
+    ):
         return DemoTrainDiagnosticsRoutine
 
     @classmethod
     def _get_loader_routine(
         cls,
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             DataLoaderRoutine[
-                BinaryClassifier[
-                    Any,
-                    WorkflowOutput,
-                    WorkflowClassificationParams,
-                    pd.DataFrame,
-                ],
+                BinaryClassifier[Any, WorkflowOutput, WorkflowClassificationParams, pd.DataFrame],
                 WorkflowInput,
                 WorkflowOutput,
             ]
         ]
-    ]:
+        | None
+    ):
         return DemoLoaderRoutine
 
     @classmethod
     def _get_artifact_routine(
         cls,
-    ) -> Optional[Type[BinaryClassificationRoutine[WorkflowClassificationParams, pd.DataFrame]]]:
+    ) -> type[BinaryClassificationRoutine[WorkflowClassificationParams, pd.DataFrame]] | None:
         return DemoBinaryClassificationRoutine

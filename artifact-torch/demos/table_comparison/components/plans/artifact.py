@@ -1,5 +1,3 @@
-from typing import List
-
 from artifact_core.table_comparison import (
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
@@ -13,18 +11,18 @@ from artifact_experiment.table_comparison import TableComparisonPlan
 
 class DemoTableComparisonPlan(TableComparisonPlan):
     @staticmethod
-    def _get_score_types() -> List[TableComparisonScoreType]:
+    def _get_score_types() -> list[TableComparisonScoreType]:
         return [
             TableComparisonScoreType.MEAN_JS_DISTANCE,
             TableComparisonScoreType.CORRELATION_DISTANCE,
         ]
 
     @staticmethod
-    def _get_array_types() -> List[TableComparisonArrayType]:
+    def _get_array_types() -> list[TableComparisonArrayType]:
         return []
 
     @staticmethod
-    def _get_plot_types() -> List[TableComparisonPlotType]:
+    def _get_plot_types() -> list[TableComparisonPlotType]:
         return [
             TableComparisonPlotType.PDF,
             TableComparisonPlotType.CDF,
@@ -34,13 +32,13 @@ class DemoTableComparisonPlan(TableComparisonPlan):
         ]
 
     @staticmethod
-    def _get_score_collection_types() -> List[TableComparisonScoreCollectionType]:
+    def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
         return [
             TableComparisonScoreCollectionType.JS_DISTANCE,
         ]
 
     @staticmethod
-    def _get_array_collection_types() -> List[TableComparisonArrayCollectionType]:
+    def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
         return [
             TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION,
             TableComparisonArrayCollectionType.STD_JUXTAPOSITION,
@@ -49,7 +47,7 @@ class DemoTableComparisonPlan(TableComparisonPlan):
         ]
 
     @staticmethod
-    def _get_plot_collection_types() -> List[TableComparisonPlotCollectionType]:
+    def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]:
         return [
             TableComparisonPlotCollectionType.PDF,
             TableComparisonPlotCollectionType.CDF,

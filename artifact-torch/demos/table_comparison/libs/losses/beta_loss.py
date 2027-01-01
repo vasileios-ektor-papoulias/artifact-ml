@@ -1,5 +1,3 @@
-from typing import List
-
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -16,7 +14,7 @@ class BetaVAELoss(nn.Module):
 
     def forward(
         self,
-        ls_t_logits: List[torch.Tensor],
+        ls_t_logits: list[torch.Tensor],
         t_targets: torch.Tensor,
         z_mean: torch.Tensor,
         z_log_var: torch.Tensor,

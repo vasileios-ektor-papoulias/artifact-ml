@@ -1,5 +1,3 @@
-from typing import Tuple
-
 import torch
 import torch.nn as nn
 
@@ -18,7 +16,7 @@ class DiagonalGaussianLatent(nn.Module):
     def latent_dim(self) -> int:
         return self._mean.out_features
 
-    def forward(self, t_hidden: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, t_hidden: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         return self._mean(t_hidden), self._log_var(t_hidden)
 
     def reparameterize(self, mean: torch.Tensor, log_var: torch.Tensor) -> torch.Tensor:

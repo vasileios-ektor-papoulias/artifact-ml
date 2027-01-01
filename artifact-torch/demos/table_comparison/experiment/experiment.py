@@ -1,4 +1,4 @@
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_torch.nn import Trainer
 from artifact_torch.nn.routines import DataLoaderRoutine, TrainDiagnosticsRoutine
@@ -30,7 +30,7 @@ class DemoTabularSynthesisExperiment(
     @classmethod
     def _get_trainer(
         cls,
-    ) -> Type[
+    ) -> type[
         Trainer[
             TableSynthesizer[Any, WorkflowOutput, WorkflowGenerationParams],
             WorkflowInput,
@@ -44,33 +44,35 @@ class DemoTabularSynthesisExperiment(
     @classmethod
     def _get_train_diagnostics_routine(
         cls,
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             TrainDiagnosticsRoutine[
                 TableSynthesizer[Any, WorkflowOutput, WorkflowGenerationParams],
                 WorkflowInput,
                 WorkflowOutput,
             ]
         ]
-    ]:
+        | None
+    ):
         return DemoTrainDiagnosticsRoutine
 
     @classmethod
     def _get_loader_routine(
         cls,
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             DataLoaderRoutine[
                 TableSynthesizer[Any, WorkflowOutput, WorkflowGenerationParams],
                 WorkflowInput,
                 WorkflowOutput,
             ]
         ]
-    ]:
+        | None
+    ):
         return DemoLoaderRoutine
 
     @classmethod
     def _get_artifact_routine(
         cls,
-    ) -> Optional[Type[TableComparisonRoutine[WorkflowGenerationParams]]]:
+    ) -> type[TableComparisonRoutine[WorkflowGenerationParams]] | None:
         return DemoTableComparisonRoutine

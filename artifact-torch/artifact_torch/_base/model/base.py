@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
 import torch
 import torch.nn as nn
@@ -19,11 +19,11 @@ class Model(ABC, nn.Module, Generic[ModelInputTContr, ModelOutputTCov]):
         return super().__call__(model_input, *args, **kwargs)
 
     @property
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return self.state_dict().copy()
 
     @property
-    def param_count(self) -> Dict[str, int]:
+    def param_count(self) -> dict[str, int]:
         return self._get_param_count(model=self)
 
     @property
@@ -37,7 +37,7 @@ class Model(ABC, nn.Module, Generic[ModelInputTContr, ModelOutputTCov]):
     @abstractmethod
     def forward(self, model_input: ModelInputTContr, *args, **kwargs) -> ModelOutputTCov: ...
 
-    def load_params(self, params: Dict[str, Any]):
+    def load_params(self, params: dict[str, Any]):
         self.load_state_dict(state_dict=params)
         self._move_to_device(self._device)
 
@@ -48,7 +48,7 @@ class Model(ABC, nn.Module, Generic[ModelInputTContr, ModelOutputTCov]):
     @staticmethod
     def _get_param_count(
         model: nn.Module,
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         total_params = sum(p.numel() for p in model.parameters())
         trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
         non_trainable_params = total_params - trainable_params

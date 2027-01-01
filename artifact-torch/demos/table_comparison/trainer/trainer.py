@@ -1,10 +1,10 @@
-from typing import Any, Optional
+from typing import Any
 
 import torch
 from artifact_torch.nn import Trainer
 from artifact_torch.nn.early_stopping import EarlyStopper, EpochBoundStopper, StopperUpdateData
 from artifact_torch.nn.model_tracking import ModelTracker, ModelTrackingCriterion
-from artifact_torch.table_comparison._model import TableSynthesizer
+from artifact_torch.table_comparison import TableSynthesizer
 from torch import optim
 
 from demos.table_comparison.config.constants import (
@@ -34,22 +34,23 @@ class DemoTrainer(
     @staticmethod
     def _get_scheduler(
         optimizer: optim.Optimizer,
-    ) -> Optional[optim.lr_scheduler._LRScheduler]:
+    ) -> optim.lr_scheduler.LRScheduler | None:
         _ = optimizer
+        return None
 
     @staticmethod
     def _get_device() -> torch.device:
         return DEVICE
 
     @staticmethod
-    def _get_checkpoint_period() -> Optional[int]:
+    def _get_checkpoint_period() -> int | None:
         return CHECKPOINT_PERIOD
 
     @staticmethod
-    def _get_model_tracker() -> Optional[ModelTracker[ModelTrackingCriterion]]:
+    def _get_model_tracker() -> ModelTracker[ModelTrackingCriterion] | None:
         pass
 
-    def _get_model_tracking_criterion(self) -> Optional[ModelTrackingCriterion]:
+    def _get_model_tracking_criterion(self) -> ModelTrackingCriterion | None:
         pass
 
     @staticmethod

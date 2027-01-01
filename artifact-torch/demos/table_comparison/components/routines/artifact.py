@@ -1,5 +1,3 @@
-from typing import Optional, Type
-
 from artifact_experiment.tracking import DataSplit
 from artifact_torch.table_comparison import TableComparisonPlan, TableComparisonRoutine
 
@@ -14,9 +12,10 @@ from demos.table_comparison.contracts.workflow import WorkflowGenerationParams
 
 class DemoTableComparisonRoutine(TableComparisonRoutine[WorkflowGenerationParams]):
     @classmethod
-    def _get_period(cls, data_split: DataSplit) -> Optional[int]:
+    def _get_period(cls, data_split: DataSplit) -> int | None:
         if data_split is DataSplit.TRAIN:
             return ARTIFACT_ROUTINE_PERIOD
+        return None
 
     @classmethod
     def _get_generation_params(cls) -> WorkflowGenerationParams:
@@ -25,6 +24,7 @@ class DemoTableComparisonRoutine(TableComparisonRoutine[WorkflowGenerationParams
         )
 
     @classmethod
-    def _get_artifact_plan(cls, data_split: DataSplit) -> Optional[Type[TableComparisonPlan]]:
+    def _get_artifact_plan(cls, data_split: DataSplit) -> type[TableComparisonPlan] | None:
         if data_split is DataSplit.TRAIN:
             return DemoTableComparisonPlan
+        return None
