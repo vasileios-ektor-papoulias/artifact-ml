@@ -4,49 +4,65 @@ Title
   Into main: <bump type>(<scope>): <summary>, e.g. "patch(core): draw precision at its own threshold".
   The bump types are patch, minor, major and no-bump.
 
-Fill in every section. Remove only the sections marked "remove if empty".
-Guide with an example: https://artifact-ml.readthedocs.io/en/latest/Development/pull_requests
+Write for a reader who knows the package but not your change. Fill in every section, and remove
+only the sections marked "remove if empty". Guidelines and examples:
+https://artifact-ml.readthedocs.io/en/latest/Development/pull_requests
 -->
 
 ## Description
 
-<!-- One or two sentences: what does this pull request deliver? -->
+<!-- One short paragraph: what does this pull request deliver, and for whom? -->
 
 ## Changes
 
-<!-- One bullet for each change that a user or a maintainer would notice. Describe the change, not the file.
-     For bug fixes: what a user sees, the cause, and what happens after the fix. -->
+<!-- "Added / Fixed / Changed ... with:", then one bullet for each change, with the class, method or
+     page that it concerns. For bug fixes a table: what a user sees, the cause, the behaviour after
+     the fix. -->
 
 -
 
 ## Reason
 
-<!-- Why is this needed? Name the problem that it solves or the use that it allows. -->
+<!-- The problem that it solves or the use that it allows, with an example or a number if you have one. -->
 
 ## Solution
 
-<!-- The idea behind the change, and the decisions that a reader of the diff would ask about.
-     A Mermaid diagram helps when several parts work together. -->
+<!-- How it works: the idea, the classes that carry it and what each does, and the decisions that a
+     reader of the diff would ask about, with the alternative that you turned down.
+     Draw how the parts work together, or how the data flows. If there is nothing to draw,
+     replace the diagram by one line that says so. -->
+
+```mermaid
+graph LR
+    Caller --> ChangedPart
+    ChangedPart --> Result
+```
 
 ## Affected areas
 
-<!-- The component (root, core, experiment or torch) and the parts of it that change. -->
+<!-- The component (root, core, experiment or torch), the parts of it that change and how,
+     and what stays as it is although a reader may expect otherwise. -->
 
 ## Risks
 
-<!-- What breaks or behaves differently for users? Which part deserves a closer look? Write "None" if there is nothing. -->
+<!-- Every change in behaviour that a user can notice, as before and after. Then the parts that deserve
+     a closer look, and what you are less sure of. Write "None" and the reason if there is nothing. -->
 
-## Tests
+## Test report
 
-- [ ] Unit tests added or updated, and passing
-- [ ] `ruff`, `pyright` and `mypy` pass
-- [ ] Documentation and demos follow the change
-
-<!-- Tick what you did. For a box that stays empty, say why. -->
+<!-- What you did and what came out, in your own words. CI already shows that the checks pass.
+     - What ran: the suites, with the number of tests and the Python version.
+     - What the added tests prove. For a bug fix: do they fail without the fix?
+     - What you tried by hand, with input and result.
+     - What you did not test, and why. -->
 
 ## Linked issues
 
 <!-- "Closes #12" for an issue that this pull request completes, "Part of #12" otherwise. Remove if empty. -->
+
+## Supporting documentation
+
+<!-- Pages that this pull request adds or changes, and sources that it rests on. Remove if empty. -->
 
 ## Screenshots
 

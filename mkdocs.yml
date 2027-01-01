@@ -3,6 +3,8 @@ repo_url: https://github.com/vasileios-ektor-papoulias/artifact-ml
 edit_uri: edit/main/
 
 docs_dir: docs
+exclude_docs: |
+  /skills/
 
 theme:
   name: material

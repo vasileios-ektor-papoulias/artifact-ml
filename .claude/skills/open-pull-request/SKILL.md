@@ -4,6 +4,6 @@ description: Open a pull request in this repository, or write the title and desc
 argument-hint: "[what the pull request is for]"
 ---
 
-Read `.github/docs/skills/open-pull-request.md` from the root of the repository, all of it, and follow it.
+Read `docs/skills/open-pull-request.md` from the root of the repository, all of it, and follow it.
 
 The request: $ARGUMENTS
