@@ -13,4 +13,4 @@ class BinaryClassificationScoreRegistry(
 ):
     @classmethod
     def _get_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
-        return CONFIG.score_collections_config
+        return CONFIG.scores_config
