@@ -183,7 +183,16 @@ def test_get_ls_artifact_info_valid(run_factory: RunFactory, run_uuid: str) -> N
     )
 
 
-def test_stop_valid(run_factory: RunFactory, run_uuid: str) -> None:
+def test_stop_valid(
+    run_factory: RunFactory, mock_client_factory: Callable[[int], MockType], run_uuid: str
+) -> None:
     run, client = run_factory(RunStatus.RUNNING)
+    finished_client = mock_client_factory(RunStatus.FINISHED)
+    client.set_terminated.side_effect = lambda run_id: client.attach_mock(
+        mock=finished_client.get_run, attribute="get_run"
+    )
     run.stop()
     client.set_terminated.assert_called_once_with(run_id=run_uuid)
+    assert not run.is_active
+    with pytest.raises(InactiveMlflowRunError):
+        run.log_score(backend_path="LOSS", value=0.5)

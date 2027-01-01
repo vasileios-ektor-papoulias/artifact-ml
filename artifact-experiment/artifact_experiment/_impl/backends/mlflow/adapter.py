@@ -65,6 +65,7 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
 
     def stop(self):
         self._native_run.client.set_terminated(run_id=self.run_uuid)
+        self._native_run.run = self._native_run.client.get_run(run_id=self.run_uuid)
 
     def log_score(self, backend_path: str, value: float, step: int = 0):
         if not self.is_active:
