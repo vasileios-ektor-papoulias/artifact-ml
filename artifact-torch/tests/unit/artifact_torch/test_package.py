@@ -1,8 +1,5 @@
 from importlib.resources import files
 
-import pytest
 
-
-@pytest.mark.unit
-def test_package_is_marked_as_typed():
+def test_package_is_marked_as_typed() -> None:
     assert files("artifact_torch").joinpath("py.typed").is_file()

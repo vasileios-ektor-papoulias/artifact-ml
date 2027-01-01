@@ -1,0 +1,44 @@
+import pandas as pd
+import pytest
+from artifact_core.table_comparison import TabularDataSpec
+from artifact_experiment.tracking import DataSplit
+from artifact_torch._base.components.routines.routine import RoutineResources
+from artifact_torch.table_comparison import TableComparisonRoutineData
+
+from tests._support.routines import JuxtapositionRoutine
+from tests._support.synthesizer import ConstantSynthesizer
+
+
+@pytest.fixture
+def df_real() -> pd.DataFrame:
+    return pd.DataFrame({"value": [0.0, 1.0, 2.0]})
+
+
+def build_routine(df_real: pd.DataFrame, data_splits: list[DataSplit]) -> JuxtapositionRoutine:
+    return JuxtapositionRoutine.build(
+        data={split: TableComparisonRoutineData(df_real=df_real) for split in data_splits},
+        data_spec=TabularDataSpec.from_df(df=df_real),
+    )
+
+
+@pytest.mark.parametrize(
+    "n_epochs_elapsed, expected",
+    [
+        (1, {"MEAN_JS_DISTANCE_TRAIN"}),
+        (2, {"MEAN_JS_DISTANCE_TRAIN", "MEAN_JS_DISTANCE_VAL"}),
+    ],
+)
+def test_execute_valid(df_real: pd.DataFrame, n_epochs_elapsed: int, expected: set[str]) -> None:
+    routine = build_routine(df_real=df_real, data_splits=[DataSplit.TRAIN, DataSplit.VALIDATION])
+    routine.execute(
+        resources=RoutineResources(model=ConstantSynthesizer(), n_epochs_elapsed=n_epochs_elapsed)
+    )
+    assert set(routine.scores) == expected
+
+
+def test_clear_cache_valid(df_real: pd.DataFrame) -> None:
+    routine = build_routine(df_real=df_real, data_splits=[DataSplit.TEST])
+    routine.execute(resources=RoutineResources(model=ConstantSynthesizer(), n_epochs_elapsed=1))
+    assert set(routine.scores) == {"MEAN_JS_DISTANCE_TEST"}
+    routine.clear_cache()
+    assert routine.scores == {}
