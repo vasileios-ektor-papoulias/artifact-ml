@@ -44,6 +44,15 @@ def test_from_spec_without_probabilities() -> None:
     np.testing.assert_allclose(results.get_probs(identifier=0), [0, 1, 0])
 
 
+def test_from_spec_raises() -> None:
+    with pytest.raises(ValueError, match=r"items without a predicted class: \[1\]"):
+        MulticlassClassificationResults.from_spec(
+            class_spec=ClassSpec(class_names=["A", "B", "C"]),
+            id_to_class={0: "B"},
+            id_to_probs={1: [0.3, 0.4, 0.3]},
+        )
+
+
 @pytest.mark.parametrize(
     "predicted_class, probs, expected_message",
     [

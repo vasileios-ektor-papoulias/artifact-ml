@@ -51,8 +51,12 @@ class MulticlassClassificationResults(ClassificationResults[ClassSpecProtocol]):
         id_to_class: Mapping[IdentifierT, str],
         id_to_probs: Mapping[IdentifierT, ClassDistribution] | None = None,
     ) -> None:
+        id_to_probs = id_to_probs if id_to_probs is not None else {}
+        unknown = [identifier for identifier in id_to_probs if identifier not in id_to_class]
+        if unknown:
+            raise ValueError(f"Probabilities of items without a predicted class: {unknown[:5]}")
         for identifier, class_name in id_to_class.items():
-            probs = id_to_probs.get(identifier) if id_to_probs is not None else None
+            probs = id_to_probs.get(identifier)
             self.set_single_with_probs(
                 identifier=identifier, predicted_class=class_name, probs=probs
             )
