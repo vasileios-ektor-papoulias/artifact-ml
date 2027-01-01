@@ -310,7 +310,8 @@ class ArtifactPlan(
     def _get_overriding_hyperparams(
         cls, artifact_type: AnyArtifactType
     ) -> ArtifactHyperparams | None:
-        for override in cls._get_hyperparams_overrides():
-            if override.artifact_type is artifact_type:
-                return override.hyperparams
-        return None
+        artifact_type_to_hyperparams = {
+            override.artifact_type: override.hyperparams
+            for override in cls._get_hyperparams_overrides()
+        }
+        return artifact_type_to_hyperparams.get(artifact_type)
