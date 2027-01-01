@@ -1,4 +1,3 @@
-from typing import Type
 from unittest.mock import ANY
 
 import numpy as np
@@ -46,7 +45,7 @@ def test_compute(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_class: Type[TableComparisonArrayCollection],
+    artifact_class: type[TableComparisonArrayCollection],
     statistic: DescriptiveStatistic,
 ):
     fake_result = {"f1": np.array([0.1, 0.2]), "f2": np.array([0.3, 0.4])}

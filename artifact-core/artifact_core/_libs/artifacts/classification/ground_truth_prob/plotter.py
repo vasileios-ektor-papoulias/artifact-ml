@@ -1,4 +1,4 @@
-from typing import Hashable, Mapping
+from collections.abc import Hashable, Mapping
 
 import pandas as pd
 from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (

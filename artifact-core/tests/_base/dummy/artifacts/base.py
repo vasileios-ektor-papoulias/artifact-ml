@@ -1,4 +1,4 @@
-from typing import Optional, TypeVar
+from typing import TypeVar
 
 from artifact_core._base.core.artifact import Artifact
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
@@ -15,7 +15,7 @@ class DummyArtifact(
     Artifact[DummyArtifactResources, DummyResourceSpec, ArtifactHyperparamsT, ArtifactResultT]
 ):
     def __init__(
-        self, resource_spec: DummyResourceSpec, hyperparams: Optional[ArtifactHyperparamsT] = None
+        self, resource_spec: DummyResourceSpec, hyperparams: ArtifactHyperparamsT | None = None
     ):
         self._resource_spec = resource_spec
         self._hyperparams = hyperparams

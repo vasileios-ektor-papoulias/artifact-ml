@@ -1,5 +1,3 @@
-from typing import Dict, List, Optional
-
 import numpy as np
 import pytest
 from artifact_core._base.typing.artifact_result import Array
@@ -28,10 +26,10 @@ from artifact_core._libs.tools.calculators.score_juxtaposition_calculator import
     ],
 )
 def test_juxtaposition_array(
-    dict_scores_real: Dict[str, float],
-    dict_scores_synthetic: Dict[str, float],
-    ls_keys: Optional[List[str]],
-    expected: Dict[str, Array],
+    dict_scores_real: dict[str, float],
+    dict_scores_synthetic: dict[str, float],
+    ls_keys: list[str] | None,
+    expected: dict[str, Array],
 ):
     result = ScoreJuxtapositionCalculator.juxtapose_score_collections(
         scores_real=dict_scores_real, scores_synthetic=dict_scores_synthetic, keys=ls_keys

@@ -1,6 +1,6 @@
 import sys
+from collections.abc import Callable, Generator
 from pathlib import Path
-from typing import Callable, Generator, List
 
 import pytest
 from artifact_core._utils.system.module_importer import ModuleImporter
@@ -123,7 +123,7 @@ def test_import_modules(
     pkg_dispatcher: Callable[[str], Path],
     scenario_name: str,
     relative_path: str,
-    expected_modules: List[str],
+    expected_modules: list[str],
 ):
     pkg_root = pkg_dispatcher(scenario_name)
     path = pkg_root / relative_path

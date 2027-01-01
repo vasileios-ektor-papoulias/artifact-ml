@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Generic, Tuple, TypeVar
+from typing import Generic, TypeVar
 
 import pandas as pd
 
@@ -40,7 +40,7 @@ class TableComparisonArtifact(
 
     def _validate_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
-    ) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    ) -> tuple[pd.DataFrame, pd.DataFrame]:
         ls_features = [
             feature
             for feature in self._resource_spec.features

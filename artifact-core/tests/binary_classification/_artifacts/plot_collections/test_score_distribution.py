@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pytest
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySampleSplit,
@@ -38,7 +36,7 @@ def test_compute(
     classification_results: BinaryClassificationResults,
     hyperparams: ScoreDistributionPlotsHyperparams,
 ):
-    fake_plots: Dict[BinarySampleSplit, Figure] = {
+    fake_plots: dict[BinarySampleSplit, Figure] = {
         BinarySampleSplit.POSITIVE: Figure(),
         BinarySampleSplit.NEGATIVE: Figure(),
     }

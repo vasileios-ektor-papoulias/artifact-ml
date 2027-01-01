@@ -1,6 +1,5 @@
 import copy
 import pickle
-from typing import Type
 
 import pytest
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
@@ -29,7 +28,7 @@ def test_member(artifact_type: DummyKeyedScoreType):
     ],
 )
 def test_artifact_key(
-    artifact_type: DummyKeyedScoreType, expected_hyperparams_class: Type[ArtifactHyperparams]
+    artifact_type: DummyKeyedScoreType, expected_hyperparams_class: type[ArtifactHyperparams]
 ):
     assert artifact_type.has_artifact_key
     assert artifact_type.artifact_key is artifact_type.value

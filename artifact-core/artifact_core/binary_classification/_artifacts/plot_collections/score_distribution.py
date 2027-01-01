@@ -1,5 +1,3 @@
-from typing import Dict
-
 from matplotlib.figure import Figure
 
 from artifact_core._libs.artifacts.binary_classification.score_distribution.plotter import (
@@ -29,7 +27,7 @@ class ScoreDistributionPlots(BinaryClassificationPlotCollection[ScoreDistributio
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, Figure]:
+    ) -> dict[str, Figure]:
         dict_plots = ScorePDFPlotter.plot_multiple(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,

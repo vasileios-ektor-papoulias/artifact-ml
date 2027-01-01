@@ -1,5 +1,3 @@
-from typing import List, Tuple
-
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.projections.tsne import (
@@ -25,7 +23,7 @@ from sklearn.manifold import TSNE
 )
 def test_project(
     mocker: MockerFixture,
-    dataset_dispatcher: Tuple[pd.DataFrame, List[str], List[str]],
+    dataset_dispatcher: tuple[pd.DataFrame, list[str], list[str]],
     projector_config: TSNEHyperparams,
 ):
     df, ls_cat_features, ls_cts_features = dataset_dispatcher

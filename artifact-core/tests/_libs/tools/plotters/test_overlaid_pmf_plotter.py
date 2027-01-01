@@ -1,4 +1,4 @@
-from typing import List, Optional, Sequence
+from collections.abc import Sequence
 
 import pandas as pd
 import pytest
@@ -22,10 +22,10 @@ from matplotlib.figure import Figure
 def test_plot_overlaid_pmf_returns_figure(
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    data_a: List[str],
-    data_b: List[str],
-    feature_name: Optional[str],
-    unique_categories: Optional[Sequence[str]],
+    data_a: list[str],
+    data_b: list[str],
+    feature_name: str | None,
+    unique_categories: Sequence[str] | None,
 ):
     sr_data_a = pd.Series(data_a)
     sr_data_b = pd.Series(data_b)
@@ -50,7 +50,7 @@ def test_plot_overlaid_pmf_returns_figure(
 def test_plot_overlaid_pmf_title(
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    feature_name: Optional[str],
+    feature_name: str | None,
     expected_title: str,
 ):
     sr_data_a = pd.Series(["A", "B", "A", "C"])

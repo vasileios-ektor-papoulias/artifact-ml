@@ -1,5 +1,3 @@
-from typing import Type
-
 from artifact_core._base.orchestration.registry import ArtifactRegistry
 from artifact_core._base.typing.artifact_result import (
     Array,
@@ -40,25 +38,25 @@ class DummyArtifactEngine(
     @classmethod
     def _get_score_registry(
         cls,
-    ) -> Type[ArtifactRegistry[DummyArtifactResources, DummyResourceSpec, DummyScoreType, Score]]:
+    ) -> type[ArtifactRegistry[DummyArtifactResources, DummyResourceSpec, DummyScoreType, Score]]:
         return DummyScoreRegistry
 
     @classmethod
     def _get_array_registry(
         cls,
-    ) -> Type[ArtifactRegistry[DummyArtifactResources, DummyResourceSpec, DummyArrayType, Array]]:
+    ) -> type[ArtifactRegistry[DummyArtifactResources, DummyResourceSpec, DummyArrayType, Array]]:
         return DummyArrayRegistry
 
     @classmethod
     def _get_plot_registry(
         cls,
-    ) -> Type[ArtifactRegistry[DummyArtifactResources, DummyResourceSpec, DummyPlotType, Plot]]:
+    ) -> type[ArtifactRegistry[DummyArtifactResources, DummyResourceSpec, DummyPlotType, Plot]]:
         return DummyPlotRegistry
 
     @classmethod
     def _get_score_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         ArtifactRegistry[
             DummyArtifactResources, DummyResourceSpec, DummyScoreCollectionType, ScoreCollection
         ]
@@ -68,7 +66,7 @@ class DummyArtifactEngine(
     @classmethod
     def _get_array_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         ArtifactRegistry[
             DummyArtifactResources, DummyResourceSpec, DummyArrayCollectionType, ArrayCollection
         ]
@@ -78,7 +76,7 @@ class DummyArtifactEngine(
     @classmethod
     def _get_plot_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         ArtifactRegistry[
             DummyArtifactResources, DummyResourceSpec, DummyPlotCollectionType, PlotCollection
         ]

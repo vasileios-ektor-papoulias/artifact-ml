@@ -1,5 +1,5 @@
+from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass
-from typing import Dict, Hashable, Iterable, Mapping, Optional
 
 import pandas as pd
 from matplotlib.figure import Figure
@@ -20,7 +20,7 @@ from artifact_core._libs.tools.plotters.pdf_plotter import PDFConfig, PDFPlotter
 @dataclass(frozen=True)
 class ScoreDistributionPlotterConfig:
     prob_col_name: str = "P(y=positive)"
-    single_title_prefix: Optional[str] = None
+    single_title_prefix: str | None = None
     label_positive: str = "Positive (true)"
     label_negative: str = "Negative (true)"
     label_all: str = "All"
@@ -72,13 +72,13 @@ class ScorePDFPlotter:
         id_to_prob_pos: Mapping[Hashable, float],
         splits: Iterable[BinarySampleSplit],
         config: ScoreDistributionPlotterConfig = ScoreDistributionPlotterConfig(),
-    ) -> Dict[BinarySampleSplit, Figure]:
+    ) -> dict[BinarySampleSplit, Figure]:
         samples_by_split = ScoreDistributionSampler.get_dict_samples(
             id_to_is_pos=id_to_is_pos,
             id_to_prob_pos=id_to_prob_pos,
             splits=list(splits),
         )
-        dict_plots: Dict[BinarySampleSplit, Figure] = {}
+        dict_plots: dict[BinarySampleSplit, Figure] = {}
         for split, samples in samples_by_split.items():
             col = cls._get_col_name(config=config, split=split)
             dict_plots[split] = cls._sample_to_pdf(sample=samples, col_name=col)

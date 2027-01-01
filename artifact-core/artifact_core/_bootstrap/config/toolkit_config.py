@@ -1,16 +1,15 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, ClassVar, Mapping, Optional, Type, TypeVar
+from typing import Any, ClassVar, Self
 
 from artifact_core._bootstrap.config.config_reader import ToolkitConfigReader
 from artifact_core._bootstrap.primitives.domain_toolkit import DomainToolkit
 
-ToolkitConfigT = TypeVar("ToolkitConfigT", bound="ToolkitConfig")
-
 
 @dataclass(frozen=True)
 class ToolkitConfig:
-    custom_artifacts_dir: Optional[Path]
+    custom_artifacts_dir: Path | None
     scores_config: Mapping[str, Mapping[str, Any]]
     arrays_config: Mapping[str, Mapping[str, Any]]
     plots_config: Mapping[str, Mapping[str, Any]]
@@ -27,10 +26,10 @@ class ToolkitConfig:
 
     @classmethod
     def load(
-        cls: Type[ToolkitConfigT],
+        cls,
         domain_toolkit: DomainToolkit,
-        config_override_dir: Optional[Path] = None,
-    ) -> ToolkitConfigT:
+        config_override_dir: Path | None = None,
+    ) -> Self:
         config = ToolkitConfigReader.read(
             domain_toolkit=domain_toolkit, override_dir=config_override_dir
         )
@@ -45,7 +44,7 @@ class ToolkitConfig:
         )
 
     @classmethod
-    def _extract_custom_artifacts_dir(cls, config: Mapping[str, Any]) -> Optional[Path]:
+    def _extract_custom_artifacts_dir(cls, config: Mapping[str, Any]) -> Path | None:
         custom_path = config.get(cls._custom_artifacts_dir_key)
         if custom_path is not None:
             return Path(custom_path)

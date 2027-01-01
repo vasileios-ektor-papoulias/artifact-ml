@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pytest
 from artifact_core._utils.collections.entity_store import IdentifierType
 
@@ -60,8 +58,8 @@ def test_produce_classification_score(
     make_classification_results: MakeClassificationResults,
     score_type: DummyClassificationScoreType,
     resource_spec: DummyClassSpec,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
     expected_result: float,
 ):
     true_class_store = make_class_store(resource_spec, id_to_class_idx)

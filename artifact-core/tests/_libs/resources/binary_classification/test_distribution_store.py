@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import numpy as np
 import pytest
@@ -22,7 +22,7 @@ from tests._libs.resources.binary_classification.conftest import BinarySpecParam
         (["no", "yes"], "yes", "result"),
     ],
 )
-def test_build_empty(class_names: List[str], positive_class: str, label_name: str):
+def test_build_empty(class_names: list[str], positive_class: str, label_name: str):
     spec = BinaryClassSpec(
         class_names=class_names, positive_class=positive_class, label_name=label_name
     )

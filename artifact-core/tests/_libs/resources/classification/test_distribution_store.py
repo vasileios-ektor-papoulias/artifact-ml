@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import numpy as np
 import pytest
@@ -18,7 +18,7 @@ from artifact_core._utils.collections.entity_store import IdentifierType
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_init_empty(class_names: List[str], label_name: str):
+def test_init_empty(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     store = ClassDistributionStore(class_spec=spec)
     assert store.class_spec == spec
@@ -37,7 +37,7 @@ def test_init_empty(class_names: List[str], label_name: str):
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_build_empty(class_names: List[str], label_name: str):
+def test_build_empty(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     store = ClassDistributionStore.build_empty(class_spec=spec)
     assert store.class_spec == spec
@@ -56,7 +56,7 @@ def test_build_empty(class_names: List[str], label_name: str):
     ],
 )
 def test_init_with_logits(
-    class_names: List[str], label_name: str, id_to_logits: Mapping[IdentifierType, List[float]]
+    class_names: list[str], label_name: str, id_to_logits: Mapping[IdentifierType, list[float]]
 ):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     logits = {k: np.array(v) for k, v in id_to_logits.items()}
@@ -74,7 +74,7 @@ def test_init_with_logits(
     ],
 )
 def test_set_and_get_logits(
-    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: List[float]
+    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: list[float]
 ):
     arr_logits = np.array(logits)
     distribution_store.set_logits(identifier=identifier, logits=arr_logits)
@@ -92,7 +92,7 @@ def test_set_and_get_logits(
     ],
 )
 def test_set_and_get_probs(
-    distribution_store: ClassDistributionStore, identifier: IdentifierType, probs: List[float]
+    distribution_store: ClassDistributionStore, identifier: IdentifierType, probs: list[float]
 ):
     arr_probs = np.array(probs)
     distribution_store.set_probs(identifier=identifier, probs=arr_probs)
@@ -113,7 +113,7 @@ def test_set_and_get_probs(
 def test_get_logit_by_class(
     distribution_store: ClassDistributionStore,
     identifier: IdentifierType,
-    logits: List[float],
+    logits: list[float],
     class_name: str,
     class_idx: int,
 ):
@@ -132,7 +132,7 @@ def test_get_logit_by_class(
     ],
 )
 def test_get_prob_by_class(
-    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: List[float]
+    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: list[float]
 ):
     arr_logits = np.array(logits)
     distribution_store.set_logits(identifier=identifier, logits=arr_logits)
@@ -156,7 +156,7 @@ def test_set_concentrated(
     distribution_store: ClassDistributionStore,
     identifier: IdentifierType,
     class_name: str,
-    expected_probs: List[float],
+    expected_probs: list[float],
 ):
     distribution_store.set_concentrated(identifier=identifier, class_name=class_name)
     probs = distribution_store.get_probs(identifier=identifier)
@@ -177,7 +177,7 @@ def test_set_concentrated_idx(
     distribution_store: ClassDistributionStore,
     identifier: IdentifierType,
     class_idx: int,
-    expected_probs: List[float],
+    expected_probs: list[float],
 ):
     distribution_store.set_concentrated_idx(identifier=identifier, class_idx=class_idx)
     probs = distribution_store.get_probs(identifier=identifier)
@@ -194,7 +194,7 @@ def test_set_concentrated_idx(
     ],
 )
 def test_arr_logits_and_probs(
-    distribution_store: ClassDistributionStore, id_to_logits: Mapping[IdentifierType, List[float]]
+    distribution_store: ClassDistributionStore, id_to_logits: Mapping[IdentifierType, list[float]]
 ):
     for identifier, logits in id_to_logits.items():
         distribution_store.set_logits(identifier=identifier, logits=np.array(logits))
@@ -223,7 +223,7 @@ def test_arr_logits_empty(distribution_store: ClassDistributionStore):
     ],
 )
 def test_id_to_logits_and_probs(
-    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: List[float]
+    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: list[float]
 ):
     arr_logits = np.array(logits)
     distribution_store.set_logits(identifier=identifier, logits=arr_logits)
@@ -246,7 +246,7 @@ def test_id_to_logits_and_probs(
     ],
 )
 def test_set_logits_multiple(
-    distribution_store: ClassDistributionStore, id_to_logits: Mapping[IdentifierType, List[float]]
+    distribution_store: ClassDistributionStore, id_to_logits: Mapping[IdentifierType, list[float]]
 ):
     logits_data = {k: np.array(v) for k, v in id_to_logits.items()}
     distribution_store.set_logits_multiple(id_to_logits=logits_data)
@@ -262,7 +262,7 @@ def test_set_logits_multiple(
     ],
 )
 def test_set_probs_multiple(
-    distribution_store: ClassDistributionStore, id_to_probs: Mapping[IdentifierType, List[float]]
+    distribution_store: ClassDistributionStore, id_to_probs: Mapping[IdentifierType, list[float]]
 ):
     probs_data = {k: np.array(v) for k, v in id_to_probs.items()}
     distribution_store.set_probs_multiple(id_to_probs=probs_data)
@@ -299,7 +299,7 @@ def test_set_concentrated_idx_raises_on_invalid_index(
     ],
 )
 def test_set_probs_raises_on_invalid(
-    distribution_store: ClassDistributionStore, invalid_probs: List[float], error_match: str
+    distribution_store: ClassDistributionStore, invalid_probs: list[float], error_match: str
 ):
     with pytest.raises(ValueError, match=error_match):
         distribution_store.set_probs(identifier=0, probs=np.array(invalid_probs))
@@ -321,7 +321,7 @@ def test_set_logits_raises_on_wrong_shape(distribution_store: ClassDistributionS
     ],
 )
 def test_repr(
-    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: List[float]
+    distribution_store: ClassDistributionStore, identifier: IdentifierType, logits: list[float]
 ):
     distribution_store.set_logits(identifier=identifier, logits=np.array(logits))
     repr_str = repr(distribution_store)

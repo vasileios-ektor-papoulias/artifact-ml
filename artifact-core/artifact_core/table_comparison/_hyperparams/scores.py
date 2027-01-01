@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Type, TypeVar, Union
+from typing import Self
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.table_comparison.correlations.calculator import (
@@ -13,10 +13,6 @@ from artifact_core._libs.tools.calculators.vector_distance_calculator import (
     VectorDistanceMetricLiteral,
 )
 
-PairwiseCorrelationDistanceHyperparamsT = TypeVar(
-    "PairwiseCorrelationDistanceHyperparamsT", bound="CorrelationDistanceScoreHyperparams"
-)
-
 
 @dataclass(frozen=True)
 class CorrelationDistanceScoreHyperparams(ArtifactHyperparams):
@@ -26,15 +22,12 @@ class CorrelationDistanceScoreHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[PairwiseCorrelationDistanceHyperparamsT],
-        categorical_association_type: Union[
-            CategoricalAssociationType, CategoricalAssociationTypeLiteral
-        ],
-        continuous_association_type: Union[
-            ContinuousAssociationType, ContinuousAssociationTypeLiteral
-        ],
-        vector_distance_metric: Union[VectorDistanceMetric, VectorDistanceMetricLiteral],
-    ) -> PairwiseCorrelationDistanceHyperparamsT:
+        cls,
+        categorical_association_type: CategoricalAssociationType
+        | CategoricalAssociationTypeLiteral,
+        continuous_association_type: ContinuousAssociationType | ContinuousAssociationTypeLiteral,
+        vector_distance_metric: VectorDistanceMetric | VectorDistanceMetricLiteral,
+    ) -> Self:
         if isinstance(categorical_association_type, str):
             categorical_association_type = CategoricalAssociationType[categorical_association_type]
         if isinstance(continuous_association_type, str):

@@ -1,5 +1,3 @@
-from typing import Dict
-
 from artifact_core._libs.artifacts.binary_classification.score_distribution.calculator import (
     ScoreStatsCalculator,
 )
@@ -30,7 +28,7 @@ class ScoreMeans(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparam
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -49,7 +47,7 @@ class ScoreStds(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperparams
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -68,7 +66,7 @@ class ScoreVariances(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperp
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -87,7 +85,7 @@ class ScoreMedians(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperpar
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -106,7 +104,7 @@ class ScoreFirstQuartiles(BinaryClassificationScoreCollection[ScoreStatsBySplitH
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -125,7 +123,7 @@ class ScoreThirdQuartiles(BinaryClassificationScoreCollection[ScoreStatsBySplitH
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -144,7 +142,7 @@ class ScoreMinima(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperpara
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -163,7 +161,7 @@ class ScoreMaxima(BinaryClassificationScoreCollection[ScoreStatsBySplitHyperpara
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_stat(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,

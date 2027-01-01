@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pytest
 from artifact_core._libs.artifacts.binary_classification.prediction_metrics.calculator import (
     BinaryPredictionMetric,
@@ -35,7 +33,7 @@ def test_compute(
     classification_results: BinaryClassificationResults,
     hyperparams: BinaryPredictionScoresHyperparams,
 ):
-    fake_scores: Dict[BinaryPredictionMetric, float] = {
+    fake_scores: dict[BinaryPredictionMetric, float] = {
         BinaryPredictionMetric.ACCURACY: 0.85,
         BinaryPredictionMetric.PRECISION: 0.75,
     }

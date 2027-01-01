@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import pytest
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
@@ -40,7 +40,7 @@ def test_get_sample(
     mocker: MockerFixture,
     binary_data_dispatcher: BinaryDataTuple,
     split: BinarySampleSplit,
-    expected: List[float],
+    expected: list[float],
 ):
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_partitioner = mocker.spy(obj=BinarySamplePartitioner, name="partition")
@@ -83,8 +83,8 @@ def test_get_sample(
 def test_get_dict_samples(
     mocker: MockerFixture,
     binary_data_dispatcher: BinaryDataTuple,
-    splits: List[BinarySampleSplit],
-    expected: Mapping[BinarySampleSplit, List[float]],
+    splits: list[BinarySampleSplit],
+    expected: Mapping[BinarySampleSplit, list[float]],
 ):
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_partitioner = mocker.spy(obj=BinarySamplePartitioner, name="partition")

@@ -1,5 +1,3 @@
-from typing import Dict
-
 from artifact_core._libs.artifacts.binary_classification.score_distribution.calculator import (
     BinarySampleSplit,
     ScoreStatsCalculator,
@@ -28,7 +26,7 @@ class ScoreStats(BinaryClassificationScoreCollection[ScoreStatsByStatHyperparams
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_split(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -47,7 +45,7 @@ class PositiveClassScoreStats(BinaryClassificationScoreCollection[ScoreStatsBySt
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_split(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,
@@ -66,7 +64,7 @@ class NegativeClassScoreStats(BinaryClassificationScoreCollection[ScoreStatsBySt
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_scores = ScoreStatsCalculator.compute_by_split(
             id_to_is_pos=true_class_store.id_to_is_positive,
             id_to_prob_pos=classification_results.id_to_prob_pos,

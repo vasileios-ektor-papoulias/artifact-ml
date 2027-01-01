@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence, Type, TypeVar
+from typing import Self
 
 import numpy as np
 import pandas as pd
@@ -16,8 +17,6 @@ from artifact_core._libs.artifacts.table_comparison.projections.base.projector i
     ProjectorHyperparams,
 )
 
-PCAProjectorT = TypeVar("PCAProjectorT", bound="PCAProjector")
-
 
 @dataclass(frozen=True)
 class PCAHyperparams(ProjectorHyperparams):
@@ -29,12 +28,12 @@ class PCAProjector(ProjectorBase[PCAHyperparams]):
 
     @classmethod
     def build(
-        cls: Type[PCAProjectorT],
+        cls,
         cat_features: Sequence[str],
         cts_features: Sequence[str],
-        projector_config: Optional[PCAHyperparams] = None,
-        plotter_config: Optional[ProjectionPlotterConfig] = None,
-    ) -> PCAProjectorT:
+        projector_config: PCAHyperparams | None = None,
+        plotter_config: ProjectionPlotterConfig | None = None,
+    ) -> Self:
         if projector_config is None:
             projector_config = PCAHyperparams()
         if plotter_config is None:
@@ -48,7 +47,7 @@ class PCAProjector(ProjectorBase[PCAHyperparams]):
         )
         return projector
 
-    def _project(self, dataset_preprocessed: pd.DataFrame) -> Optional[Array]:
+    def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None:
         try:
             pca_model = PCA(n_components=self._n_components)
             return pca_model.fit_transform(X=dataset_preprocessed)

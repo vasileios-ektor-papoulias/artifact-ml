@@ -1,5 +1,3 @@
-from typing import Dict, List
-
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.pdf.plotter import (
@@ -65,10 +63,10 @@ def test_get_pdf_plot_collection(
     set_agg_backend,
     close_all_figs_after_test,
     df_dispatcher: pd.DataFrame,
-    cat_unique_map: Dict[str, List[str]],
-    features_order: List[str],
-    cts_features: List[str],
-    cat_features: List[str],
+    cat_unique_map: dict[str, list[str]],
+    features_order: list[str],
+    cts_features: list[str],
+    cat_features: list[str],
     expected_plot_count: int,
     expected_pdf_calls: int,
     expected_pmf_calls: int,
@@ -139,10 +137,10 @@ def test_get_pdf_plot(
     set_agg_backend,
     close_all_figs_after_test,
     df_dispatcher: pd.DataFrame,
-    cat_unique_map: Dict[str, List[str]],
-    features_order: List[str],
-    cts_features: List[str],
-    cat_features: List[str],
+    cat_unique_map: dict[str, list[str]],
+    features_order: list[str],
+    cts_features: list[str],
+    cat_features: list[str],
     expected_axes_count: int,
 ):
     spy_combiner = mocker.spy(obj=PlotCombiner, name="combine")

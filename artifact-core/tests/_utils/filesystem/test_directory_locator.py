@@ -1,6 +1,6 @@
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Generator, Optional
 
 import pytest
 from artifact_core._utils.filesystem.directory_locator import DirectoryLocator
@@ -9,7 +9,7 @@ from pytest import FixtureRequest
 
 @dataclass
 class DirectoryScenario:
-    expected_marker: Optional[Path]
+    expected_marker: Path | None
     start_dir: Path
 
 

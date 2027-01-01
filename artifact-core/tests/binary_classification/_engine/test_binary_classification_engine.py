@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Type
+from collections.abc import Mapping
+from typing import Any
 from unittest.mock import ANY
 
 import numpy as np
@@ -175,7 +176,7 @@ def test_produce_score(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationScoreType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = 0.85
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -206,7 +207,7 @@ def test_produce_classification_score(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationScoreType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = 0.85
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -238,7 +239,7 @@ def test_produce_binary_classification_score(
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
     artifact_type: BinaryClassificationScoreType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = 0.85
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -275,7 +276,7 @@ def test_produce_array(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationArrayType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = np.array([[1, 0], [0, 1]])
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -306,7 +307,7 @@ def test_produce_classification_array(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationArrayType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = np.array([[1, 0], [0, 1]])
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -338,7 +339,7 @@ def test_produce_binary_classification_array(
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
     artifact_type: BinaryClassificationArrayType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = np.array([[1, 0], [0, 1]])
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -382,7 +383,7 @@ def test_produce_plot(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationPlotType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = Figure()
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -413,7 +414,7 @@ def test_produce_classification_plot(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationPlotType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = Figure()
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -445,7 +446,7 @@ def test_produce_binary_classification_plot(
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
     artifact_type: BinaryClassificationPlotType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result = Figure()
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -514,7 +515,7 @@ def test_produce_score_collection(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationScoreCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"tp": 0.5, "tn": 0.3}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -547,7 +548,7 @@ def test_produce_classification_score_collection(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationScoreCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"tp": 0.5, "tn": 0.3}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -579,7 +580,7 @@ def test_produce_binary_classification_score_collection(
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
     artifact_type: BinaryClassificationScoreCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"tp": 0.5, "tn": 0.3}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -619,7 +620,7 @@ def test_produce_array_collection(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationArrayCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"all": np.array([[1, 0], [0, 1]])}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -653,7 +654,7 @@ def test_produce_classification_array_collection(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationArrayCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"all": np.array([[1, 0], [0, 1]])}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -686,7 +687,7 @@ def test_produce_binary_classification_array_collection(
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
     artifact_type: BinaryClassificationArrayCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"all": np.array([[1, 0], [0, 1]])}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -732,7 +733,7 @@ def test_produce_plot_collection(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationPlotCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"all": Figure()}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -763,7 +764,7 @@ def test_produce_classification_plot_collection(
     true_class_store: BinaryClassStore,
     classification_results: BinaryClassificationResults,
     artifact_type: BinaryClassificationPlotCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"all": Figure()}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
@@ -795,7 +796,7 @@ def test_produce_binary_classification_plot_collection(
     id_to_predicted: Mapping[IdentifierType, str],
     id_to_probs_pos: Mapping[IdentifierType, float],
     artifact_type: BinaryClassificationPlotCollectionType,
-    artifact_class: Type[BinaryClassificationArtifact],
+    artifact_class: type[BinaryClassificationArtifact],
 ):
     fake_result: Any = {"all": Figure()}
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)

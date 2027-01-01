@@ -1,5 +1,3 @@
-from typing import Dict
-
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
     NormalizedConfusionCalculator,
 )
@@ -29,7 +27,7 @@ class NormalizedConfusionCounts(
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_confusion_counts = (
             NormalizedConfusionCalculator.compute_dict_normalized_confusion_counts(
                 true=true_class_store.id_to_is_positive,
@@ -37,7 +35,7 @@ class NormalizedConfusionCounts(
                 normalization=self._hyperparams.normalization,
             )
         )
-        result: Dict[str, float] = {
+        result: dict[str, float] = {
             metric_type.value: metric_value
             for metric_type, metric_value in dict_confusion_counts.items()
         }

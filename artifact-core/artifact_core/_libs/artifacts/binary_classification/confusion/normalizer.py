@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from enum import Enum
-from typing import Callable, Dict, Literal
+from typing import Literal
 
 import numpy as np
 
@@ -18,7 +19,7 @@ class ConfusionMatrixNormalizer:
     def normalize_cm(
         cls, arr_cm: np.ndarray, normalization: ConfusionMatrixNormalizationStrategy
     ) -> np.ndarray:
-        normalizers: Dict[
+        normalizers: dict[
             ConfusionMatrixNormalizationStrategy, Callable[[np.ndarray], np.ndarray]
         ] = {
             ConfusionMatrixNormalizationStrategy.NONE: cls._norm_none,

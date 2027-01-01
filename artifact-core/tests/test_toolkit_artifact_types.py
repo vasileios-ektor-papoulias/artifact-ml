@@ -1,6 +1,6 @@
 from enum import Enum
 from types import ModuleType
-from typing import Any, List, Tuple, Type, get_args, get_type_hints
+from typing import Any, get_args, get_type_hints
 
 import artifact_core.binary_classification.hyperparams as binary_classification_hyperparams
 import artifact_core.table_comparison.hyperparams as table_comparison_hyperparams
@@ -42,9 +42,9 @@ from artifact_core.table_comparison.spi import (
 )
 from pytest_mock import MockerFixture
 
-TypeAndRegistry = Tuple[Type[ArtifactType], Type[ArtifactRegistry[Any, Any, Any, Any]]]
+TypeAndRegistry = tuple[type[ArtifactType], type[ArtifactRegistry[Any, Any, Any, Any]]]
 
-TOOLKITS: List[Tuple[ModuleType, List[TypeAndRegistry]]] = [
+TOOLKITS: list[tuple[ModuleType, list[TypeAndRegistry]]] = [
     (
         table_comparison_hyperparams,
         [
@@ -77,7 +77,7 @@ ARTIFACT_TYPES = [
 ]
 
 
-def _find_enums(annotation: Any) -> List[Type[Enum]]:
+def _find_enums(annotation: Any) -> list[type[Enum]]:
     if isinstance(annotation, type) and issubclass(annotation, Enum):
         return [annotation]
     return [enum for argument in get_args(annotation) for enum in _find_enums(annotation=argument)]
@@ -88,7 +88,7 @@ def _find_enums(annotation: Any) -> List[Type[Enum]]:
 def test_hyperparams_class_is_exported(
     artifact_type: ArtifactType,
     module: ModuleType,
-    registry: Type[ArtifactRegistry[Any, Any, Any, Any]],
+    registry: type[ArtifactRegistry[Any, Any, Any, Any]],
 ):
     assert artifact_type.has_artifact_key
     hyperparams_class = artifact_type.artifact_key.hyperparams_class
@@ -108,7 +108,7 @@ def test_configured_hyperparams_are_of_the_class_in_the_key(
     mocker: MockerFixture,
     artifact_type: ArtifactType,
     module: ModuleType,
-    registry: Type[ArtifactRegistry[Any, Any, Any, Any]],
+    registry: type[ArtifactRegistry[Any, Any, Any, Any]],
 ):
     resource_spec = mocker.Mock()
     configured = registry.get(artifact_type=artifact_type, resource_spec=resource_spec)

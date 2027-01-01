@@ -1,10 +1,9 @@
-from typing import Any, Dict, Optional, Sequence, Type, TypeVar
+from collections.abc import Sequence
+from typing import Any, Self
 
 from artifact_core._interfaces.serializable import Serializable
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.tools.schema.feature_spec.categorical import CategoricalFeatureSpec
-
-ClassSpecT = TypeVar("ClassSpecT", bound="ClassSpec")
 
 
 class ClassSpec(Serializable, ClassSpecProtocol):
@@ -15,7 +14,7 @@ class ClassSpec(Serializable, ClassSpecProtocol):
     def __init__(
         self,
         class_names: Sequence[str],
-        label_name: Optional[str] = None,
+        label_name: str | None = None,
     ):
         if label_name is None:
             label_name = self._default_label_name
@@ -57,14 +56,14 @@ class ClassSpec(Serializable, ClassSpecProtocol):
     def has_class(self, class_name: str) -> bool:
         return class_name in self._categorical_spec.ls_categories
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             self._label_name_key: self._label_name,
             self._categorical_spec_key: (self._categorical_spec.to_dict()),
         }
 
     @classmethod
-    def from_dict(cls: Type[ClassSpecT], data: Dict[str, Any]) -> ClassSpecT:
+    def from_dict(cls, data: dict[str, Any]) -> Self:
         label_name = cls._get_from_data(key=cls._label_name_key, data=data)
         categorical_spec_data = cls._get_from_data(key=cls._categorical_spec_key, data=data)
         categorical_spec = CategoricalFeatureSpec.from_dict(categorical_spec_data)

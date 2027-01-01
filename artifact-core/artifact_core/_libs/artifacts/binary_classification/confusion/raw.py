@@ -1,5 +1,5 @@
+from collections.abc import Hashable, Mapping
 from enum import Enum
-from typing import Dict, Hashable, Mapping, Tuple
 
 from sklearn.metrics import confusion_matrix
 
@@ -25,7 +25,7 @@ class RawConfusionCalculator:
     @classmethod
     def compute_dict_confusion_counts(
         cls, true: Mapping[Hashable, bool], predicted: Mapping[Hashable, bool]
-    ) -> Dict[ConfusionMatrixCell, float]:
+    ) -> dict[ConfusionMatrixCell, float]:
         arr_cm = cls._compute_confusion_matrix(true=true, predicted=predicted)
         tp, fp, tn, fn = cls._get_counts_from_matrix(arr_cm=arr_cm)
         dict_counts = cls._format_dict_counts(tp=tp, fp=fp, tn=tn, fn=fn)
@@ -48,7 +48,7 @@ class RawConfusionCalculator:
     @classmethod
     def _format_dict_counts(
         cls, tp: float, fp: float, tn: float, fn: float
-    ) -> Dict[ConfusionMatrixCell, float]:
+    ) -> dict[ConfusionMatrixCell, float]:
         return {
             ConfusionMatrixCell.TRUE_POSITIVE: tp,
             ConfusionMatrixCell.FALSE_POSITIVE: fp,
@@ -72,7 +72,7 @@ class RawConfusionCalculator:
             raise ValueError(f"Unsupported confusion matrix cell: {confusion_matrix_cell}")
 
     @staticmethod
-    def _get_counts_from_matrix(arr_cm: Array) -> Tuple[float, float, float, float]:
+    def _get_counts_from_matrix(arr_cm: Array) -> tuple[float, float, float, float]:
         tp = float(arr_cm[0, 0])
         fn = float(arr_cm[0, 1])
         fp = float(arr_cm[1, 0])

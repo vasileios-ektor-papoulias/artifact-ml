@@ -1,6 +1,7 @@
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Dict, Mapping, Type, Union
+from typing import Any
 
 import pytest
 from artifact_core._base.core.artifact import Artifact
@@ -109,13 +110,13 @@ class ExtendedDummyScoreHyperparams(DummyScoreHyperparams):
     ],
 )
 def test_get(
-    artifact_type: Union[DummyScoreType, str],
+    artifact_type: DummyScoreType | str,
     resource_spec: DummyResourceSpec,
     artifact_repository: ArtifactRepository[DummyArtifactResources, DummyResourceSpec, Score],
     hyperparams_repository: ArtifactHyperparamsRepository,
     artifact_configurations: Mapping[str, Mapping[str, Any]],
-    expected_artifact_class: Type[Artifact[Any, Any, Any, Any]],
-    expected_hyperparams: Union[ArtifactHyperparams, NoArtifactHyperparams],
+    expected_artifact_class: type[Artifact[Any, Any, Any, Any]],
+    expected_hyperparams: ArtifactHyperparams | NoArtifactHyperparams,
 ):
     artifact = ArtifactRepositoryReader.get(
         artifact_type=artifact_type,
@@ -165,9 +166,9 @@ def test_get(
     ],
 )
 def test_get_with_hyperparams_instance(
-    artifact_type: Union[DummyScoreType, str],
-    artifact_class: Type[Artifact[Any, Any, Any, Any]],
-    hyperparams_class: Type[ArtifactHyperparams],
+    artifact_type: DummyScoreType | str,
+    artifact_class: type[Artifact[Any, Any, Any, Any]],
+    hyperparams_class: type[ArtifactHyperparams],
     artifact_config: Mapping[str, Any],
     hyperparams: ArtifactHyperparams,
 ):
@@ -290,13 +291,13 @@ def test_get_with_hyperparams_mapping_for_artifact_without_hyperparams(
     ],
 )
 def test_get_unregistered_artifact(
-    artifact_type: Union[DummyScoreType, str],
+    artifact_type: DummyScoreType | str,
     expected_error_message: str,
 ):
     resource_spec = DummyResourceSpec(scale=1.0)
     artifact_repository: ArtifactRepository[DummyArtifactResources, DummyResourceSpec, Score] = {}
     hyperparams_repository: ArtifactHyperparamsRepository = {}
-    artifact_configurations: Dict[str, Dict[str, Any]] = {}
+    artifact_configurations: dict[str, dict[str, Any]] = {}
 
     with pytest.raises(ValueError, match=expected_error_message):
         ArtifactRepositoryReader.get(
@@ -317,8 +318,8 @@ def test_get_unregistered_artifact(
     ],
 )
 def test_get_missing_config(
-    artifact_type: Union[DummyScoreType, str],
-    hyperparams_class: Type[ArtifactHyperparams],
+    artifact_type: DummyScoreType | str,
+    hyperparams_class: type[ArtifactHyperparams],
 ):
     key = artifact_type if isinstance(artifact_type, str) else artifact_type.name
     resource_spec = DummyResourceSpec(scale=1.0)
@@ -326,7 +327,7 @@ def test_get_missing_config(
         key: DummyScoreArtifact
     }
     hyperparams_repository: ArtifactHyperparamsRepository = {key: hyperparams_class}
-    artifact_configurations: Dict[str, Dict[str, Any]] = {}
+    artifact_configurations: dict[str, dict[str, Any]] = {}
 
     with pytest.raises(
         ValueError,
@@ -352,9 +353,9 @@ def test_get_missing_config(
     ],
 )
 def test_get_invalid_config(
-    artifact_type: Union[DummyScoreType, str],
-    hyperparams_class: Type[ArtifactHyperparams],
-    invalid_config: Dict[str, Any],
+    artifact_type: DummyScoreType | str,
+    hyperparams_class: type[ArtifactHyperparams],
+    invalid_config: dict[str, Any],
 ):
     key = artifact_type if isinstance(artifact_type, str) else artifact_type.name
     resource_spec = DummyResourceSpec(scale=1.0)

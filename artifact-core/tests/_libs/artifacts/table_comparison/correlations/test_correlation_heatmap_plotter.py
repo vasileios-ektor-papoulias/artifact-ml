@@ -1,5 +1,3 @@
-from typing import List, Tuple
-
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.correlations.calculator import (
@@ -36,7 +34,7 @@ def test_get_correlation_heatmap(
     set_agg_backend,
     close_all_figs_after_test,
     df_dispatcher: pd.DataFrame,
-    cat_features: List[str],
+    cat_features: list[str],
     cat_corr_type: CategoricalAssociationType,
     cont_corr_type: ContinuousAssociationType,
 ):
@@ -88,8 +86,8 @@ def test_get_correlation_heatmap(
 def test_get_correlation_difference_heatmap(
     set_agg_backend,
     close_all_figs_after_test,
-    df_pair_dispatcher: Tuple[pd.DataFrame, pd.DataFrame],
-    cat_features: List[str],
+    df_pair_dispatcher: tuple[pd.DataFrame, pd.DataFrame],
+    cat_features: list[str],
     cat_corr_type: CategoricalAssociationType,
     cont_corr_type: ContinuousAssociationType,
 ):
@@ -144,11 +142,11 @@ def test_get_correlation_difference_heatmap(
 def test_get_combined_correlation_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    df_pair_dispatcher: Tuple[pd.DataFrame, pd.DataFrame],
-    cat_features: List[str],
+    df_pair_dispatcher: tuple[pd.DataFrame, pd.DataFrame],
+    cat_features: list[str],
     cat_corr_type: CategoricalAssociationType,
     cont_corr_type: ContinuousAssociationType,
-    expected_subplot_titles: List[str],
+    expected_subplot_titles: list[str],
 ):
     df_real, df_synthetic = df_pair_dispatcher
     result = CorrelationHeatmapPlotter.get_combined_correlation_heatmaps(
@@ -199,8 +197,8 @@ def test_get_combined_correlation_plot(
 def test_get_combined_correlation_plot_with_custom_config(
     set_agg_backend,
     close_all_figs_after_test,
-    df_pair_dispatcher: Tuple[pd.DataFrame, pd.DataFrame],
-    cat_features: List[str],
+    df_pair_dispatcher: tuple[pd.DataFrame, pd.DataFrame],
+    cat_features: list[str],
     custom_config: PlotCombinationConfig,
 ):
     df_real, df_synthetic = df_pair_dispatcher

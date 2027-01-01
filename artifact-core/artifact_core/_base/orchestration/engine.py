@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any, Generic, Mapping, Optional, Type, TypeVar, Union, overload
+from collections.abc import Mapping
+from typing import Any, Generic, Self, TypeVar, overload
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.core.resource_spec import ResourceSpecProtocol
@@ -25,7 +26,6 @@ PlotCollectionTypeT = TypeVar("PlotCollectionTypeT", bound=ArtifactType)
 ArtifactResourcesT = TypeVar("ArtifactResourcesT", bound=ArtifactResources)
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 ResourceSpecProtocolT = TypeVar("ResourceSpecProtocolT", bound=ResourceSpecProtocol)
-ArtifactEngineT = TypeVar("ArtifactEngineT", bound="ArtifactEngine")
 
 
 class ArtifactEngine(
@@ -44,26 +44,26 @@ class ArtifactEngine(
     def __init__(
         self,
         resource_spec: ResourceSpecProtocolT,
-        score_registry: Type[
+        score_registry: type[
             ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ScoreTypeT, Score]
         ],
-        array_registry: Type[
+        array_registry: type[
             ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ArrayTypeT, Array]
         ],
-        plot_registry: Type[
+        plot_registry: type[
             ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, PlotTypeT, Plot]
         ],
-        score_collection_registry: Type[
+        score_collection_registry: type[
             ArtifactRegistry[
                 ArtifactResourcesT, ResourceSpecProtocolT, ScoreCollectionTypeT, ScoreCollection
             ]
         ],
-        array_collection_registry: Type[
+        array_collection_registry: type[
             ArtifactRegistry[
                 ArtifactResourcesT, ResourceSpecProtocolT, ArrayCollectionTypeT, ArrayCollection
             ]
         ],
-        plot_collection_registry: Type[
+        plot_collection_registry: type[
             ArtifactRegistry[
                 ArtifactResourcesT, ResourceSpecProtocolT, PlotCollectionTypeT, PlotCollection
             ]
@@ -78,7 +78,7 @@ class ArtifactEngine(
         self._plot_collection_registry = plot_collection_registry
 
     @classmethod
-    def build(cls: Type[ArtifactEngineT], resource_spec: ResourceSpecProtocolT) -> ArtifactEngineT:
+    def build(cls, resource_spec: ResourceSpecProtocolT) -> Self:
         return cls(
             resource_spec=resource_spec,
             score_registry=cls._get_score_registry(),
@@ -97,25 +97,25 @@ class ArtifactEngine(
     @abstractmethod
     def _get_score_registry(
         cls,
-    ) -> Type[ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ScoreTypeT, Score]]: ...
+    ) -> type[ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ScoreTypeT, Score]]: ...
 
     @classmethod
     @abstractmethod
     def _get_array_registry(
         cls,
-    ) -> Type[ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ArrayTypeT, Array]]: ...
+    ) -> type[ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ArrayTypeT, Array]]: ...
 
     @classmethod
     @abstractmethod
     def _get_plot_registry(
         cls,
-    ) -> Type[ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, PlotTypeT, Plot]]: ...
+    ) -> type[ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, PlotTypeT, Plot]]: ...
 
     @classmethod
     @abstractmethod
     def _get_score_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         ArtifactRegistry[
             ArtifactResourcesT, ResourceSpecProtocolT, ScoreCollectionTypeT, ScoreCollection
         ]
@@ -125,7 +125,7 @@ class ArtifactEngine(
     @abstractmethod
     def _get_array_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         ArtifactRegistry[
             ArtifactResourcesT, ResourceSpecProtocolT, ArrayCollectionTypeT, ArrayCollection
         ]
@@ -135,7 +135,7 @@ class ArtifactEngine(
     @abstractmethod
     def _get_plot_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         ArtifactRegistry[
             ArtifactResourcesT, ResourceSpecProtocolT, PlotCollectionTypeT, PlotCollection
         ]
@@ -156,13 +156,13 @@ class ArtifactEngine(
         score_type: str,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Score: ...
 
     @overload
     def produce_score(
         self,
-        score_type: Union[ScoreTypeT, str],
+        score_type: ScoreTypeT | str,
         resources: ArtifactResourcesT,
         *,
         hyperparams: None = None,
@@ -173,7 +173,7 @@ class ArtifactEngine(
         score_type: Any,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Score:
         artifact = self._score_registry.get(
             artifact_type=score_type,
@@ -197,13 +197,13 @@ class ArtifactEngine(
         array_type: str,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Array: ...
 
     @overload
     def produce_array(
         self,
-        array_type: Union[ArrayTypeT, str],
+        array_type: ArrayTypeT | str,
         resources: ArtifactResourcesT,
         *,
         hyperparams: None = None,
@@ -214,7 +214,7 @@ class ArtifactEngine(
         array_type: Any,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Array:
         artifact = self._array_registry.get(
             artifact_type=array_type,
@@ -238,13 +238,13 @@ class ArtifactEngine(
         plot_type: str,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Plot: ...
 
     @overload
     def produce_plot(
         self,
-        plot_type: Union[PlotTypeT, str],
+        plot_type: PlotTypeT | str,
         resources: ArtifactResourcesT,
         *,
         hyperparams: None = None,
@@ -255,7 +255,7 @@ class ArtifactEngine(
         plot_type: Any,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Plot:
         artifact = self._plot_registry.get(
             artifact_type=plot_type,
@@ -281,13 +281,13 @@ class ArtifactEngine(
         score_collection_type: str,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ScoreCollection: ...
 
     @overload
     def produce_score_collection(
         self,
-        score_collection_type: Union[ScoreCollectionTypeT, str],
+        score_collection_type: ScoreCollectionTypeT | str,
         resources: ArtifactResourcesT,
         *,
         hyperparams: None = None,
@@ -298,7 +298,7 @@ class ArtifactEngine(
         score_collection_type: Any,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ScoreCollection:
         artifact = self._score_collection_registry.get(
             artifact_type=score_collection_type,
@@ -324,13 +324,13 @@ class ArtifactEngine(
         array_collection_type: str,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArrayCollection: ...
 
     @overload
     def produce_array_collection(
         self,
-        array_collection_type: Union[ArrayCollectionTypeT, str],
+        array_collection_type: ArrayCollectionTypeT | str,
         resources: ArtifactResourcesT,
         *,
         hyperparams: None = None,
@@ -341,7 +341,7 @@ class ArtifactEngine(
         array_collection_type: Any,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArrayCollection:
         artifact = self._array_collection_registry.get(
             artifact_type=array_collection_type,
@@ -367,13 +367,13 @@ class ArtifactEngine(
         plot_collection_type: str,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> PlotCollection: ...
 
     @overload
     def produce_plot_collection(
         self,
-        plot_collection_type: Union[PlotCollectionTypeT, str],
+        plot_collection_type: PlotCollectionTypeT | str,
         resources: ArtifactResourcesT,
         *,
         hyperparams: None = None,
@@ -384,7 +384,7 @@ class ArtifactEngine(
         plot_collection_type: Any,
         resources: ArtifactResourcesT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> PlotCollection:
         artifact = self._plot_collection_registry.get(
             artifact_type=plot_collection_type,

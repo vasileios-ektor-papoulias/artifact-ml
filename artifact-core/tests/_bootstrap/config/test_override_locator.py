@@ -1,5 +1,5 @@
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Optional
 from unittest.mock import MagicMock
 
 import pytest
@@ -10,8 +10,8 @@ from pytest_mock import MockerFixture
 @pytest.fixture
 def mock_directory_locator(
     mocker: MockerFixture,
-) -> Callable[[Optional[Path]], MagicMock]:
-    def _mock_find(return_value: Optional[Path]) -> MagicMock:
+) -> Callable[[Path | None], MagicMock]:
+    def _mock_find(return_value: Path | None) -> MagicMock:
         patch_path = "artifact_core._utils.filesystem.directory_locator.DirectoryLocator.find"
         return mocker.patch(patch_path, return_value=return_value)
 
@@ -24,8 +24,8 @@ def mock_directory_locator(
     [Path("/home/user/project/.artifact-ml"), Path("/tmp/.artifact-ml"), None],
 )
 def test_find(
-    mock_directory_locator: Callable[[Optional[Path]], MagicMock],
-    mock_return_value: Optional[Path],
+    mock_directory_locator: Callable[[Path | None], MagicMock],
+    mock_return_value: Path | None,
 ):
     mock_find = mock_directory_locator(mock_return_value)
     result = ConfigOverrideLocator.find()

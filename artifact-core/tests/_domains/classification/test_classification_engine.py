@@ -1,4 +1,5 @@
-from typing import Any, Callable, Dict, Tuple, Union
+from collections.abc import Callable
+from typing import Any
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -38,12 +39,12 @@ from tests._domains.classification.dummy.types.scores import DummyClassification
 
 
 @pytest.fixture
-def id_to_class_idx() -> Dict[IdentifierType, int]:
+def id_to_class_idx() -> dict[IdentifierType, int]:
     return {0: 0, 1: 1}
 
 
 @pytest.fixture
-def id_to_predicted_class_idx() -> Dict[IdentifierType, int]:
+def id_to_predicted_class_idx() -> dict[IdentifierType, int]:
     return {0: 0, 1: 1}
 
 
@@ -52,13 +53,13 @@ def engine_factory(
     mocker: MockerFixture,
 ) -> Callable[
     [str, DummyClassSpec, ArtifactResult],
-    Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+    tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
 ]:
     def _factory(
         modality: str,
         resource_spec: DummyClassSpec,
         return_value: ArtifactResult,
-    ) -> Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine]:
+    ) -> tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine]:
         artifact = mocker.Mock(name="artifact", spec_set=DummyClassificationArtifact[Any, Any])
         registry = mocker.Mock(name="registry", spec_set=DummyClassificationRegistry[Any, Any])
         other_registry = mocker.Mock(
@@ -108,13 +109,13 @@ def engine_factory(
 def test_produce_classification_score(
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
     ],
     make_class_store: MakeClassStore,
     make_classification_results: MakeClassificationResults,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
-    artifact_type: Union[DummyClassificationScoreType, str],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
+    artifact_type: DummyClassificationScoreType | str,
     resource_spec: DummyClassSpec,
     expected_result: Score,
 ):
@@ -163,13 +164,13 @@ def test_produce_classification_score(
 def test_produce_classification_array(
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
     ],
     make_class_store: MakeClassStore,
     make_classification_results: MakeClassificationResults,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
-    artifact_type: Union[DummyClassificationArrayType, str],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
+    artifact_type: DummyClassificationArrayType | str,
     resource_spec: DummyClassSpec,
     expected_result: Array,
 ):
@@ -218,13 +219,13 @@ def test_produce_classification_array(
 def test_produce_classification_plot(
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
     ],
     make_class_store: MakeClassStore,
     make_classification_results: MakeClassificationResults,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
-    artifact_type: Union[DummyClassificationPlotType, str],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
+    artifact_type: DummyClassificationPlotType | str,
     resource_spec: DummyClassSpec,
     expected_result: Plot,
 ):
@@ -273,13 +274,13 @@ def test_produce_classification_plot(
 def test_produce_classification_score_collection(
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
     ],
     make_class_store: MakeClassStore,
     make_classification_results: MakeClassificationResults,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
-    artifact_type: Union[DummyClassificationScoreCollectionType, str],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
+    artifact_type: DummyClassificationScoreCollectionType | str,
     resource_spec: DummyClassSpec,
     expected_result: ScoreCollection,
 ):
@@ -328,13 +329,13 @@ def test_produce_classification_score_collection(
 def test_produce_classification_array_collection(
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
     ],
     make_class_store: MakeClassStore,
     make_classification_results: MakeClassificationResults,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
-    artifact_type: Union[DummyClassificationArrayCollectionType, str],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
+    artifact_type: DummyClassificationArrayCollectionType | str,
     resource_spec: DummyClassSpec,
     expected_result: ArrayCollection,
 ):
@@ -384,13 +385,13 @@ def test_produce_classification_array_collection(
 def test_produce_classification_plot_collection(
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
     ],
     make_class_store: MakeClassStore,
     make_classification_results: MakeClassificationResults,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
-    artifact_type: Union[DummyClassificationPlotCollectionType, str],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
+    artifact_type: DummyClassificationPlotCollectionType | str,
     resource_spec: DummyClassSpec,
     expected_result: PlotCollection,
 ):
@@ -430,12 +431,12 @@ def test_produce_classification_plot_collection(
 def test_produce_with_hyperparams(
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyClassificationEngine],
     ],
     make_class_store: MakeClassStore,
     make_classification_results: MakeClassificationResults,
-    id_to_class_idx: Dict[IdentifierType, int],
-    id_to_predicted_class_idx: Dict[IdentifierType, int],
+    id_to_class_idx: dict[IdentifierType, int],
+    id_to_predicted_class_idx: dict[IdentifierType, int],
     modality: str,
     expected_result: ArtifactResult,
 ):

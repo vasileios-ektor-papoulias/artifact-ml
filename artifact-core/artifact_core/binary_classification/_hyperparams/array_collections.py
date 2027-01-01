@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence, Type, TypeVar, Union
+from typing import Self
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
@@ -9,10 +10,6 @@ from artifact_core._libs.artifacts.binary_classification.confusion.normalizer im
     ConfusionNormalizationStrategyLiteral,
 )
 
-ConfusionMatrixCollectionHyperparamsT = TypeVar(
-    "ConfusionMatrixCollectionHyperparamsT", bound="ConfusionMatrixCollectionHyperparams"
-)
-
 
 @dataclass(frozen=True)
 class ConfusionMatrixCollectionHyperparams(ArtifactHyperparams):
@@ -20,11 +17,11 @@ class ConfusionMatrixCollectionHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ConfusionMatrixCollectionHyperparamsT],
+        cls,
         normalization_types: Sequence[
-            Union[ConfusionMatrixNormalizationStrategy, ConfusionNormalizationStrategyLiteral]
+            ConfusionMatrixNormalizationStrategy | ConfusionNormalizationStrategyLiteral
         ],
-    ) -> ConfusionMatrixCollectionHyperparamsT:
+    ) -> Self:
         normalization_types_resolved = [
             normalization_type
             if isinstance(normalization_type, ConfusionMatrixNormalizationStrategy)

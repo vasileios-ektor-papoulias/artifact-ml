@@ -1,5 +1,3 @@
-from typing import Type
-
 from tests._domains.dataset_comparison.dummy.engine.base import DummyDatasetComparisonEngineBase
 from tests._domains.dataset_comparison.dummy.registries.array_collections import (
     DummyDatasetComparisonArrayCollectionRegistry,
@@ -44,25 +42,25 @@ class DummyDatasetComparisonEngine(
     ]
 ):
     @classmethod
-    def _get_score_registry(cls) -> Type[DummyDatasetComparisonScoreRegistry]:
+    def _get_score_registry(cls) -> type[DummyDatasetComparisonScoreRegistry]:
         return DummyDatasetComparisonScoreRegistry
 
     @classmethod
-    def _get_array_registry(cls) -> Type[DummyDatasetComparisonArrayRegistry]:
+    def _get_array_registry(cls) -> type[DummyDatasetComparisonArrayRegistry]:
         return DummyDatasetComparisonArrayRegistry
 
     @classmethod
-    def _get_plot_registry(cls) -> Type[DummyDatasetComparisonPlotRegistry]:
+    def _get_plot_registry(cls) -> type[DummyDatasetComparisonPlotRegistry]:
         return DummyDatasetComparisonPlotRegistry
 
     @classmethod
-    def _get_score_collection_registry(cls) -> Type[DummyDatasetComparisonScoreCollectionRegistry]:
+    def _get_score_collection_registry(cls) -> type[DummyDatasetComparisonScoreCollectionRegistry]:
         return DummyDatasetComparisonScoreCollectionRegistry
 
     @classmethod
-    def _get_array_collection_registry(cls) -> Type[DummyDatasetComparisonArrayCollectionRegistry]:
+    def _get_array_collection_registry(cls) -> type[DummyDatasetComparisonArrayCollectionRegistry]:
         return DummyDatasetComparisonArrayCollectionRegistry
 
     @classmethod
-    def _get_plot_collection_registry(cls) -> Type[DummyDatasetComparisonPlotCollectionRegistry]:
+    def _get_plot_collection_registry(cls) -> type[DummyDatasetComparisonPlotCollectionRegistry]:
         return DummyDatasetComparisonPlotCollectionRegistry

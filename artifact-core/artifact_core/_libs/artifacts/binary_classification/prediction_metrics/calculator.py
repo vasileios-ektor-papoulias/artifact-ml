@@ -1,5 +1,6 @@
+from collections.abc import Hashable, Mapping, Sequence
 from enum import Enum
-from typing import Hashable, Literal, Mapping, Sequence
+from typing import Literal
 
 from sklearn.metrics import (
     accuracy_score,

@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 import pandas as pd
 import pytest
 from artifact_core._libs.tools.plotters.pdf_plotter import PDFConfig, PDFPlotter
@@ -19,8 +17,8 @@ from matplotlib.figure import Figure
 def test_plot_pdf_returns_figure(
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    data: List[float],
-    feature_name: Optional[str],
+    data: list[float],
+    feature_name: str | None,
 ):
     sr_data = pd.Series(data)
     result = PDFPlotter.plot_pdf(sr_data=sr_data, feature_name=feature_name)
@@ -39,7 +37,7 @@ def test_plot_pdf_returns_figure(
 def test_plot_pdf_title(
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    feature_name: Optional[str],
+    feature_name: str | None,
     expected_title: str,
 ):
     sr_data = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])

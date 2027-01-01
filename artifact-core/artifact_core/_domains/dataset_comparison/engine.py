@@ -1,4 +1,5 @@
-from typing import Any, Generic, Mapping, Optional, TypeVar, Union, overload
+from collections.abc import Mapping
+from typing import Any, Generic, TypeVar, overload
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.core.resource_spec import ResourceSpecProtocol
@@ -65,13 +66,13 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Score: ...
 
     @overload
     def produce_dataset_comparison_score(
         self,
-        score_type: Union[ScoreTypeT, str],
+        score_type: ScoreTypeT | str,
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
@@ -84,7 +85,7 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Score:
         resources = DatasetComparisonArtifactResources[DatasetT](
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
@@ -110,13 +111,13 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Array: ...
 
     @overload
     def produce_dataset_comparison_array(
         self,
-        array_type: Union[ArrayTypeT, str],
+        array_type: ArrayTypeT | str,
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
@@ -129,7 +130,7 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Array:
         resources = DatasetComparisonArtifactResources[DatasetT](
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
@@ -155,13 +156,13 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Plot: ...
 
     @overload
     def produce_dataset_comparison_plot(
         self,
-        plot_type: Union[PlotTypeT, str],
+        plot_type: PlotTypeT | str,
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
@@ -174,7 +175,7 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> Plot:
         resources = DatasetComparisonArtifactResources[DatasetT](
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
@@ -202,13 +203,13 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ScoreCollection: ...
 
     @overload
     def produce_dataset_comparison_score_collection(
         self,
-        score_collection_type: Union[ScoreCollectionTypeT, str],
+        score_collection_type: ScoreCollectionTypeT | str,
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
@@ -221,7 +222,7 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ScoreCollection:
         resources = DatasetComparisonArtifactResources[DatasetT](
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
@@ -251,13 +252,13 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArrayCollection: ...
 
     @overload
     def produce_dataset_comparison_array_collection(
         self,
-        array_collection_type: Union[ArrayCollectionTypeT, str],
+        array_collection_type: ArrayCollectionTypeT | str,
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
@@ -270,7 +271,7 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArrayCollection:
         resources = DatasetComparisonArtifactResources[DatasetT](
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
@@ -300,13 +301,13 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> PlotCollection: ...
 
     @overload
     def produce_dataset_comparison_plot_collection(
         self,
-        plot_collection_type: Union[PlotCollectionTypeT, str],
+        plot_collection_type: PlotCollectionTypeT | str,
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
@@ -319,7 +320,7 @@ class DatasetComparisonEngine(
         dataset_real: DatasetT,
         dataset_synthetic: DatasetT,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> PlotCollection:
         resources = DatasetComparisonArtifactResources[DatasetT](
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic

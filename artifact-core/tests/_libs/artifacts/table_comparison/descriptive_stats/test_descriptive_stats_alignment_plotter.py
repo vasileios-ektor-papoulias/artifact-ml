@@ -1,5 +1,3 @@
-from typing import List, Tuple
-
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.descriptive_stats.alignment_plotter import (
@@ -146,8 +144,8 @@ from matplotlib.figure import Figure
 def test_get_stat_comparison_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    df_pair_dispatcher: Tuple[pd.DataFrame, pd.DataFrame],
-    ls_cts_features: List[str],
+    df_pair_dispatcher: tuple[pd.DataFrame, pd.DataFrame],
+    ls_cts_features: list[str],
     stat: DescriptiveStatistic,
     expected_title: str,
     expected_ax_title: str,
@@ -203,8 +201,8 @@ def test_get_stat_comparison_plot(
 def test_get_combined_stat_comparison_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    df_pair_dispatcher: Tuple[pd.DataFrame, pd.DataFrame],
-    ls_cts_features: List[str],
+    df_pair_dispatcher: tuple[pd.DataFrame, pd.DataFrame],
+    ls_cts_features: list[str],
     expected_title: str,
 ):
     df_real, df_synthetic = df_pair_dispatcher

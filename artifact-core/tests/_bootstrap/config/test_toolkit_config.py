@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -75,7 +76,7 @@ def test_load(
     mocker: MockerFixture,
     mock_toolkit: MagicMock,
     config_data: Mapping[str, Any],
-    override_dir: Optional[Path],
+    override_dir: Path | None,
     expected_result: ToolkitConfig,
 ):
     mock_read = mocker.patch(

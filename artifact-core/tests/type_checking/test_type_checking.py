@@ -3,9 +3,10 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterator
 from importlib.resources import files
 from pathlib import Path
-from typing import Dict, Iterator, List, NamedTuple, Set
+from typing import NamedTuple
 
 import pytest
 
@@ -16,7 +17,7 @@ USES_FILEPATH = Path(__file__).parent / "uses.py"
 class EngineMethods(NamedTuple):
     engine: str
     prefix: str
-    inputs: Dict[str, str]
+    inputs: dict[str, str]
 
 
 ENGINE_METHODS = [
@@ -109,12 +110,12 @@ GENERATED_USES = [
 ]
 
 
-def _get_functions() -> List[ast.FunctionDef]:
+def _get_functions() -> list[ast.FunctionDef]:
     module = ast.parse(USES_FILEPATH.read_text(encoding="utf-8"))
     return [node for node in module.body if isinstance(node, ast.FunctionDef)]
 
 
-def _get_lines(statement: ast.stmt) -> Set[int]:
+def _get_lines(statement: ast.stmt) -> set[int]:
     decorators = statement.decorator_list if isinstance(statement, ast.ClassDef) else []
     first_line = min(node.lineno for node in [statement, *decorators])
     assert statement.end_lineno is not None
@@ -122,7 +123,7 @@ def _get_lines(statement: ast.stmt) -> Set[int]:
 
 
 @pytest.fixture(scope="module")
-def refused_lines(tmp_path_factory: pytest.TempPathFactory) -> Dict[str, Set[int]]:
+def refused_lines(tmp_path_factory: pytest.TempPathFactory) -> dict[str, set[int]]:
     directory = tmp_path_factory.mktemp("type_checking")
     generated_filepath = directory / "generated_uses.py"
     lines = GENERATED_IMPORTS + [use.statement for use in GENERATED_USES]
@@ -147,7 +148,7 @@ def refused_lines(tmp_path_factory: pytest.TempPathFactory) -> Dict[str, Set[int
         text=True,
     )
     assert process.returncode in (0, 1), process.stdout + process.stderr
-    refused: Dict[str, Set[int]] = {USES_FILEPATH.name: set(), generated_filepath.name: set()}
+    refused: dict[str, set[int]] = {USES_FILEPATH.name: set(), generated_filepath.name: set()}
     for filename, line in re.findall(r"(\w+\.py):(\d+): error:", process.stdout):
         refused[filename].add(int(line))
     return refused
@@ -155,7 +156,7 @@ def refused_lines(tmp_path_factory: pytest.TempPathFactory) -> Dict[str, Set[int
 
 @pytest.mark.unit
 @pytest.mark.parametrize("function", _get_functions(), ids=lambda function: function.name)
-def test_uses(refused_lines: Dict[str, Set[int]], function: ast.FunctionDef):
+def test_uses(refused_lines: dict[str, set[int]], function: ast.FunctionDef):
     judgement = function.name.split("_")[0]
     assert judgement in ("accepted", "refused")
     for statement in function.body:
@@ -164,7 +165,7 @@ def test_uses(refused_lines: Dict[str, Set[int]], function: ast.FunctionDef):
 
 
 @pytest.mark.unit
-def test_errors_lie_in_refused_uses_alone(refused_lines: Dict[str, Set[int]]):
+def test_errors_lie_in_refused_uses_alone(refused_lines: dict[str, set[int]]):
     lines_of_uses = {
         line
         for function in _get_functions()
@@ -181,7 +182,7 @@ def test_errors_lie_in_refused_uses_alone(refused_lines: Dict[str, Set[int]]):
     list(enumerate(GENERATED_USES, start=len(GENERATED_IMPORTS) + 1)),
     ids=[use.name for use in GENERATED_USES],
 )
-def test_uses_of_every_method(refused_lines: Dict[str, Set[int]], line: int, use: GeneratedUse):
+def test_uses_of_every_method(refused_lines: dict[str, set[int]], line: int, use: GeneratedUse):
     is_accepted = line not in refused_lines["generated_uses.py"]
     assert is_accepted == use.is_accepted, use.statement
 

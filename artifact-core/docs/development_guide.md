@@ -92,14 +92,15 @@ Registries read artifact configurations (keyed by enum member *name*) from confi
 ```python
 import json
 import os
-from typing import Any, Dict, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from artifact_core.spi.orchestration import ArtifactRegistry
 
 # Helper function to load configurations
-def load_config_section(config_path: str, section: str) -> Dict[str, Dict[str, Any]]:
+def load_config_section(config_path: str, section: str) -> dict[str, dict[str, Any]]:
     if os.path.exists(config_path):
-        with open(config_path, 'r') as f:
+        with open(config_path) as f:
             config = json.load(f)
             return config.get(section, {})
     return {}
@@ -156,8 +157,6 @@ class CustomScore(Artifact[CustomResources, CustomResourceSpec, CustomScoreHyper
 Finally, create the engine that orchestrates the computation of artifacts:
 
 ```python
-from typing import Type
-
 import numpy as np
 
 from artifact_core.spi.orchestration import ArtifactEngine
@@ -173,11 +172,11 @@ class CustomArtifactEngine(ArtifactEngine[
     CustomPlotCollectionType
 ]):
     @classmethod
-    def _get_score_registry(cls) -> Type[CustomScoreRegistry]:
+    def _get_score_registry(cls) -> type[CustomScoreRegistry]:
         return CustomScoreRegistry
-        
+
     # Similar methods for other registries...
-        
+
     # Custom methods for your specific use case
     def produce_custom_score(
         self, 

@@ -1,4 +1,4 @@
-from typing import Dict, Hashable, Mapping, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySamplePartitioner,
@@ -28,7 +28,7 @@ class ScoreDistributionSampler:
         id_to_prob_pos: Mapping[Hashable, float],
         splits: Sequence[BinarySampleSplit],
     ) -> Mapping[BinarySampleSplit, Sequence[float]]:
-        dict_samples: Dict[BinarySampleSplit, Sequence[float]] = {}
+        dict_samples: dict[BinarySampleSplit, Sequence[float]] = {}
         for split in splits:
             sample = cls.get_sample(
                 id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split

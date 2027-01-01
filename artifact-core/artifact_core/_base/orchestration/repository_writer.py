@@ -1,5 +1,6 @@
 import warnings
-from typing import Any, Callable, Dict, Generic, Type, TypeVar, Union
+from collections.abc import Callable
+from typing import Any, Generic, TypeVar
 
 from artifact_core._base.core.artifact import Artifact
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
@@ -13,7 +14,7 @@ from artifact_core._base.orchestration.repository import (
 from artifact_core._base.primitives.artifact_type import ArtifactType
 from artifact_core._base.typing.artifact_result import ArtifactResult
 
-Registree = Union[Artifact[Any, Any, Any, Any], ArtifactHyperparams]
+Registree = Artifact[Any, Any, Any, Any] | ArtifactHyperparams
 RegistreeT = TypeVar("RegistreeT", bound=Registree)
 ArtifactT = TypeVar("ArtifactT", bound=Artifact[Any, Any, Any, Any])
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
@@ -30,9 +31,9 @@ class ArtifactRepositoryWriter(
     @classmethod
     def put_artifact(
         cls,
-        artifact_type: Union[ArtifactTypeT, str],
+        artifact_type: ArtifactTypeT | str,
         repository: ArtifactRepository[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactResultT],
-    ) -> Callable[[Type[ArtifactT]], Type[ArtifactT]]:
+    ) -> Callable[[type[ArtifactT]], type[ArtifactT]]:
         name = ArtifactNameFormatter.get_artifact_name(artifact_type=artifact_type)
         return cls._put(
             name=name,
@@ -42,8 +43,8 @@ class ArtifactRepositoryWriter(
 
     @classmethod
     def put_artifact_hyperparams(
-        cls, artifact_type: Union[ArtifactTypeT, str], repository: ArtifactHyperparamsRepository
-    ) -> Callable[[Type[ArtifactHyperparamsT]], Type[ArtifactHyperparamsT]]:
+        cls, artifact_type: ArtifactTypeT | str, repository: ArtifactHyperparamsRepository
+    ) -> Callable[[type[ArtifactHyperparamsT]], type[ArtifactHyperparamsT]]:
         name = ArtifactNameFormatter.get_artifact_name(artifact_type=artifact_type)
         return cls._put(
             name=name,
@@ -54,10 +55,10 @@ class ArtifactRepositoryWriter(
     @staticmethod
     def _put(
         name: str,
-        repository: Dict[str, Any],
+        repository: dict[str, Any],
         warning_message: str,
-    ) -> Callable[[Type[RegistreeT]], Type[RegistreeT]]:
-        def insertion_decorator(item: Type[RegistreeT]) -> Type[RegistreeT]:
+    ) -> Callable[[type[RegistreeT]], type[RegistreeT]]:
+        def insertion_decorator(item: type[RegistreeT]) -> type[RegistreeT]:
             if name not in repository:
                 repository[name] = item
             elif repository[name] is not item:

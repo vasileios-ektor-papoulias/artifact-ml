@@ -1,5 +1,3 @@
-from typing import Dict
-
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
     NormalizedConfusionCalculator,
@@ -30,7 +28,7 @@ class ConfusionMatrixCollection(
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, Array]:
+    ) -> dict[str, Array]:
         array_collection = (
             NormalizedConfusionCalculator.compute_confusion_matrix_multiple_normalizations(
                 true=true_class_store.id_to_is_positive,

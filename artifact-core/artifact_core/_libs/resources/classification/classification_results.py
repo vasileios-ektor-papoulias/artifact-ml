@@ -1,5 +1,6 @@
+from collections.abc import Iterable, Mapping, Sequence
 from enum import Enum
-from typing import Dict, Generic, Iterable, Mapping, Optional, Sequence, Type, TypeVar
+from typing import Generic, TypeVar
 
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
@@ -32,8 +33,8 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
         self._distn_store = distn_store
 
     @classmethod
-    def build_empty(
-        cls: Type[ClassificationResultsT], class_spec: ClassSpecProtocolT
+    def build_empty(  # noqa: PYI019 (cls takes the stores created here)
+        cls: type[ClassificationResultsT], class_spec: ClassSpecProtocolT
     ) -> ClassificationResultsT:
         pred_store = ClassStore.build_empty(class_spec=class_spec)
         distn_store = ClassDistributionStore.build_empty(class_spec=class_spec)
@@ -81,11 +82,11 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
         return self._pred_store.ids
 
     @property
-    def id_to_logits(self) -> Dict[IdentifierType, Array]:
+    def id_to_logits(self) -> dict[IdentifierType, Array]:
         return self._distn_store.id_to_logits
 
     @property
-    def id_to_probs(self) -> Dict[IdentifierType, Array]:
+    def id_to_probs(self) -> dict[IdentifierType, Array]:
         return self._distn_store.id_to_probs
 
     @property
@@ -112,14 +113,14 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
         self,
         identifier: IdentifierType,
         predicted_class: str,
-        logits: Optional[Array] = None,
+        logits: Array | None = None,
     ) -> None:
         self._set_single(identifier=identifier, class_name=predicted_class, logits=logits)
 
     def set_multiple(
         self,
         id_to_class: Mapping[IdentifierType, str],
-        id_to_logits: Optional[Mapping[IdentifierType, Array]] = None,
+        id_to_logits: Mapping[IdentifierType, Array] | None = None,
     ) -> None:
         for identifier in id_to_class.keys():
             class_name = id_to_class[identifier]
@@ -133,7 +134,7 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
         self,
         identifier: IdentifierType,
         class_name: str,
-        logits: Optional[Array],
+        logits: Array | None,
     ) -> None:
         self._set_prediction(identifier=identifier, class_name=class_name)
         self._set_distribution(identifier=identifier, class_name=class_name, logits=logits)
@@ -145,7 +146,7 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
         self,
         identifier: IdentifierType,
         class_name: str,
-        logits: Optional[Array],
+        logits: Array | None,
     ) -> None:
         if logits is None:
             self._set_inferred_distribution(

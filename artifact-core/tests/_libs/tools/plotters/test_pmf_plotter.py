@@ -1,4 +1,4 @@
-from typing import List, Optional, Sequence
+from collections.abc import Sequence
 
 import pandas as pd
 import pytest
@@ -19,9 +19,9 @@ from matplotlib.figure import Figure
 def test_plot_pmf_returns_figure(
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    data: List[str],
-    feature_name: Optional[str],
-    unique_categories: Optional[Sequence[str]],
+    data: list[str],
+    feature_name: str | None,
+    unique_categories: Sequence[str] | None,
 ):
     sr_data = pd.Series(data)
     result = PMFPlotter.plot_pmf(
@@ -42,7 +42,7 @@ def test_plot_pmf_returns_figure(
 def test_plot_pmf_title(
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    feature_name: Optional[str],
+    feature_name: str | None,
     expected_title: str,
 ):
     sr_data = pd.Series(["A", "B", "A", "C", "B"])

@@ -1,15 +1,7 @@
+from collections.abc import Hashable, ItemsView, Iterable, Iterator, KeysView, Mapping, ValuesView
 from typing import (
-    Dict,
     Generic,
-    Hashable,
-    ItemsView,
-    Iterable,
-    Iterator,
-    KeysView,
-    Mapping,
-    Optional,
     TypeVar,
-    ValuesView,
 )
 
 IdentifierType = Hashable
@@ -18,8 +10,8 @@ StoreDataT = TypeVar("StoreDataT")
 
 
 class EntityStore(Generic[StoreDataT]):
-    def __init__(self, initial: Optional[Mapping[IdentifierType, StoreDataT]] = None):
-        self._data: Dict[IdentifierType, StoreDataT] = (
+    def __init__(self, initial: Mapping[IdentifierType, StoreDataT] | None = None):
+        self._data: dict[IdentifierType, StoreDataT] = (
             {identifier: value for identifier, value in initial.items()}
             if initial is not None
             else {}
@@ -46,7 +38,7 @@ class EntityStore(Generic[StoreDataT]):
         return self._data.items()
 
     @property
-    def to_dict(self) -> Dict[IdentifierType, StoreDataT]:
+    def to_dict(self) -> dict[IdentifierType, StoreDataT]:
         return self._data.copy()
 
     def __len__(self) -> int:

@@ -1,5 +1,3 @@
-from typing import List
-
 import pytest
 from artifact_core._libs.tools.schema.feature_spec.categorical import (
     CategoricalFeatureSpec,
@@ -16,12 +14,12 @@ def feature_spec() -> FeatureSpec:
 
 
 @pytest.fixture
-def categorical_categories() -> List[str]:
+def categorical_categories() -> list[str]:
     return ["A", "B", "C"]
 
 
 @pytest.fixture
-def categorical_feature_spec(categorical_categories: List[str]) -> CategoricalFeatureSpec:
+def categorical_feature_spec(categorical_categories: list[str]) -> CategoricalFeatureSpec:
     return CategoricalFeatureSpec(dtype=str, ls_categories=categorical_categories)
 
 

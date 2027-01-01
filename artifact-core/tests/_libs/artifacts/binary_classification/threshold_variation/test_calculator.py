@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import numpy as np
 import pytest
@@ -68,7 +68,7 @@ def test_compute(
 )
 def test_compute_multiple(
     binary_data_dispatcher: BinaryDataTuple,
-    metric_types: List[ThresholdVariationMetric],
+    metric_types: list[ThresholdVariationMetric],
     expected: Mapping[ThresholdVariationMetric, float],
 ):
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher

@@ -1,5 +1,3 @@
-from typing import Dict
-
 from artifact_core._libs.artifacts.binary_classification.prediction_metrics.calculator import (
     BinaryPredictionMetricCalculator,
 )
@@ -29,7 +27,7 @@ class BinaryPredictionScores(
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_score_collection = BinaryPredictionMetricCalculator.compute_multiple(
             metric_types=self._hyperparams.metric_types,
             true=true_class_store.id_to_is_positive,

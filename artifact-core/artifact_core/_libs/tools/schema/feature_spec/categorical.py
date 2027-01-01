@@ -1,22 +1,21 @@
-from typing import Any, Dict, List, Sequence, Type, TypeVar
+from collections.abc import Sequence
+from typing import Any, Self
 
 from artifact_core._libs.tools.schema.data_types.serializer import TabularDataTypeSerializer
 from artifact_core._libs.tools.schema.data_types.typing import TabularDataDType
 from artifact_core._libs.tools.schema.feature_spec.feature_spec import FeatureSpec
 
-CategoricalFeatureSpecT = TypeVar("CategoricalFeatureSpecT", bound="CategoricalFeatureSpec")
-
 
 class CategoricalFeatureSpec(FeatureSpec):
     _ls_categories_key = "ls_categories"
 
-    def __init__(self, dtype: TabularDataDType, ls_categories: List[str]):
+    def __init__(self, dtype: TabularDataDType, ls_categories: list[str]):
         super().__init__(dtype=dtype)
         self._validate_categories(ls_categories=ls_categories)
         self._ls_categories = ls_categories
 
     @property
-    def ls_categories(self) -> List[str]:
+    def ls_categories(self) -> list[str]:
         return self._ls_categories.copy()
 
     @property
@@ -29,16 +28,14 @@ class CategoricalFeatureSpec(FeatureSpec):
         return super().__eq__(other) and self._ls_categories == other._ls_categories
 
     @classmethod
-    def from_dict(
-        cls: Type[CategoricalFeatureSpecT], data: Dict[str, Any]
-    ) -> CategoricalFeatureSpecT:
+    def from_dict(cls, data: dict[str, Any]) -> Self:
         dtype_name = cls._get_from_data(key=cls._dtype_key, data=data)
         dtype = TabularDataTypeSerializer.get_dtype(dtype_name=dtype_name)
         ls_categories = cls._get_from_data(key=cls._ls_categories_key, data=data)
         cls._validate_categories(ls_categories)
         return cls(dtype=dtype, ls_categories=ls_categories)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         base = super().to_dict()
         base[self._ls_categories_key] = self._ls_categories.copy()
         return base

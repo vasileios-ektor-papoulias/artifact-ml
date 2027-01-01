@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Generic, Tuple, TypeVar
+from typing import Generic, TypeVar
 
 from artifact_core._base.core.artifact import Artifact
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
@@ -30,7 +30,7 @@ class DatasetComparisonArtifact(
     @abstractmethod
     def _validate_datasets(
         self, dataset_real: DatasetT, dataset_synthetic: DatasetT
-    ) -> Tuple[DatasetT, DatasetT]: ...
+    ) -> tuple[DatasetT, DatasetT]: ...
 
     def _compute(self, resources: DatasetComparisonArtifactResources[DatasetT]) -> ArtifactResultT:
         result = self._compare_datasets(

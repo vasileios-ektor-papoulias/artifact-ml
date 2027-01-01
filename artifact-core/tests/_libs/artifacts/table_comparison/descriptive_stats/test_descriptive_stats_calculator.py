@@ -1,5 +1,4 @@
 from math import isclose
-from typing import Dict, List
 
 import numpy as np
 import pandas as pd
@@ -69,9 +68,9 @@ from pytest_mock import MockerFixture
 def test_compute(
     mocker: MockerFixture,
     df: pd.DataFrame,
-    ls_cts_features: List[str],
+    ls_cts_features: list[str],
     stat: DescriptiveStatistic,
-    expected_stats: Dict[str, float],
+    expected_stats: dict[str, float],
 ):
     spy = mocker.spy(obj=DescriptiveStatsCalculator, name="compute_stat")
     result = TableStatsCalculator.compute(df=df, cts_features=ls_cts_features, stat=stat)
@@ -168,9 +167,9 @@ def test_compute_juxtaposition(
     mocker: MockerFixture,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    ls_cts_features: List[str],
+    ls_cts_features: list[str],
     stat: DescriptiveStatistic,
-    expected_juxtaposition: Dict[str, Array],
+    expected_juxtaposition: dict[str, Array],
 ):
     spy_juxtaposition = mocker.spy(
         obj=ScoreJuxtapositionCalculator, name="juxtapose_score_collections"

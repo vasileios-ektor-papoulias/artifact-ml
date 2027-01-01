@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -30,7 +29,7 @@ class CDFPlotter:
 
     @classmethod
     def plot_cdf(
-        cls, sr_data: pd.Series, feature_name: Optional[str] = None, config: CDFConfig = CDFConfig()
+        cls, sr_data: pd.Series, feature_name: str | None = None, config: CDFConfig = CDFConfig()
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
         x, y = cls._get_data(sr_data=sr_data)
@@ -75,13 +74,13 @@ class CDFPlotter:
         return plot
 
     @staticmethod
-    def _get_data(sr_data: pd.Series) -> Tuple[Array, Array]:
+    def _get_data(sr_data: pd.Series) -> tuple[Array, Array]:
         x = sr_data.sort_values()
         y = np.arange(1, len(sr_data) + 1) / len(sr_data)
         return (x, y)  # type: ignore
 
     @staticmethod
-    def _get_title(feature_name: Optional[str] = None) -> str:
+    def _get_title(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return f"CDF: {feature_name}"
         return "CDF"

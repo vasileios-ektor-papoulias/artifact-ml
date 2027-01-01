@@ -1,4 +1,5 @@
-from typing import Dict, Generic, Mapping, Optional, Sequence, Type, TypeVar, Union
+from collections.abc import Mapping, Sequence
+from typing import Generic, Self, TypeVar
 
 import numpy as np
 
@@ -7,18 +8,17 @@ from artifact_core._libs.resource_specs.classification.protocol import ClassSpec
 from artifact_core._libs.tools.calculators.softmax_calculator import SoftmaxCalculator
 from artifact_core._utils.collections.entity_store import EntityStore, IdentifierType
 
-ClassDistribution = Union[Sequence[float], Array]
+ClassDistribution = Sequence[float] | Array
 
 
 ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
-ClassDistributionStoreT = TypeVar("ClassDistributionStoreT", bound="ClassDistributionStore")
 
 
 class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
     def __init__(
         self,
         class_spec: ClassSpecProtocolT,
-        id_to_logits: Optional[Mapping[IdentifierType, Array]] = None,
+        id_to_logits: Mapping[IdentifierType, Array] | None = None,
     ):
         self._class_spec = class_spec
         super().__init__(initial=None)
@@ -26,9 +26,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
             self.set_logits_multiple(id_to_logits=id_to_logits)
 
     @classmethod
-    def build_empty(
-        cls: Type[ClassDistributionStoreT], class_spec: ClassSpecProtocolT
-    ) -> ClassDistributionStoreT:
+    def build_empty(cls, class_spec: ClassSpecProtocolT) -> Self:
         return cls(class_spec=class_spec)
 
     def __repr__(self) -> str:
@@ -55,11 +53,11 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
         return self._class_spec.n_classes
 
     @property
-    def id_to_logits(self) -> Dict[IdentifierType, Array]:
+    def id_to_logits(self) -> dict[IdentifierType, Array]:
         return {identifier: logits.copy() for identifier, logits in self._data.items()}
 
     @property
-    def id_to_probs(self) -> Dict[IdentifierType, Array]:
+    def id_to_probs(self) -> dict[IdentifierType, Array]:
         return {
             identifier: SoftmaxCalculator.compute_probs(logits=logits)
             for identifier, logits in self._data.items()
