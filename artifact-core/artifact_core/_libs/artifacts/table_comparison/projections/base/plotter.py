@@ -28,8 +28,8 @@ class ProjectionPlotterConfig:
         combined_title="2D Projection Comparison",
         combined_title_vertical_position=1.1,
     )
-    combined_plot_real_key = "Real"
-    combined_plot_synthetic_key = "Synthetic"
+    combined_plot_real_key: str = "Real"
+    combined_plot_synthetic_key: str = "Synthetic"
 
 
 class ProjectionPlotter:
