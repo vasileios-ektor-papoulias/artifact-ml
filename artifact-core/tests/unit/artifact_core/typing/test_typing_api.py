@@ -9,6 +9,7 @@ def test_public_api_exports() -> None:
         "PlotCollection",
         "Score",
         "ScoreCollection",
+        "ClassDistribution",
         "IdentifierType",
     ]
     assert hasattr(module, "__all__")
