@@ -4,6 +4,9 @@ nav:
   - Home: index.md
   - Contributing: contributing.md
   - PR Guidelines: pull_requests.md
+  - Skills:
+      - Overview: skills/index.md
+      - Open a Pull Request: skills/open-pull-request.md
   - DevOps Processes: devops_processes.md
   - CICD Pipelines: cicd_pipelines.md
   - Future Development: future_development.md
