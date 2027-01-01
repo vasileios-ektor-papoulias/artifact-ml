@@ -117,7 +117,8 @@ def _get_functions() -> list[ast.FunctionDef]:
 
 def _get_lines(statement: ast.stmt) -> set[int]:
     decorators = statement.decorator_list if isinstance(statement, ast.ClassDef) else []
-    first_line = min(node.lineno for node in [statement, *decorators])
+    nodes: list[ast.stmt | ast.expr] = [statement, *decorators]
+    first_line = min(node.lineno for node in nodes)
     assert statement.end_lineno is not None
     return set(range(first_line, statement.end_lineno + 1))
 

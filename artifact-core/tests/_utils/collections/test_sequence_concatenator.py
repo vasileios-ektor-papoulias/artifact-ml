@@ -39,4 +39,4 @@ def test_concatenate_positional_only():
     result = SequenceConcatenator.concatenate([1], [2])
     assert result == [1, 2]
     with pytest.raises(TypeError):
-        SequenceConcatenator.concatenate(seq1=[1], seq2=[2])
+        SequenceConcatenator.concatenate(seq1=[1], seq2=[2])  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]

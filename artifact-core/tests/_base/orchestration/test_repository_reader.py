@@ -118,7 +118,7 @@ def test_get(
     expected_artifact_class: type[Artifact[Any, Any, Any, Any]],
     expected_hyperparams: ArtifactHyperparams | NoArtifactHyperparams,
 ):
-    artifact = ArtifactRepositoryReader.get(
+    artifact: Artifact[Any, Any, Any, Any] = ArtifactRepositoryReader.get(
         artifact_type=artifact_type,
         resource_spec=resource_spec,
         artifact_repository=artifact_repository,
@@ -173,7 +173,7 @@ def test_get_with_hyperparams_instance(
     hyperparams: ArtifactHyperparams,
 ):
     name = artifact_type if isinstance(artifact_type, str) else artifact_type.name
-    artifact = ArtifactRepositoryReader.get(
+    artifact: Artifact[Any, Any, Any, Any] = ArtifactRepositoryReader.get(
         artifact_type=artifact_type,
         resource_spec=DummyResourceSpec(scale=1.0),
         artifact_repository={name: artifact_class},
@@ -188,7 +188,7 @@ def test_get_with_hyperparams_instance(
 @pytest.mark.unit
 @pytest.mark.parametrize("artifact_configurations", [{}, {"CUSTOM_SCORE_ARTIFACT": {"result": 1}}])
 def test_get_with_hyperparams_mapping(artifact_configurations: Mapping[str, Mapping[str, Any]]):
-    artifact = ArtifactRepositoryReader.get(
+    artifact: Artifact[Any, Any, Any, Any] = ArtifactRepositoryReader.get(
         artifact_type="CUSTOM_SCORE_ARTIFACT",
         resource_spec=DummyResourceSpec(scale=1.0),
         artifact_repository={"CUSTOM_SCORE_ARTIFACT": CustomScoreArtifact},
