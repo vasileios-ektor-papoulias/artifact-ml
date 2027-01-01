@@ -1,5 +1,3 @@
-from typing import Type
-
 from artifact_core.table_comparison._engine.base import TableComparisonEngineBase
 from artifact_core.table_comparison._registries.array_collections import (
     TableComparisonArrayCollectionRegistry,
@@ -46,35 +44,35 @@ class TableComparisonEngine(
     @classmethod
     def _get_score_registry(
         cls,
-    ) -> Type[TableComparisonScoreRegistryBase[TableComparisonScoreType]]:
+    ) -> type[TableComparisonScoreRegistryBase[TableComparisonScoreType]]:
         return TableComparisonScoreRegistry
 
     @classmethod
     def _get_array_registry(
         cls,
-    ) -> Type[TableComparisonArrayRegistryBase[TableComparisonArrayType]]:
+    ) -> type[TableComparisonArrayRegistryBase[TableComparisonArrayType]]:
         return TableComparisonArrayRegistry
 
     @classmethod
     def _get_plot_registry(
         cls,
-    ) -> Type[TableComparisonPlotRegistryBase[TableComparisonPlotType]]:
+    ) -> type[TableComparisonPlotRegistryBase[TableComparisonPlotType]]:
         return TableComparisonPlotRegistry
 
     @classmethod
     def _get_score_collection_registry(
         cls,
-    ) -> Type[TableComparisonScoreCollectionRegistryBase[TableComparisonScoreCollectionType]]:
+    ) -> type[TableComparisonScoreCollectionRegistryBase[TableComparisonScoreCollectionType]]:
         return TableComparisonScoreCollectionRegistry
 
     @classmethod
     def _get_array_collection_registry(
         cls,
-    ) -> Type[TableComparisonArrayCollectionRegistryBase[TableComparisonArrayCollectionType]]:
+    ) -> type[TableComparisonArrayCollectionRegistryBase[TableComparisonArrayCollectionType]]:
         return TableComparisonArrayCollectionRegistry
 
     @classmethod
     def _get_plot_collection_registry(
         cls,
-    ) -> Type[TableComparisonPlotCollectionRegistryBase[TableComparisonPlotCollectionType]]:
+    ) -> type[TableComparisonPlotCollectionRegistryBase[TableComparisonPlotCollectionType]]:
         return TableComparisonPlotCollectionRegistry

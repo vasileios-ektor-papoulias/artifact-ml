@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import numpy as np
 import pytest
@@ -20,7 +20,7 @@ from artifact_core._utils.collections.entity_store import IdentifierType
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_build_empty(class_names: List[str], label_name: str):
+def test_build_empty(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     results = ClassificationResults.build_empty(class_spec=spec)
     assert results.n_items == 0
@@ -40,7 +40,7 @@ def test_build_empty(class_names: List[str], label_name: str):
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_init(class_names: List[str], label_name: str):
+def test_init(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     pred_store = ClassStore(class_spec=spec)
     distn_store = ClassDistributionStore(class_spec=spec)
@@ -84,7 +84,7 @@ def test_set_single_with_logits(
     classification_results: ClassificationResults,
     identifier: IdentifierType,
     predicted_class: str,
-    logits: List[float],
+    logits: list[float],
 ):
     arr_logits = np.array(logits)
     classification_results.set_single(
@@ -113,7 +113,7 @@ def test_set_single_without_logits(
     classification_results: ClassificationResults,
     identifier: IdentifierType,
     class_name: str,
-    expected_probs: List[float],
+    expected_probs: list[float],
 ):
     classification_results.set_single(identifier=identifier, predicted_class=class_name)
     actual_class = classification_results.get_predicted_class(identifier=identifier)
@@ -134,7 +134,7 @@ def test_set_single_without_logits(
 def test_set_multiple_with_logits(
     classification_results: ClassificationResults,
     id_to_class: Mapping[IdentifierType, str],
-    logits: List[float],
+    logits: list[float],
 ):
     arr_logits = np.array(logits)
     logits_data = {k: arr_logits for k in id_to_class.keys()}
@@ -214,7 +214,7 @@ def test_id_to_predicted_class_idx(
 def test_id_to_logits_and_probs(
     classification_results: ClassificationResults,
     identifier: IdentifierType,
-    logits: List[float],
+    logits: list[float],
 ):
     arr_logits = np.array(logits)
     classification_results.set_single(identifier=identifier, predicted_class="A", logits=arr_logits)
@@ -254,7 +254,7 @@ def test_ids(
         (["neg", "pos"], "label"),
     ],
 )
-def test_pred_store_and_distn_store(class_names: List[str], label_name: str):
+def test_pred_store_and_distn_store(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     pred_store = ClassStore(class_spec=spec)
     distn_store = ClassDistributionStore(class_spec=spec)

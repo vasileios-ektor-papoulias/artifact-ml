@@ -1,4 +1,4 @@
-from typing import Any, Dict, Type
+from typing import Any
 from unittest.mock import ANY
 
 import numpy as np
@@ -144,7 +144,7 @@ def test_produce_score(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     artifact_type: TableComparisonScoreType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -171,7 +171,7 @@ def test_produce_dataset_comparison_score(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     artifact_type: TableComparisonScoreType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -211,7 +211,7 @@ def test_produce_array(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     artifact_type: str,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -239,7 +239,7 @@ def test_produce_dataset_comparison_array(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     artifact_type: str,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
     fake_result: Any,
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
@@ -273,7 +273,7 @@ def test_produce_plot(
     df_synthetic: pd.DataFrame,
     fake_figure: Figure,
     artifact_type: TableComparisonPlotType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
     resources = DatasetComparisonArtifactResources(
@@ -300,7 +300,7 @@ def test_produce_dataset_comparison_plot(
     df_synthetic: pd.DataFrame,
     fake_figure: Figure,
     artifact_type: TableComparisonPlotType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
     spy_get = mocker.spy(obj=TableComparisonPlotRegistry, name="get")
@@ -327,8 +327,8 @@ def test_produce_score_collection(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     artifact_type: TableComparisonScoreCollectionType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
-    fake_result: Dict[str, float],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
+    fake_result: dict[str, float],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
     resources = DatasetComparisonArtifactResources(
@@ -357,8 +357,8 @@ def test_produce_dataset_comparison_score_collection(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     artifact_type: TableComparisonScoreCollectionType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
-    fake_result: Dict[str, float],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
+    fake_result: dict[str, float],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
 
@@ -379,7 +379,7 @@ def test_produce_dataset_comparison_score_collection(
 
 
 @pytest.fixture
-def fake_array_collection() -> Dict[str, np.ndarray]:
+def fake_array_collection() -> dict[str, np.ndarray]:
     return {"real": np.array([1.0, 2.0]), "synthetic": np.array([1.5, 2.5])}
 
 
@@ -390,9 +390,9 @@ def test_produce_array_collection(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    fake_array_collection: Dict[str, np.ndarray],
+    fake_array_collection: dict[str, np.ndarray],
     artifact_type: TableComparisonArrayCollectionType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
     resources = DatasetComparisonArtifactResources(
@@ -421,9 +421,9 @@ def test_produce_dataset_comparison_array_collection(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    fake_array_collection: Dict[str, np.ndarray],
+    fake_array_collection: dict[str, np.ndarray],
     artifact_type: TableComparisonArrayCollectionType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
 
@@ -447,7 +447,7 @@ def test_produce_dataset_comparison_array_collection(
 
 
 @pytest.fixture
-def fake_plot_collection(mocker: MockerFixture) -> Dict[str, Figure]:
+def fake_plot_collection(mocker: MockerFixture) -> dict[str, Figure]:
     return {"plot_1": mocker.MagicMock(spec=Figure), "plot_2": mocker.MagicMock(spec=Figure)}
 
 
@@ -458,9 +458,9 @@ def test_produce_plot_collection(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    fake_plot_collection: Dict[str, Figure],
+    fake_plot_collection: dict[str, Figure],
     artifact_type: TableComparisonPlotCollectionType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
     resources = DatasetComparisonArtifactResources(
@@ -485,9 +485,9 @@ def test_produce_dataset_comparison_plot_collection(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    fake_plot_collection: Dict[str, Figure],
+    fake_plot_collection: dict[str, Figure],
     artifact_type: TableComparisonPlotCollectionType,
-    artifact_class: Type[TableComparisonArtifact[Any, Any]],
+    artifact_class: type[TableComparisonArtifact[Any, Any]],
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
     spy_get = mocker.spy(obj=TableComparisonPlotCollectionRegistry, name="get")

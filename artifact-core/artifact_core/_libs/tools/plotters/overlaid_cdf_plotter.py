@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -41,7 +40,7 @@ class OverlaidCDFPlotter:
         cls,
         sr_data_a: pd.Series,
         sr_data_b: pd.Series,
-        feature_name: Optional[str] = None,
+        feature_name: str | None = None,
         config: OverlaidCDFConfig = OverlaidCDFConfig(),
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
@@ -103,13 +102,13 @@ class OverlaidCDFPlotter:
         return fig
 
     @staticmethod
-    def _get_data(sr_data: pd.Series) -> Tuple[Array, Array]:
+    def _get_data(sr_data: pd.Series) -> tuple[Array, Array]:
         x = sr_data.sort_values()
         y = np.arange(1, len(sr_data) + 1) / len(sr_data)
         return (x, y)  # type: ignore
 
     @staticmethod
-    def _get_title(feature_name: Optional[str] = None) -> str:
+    def _get_title(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return f"CDF Comparison: {feature_name}"
         return "CDF Comparison"

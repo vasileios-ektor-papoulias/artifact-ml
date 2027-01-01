@@ -1,9 +1,9 @@
-from typing import Dict, Optional, Tuple
-
+import numpy as np
 import pytest
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.artifacts.table_comparison.projections.base.plotter import (
     ProjectionPlotter,
+    ProjectionPlotterConfig,
 )
 from matplotlib.figure import Figure
 
@@ -46,13 +46,13 @@ from matplotlib.figure import Figure
 def test_produce_projection_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    projection_2d_real_dispatcher: Optional[Array],
+    projection_2d_real_dispatcher: Array | None,
     projection_plotter_dispatcher: ProjectionPlotter,
     projection_name: str,
     expected_title_contains: str,
-    expected_axis_labels: Dict[str, str],
+    expected_axis_labels: dict[str, str],
     expect_has_collections: bool,
-    expected_figsize: Optional[Tuple[float, float]],
+    expected_figsize: tuple[float, float] | None,
 ):
     projection_data = projection_2d_real_dispatcher
     plotter = projection_plotter_dispatcher
@@ -134,13 +134,13 @@ def test_produce_projection_plot(
 def test_produce_projection_comparison_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    projection_2d_real_dispatcher: Optional[Array],
-    projection_2d_synthetic_dispatcher: Optional[Array],
+    projection_2d_real_dispatcher: Array | None,
+    projection_2d_synthetic_dispatcher: Array | None,
     projection_plotter_dispatcher: ProjectionPlotter,
     projection_name: str,
     expected_title: str,
     expected_axes_count: int,
-    expected_dpi: Optional[float],
+    expected_dpi: float | None,
 ):
     real_projection_data = projection_2d_real_dispatcher
     synthetic_projection_data = projection_2d_synthetic_dispatcher
@@ -164,3 +164,31 @@ def test_produce_projection_comparison_plot(
         assert ax is not None, f"Subplot {i} should exist"
     if expected_dpi:
         assert result.dpi == expected_dpi, f"Expected DPI {expected_dpi}, got {result.dpi}"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "config, expected_labels",
+    [
+        (ProjectionPlotterConfig(), ["Real", "Synthetic"]),
+        (
+            ProjectionPlotterConfig(
+                combined_plot_real_key="Train", combined_plot_synthetic_key="Generated"
+            ),
+            ["Train", "Generated"],
+        ),
+    ],
+)
+def test_produce_projection_comparison_plot_labels(
+    set_agg_backend,
+    close_all_figs_after_test,
+    config: ProjectionPlotterConfig,
+    expected_labels: list[str],
+):
+    projection = np.array([[1.0, 2.0], [3.0, 4.0]])
+    result = ProjectionPlotter(config=config).produce_projection_comparison_plot(
+        dataset_projection_2d_real=projection,
+        dataset_projection_2d_synthetic=projection,
+        projection_name="PCA",
+    )
+    assert [ax.get_title() for ax in result.axes] == expected_labels

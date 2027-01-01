@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from enum import Enum
-from typing import Any, Callable, Protocol, Self, Tuple, Type, TypeVar
+from typing import Any, Protocol, Self, TypeVar
 
 from artifact_core._base.primitives.artifact_key import ArtifactKey
 
@@ -35,6 +36,6 @@ class ArtifactType(Enum):
             raise ValueError(f"Artifact type {self.name} has no artifact key")
         return self.value
 
-    def __reduce_ex__(self, proto: Any) -> Tuple[Callable[..., Any], Tuple[Type[Enum], str]]:
+    def __reduce_ex__(self, proto: Any) -> tuple[Callable[..., Any], tuple[type[Enum], str]]:
         # Artifact keys are compared by identity, so members are pickled by name.
         return getattr, (self.__class__, self.name)

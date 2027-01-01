@@ -3,7 +3,6 @@ import os
 import pkgutil
 import sys
 from pathlib import Path
-from typing import Union
 
 from artifact_core._utils.filesystem.path_normalizer import PathResolver
 from artifact_core._utils.filesystem.separator_replacer import SeparatorReplacer
@@ -11,7 +10,7 @@ from artifact_core._utils.filesystem.separator_replacer import SeparatorReplacer
 
 class ModuleImporter:
     @classmethod
-    def import_modules(cls, path: Union[Path, str], root: Union[Path, str]):
+    def import_modules(cls, path: Path | str, root: Path | str):
         root = PathResolver.resolve(path=root)
         path = PathResolver.resolve(path=path)
         parent_dir = cls._get_parent_dir(root=root)
@@ -22,7 +21,7 @@ class ModuleImporter:
             importlib.import_module(name=module_name)
 
     @staticmethod
-    def _get_module_path(path: Union[Path, str], root: Union[Path, str]) -> str:
+    def _get_module_path(path: Path | str, root: Path | str) -> str:
         relative_path = os.path.relpath(path, root)
         root_package = os.path.basename(root)
         module_path = os.path.join(root_package, relative_path)
@@ -30,5 +29,5 @@ class ModuleImporter:
         return module_path
 
     @staticmethod
-    def _get_parent_dir(root: Union[Path, str]) -> str:
+    def _get_parent_dir(root: Path | str) -> str:
         return os.path.dirname(os.path.abspath(root))

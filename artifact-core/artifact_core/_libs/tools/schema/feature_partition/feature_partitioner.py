@@ -1,5 +1,5 @@
 import warnings
-from typing import Optional, Sequence, Set, Tuple
+from collections.abc import Sequence
 
 import pandas as pd
 
@@ -15,8 +15,8 @@ class FeaturePartitioner:
     def partition_features(
         cls,
         df: pd.DataFrame,
-        ls_cts_features: Optional[Sequence[str]] = None,
-        ls_cat_features: Optional[Sequence[str]] = None,
+        ls_cts_features: Sequence[str] | None = None,
+        ls_cat_features: Sequence[str] | None = None,
         strategy: FeaturePartitionStrategy = FeaturePartitionStrategy.NATIVE_PANDAS,
         warn_on_missing: bool = True,
     ) -> FeaturePartition:
@@ -68,12 +68,12 @@ class FeaturePartitioner:
 
     @staticmethod
     def _merge_prescribed_and_inferred(
-        set_cts_prescribed: Set[str],
-        set_cat_prescribed: Set[str],
-        set_cts_inferred: Set[str],
-        set_cat_inferred: Set[str],
+        set_cts_prescribed: set[str],
+        set_cat_prescribed: set[str],
+        set_cts_inferred: set[str],
+        set_cat_inferred: set[str],
         prescribed_precedence: bool = True,
-    ) -> Tuple[Set[str], Set[str]]:
+    ) -> tuple[set[str], set[str]]:
         if prescribed_precedence:
             set_cts = (set_cts_inferred - set_cat_prescribed) | set_cts_prescribed
             set_cat = (set_cat_inferred - set_cts_prescribed) | set_cat_prescribed
@@ -85,8 +85,8 @@ class FeaturePartitioner:
 
     @staticmethod
     def _get_prescribed_feature_partition(
-        ls_cts_features: Optional[Sequence[str]],
-        ls_cat_features: Optional[Sequence[str]],
+        ls_cts_features: Sequence[str] | None,
+        ls_cat_features: Sequence[str] | None,
     ) -> FeaturePartition:
         set_cts_prescribed = set(ls_cts_features or [])
         set_cat_prescribed = set(ls_cat_features or [])

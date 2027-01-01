@@ -1,4 +1,5 @@
-from typing import Any, Callable, Tuple, Union
+from collections.abc import Callable
+from typing import Any
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -33,13 +34,13 @@ def engine_factory(
     mocker: MockerFixture,
 ) -> Callable[
     [str, DummyResourceSpec, ArtifactResult],
-    Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+    tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
 ]:
     def _factory(
         modality: str,
         resource_spec: DummyResourceSpec,
         return_value: ArtifactResult,
-    ) -> Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine]:
+    ) -> tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine]:
         artifact = mocker.Mock(name="artifact", spec_set=DummyArtifact[Any, Any])
         registry = mocker.Mock(name="registry", spec_set=DummyArtifactRegistry[Any, Any])
         other_registry = mocker.Mock(
@@ -82,9 +83,9 @@ def engine_factory(
 def test_produce_score(
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
     ],
-    artifact_type: Union[DummyScoreType, str],
+    artifact_type: DummyScoreType | str,
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: float,
@@ -128,9 +129,9 @@ def test_produce_score(
 def test_produce_array(
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
     ],
-    artifact_type: Union[DummyArrayType, str],
+    artifact_type: DummyArrayType | str,
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: Array,
@@ -174,9 +175,9 @@ def test_produce_array(
 def test_produce_plot(
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
     ],
-    artifact_type: Union[DummyPlotType, str],
+    artifact_type: DummyPlotType | str,
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: Plot,
@@ -220,9 +221,9 @@ def test_produce_plot(
 def test_produce_score_collection(
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
     ],
-    artifact_type: Union[DummyScoreCollectionType, str],
+    artifact_type: DummyScoreCollectionType | str,
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: ScoreCollection,
@@ -268,9 +269,9 @@ def test_produce_score_collection(
 def test_produce_array_collection(
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
     ],
-    artifact_type: Union[DummyArrayCollectionType, str],
+    artifact_type: DummyArrayCollectionType | str,
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: ArrayCollection,
@@ -317,9 +318,9 @@ def test_produce_array_collection(
 def test_produce_plot_collection(
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
     ],
-    artifact_type: Union[DummyPlotCollectionType, str],
+    artifact_type: DummyPlotCollectionType | str,
     resource_spec: DummyResourceSpec,
     resources: DummyArtifactResources,
     expected_result: PlotCollection,
@@ -351,7 +352,7 @@ def test_produce_plot_collection(
 def test_produce_with_hyperparams(
     engine_factory: Callable[
         [str, DummyResourceSpec, ArtifactResult],
-        Tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
+        tuple[MagicMock, MagicMock, MagicMock, DummyArtifactEngine],
     ],
     modality: str,
     expected_result: ArtifactResult,

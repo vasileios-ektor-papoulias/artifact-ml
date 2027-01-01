@@ -1,4 +1,3 @@
-from typing import Dict
 from unittest.mock import ANY
 
 import pandas as pd
@@ -27,7 +26,7 @@ def test_compute(
     df_synthetic: pd.DataFrame,
     hyperparams: JSDistanceScoresHyperparams,
 ):
-    fake_scores: Dict[str, float] = {"c1": 0.123, "cat": 0.456}
+    fake_scores: dict[str, float] = {"c1": 0.123, "cat": 0.456}
     patch_compute_dict_js = mocker.patch.object(
         target=JSDistanceCalculator,
         attribute="compute_dict_js",

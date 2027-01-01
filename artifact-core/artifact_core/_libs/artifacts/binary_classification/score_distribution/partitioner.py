@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import List, Literal
+from typing import Literal
 
 import numpy as np
 
@@ -15,8 +15,8 @@ class BinarySampleSplit(Enum):
 class BinarySamplePartitioner:
     @staticmethod
     def partition(
-        y_true_bin: List[bool],
-        y_prob: List[float],
+        y_true_bin: list[bool],
+        y_prob: list[float],
         split: BinarySampleSplit,
     ) -> np.ndarray:
         y_true_arr = np.array(y_true_bin, dtype=bool)

@@ -1,4 +1,4 @@
-from typing import Dict, Hashable, List, Mapping, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 
 import pandas as pd
 
@@ -23,7 +23,7 @@ class ScoreStatsCalculator:
         stats: Sequence[DescriptiveStatistic],
         splits: Sequence[BinarySampleSplit],
     ) -> pd.DataFrame:
-        ls_split_stats: List[pd.Series] = [
+        ls_split_stats: list[pd.Series] = [
             cls._compute_for_split(
                 id_to_is_pos=id_to_is_pos,
                 id_to_prob_pos=id_to_prob_pos,
@@ -54,7 +54,7 @@ class ScoreStatsCalculator:
             stats=stats,
             splits=list(splits),
         )
-        dict_result: Dict[DescriptiveStatistic, Dict[BinarySampleSplit, float]] = {}
+        dict_result: dict[DescriptiveStatistic, dict[BinarySampleSplit, float]] = {}
         for stat in stats:
             sr_stats_by_split = df.loc[stat.name].astype(float)
             dict_stat_by_split = {

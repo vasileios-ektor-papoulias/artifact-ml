@@ -1,4 +1,4 @@
-from typing import Dict, Hashable, Mapping, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 
 from numpy import ndarray
 
@@ -33,7 +33,7 @@ class NormalizedConfusionCalculator(RawConfusionCalculator):
         true: Mapping[Hashable, bool],
         predicted: Mapping[Hashable, bool],
         normalization_types: Sequence[ConfusionMatrixNormalizationStrategy],
-    ) -> Dict[ConfusionMatrixNormalizationStrategy, ndarray]:
+    ) -> dict[ConfusionMatrixNormalizationStrategy, ndarray]:
         dict_arr_cm = {
             norm: cls._compute_normalized_confusion_matrix(
                 true=true, predicted=predicted, normalization=norm
@@ -48,7 +48,7 @@ class NormalizedConfusionCalculator(RawConfusionCalculator):
         true: Mapping[Hashable, bool],
         predicted: Mapping[Hashable, bool],
         normalization: ConfusionMatrixNormalizationStrategy,
-    ) -> Dict[ConfusionMatrixCell, float]:
+    ) -> dict[ConfusionMatrixCell, float]:
         arr_cm = cls._compute_normalized_confusion_matrix(
             true=true,
             predicted=predicted,

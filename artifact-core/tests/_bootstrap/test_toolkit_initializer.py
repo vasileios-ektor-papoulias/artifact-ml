@@ -1,7 +1,7 @@
 import importlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Optional, Type
 from unittest.mock import MagicMock
 
 import pytest
@@ -15,8 +15,8 @@ from pytest_mock import MockerFixture
 
 @dataclass
 class InitScenario:
-    override_dir: Optional[Path]
-    custom_artifacts_dir: Optional[Path]
+    override_dir: Path | None
+    custom_artifacts_dir: Path | None
     expected_import_calls: int
 
 
@@ -76,8 +76,8 @@ def mock_toolkit() -> MagicMock:
 
 
 @pytest.fixture
-def mock_toolkit_config_factory() -> Callable[[Optional[Path]], ToolkitConfig]:
-    def _create_config(custom_artifacts_dir: Optional[Path] = None) -> ToolkitConfig:
+def mock_toolkit_config_factory() -> Callable[[Path | None], ToolkitConfig]:
+    def _create_config(custom_artifacts_dir: Path | None = None) -> ToolkitConfig:
         return ToolkitConfig(
             custom_artifacts_dir=custom_artifacts_dir,
             scores_config={},
@@ -92,7 +92,7 @@ def mock_toolkit_config_factory() -> Callable[[Optional[Path]], ToolkitConfig]:
 
 
 @pytest.fixture(autouse=True)
-def fresh_toolkit_initializer() -> Type[ToolkitInitializer]:
+def fresh_toolkit_initializer() -> type[ToolkitInitializer]:
     importlib.reload(toolkit_initializer)
     from artifact_core._bootstrap.toolkit_initializer import (
         ToolkitInitializer as FreshToolkitInitializer,
@@ -107,11 +107,11 @@ def fresh_toolkit_initializer() -> Type[ToolkitInitializer]:
     [Path("/home/user/.artifact-ml"), Path("/tmp/.artifact-ml"), None],
 )
 def test_load_toolkit_config(
-    fresh_toolkit_initializer: Type[ToolkitInitializer],
+    fresh_toolkit_initializer: type[ToolkitInitializer],
     mocker: MockerFixture,
     mock_toolkit: MagicMock,
-    mock_toolkit_config_factory: Callable[[Optional[Path]], ToolkitConfig],
-    override_dir_value: Optional[Path],
+    mock_toolkit_config_factory: Callable[[Path | None], ToolkitConfig],
+    override_dir_value: Path | None,
 ):
     expected_config = mock_toolkit_config_factory(None)
     mock_find = mocker.patch(
@@ -136,10 +136,10 @@ def test_load_toolkit_config(
     ["no_override", "override_no_custom", "override_with_custom", "no_override_with_custom"],
 )
 def test_init_toolkit(
-    fresh_toolkit_initializer: Type[ToolkitInitializer],
+    fresh_toolkit_initializer: type[ToolkitInitializer],
     mocker: MockerFixture,
     mock_toolkit: MagicMock,
-    mock_toolkit_config_factory: Callable[[Optional[Path]], ToolkitConfig],
+    mock_toolkit_config_factory: Callable[[Path | None], ToolkitConfig],
     init_scenario_dispatcher: Callable[[str], InitScenario],
     scenario_name: str,
 ):

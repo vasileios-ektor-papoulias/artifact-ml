@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Union
+from collections.abc import Mapping
+from typing import Any
 
 from matplotlib.figure import Figure
 from numpy import floating
@@ -11,4 +12,4 @@ ScoreCollection = Mapping[str, Score]
 ArrayCollection = Mapping[str, Array]
 PlotCollection = Mapping[str, Plot]
 
-ArtifactResult = Union[Score, Array, Plot, ScoreCollection, ArrayCollection, PlotCollection]
+ArtifactResult = Score | Array | Plot | ScoreCollection | ArrayCollection | PlotCollection

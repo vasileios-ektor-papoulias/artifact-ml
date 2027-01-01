@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -32,7 +31,7 @@ class OverlaidPDFPlotter:
         cls,
         sr_data_a: pd.Series,
         sr_data_b: pd.Series,
-        feature_name: Optional[str] = None,
+        feature_name: str | None = None,
         config: OverlaidPDFConfig = OverlaidPDFConfig(),
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
@@ -82,7 +81,7 @@ class OverlaidPDFPlotter:
         return fig
 
     @staticmethod
-    def _get_title(feature_name: Optional[str] = None) -> str:
+    def _get_title(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return f"PDF Comparison: {feature_name}"
         return "PDF Comparison"

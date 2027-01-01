@@ -1,5 +1,3 @@
-from typing import Type, Union
-
 import pytest
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.typing.artifact_result import Score
@@ -38,10 +36,10 @@ from tests._domains.dataset_comparison.dummy.types.scores import DummyDatasetCom
     ],
 )
 def test_get(
-    artifact_registry: Type[DummyDatasetComparisonRegistry[DummyDatasetComparisonScoreType, Score]],
-    artifact_type: Union[DummyDatasetComparisonScoreType, str],
+    artifact_registry: type[DummyDatasetComparisonRegistry[DummyDatasetComparisonScoreType, Score]],
+    artifact_type: DummyDatasetComparisonScoreType | str,
     resource_spec: DummyDatasetSpec,
-    expected_artifact_class: Type,
+    expected_artifact_class: type,
     expected_hyperparams: ArtifactHyperparams,
 ):
     artifact = artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)

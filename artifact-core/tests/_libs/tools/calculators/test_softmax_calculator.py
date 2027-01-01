@@ -1,4 +1,4 @@
-from typing import Dict, Hashable
+from collections.abc import Hashable
 
 import numpy as np
 import pytest
@@ -63,7 +63,7 @@ def test_compute_probs_all_positive(logits: np.ndarray):
         {"a": np.array([1.0, 1.0, 1.0])},
     ],
 )
-def test_compute_probs_multiple(id_to_logits: Dict[Hashable, np.ndarray]):
+def test_compute_probs_multiple(id_to_logits: dict[Hashable, np.ndarray]):
     result = SoftmaxCalculator.compute_probs_multiple(id_to_logits=id_to_logits)
     assert result.keys() == id_to_logits.keys()
     for identifier in result:
@@ -108,7 +108,7 @@ def test_compute_logits_empty():
         {"x": np.array([0.1, 0.2, 0.7])},
     ],
 )
-def test_compute_logits_multiple(id_to_probs: Dict[Hashable, np.ndarray]):
+def test_compute_logits_multiple(id_to_probs: dict[Hashable, np.ndarray]):
     result = SoftmaxCalculator.compute_logits_multiple(id_to_probs=id_to_probs)
     assert result.keys() == id_to_probs.keys()
     for identifier in result:

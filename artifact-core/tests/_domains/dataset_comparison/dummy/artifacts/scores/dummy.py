@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Tuple
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 
@@ -34,7 +33,7 @@ class DummyDatasetComparisonScore(
 
     def _validate_datasets(
         self, dataset_real: DummyDataset, dataset_synthetic: DummyDataset
-    ) -> Tuple[DummyDataset, DummyDataset]:
+    ) -> tuple[DummyDataset, DummyDataset]:
         if not isinstance(dataset_real.x, float):
             raise ValueError(f"Invalid Data: expected float, got {type(dataset_real.x)}")
         if not isinstance(dataset_synthetic.x, float):

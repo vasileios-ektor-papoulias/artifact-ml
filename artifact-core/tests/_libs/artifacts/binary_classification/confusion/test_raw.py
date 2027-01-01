@@ -1,5 +1,3 @@
-from typing import List
-
 import numpy as np
 import pytest
 from artifact_core._libs.artifacts.binary_classification.confusion.raw import (
@@ -24,7 +22,7 @@ from tests._libs.artifacts.binary_classification.conftest import BinaryDataTuple
 )
 def test_compute_confusion_matrix(
     binary_data_dispatcher: BinaryDataTuple,
-    expected_matrix: List[List[int]],
+    expected_matrix: list[list[int]],
 ):
     id_to_is_pos, id_to_pred_pos, _ = binary_data_dispatcher
     result = RawConfusionCalculator.compute_confusion_matrix(

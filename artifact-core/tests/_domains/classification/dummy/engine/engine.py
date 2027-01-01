@@ -1,5 +1,3 @@
-from typing import Type
-
 from tests._domains.classification.dummy.engine.base import DummyClassificationEngineBase
 from tests._domains.classification.dummy.registries.array_collections import (
     DummyClassificationArrayCollectionRegistry,
@@ -44,25 +42,25 @@ class DummyClassificationEngine(
     ]
 ):
     @classmethod
-    def _get_score_registry(cls) -> Type[DummyClassificationScoreRegistry]:
+    def _get_score_registry(cls) -> type[DummyClassificationScoreRegistry]:
         return DummyClassificationScoreRegistry
 
     @classmethod
-    def _get_array_registry(cls) -> Type[DummyClassificationArrayRegistry]:
+    def _get_array_registry(cls) -> type[DummyClassificationArrayRegistry]:
         return DummyClassificationArrayRegistry
 
     @classmethod
-    def _get_plot_registry(cls) -> Type[DummyClassificationPlotRegistry]:
+    def _get_plot_registry(cls) -> type[DummyClassificationPlotRegistry]:
         return DummyClassificationPlotRegistry
 
     @classmethod
-    def _get_score_collection_registry(cls) -> Type[DummyClassificationScoreCollectionRegistry]:
+    def _get_score_collection_registry(cls) -> type[DummyClassificationScoreCollectionRegistry]:
         return DummyClassificationScoreCollectionRegistry
 
     @classmethod
-    def _get_array_collection_registry(cls) -> Type[DummyClassificationArrayCollectionRegistry]:
+    def _get_array_collection_registry(cls) -> type[DummyClassificationArrayCollectionRegistry]:
         return DummyClassificationArrayCollectionRegistry
 
     @classmethod
-    def _get_plot_collection_registry(cls) -> Type[DummyClassificationPlotCollectionRegistry]:
+    def _get_plot_collection_registry(cls) -> type[DummyClassificationPlotCollectionRegistry]:
         return DummyClassificationPlotCollectionRegistry

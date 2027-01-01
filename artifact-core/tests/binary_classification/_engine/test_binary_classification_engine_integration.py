@@ -1,4 +1,4 @@
-from typing import Any, Dict, Union
+from typing import Any
 
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
@@ -17,7 +17,7 @@ from artifact_core.binary_classification.hyperparams import (
     ScoreStatsBySplitHyperparams,
 )
 
-LABELS: Dict[str, Any] = {
+LABELS: dict[str, Any] = {
     "true": {0: "positive", 1: "negative", 2: "positive", 3: "negative", 4: "positive"},
     "predicted": {0: "positive", 1: "negative", 2: "negative", 3: "negative", 4: "positive"},
     "probs_pos": {0: 0.9, 1: 0.2, 2: 0.4, 3: 0.1, 4: 0.8},
@@ -39,7 +39,7 @@ LABELS: Dict[str, Any] = {
 )
 def test_produce_binary_classification_score_collection_with_hyperparams(
     resource_spec: BinaryClassSpecProtocol,
-    score_collection_type: Union[BinaryClassificationScoreCollectionType, str],
+    score_collection_type: BinaryClassificationScoreCollectionType | str,
     hyperparams: Any,
 ):
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)

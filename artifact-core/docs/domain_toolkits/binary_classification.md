@@ -9,8 +9,6 @@ The [`artifact-core`](https://github.com/vasileios-ektor-papoulias/artifact-ml/t
 ## Usage Sketch
 
 ```python
-from typing import Dict
-
 import pandas as pd
 
 from artifact_core.binary_classification import (
@@ -19,11 +17,11 @@ from artifact_core.binary_classification import (
     BinaryClassSpec
 )
 
-true: Dict[str, str] = df_classification_results["true"].to_dict()
+true: dict[str, str] = df_classification_results["true"].to_dict()
 
-predicted: Dict[str, str] = df_classification_results["predicted"].to_dict()
+predicted: dict[str, str] = df_classification_results["predicted"].to_dict()
 
-probs_pos: Dict[str, float] = df_classification_results["predicted_prob"].to_dict()
+probs_pos: dict[str, float] = df_classification_results["predicted_prob"].to_dict()
 
 class_spec = BinaryClassSpec(
     class_names=["0", "1"],

@@ -1,5 +1,3 @@
-from typing import List
-
 import pytest
 from artifact_core._libs.resource_specs.classification.spec import ClassSpec
 from artifact_core._libs.resources.classification.class_store import (  # noqa: E501
@@ -11,12 +9,12 @@ from artifact_core._libs.resources.classification.classification_results import 
 
 
 @pytest.fixture
-def class_names() -> List[str]:
+def class_names() -> list[str]:
     return ["A", "B", "C"]
 
 
 @pytest.fixture
-def class_spec(class_names: List[str]) -> ClassSpec:
+def class_spec(class_names: list[str]) -> ClassSpec:
     return ClassSpec(class_names=class_names, label_name="target")
 
 

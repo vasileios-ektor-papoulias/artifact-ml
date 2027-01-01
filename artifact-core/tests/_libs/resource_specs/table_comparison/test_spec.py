@@ -1,6 +1,5 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -151,20 +150,20 @@ from artifact_core._libs.resource_specs.table_comparison.spec import TabularData
     ],
 )
 def test_build(
-    ls_cts_features: Optional[List[str]],
-    ls_cat_features: Optional[List[str]],
-    expected_exception: Optional[BaseException],
-    expected_ls_features: Optional[List[str]],
-    expected_n_features: Optional[int],
-    expected_ls_cts_features: Optional[List[str]],
-    expected_n_cts_features: Optional[int],
-    expected_dict_cts_dtypes: Optional[Dict[str, TabularDataDType]],
-    expected_ls_cat_features: Optional[List[str]],
-    expected_n_cat_features: Optional[int],
-    expected_dict_cat_dtypes: Optional[Dict[str, TabularDataDType]],
-    expected_cat_unique_map: Optional[Dict[str, List[str]]],
-    expected_cat_unique_count_map: Optional[Dict[str, int]],
-    expected_ls_n_cat: Optional[List[int]],
+    ls_cts_features: list[str] | None,
+    ls_cat_features: list[str] | None,
+    expected_exception: BaseException | None,
+    expected_ls_features: list[str] | None,
+    expected_n_features: int | None,
+    expected_ls_cts_features: list[str] | None,
+    expected_n_cts_features: int | None,
+    expected_dict_cts_dtypes: dict[str, TabularDataDType] | None,
+    expected_ls_cat_features: list[str] | None,
+    expected_n_cat_features: int | None,
+    expected_dict_cat_dtypes: dict[str, TabularDataDType] | None,
+    expected_cat_unique_map: dict[str, list[str]] | None,
+    expected_cat_unique_count_map: dict[str, int] | None,
+    expected_ls_n_cat: list[int] | None,
 ):
     if expected_exception is not None:
         expected_exception_type = type(expected_exception)
@@ -401,20 +400,20 @@ def test_build(
 )
 def test_fit(
     df_dispatcher: pd.DataFrame,
-    ls_cts_features: Optional[List[str]],
-    ls_cat_features: Optional[List[str]],
-    expected_exception: Optional[BaseException],
-    expected_ls_features: Optional[List[str]],
-    expected_n_features: Optional[int],
-    expected_ls_cts_features: Optional[List[str]],
-    expected_n_cts_features: Optional[int],
-    expected_dict_cts_dtypes: Optional[Dict[str, TabularDataDType]],
-    expected_ls_cat_features: Optional[List[str]],
-    expected_n_cat_features: Optional[int],
-    expected_dict_cat_dtypes: Optional[Dict[str, TabularDataDType]],
-    expected_cat_unique_map: Optional[Dict[str, List[str]]],
-    expected_cat_unique_count_map: Optional[Dict[str, int]],
-    expected_ls_n_cat: Optional[List[int]],
+    ls_cts_features: list[str] | None,
+    ls_cat_features: list[str] | None,
+    expected_exception: BaseException | None,
+    expected_ls_features: list[str] | None,
+    expected_n_features: int | None,
+    expected_ls_cts_features: list[str] | None,
+    expected_n_cts_features: int | None,
+    expected_dict_cts_dtypes: dict[str, TabularDataDType] | None,
+    expected_ls_cat_features: list[str] | None,
+    expected_n_cat_features: int | None,
+    expected_dict_cat_dtypes: dict[str, TabularDataDType] | None,
+    expected_cat_unique_map: dict[str, list[str]] | None,
+    expected_cat_unique_count_map: dict[str, int] | None,
+    expected_ls_n_cat: list[int] | None,
 ):
     spec = TabularDataSpec.build(cts_features=ls_cts_features, cat_features=ls_cat_features)
     if expected_exception is not None:
@@ -663,20 +662,20 @@ def test_fit(
 )
 def test_from_df(
     df_dispatcher: pd.DataFrame,
-    ls_cts_features: Optional[List[str]],
-    ls_cat_features: Optional[List[str]],
-    expected_exception: Optional[BaseException],
-    expected_ls_features: Optional[List[str]],
-    expected_n_features: Optional[int],
-    expected_ls_cts_features: Optional[List[str]],
-    expected_n_cts_features: Optional[int],
-    expected_dict_cts_dtypes: Optional[Dict[str, TabularDataDType]],
-    expected_ls_cat_features: Optional[List[str]],
-    expected_n_cat_features: Optional[int],
-    expected_dict_cat_dtypes: Optional[Dict[str, TabularDataDType]],
-    expected_cat_unique_map: Optional[Dict[str, List[str]]],
-    expected_cat_unique_count_map: Optional[Dict[str, int]],
-    expected_ls_n_cat: Optional[List[int]],
+    ls_cts_features: list[str] | None,
+    ls_cat_features: list[str] | None,
+    expected_exception: BaseException | None,
+    expected_ls_features: list[str] | None,
+    expected_n_features: int | None,
+    expected_ls_cts_features: list[str] | None,
+    expected_n_cts_features: int | None,
+    expected_dict_cts_dtypes: dict[str, TabularDataDType] | None,
+    expected_ls_cat_features: list[str] | None,
+    expected_n_cat_features: int | None,
+    expected_dict_cat_dtypes: dict[str, TabularDataDType] | None,
+    expected_cat_unique_map: dict[str, list[str]] | None,
+    expected_cat_unique_count_map: dict[str, int] | None,
+    expected_ls_n_cat: list[int] | None,
 ):
     if expected_exception is not None:
         expected_exception_type = type(expected_exception)
@@ -774,11 +773,11 @@ def test_from_df(
 )
 def test_get_unique_categories(
     df_dispatcher: pd.DataFrame,
-    ls_cts_features: Optional[List[str]],
-    ls_cat_features: Optional[List[str]],
+    ls_cts_features: list[str] | None,
+    ls_cat_features: list[str] | None,
     feature_name: str,
     expected_exception: BaseException,
-    expected_categories: Optional[List[str]],
+    expected_categories: list[str] | None,
 ):
     spec = TabularDataSpec.from_df(
         df=df_dispatcher,
@@ -843,11 +842,11 @@ def test_get_unique_categories(
 )
 def test_get_n_unique_categories(
     df_dispatcher: pd.DataFrame,
-    ls_cts_features: Optional[List[str]],
-    ls_cat_features: Optional[List[str]],
+    ls_cts_features: list[str] | None,
+    ls_cat_features: list[str] | None,
     feature_name: str,
     expected_exception: BaseException,
-    expected_count: Optional[int],
+    expected_count: int | None,
 ):
     spec = TabularDataSpec.from_df(
         df=df_dispatcher,
@@ -888,8 +887,8 @@ def test_get_n_unique_categories(
 )
 def test_serialization_deserialization(
     df_dispatcher: pd.DataFrame,
-    ls_cts_features: Optional[List[str]],
-    ls_cat_features: Optional[List[str]],
+    ls_cts_features: list[str] | None,
+    ls_cat_features: list[str] | None,
 ):
     spec = TabularDataSpec.from_df(
         df=df_dispatcher,
@@ -936,8 +935,8 @@ def test_serialization_deserialization(
 )
 def test_export_load(
     df_dispatcher: pd.DataFrame,
-    ls_cts_features: Optional[List[str]],
-    ls_cat_features: Optional[List[str]],
+    ls_cts_features: list[str] | None,
+    ls_cat_features: list[str] | None,
 ):
     spec = TabularDataSpec.from_df(
         df=df_dispatcher,

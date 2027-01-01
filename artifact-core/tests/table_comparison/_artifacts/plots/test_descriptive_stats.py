@@ -1,4 +1,3 @@
-from typing import Type
 from unittest.mock import ANY
 
 import pandas as pd
@@ -79,7 +78,7 @@ def test_stat_comparison_plots(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_class: Type[TableComparisonPlot],
+    artifact_class: type[TableComparisonPlot],
     statistic: DescriptiveStatistic,
 ):
     fake_plot = Figure()

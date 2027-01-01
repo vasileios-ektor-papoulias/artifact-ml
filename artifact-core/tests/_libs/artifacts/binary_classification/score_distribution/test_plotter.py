@@ -1,5 +1,3 @@
-from typing import List
-
 import pytest
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySampleSplit,
@@ -63,7 +61,7 @@ def test_plot_multiple(
     set_agg_backend,
     close_all_figs_after_test,
     binary_data_dispatcher: BinaryDataTuple,
-    splits: List[BinarySampleSplit],
+    splits: list[BinarySampleSplit],
 ):
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_pdf")

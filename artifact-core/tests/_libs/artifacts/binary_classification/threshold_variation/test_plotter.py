@@ -1,5 +1,3 @@
-from typing import List
-
 import pytest
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
     ThresholdVariationCurvePlotter,
@@ -57,7 +55,7 @@ def test_plot_multiple(
     set_agg_backend,
     close_all_figs_after_test,
     binary_data_dispatcher: BinaryDataTuple,
-    curve_types: List[ThresholdVariationCurveType],
+    curve_types: list[ThresholdVariationCurveType],
 ):
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_plot = mocker.spy(obj=ThresholdVariationCurvePlotter, name="plot")

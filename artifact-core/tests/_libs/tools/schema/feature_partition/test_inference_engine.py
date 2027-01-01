@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -42,10 +42,10 @@ from artifact_core._libs.tools.schema.feature_partition.inference_engine import 
     ],
 )
 def test_infer(
-    data: Dict[str, Any],
-    strategy: Optional[FeaturePartitionStrategy],
-    expected_cts: List[str],
-    expected_cat: List[str],
+    data: dict[str, Any],
+    strategy: FeaturePartitionStrategy | None,
+    expected_cts: list[str],
+    expected_cat: list[str],
 ):
     df = pd.DataFrame(data=data)
     if strategy is None:

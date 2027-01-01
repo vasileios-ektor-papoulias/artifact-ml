@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence, Type, TypeVar, Union
+from typing import Self
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
@@ -17,10 +18,6 @@ from artifact_core._libs.artifacts.binary_classification.threshold_variation.plo
     ThresholdVariationCurveTypeLiteral,
 )
 
-ConfusionMatrixPlotCollectionHyperparamsT = TypeVar(
-    "ConfusionMatrixPlotCollectionHyperparamsT", bound="ConfusionMatrixPlotCollectionHyperparams"
-)
-
 
 @dataclass(frozen=True)
 class ConfusionMatrixPlotCollectionHyperparams(ArtifactHyperparams):
@@ -28,11 +25,11 @@ class ConfusionMatrixPlotCollectionHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: Type[ConfusionMatrixPlotCollectionHyperparamsT],
+        cls,
         normalization_types: Sequence[
-            Union[ConfusionMatrixNormalizationStrategy, ConfusionNormalizationStrategyLiteral]
+            ConfusionMatrixNormalizationStrategy | ConfusionNormalizationStrategyLiteral
         ],
-    ) -> ConfusionMatrixPlotCollectionHyperparamsT:
+    ) -> Self:
         normalization_types_resolved = [
             normalization_type
             if isinstance(normalization_type, ConfusionMatrixNormalizationStrategy)
@@ -43,20 +40,15 @@ class ConfusionMatrixPlotCollectionHyperparams(ArtifactHyperparams):
         return hyperparams
 
 
-ScoreDistributionPlotsHyperparamsT = TypeVar(
-    "ScoreDistributionPlotsHyperparamsT", bound="ScoreDistributionPlotsHyperparams"
-)
-
-
 @dataclass(frozen=True)
 class ScoreDistributionPlotsHyperparams(ArtifactHyperparams):
     split_types: Sequence[BinarySampleSplit]
 
     @classmethod
     def build(
-        cls: Type[ScoreDistributionPlotsHyperparamsT],
-        split_types: Sequence[Union[BinarySampleSplit, BinarySampleSplitLiteral]],
-    ) -> ScoreDistributionPlotsHyperparamsT:
+        cls,
+        split_types: Sequence[BinarySampleSplit | BinarySampleSplitLiteral],
+    ) -> Self:
         ls_resolved = [
             split_type
             if isinstance(split_type, BinarySampleSplit)
@@ -67,22 +59,15 @@ class ScoreDistributionPlotsHyperparams(ArtifactHyperparams):
         return hyperparams
 
 
-ThresholdVariationCurvesHyperparamsT = TypeVar(
-    "ThresholdVariationCurvesHyperparamsT", bound="ThresholdVariationCurvesHyperparams"
-)
-
-
 @dataclass(frozen=True)
 class ThresholdVariationCurvesHyperparams(ArtifactHyperparams):
     curve_types: Sequence[ThresholdVariationCurveType]
 
     @classmethod
     def build(
-        cls: Type[ThresholdVariationCurvesHyperparamsT],
-        curve_types: Sequence[
-            Union[ThresholdVariationCurveType, ThresholdVariationCurveTypeLiteral]
-        ],
-    ) -> ThresholdVariationCurvesHyperparamsT:
+        cls,
+        curve_types: Sequence[ThresholdVariationCurveType | ThresholdVariationCurveTypeLiteral],
+    ) -> Self:
         ls_resolved = [
             curve_type
             if isinstance(curve_type, ThresholdVariationCurveType)

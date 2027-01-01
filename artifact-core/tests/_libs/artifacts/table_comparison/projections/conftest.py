@@ -1,4 +1,4 @@
-from typing import List, Literal, Optional, Tuple
+from typing import Literal
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -15,7 +15,7 @@ from pytest_mock import MockerFixture
 
 
 @pytest.fixture
-def dataset_small() -> Tuple[pd.DataFrame, List[str], List[str]]:
+def dataset_small() -> tuple[pd.DataFrame, list[str], list[str]]:
     np.random.seed(0)
     return (
         pd.DataFrame(np.random.rand(10, 3), columns=["cts_1", "cts_2", "cts_3"]),
@@ -25,7 +25,7 @@ def dataset_small() -> Tuple[pd.DataFrame, List[str], List[str]]:
 
 
 @pytest.fixture
-def dataset_large() -> Tuple[pd.DataFrame, List[str], List[str]]:
+def dataset_large() -> tuple[pd.DataFrame, list[str], list[str]]:
     np.random.seed(1)
     return (
         pd.DataFrame(np.random.rand(50, 5), columns=["cts_1", "cts_2", "cts_3", "cts_4", "cts_5"]),
@@ -35,7 +35,7 @@ def dataset_large() -> Tuple[pd.DataFrame, List[str], List[str]]:
 
 
 @pytest.fixture
-def dataset_mixed() -> Tuple[pd.DataFrame, List[str], List[str]]:
+def dataset_mixed() -> tuple[pd.DataFrame, list[str], list[str]]:
     np.random.seed(2)
     return (
         pd.DataFrame(
@@ -52,7 +52,7 @@ def dataset_mixed() -> Tuple[pd.DataFrame, List[str], List[str]]:
 
 
 @pytest.fixture
-def dataset_dispatcher(request: pytest.FixtureRequest) -> Tuple[pd.DataFrame, List[str], List[str]]:
+def dataset_dispatcher(request: pytest.FixtureRequest) -> tuple[pd.DataFrame, list[str], list[str]]:
     ls_dataset_fixtures = ["dataset_small", "dataset_large", "dataset_mixed"]
     if request.param not in ls_dataset_fixtures:
         raise ValueError(
@@ -64,7 +64,7 @@ def dataset_dispatcher(request: pytest.FixtureRequest) -> Tuple[pd.DataFrame, Li
 @pytest.fixture
 def projection_2d_real_dispatcher(
     request: pytest.FixtureRequest,
-) -> Optional[Array]:
+) -> Array | None:
     projection_type: Literal["projection_2d_real", "null"] = request.param
     if projection_type == "null":
         projection = None
@@ -76,7 +76,7 @@ def projection_2d_real_dispatcher(
 @pytest.fixture
 def projection_2d_synthetic_dispatcher(
     request: pytest.FixtureRequest,
-) -> Optional[Array]:
+) -> Array | None:
     projection_type: Literal["projection_2d_real", "null"] = request.param
     if projection_type == "null":
         projection = None

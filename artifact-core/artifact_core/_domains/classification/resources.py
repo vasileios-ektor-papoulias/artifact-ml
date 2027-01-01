@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Generic, Mapping, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core._base.core.resources import ArtifactResources
 from artifact_core._libs.resources.classification.class_store import ClassStore

@@ -1,4 +1,5 @@
-from typing import Hashable, Mapping, Sequence, Tuple, TypeVar
+from collections.abc import Hashable, Mapping, Sequence
+from typing import TypeVar
 
 T1 = TypeVar("T1")
 T2 = TypeVar("T2")
@@ -12,7 +13,7 @@ class MapAligner:
         cls,
         left: Mapping[Hashable, T1],
         right: Mapping[Hashable, T2],
-    ) -> Tuple[Sequence[Hashable], Sequence[T1], Sequence[T2]]:
+    ) -> tuple[Sequence[Hashable], Sequence[T1], Sequence[T2]]:
         missing = [k for k in left if k not in right]
         if missing:
             raise KeyError(

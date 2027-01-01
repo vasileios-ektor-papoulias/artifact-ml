@@ -1,4 +1,3 @@
-from typing import List, Optional, Tuple
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -80,7 +79,7 @@ def test_build(
     ls_cts_features: list[str],
     hyperparams: DummyProjectorHyperparams,
     expected_projection_type: str,
-    expected_exception: Optional[BaseException],
+    expected_exception: BaseException | None,
 ):
     if expected_exception:
         expected_exception_type = type(expected_exception)
@@ -139,9 +138,9 @@ def test_build(
 )
 def test_project(
     hyperparams: DummyProjectorHyperparams,
-    dataset_dispatcher: Tuple[pd.DataFrame, List[str], List[str]],
-    expected_shape: Tuple[int, int],
-    expected_exception: Optional[BaseException],
+    dataset_dispatcher: tuple[pd.DataFrame, list[str], list[str]],
+    expected_shape: tuple[int, int],
+    expected_exception: BaseException | None,
 ):
     df, ls_cat_features, ls_cts_features = dataset_dispatcher
     projector = DummyProjector.build(
@@ -179,7 +178,7 @@ def test_project(
 )
 def test_produce_projection_plot(
     mock_plotter: MagicMock,
-    dataset_dispatcher: Tuple[pd.DataFrame, List[str], List[str]],
+    dataset_dispatcher: tuple[pd.DataFrame, list[str], list[str]],
 ):
     df, ls_cat_features, ls_cts_features = dataset_dispatcher
     projector = DummyProjector(
@@ -208,7 +207,7 @@ def test_produce_projection_plot(
 )
 def test_produce_projection_comparison_plot(
     mock_plotter: MagicMock,
-    dataset_dispatcher: Tuple[pd.DataFrame, List[str], List[str]],
+    dataset_dispatcher: tuple[pd.DataFrame, list[str], list[str]],
 ):
     df, ls_cat_features, ls_cts_features = dataset_dispatcher
     projector = DummyProjector(

@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pytest
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
     ConfusionMatrixNormalizationStrategy,
@@ -41,7 +39,7 @@ def test_compute(
     classification_results: BinaryClassificationResults,
     hyperparams: ConfusionMatrixPlotCollectionHyperparams,
 ):
-    fake_plots: Dict[ConfusionMatrixNormalizationStrategy, Figure] = {
+    fake_plots: dict[ConfusionMatrixNormalizationStrategy, Figure] = {
         ConfusionMatrixNormalizationStrategy.ALL: Figure(),
         ConfusionMatrixNormalizationStrategy.TRUE: Figure(),
     }

@@ -1,5 +1,3 @@
-from typing import Dict
-
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.calculator import (
     ThresholdVariationMetricCalculator,
 )
@@ -29,7 +27,7 @@ class ThresholdVariationScores(
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         dict_score_collection = ThresholdVariationMetricCalculator.compute_multiple(
             metric_types=self._hyperparams.metric_types,
             true=true_class_store.id_to_is_positive,

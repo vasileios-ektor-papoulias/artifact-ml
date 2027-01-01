@@ -1,5 +1,3 @@
-from typing import Dict
-
 from matplotlib.figure import Figure
 
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
@@ -31,7 +29,7 @@ class ThresholdVariationCurves(
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, Figure]:
+    ) -> dict[str, Figure]:
         plot_collection = ThresholdVariationCurvePlotter.plot_multiple(
             curve_types=self._hyperparams.curve_types,
             true=true_class_store.id_to_is_positive,

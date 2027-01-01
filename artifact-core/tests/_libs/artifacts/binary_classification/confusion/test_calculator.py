@@ -1,5 +1,3 @@
-from typing import List
-
 import numpy as np
 import pytest
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
@@ -54,7 +52,7 @@ def test_compute_normalized_confusion_matrix(
     mocker: MockerFixture,
     binary_data_dispatcher: BinaryDataTuple,
     normalization: ConfusionMatrixNormalizationStrategy,
-    expected_matrix: List[List[float]],
+    expected_matrix: list[list[float]],
 ):
     id_to_is_pos, id_to_pred_pos, _ = binary_data_dispatcher
     spy_raw = mocker.spy(obj=RawConfusionCalculator, name="_compute_confusion_matrix")
@@ -85,7 +83,7 @@ def test_compute_normalized_confusion_matrix(
 def test_compute_confusion_matrix_multiple_normalizations(
     mocker: MockerFixture,
     binary_data_dispatcher: BinaryDataTuple,
-    normalization_types: List[ConfusionMatrixNormalizationStrategy],
+    normalization_types: list[ConfusionMatrixNormalizationStrategy],
     expected_count: int,
 ):
     id_to_is_pos, id_to_pred_pos, _ = binary_data_dispatcher

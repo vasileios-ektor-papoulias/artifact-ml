@@ -1,4 +1,4 @@
-from typing import Any, Dict, Union
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -29,7 +29,7 @@ def test_produce_dataset_comparison_score_with_hyperparams(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    score_type: Union[TableComparisonScoreType, str],
+    score_type: TableComparisonScoreType | str,
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
 
@@ -53,7 +53,7 @@ def test_hyperparams_of_scores_and_score_collections_agree(
     resource_spec: TabularDataSpecProtocol, df_real: pd.DataFrame, df_synthetic: pd.DataFrame
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
-    datasets: Dict[str, pd.DataFrame] = {"dataset_real": df_real, "dataset_synthetic": df_synthetic}
+    datasets: dict[str, pd.DataFrame] = {"dataset_real": df_real, "dataset_synthetic": df_synthetic}
     distances = engine.produce_dataset_comparison_score_collection(
         score_collection_type=TableComparisonScoreCollectionType.JS_DISTANCE,
         **datasets,
@@ -108,10 +108,10 @@ def test_hyperparams_of_another_artifact(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    score_type: Union[TableComparisonScoreType, str],
+    score_type: TableComparisonScoreType | str,
 ):
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
-    kwargs: Dict[str, Any] = {
+    kwargs: dict[str, Any] = {
         "hyperparams": MeanJSDistanceScoreHyperparams(
             n_bins_cts_histogram=2, categorical_only=False
         )

@@ -1,4 +1,4 @@
-from typing import Dict, Iterable
+from collections.abc import Iterable
 
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
@@ -48,9 +48,9 @@ class GroundTruthProbCalculator:
             ClassSpecProtocol, ClassStore, ClassDistributionStore
         ],
         true_class_store: ClassStore,
-    ) -> Dict[IdentifierType, float]:
+    ) -> dict[IdentifierType, float]:
         iter_id = cls._iter_common_ids(classification_results, true_class_store)
-        id_to_prob_ground_truth: Dict[IdentifierType, float] = {}
+        id_to_prob_ground_truth: dict[IdentifierType, float] = {}
         for identifier in iter_id:
             id_to_prob_ground_truth[identifier] = cls.compute_ground_truth_prob(
                 classification_results=classification_results,
@@ -66,11 +66,11 @@ class GroundTruthProbCalculator:
             ClassSpecProtocol, ClassStore, ClassDistributionStore
         ],
         true_class_store: ClassStore,
-    ) -> Dict[IdentifierType, float]:
+    ) -> dict[IdentifierType, float]:
         iter_ids = cls._iter_common_ids(
             classification_results=classification_results, true_class_store=true_class_store
         )
-        id_to_logit_ground_truth: Dict[IdentifierType, float] = {}
+        id_to_logit_ground_truth: dict[IdentifierType, float] = {}
         for identifier in iter_ids:
             id_to_logit_ground_truth[identifier] = cls.compute_ground_truth_logit(
                 classification_results=classification_results,

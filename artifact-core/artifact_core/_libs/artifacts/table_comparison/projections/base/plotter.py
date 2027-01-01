@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional, Tuple
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -13,7 +12,7 @@ from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConf
 class ProjectionPlotterConfig:
     scatter_color: str = "olive"
     failed_suffix: str = "Projection failed (rank or numeric issues)."
-    figsize: Tuple[int, int] = (6, 6)
+    figsize: tuple[int, int] = (6, 6)
     title_prefix: str = "2D Projection"
     combined_config: PlotCombinationConfig = PlotCombinationConfig(
         n_cols=2,
@@ -29,20 +28,20 @@ class ProjectionPlotterConfig:
         combined_title="2D Projection Comparison",
         combined_title_vertical_position=1.1,
     )
-    combined_plot_real_key = "Real"
-    combined_plot_synthetic_key = "Synthetic"
+    combined_plot_real_key: str = "Real"
+    combined_plot_synthetic_key: str = "Synthetic"
 
 
 class ProjectionPlotter:
-    def __init__(self, config: Optional[ProjectionPlotterConfig] = None):
+    def __init__(self, config: ProjectionPlotterConfig | None = None):
         if config is None:
             config = ProjectionPlotterConfig()
         self._config = config
 
     def produce_projection_comparison_plot(
         self,
-        dataset_projection_2d_real: Optional[Array],
-        dataset_projection_2d_synthetic: Optional[Array],
+        dataset_projection_2d_real: Array | None,
+        dataset_projection_2d_synthetic: Array | None,
         projection_name: str,
     ) -> Figure:
         fig_real = self.produce_projection_plot(
@@ -66,7 +65,7 @@ class ProjectionPlotter:
         return combined_fig
 
     def produce_projection_plot(
-        self, dataset_projection_2d: Optional[Array], projection_name: str
+        self, dataset_projection_2d: Array | None, projection_name: str
     ) -> Figure:
         self._validate_projection(dataset_projection=dataset_projection_2d)
         fig, ax = plt.subplots(figsize=self._config.figsize)
@@ -87,7 +86,7 @@ class ProjectionPlotter:
         return fig
 
     @staticmethod
-    def _validate_projection(dataset_projection: Optional[Array]):
+    def _validate_projection(dataset_projection: Array | None):
         if dataset_projection is not None:
             if dataset_projection.ndim != 2 or dataset_projection.shape[1] != 2:
                 raise ValueError(f"Expected shape: (n_samples, 2), got {dataset_projection.shape}.")

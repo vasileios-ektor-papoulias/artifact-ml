@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, Optional, Sequence, Type, TypeVar
+from typing import Literal, Self
 
 import pandas as pd
 from numpy.linalg import LinAlgError
@@ -16,8 +17,6 @@ from artifact_core._libs.artifacts.table_comparison.projections.base.projector i
     ProjectorHyperparams,
 )
 
-TSNEProjectorT = TypeVar("TSNEProjectorT", bound="TSNEProjector")
-
 
 @dataclass(frozen=True)
 class TSNEHyperparams(ProjectorHyperparams):
@@ -31,12 +30,12 @@ class TSNEProjector(ProjectorBase[TSNEHyperparams]):
 
     @classmethod
     def build(
-        cls: Type[TSNEProjectorT],
+        cls,
         cat_features: Sequence[str],
         cts_features: Sequence[str],
-        projector_config: Optional[TSNEHyperparams] = None,
-        plotter_config: Optional[ProjectionPlotterConfig] = None,
-    ) -> TSNEProjectorT:
+        projector_config: TSNEHyperparams | None = None,
+        plotter_config: ProjectionPlotterConfig | None = None,
+    ) -> Self:
         if projector_config is None:
             projector_config = TSNEHyperparams()
         if plotter_config is None:

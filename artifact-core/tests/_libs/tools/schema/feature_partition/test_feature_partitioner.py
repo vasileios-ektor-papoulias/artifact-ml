@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -73,12 +73,12 @@ from artifact_core._libs.tools.schema.feature_partition.inference_engine import 
     ],
 )
 def test_partition_features(
-    data: Dict[str, Any],
-    ls_cts: Optional[List[str]],
-    ls_cat: Optional[List[str]],
-    strategy: Optional[FeaturePartitionStrategy],
-    expected_cts: List[str],
-    expected_cat: List[str],
+    data: dict[str, Any],
+    ls_cts: list[str] | None,
+    ls_cat: list[str] | None,
+    strategy: FeaturePartitionStrategy | None,
+    expected_cts: list[str],
+    expected_cat: list[str],
 ):
     df = pd.DataFrame(data=data)
     if strategy is None:
@@ -122,11 +122,11 @@ def test_partition_features(
 )
 def test_partition_features_missing_warning(
     recwarn,
-    data: Dict[str, Any],
-    ls_cts: List[str],
+    data: dict[str, Any],
+    ls_cts: list[str],
     warn_on_missing: bool,
     expected_warning_count: int,
-    expected_warning_text: Optional[str],
+    expected_warning_text: str | None,
 ):
     df = pd.DataFrame(data=data)
     FeaturePartitioner.partition_features(

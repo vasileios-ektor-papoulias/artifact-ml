@@ -1,5 +1,3 @@
-from typing import Type
-
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -79,7 +77,7 @@ from artifact_core.binary_classification._types.score_collections import (
 def test_get(
     resource_spec: BinaryClassSpecProtocol,
     artifact_type: BinaryClassificationScoreCollectionType,
-    artifact_class: Type[BinaryClassificationScoreCollection],
+    artifact_class: type[BinaryClassificationScoreCollection],
 ):
     artifact = BinaryClassificationScoreCollectionRegistry.get(
         artifact_type=artifact_type, resource_spec=resource_spec

@@ -1,5 +1,6 @@
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Type, TypeVar
+from typing import Any, Self
 
 import pandas as pd
 
@@ -16,8 +17,6 @@ from artifact_core._libs.tools.schema.feature_partition.inference_engine import 
 from artifact_core._libs.tools.schema.feature_spec.categorical import CategoricalFeatureSpec
 from artifact_core._libs.tools.schema.feature_spec.continuous import ContinuousFeatureSpec
 from artifact_core._utils.collections.sequence_concatenator import SequenceConcatenator
-
-TabularDataSpecT = TypeVar("TabularDataSpecT", bound="TabularDataSpec")
 
 
 class TabularDataSpec(Serializable, TabularDataSpecProtocol):
@@ -38,11 +37,11 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
 
     @classmethod
     def from_df(
-        cls: Type[TabularDataSpecT],
+        cls,
         df: pd.DataFrame,
-        cts_features: Optional[Sequence[str]] = None,
-        cat_features: Optional[Sequence[str]] = None,
-    ) -> TabularDataSpecT:
+        cts_features: Sequence[str] | None = None,
+        cat_features: Sequence[str] | None = None,
+    ) -> Self:
         spec = cls.build(
             cts_features=cts_features,
             cat_features=cat_features,
@@ -52,10 +51,10 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
 
     @classmethod
     def build(
-        cls: Type[TabularDataSpecT],
-        cts_features: Optional[Sequence[str]] = None,
-        cat_features: Optional[Sequence[str]] = None,
-    ) -> TabularDataSpecT:
+        cls,
+        cts_features: Sequence[str] | None = None,
+        cat_features: Sequence[str] | None = None,
+    ) -> Self:
         if cts_features is None:
             cts_features = []
         if cat_features is None:
@@ -104,7 +103,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
         return {feat: self._cat_feature_specs[feat].dtype for feat in self.cat_features}
 
     @property
-    def cat_unique_map(self) -> Mapping[str, List[str]]:
+    def cat_unique_map(self) -> Mapping[str, list[str]]:
         return {feat: self._cat_feature_specs[feat].ls_categories for feat in self.cat_features}
 
     @property
@@ -144,7 +143,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
         )
         self._drop_missing_features(cont_set=set_cts_features, cat_set=set_cat_features)
 
-    def get_unique_categories(self, feature_name: str) -> List[str]:
+    def get_unique_categories(self, feature_name: str) -> list[str]:
         if feature_name not in self._cat_feature_specs:
             raise ValueError(f"Feature '{feature_name}' is not a categorical feature.")
         return self._cat_feature_specs[feature_name].ls_categories
@@ -161,21 +160,21 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
             file.write(json_str)
 
     @classmethod
-    def load(cls: Type[TabularDataSpecT], filepath: Path) -> TabularDataSpecT:
+    def load(cls, filepath: Path) -> Self:
         if filepath.suffix != ".json":
             filepath = filepath.with_suffix(".json")
-        with open(filepath, "r") as json_file:
+        with open(filepath) as json_file:
             json_str = json_file.read()
         return cls.deserialize(json_str=json_str)
 
     @classmethod
-    def from_dict(cls: Type[TabularDataSpecT], data: Dict[str, Any]) -> TabularDataSpecT:
-        dict_cts_raw: Dict[str, Any] = cls._get_from_data(key=cls._cts_specs_key, data=data)
+    def from_dict(cls, data: dict[str, Any]) -> Self:
+        dict_cts_raw: dict[str, Any] = cls._get_from_data(key=cls._cts_specs_key, data=data)
         dict_cts_specs = {
             name: ContinuousFeatureSpec.from_dict(data=raw_spec)
             for name, raw_spec in dict_cts_raw.items()
         }
-        dict_cat_raw: Dict[str, Any] = cls._get_from_data(key=cls._cat_specs_key, data=data)
+        dict_cat_raw: dict[str, Any] = cls._get_from_data(key=cls._cat_specs_key, data=data)
         dict_cat_specs = {
             name: CategoricalFeatureSpec.from_dict(data=raw_spec)
             for name, raw_spec in dict_cat_raw.items()
@@ -187,7 +186,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
             features_order=list(features_order),
         )
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             self._cts_specs_key: {
                 name: spec.to_dict() for name, spec in self._cts_feature_specs.items()
@@ -198,7 +197,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
             self._features_order_key: list(self._features_order),
         }
 
-    def _drop_missing_features(self, cont_set: Set[str], cat_set: Set[str]) -> None:
+    def _drop_missing_features(self, cont_set: set[str], cat_set: set[str]) -> None:
         self._cts_feature_specs = {
             feature_name: feature_spec
             for feature_name, feature_spec in self._cts_feature_specs.items()
@@ -229,15 +228,15 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
         df: pd.DataFrame,
         prescribed_features: Iterable[str],
     ) -> None:
-        prescribed: Set[str] = set(prescribed_features)
+        prescribed: set[str] = set(prescribed_features)
         missing = prescribed - set(df.columns)
         if missing:
             raise ValueError(f"Prescribed features {missing} not found in dataset columns")
 
     @staticmethod
     def _get_features_order_from_data(
-        df_data: pd.DataFrame, cont_set: Set[str], cat_set: Set[str]
-    ) -> List[str]:
+        df_data: pd.DataFrame, cont_set: set[str], cat_set: set[str]
+    ) -> list[str]:
         return [c for c in df_data.columns if c in cont_set or c in cat_set]
 
     @staticmethod
@@ -255,8 +254,8 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
     def _partition_features(
         cls,
         df: pd.DataFrame,
-        set_cts_features: Set[str],
-        set_cat_features: Set[str],
+        set_cts_features: set[str],
+        set_cat_features: set[str],
     ) -> FeaturePartition:
         return FeaturePartitioner.partition_features(
             df=df,
@@ -269,9 +268,9 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
     @classmethod
     def _build_hardcoded(
         cls,
-        cts_features: Optional[Sequence[str]] = None,
-        cat_features: Optional[Sequence[str]] = None,
-    ) -> Dict[str, Any]:
+        cts_features: Sequence[str] | None = None,
+        cat_features: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
         if cts_features is None:
             cts_features = []
         if cat_features is None:
@@ -281,7 +280,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
         intersection = cont_set.intersection(cat_set)
         if intersection:
             raise ValueError(f"Categorical and continuous features overlap: {intersection}")
-        hardcoded_spec: Dict[str, Any] = {
+        hardcoded_spec: dict[str, Any] = {
             cls._cts_specs_key: {feat: cls._build_null_cts_spec() for feat in cts_features},
             cls._cat_specs_key: {feat: cls._build_null_cat_spec() for feat in cat_features},
             cls._features_order_key: SequenceConcatenator.concatenate(cts_features, cat_features),

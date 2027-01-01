@@ -1,4 +1,4 @@
-from typing import Hashable, Mapping
+from collections.abc import Hashable, Mapping
 
 import numpy as np
 from scipy.special import expit, logit

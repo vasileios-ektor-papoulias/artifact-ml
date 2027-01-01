@@ -1,5 +1,3 @@
-from typing import Dict
-
 from matplotlib.figure import Figure
 
 from artifact_core._libs.artifacts.binary_classification.confusion.plotter import (
@@ -31,7 +29,7 @@ class ConfusionMatrixPlotCollection(
         self,
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
-    ) -> Dict[str, Figure]:
+    ) -> dict[str, Figure]:
         plot_collection = ConfusionMatrixPlotter.plot_multiple(
             true=true_class_store.id_to_is_positive,
             predicted=classification_results.id_to_predicted_positive,

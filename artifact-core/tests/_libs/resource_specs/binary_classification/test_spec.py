@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.spec import BinaryClassSpec
 
@@ -19,9 +17,9 @@ from artifact_core._libs.resource_specs.binary_classification.spec import Binary
     ],
 )
 def test_init(
-    class_names: List[str],
+    class_names: list[str],
     positive_class: str,
-    label_name: Optional[str],
+    label_name: str | None,
     expected_label_name: str,
     expected_positive: str,
     expected_negative: str,
@@ -49,7 +47,7 @@ def test_init(
     ],
 )
 def test_class_indices(
-    class_names: List[str],
+    class_names: list[str],
     positive_class: str,
     expected_pos_idx: int,
     expected_neg_idx: int,
@@ -68,7 +66,7 @@ def test_class_indices(
         (["A", "A"], "must contain two distinct categories"),
     ],
 )
-def test_init_raises_on_invalid_class_count(class_names: List[str], error_match: str):
+def test_init_raises_on_invalid_class_count(class_names: list[str], error_match: str):
     with pytest.raises(ValueError, match=error_match):
         BinaryClassSpec(class_names=class_names, positive_class=class_names[0])
 
@@ -90,7 +88,7 @@ def test_init_raises_on_invalid_positive_class():
     ],
 )
 def test_is_positive_is_negative(
-    class_names: List[str],
+    class_names: list[str],
     positive_class: str,
     test_class: str,
     expected_positive: bool,
@@ -151,7 +149,7 @@ def test_equality_with_non_binaryclassspec(binary_class_spec: BinaryClassSpec):
         (["A", "B"], "A", "class"),
     ],
 )
-def test_serialization_roundtrip(class_names: List[str], positive_class: str, label_name: str):
+def test_serialization_roundtrip(class_names: list[str], positive_class: str, label_name: str):
     spec = BinaryClassSpec(
         class_names=class_names,
         positive_class=positive_class,
@@ -170,7 +168,7 @@ def test_serialization_roundtrip(class_names: List[str], positive_class: str, la
         (["neg", "pos"], "pos", "target"),
     ],
 )
-def test_to_dict_from_dict_roundtrip(class_names: List[str], positive_class: str, label_name: str):
+def test_to_dict_from_dict_roundtrip(class_names: list[str], positive_class: str, label_name: str):
     spec = BinaryClassSpec(
         class_names=class_names,
         positive_class=positive_class,
@@ -186,7 +184,7 @@ def test_repr(
     binary_class_spec: BinaryClassSpec,
     label_name: str,
     positive_class: str,
-    class_names: List[str],
+    class_names: list[str],
 ):
     repr_str = repr(binary_class_spec)
     assert "BinaryClassSpec" in repr_str
@@ -197,7 +195,7 @@ def test_repr(
 
 
 @pytest.mark.unit
-def test_inherits_classspec_methods(binary_class_spec: BinaryClassSpec, class_names: List[str]):
+def test_inherits_classspec_methods(binary_class_spec: BinaryClassSpec, class_names: list[str]):
     assert binary_class_spec.has_class(class_names[0]) is True
     assert binary_class_spec.has_class("nonexistent") is False
     assert binary_class_spec.get_class_idx(class_names[0]) == 0

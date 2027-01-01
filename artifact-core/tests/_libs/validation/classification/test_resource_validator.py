@@ -1,4 +1,4 @@
-from typing import List, Mapping
+from collections.abc import Mapping
 
 import pytest
 from artifact_core._libs.resource_specs.classification.spec import ClassSpec
@@ -91,7 +91,7 @@ def test_validate_id_mismatch_raises(
         (["A", "B", "C"], ["C", "B", "A"]),
     ],
 )
-def test_validate_spec_mismatch_raises(true_class_names: List[str], pred_class_names: List[str]):
+def test_validate_spec_mismatch_raises(true_class_names: list[str], pred_class_names: list[str]):
     true_spec = ClassSpec(class_names=true_class_names, label_name="target")
     pred_spec = ClassSpec(class_names=pred_class_names, label_name="target")
     true_store = ClassStore.build_empty(class_spec=true_spec)

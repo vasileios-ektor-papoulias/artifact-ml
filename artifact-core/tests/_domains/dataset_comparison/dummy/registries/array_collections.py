@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from artifact_core._base.typing.artifact_result import ArrayCollection
 
@@ -12,5 +12,5 @@ class DummyDatasetComparisonArrayCollectionRegistry(
     DummyDatasetComparisonRegistry[DummyDatasetComparisonArrayCollectionType, ArrayCollection]
 ):
     @classmethod
-    def _get_artifact_configurations(cls) -> Dict[str, Dict[str, Any]]:
+    def _get_artifact_configurations(cls) -> dict[str, dict[str, Any]]:
         return {}

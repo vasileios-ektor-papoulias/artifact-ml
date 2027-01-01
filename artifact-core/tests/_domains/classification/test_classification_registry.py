@@ -1,5 +1,3 @@
-from typing import Type, Union
-
 import pytest
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.typing.artifact_result import Score
@@ -38,10 +36,10 @@ from tests._domains.classification.dummy.types.scores import DummyClassification
     ],
 )
 def test_get(
-    artifact_registry: Type[DummyClassificationRegistry[DummyClassificationScoreType, Score]],
-    artifact_type: Union[DummyClassificationScoreType, str],
+    artifact_registry: type[DummyClassificationRegistry[DummyClassificationScoreType, Score]],
+    artifact_type: DummyClassificationScoreType | str,
     resource_spec: DummyClassSpec,
-    expected_artifact_class: Type,
+    expected_artifact_class: type,
     expected_hyperparams: ArtifactHyperparams,
 ):
     artifact = artifact_registry.get(artifact_type=artifact_type, resource_spec=resource_spec)

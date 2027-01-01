@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from artifact_core._base.typing.artifact_result import Score
 
@@ -10,7 +10,7 @@ class DummyClassificationScoreRegistry(
     DummyClassificationRegistry[DummyClassificationScoreType, Score]
 ):
     @classmethod
-    def _get_artifact_configurations(cls) -> Dict[str, Dict[str, Any]]:
+    def _get_artifact_configurations(cls) -> dict[str, dict[str, Any]]:
         return {
             "DUMMY_SCORE": {"weight": 1.0},
         }

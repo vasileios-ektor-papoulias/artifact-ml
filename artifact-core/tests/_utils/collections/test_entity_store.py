@@ -1,5 +1,3 @@
-from typing import Dict, List, Optional, Tuple
-
 import pytest
 from artifact_core._utils.collections.entity_store import EntityStore
 
@@ -15,7 +13,7 @@ from artifact_core._utils.collections.entity_store import EntityStore
         ({1: "one", 2: "two"}, 2),
     ],
 )
-def test_init(initial_data: Optional[Dict], expected_len: int):
+def test_init(initial_data: dict | None, expected_len: int):
     store = EntityStore(initial=initial_data)
     assert store.n_items == expected_len
     assert len(store) == expected_len
@@ -31,7 +29,7 @@ def test_init(initial_data: Optional[Dict], expected_len: int):
         ({"key": None}, "key", None),
     ],
 )
-def test_get(initial_data: Dict, identifier, expected_value):
+def test_get(initial_data: dict, identifier, expected_value):
     store = EntityStore(initial=initial_data)
     result = store.get(identifier)
     assert result == expected_value
@@ -48,7 +46,7 @@ def test_get(initial_data: Dict, identifier, expected_value):
         ({}, (1, 2), "tuple_key", 1),
     ],
 )
-def test_set(initial_data: Dict, identifier, value, expected_len: int):
+def test_set(initial_data: dict, identifier, value, expected_len: int):
     store = EntityStore(initial=initial_data)
     store.set(identifier=identifier, value=value)
 
@@ -66,7 +64,7 @@ def test_set(initial_data: Dict, identifier, value, expected_len: int):
         ({"id1": "old"}, {"id1": "new", "id2": "v2"}, 2),
     ],
 )
-def test_set_multiple(initial_data: Dict, mapping: Dict, expected_total: int):
+def test_set_multiple(initial_data: dict, mapping: dict, expected_total: int):
     store = EntityStore(initial=initial_data)
     store.set_multiple(mapping=mapping)
     assert store.n_items == expected_total
@@ -83,7 +81,7 @@ def test_set_multiple(initial_data: Dict, mapping: Dict, expected_total: int):
         ({"only": "value"}, "only", 0),
     ],
 )
-def test_delete(initial_data: Dict, identifier_to_delete, expected_remaining: int):
+def test_delete(initial_data: dict, identifier_to_delete, expected_remaining: int):
     store = EntityStore(initial=initial_data)
     store.delete(identifier=identifier_to_delete)
     assert store.n_items == expected_remaining
@@ -99,7 +97,7 @@ def test_delete(initial_data: Dict, identifier_to_delete, expected_remaining: in
         {},
     ],
 )
-def test_clear(initial_data: Dict):
+def test_clear(initial_data: dict):
     store = EntityStore(initial=initial_data)
     store.clear()
     assert store.n_items == 0
@@ -131,10 +129,10 @@ def test_clear(initial_data: Dict):
     ],
 )
 def test_properties(
-    initial_data: Dict,
-    expected_keys: List,
-    expected_values: List,
-    expected_items: List[Tuple],
+    initial_data: dict,
+    expected_keys: list,
+    expected_values: list,
+    expected_items: list[tuple],
 ):
     store = EntityStore(initial=initial_data)
     assert list(store.keys) == expected_keys
@@ -154,7 +152,7 @@ def test_properties(
         ({}, "anything", False),
     ],
 )
-def test_contains(initial_data: Dict, identifier_to_check, should_contain: bool):
+def test_contains(initial_data: dict, identifier_to_check, should_contain: bool):
     store = EntityStore(initial=initial_data)
     assert (identifier_to_check in store) == should_contain
 
@@ -168,7 +166,7 @@ def test_contains(initial_data: Dict, identifier_to_check, should_contain: bool)
         ({}, []),
     ],
 )
-def test_iter(initial_data: Dict, expected_identifiers: List):
+def test_iter(initial_data: dict, expected_identifiers: list):
     store = EntityStore(initial=initial_data)
     identifiers = list(store)
     assert identifiers == expected_identifiers

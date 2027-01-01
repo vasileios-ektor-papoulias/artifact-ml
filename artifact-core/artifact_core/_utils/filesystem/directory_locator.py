@@ -1,10 +1,9 @@
 from pathlib import Path
-from typing import Optional
 
 
 class DirectoryLocator:
     @staticmethod
-    def find(marker: str, start: Optional[Path] = None) -> Optional[Path]:
+    def find(marker: str, start: Path | None = None) -> Path | None:
         if start is None:
             start = Path.cwd()
         current = start.resolve()

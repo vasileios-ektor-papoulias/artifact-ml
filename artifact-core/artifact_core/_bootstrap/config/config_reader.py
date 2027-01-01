@@ -1,6 +1,7 @@
 import json
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any
 
 from artifact_core._bootstrap.primitives.domain_toolkit import DomainToolkit
 from artifact_core._utils.collections.map_merger import MapMerger
@@ -9,7 +10,7 @@ from artifact_core._utils.collections.map_merger import MapMerger
 class ToolkitConfigReader:
     @classmethod
     def read(
-        cls, domain_toolkit: DomainToolkit, override_dir: Optional[Path] = None
+        cls, domain_toolkit: DomainToolkit, override_dir: Path | None = None
     ) -> Mapping[str, Any]:
         config = cls._read_base(domain_toolkit=domain_toolkit)
         if override_dir is not None:
@@ -26,7 +27,7 @@ class ToolkitConfigReader:
     @classmethod
     def _read_override(
         cls, domain_toolkit: DomainToolkit, override_dir: Path
-    ) -> Optional[Mapping[str, Any]]:
+    ) -> Mapping[str, Any] | None:
         override_filepath = override_dir / domain_toolkit.config_override_filename
         if override_filepath.exists():
             return cls._read_json(filepath=override_filepath)

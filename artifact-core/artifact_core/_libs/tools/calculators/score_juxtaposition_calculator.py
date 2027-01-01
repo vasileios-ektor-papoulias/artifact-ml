@@ -1,4 +1,4 @@
-from typing import Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 
@@ -9,7 +9,7 @@ class ScoreJuxtapositionCalculator:
         cls,
         scores_real: Mapping[str, float],
         scores_synthetic: Mapping[str, float],
-        keys: Optional[Sequence[str]] = None,
+        keys: Sequence[str] | None = None,
     ) -> Mapping[str, np.ndarray]:
         if keys is None:
             keys = list(scores_real.keys())

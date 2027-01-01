@@ -1,5 +1,5 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -21,8 +21,8 @@ class PMFPlotter:
     def plot_pmf(
         cls,
         sr_data: pd.Series,
-        feature_name: Optional[str] = None,
-        unique_categories: Optional[Sequence[str]] = None,
+        feature_name: str | None = None,
+        unique_categories: Sequence[str] | None = None,
         config: PMFConfig = PMFConfig(),
     ) -> Figure:
         if unique_categories is None:
@@ -55,17 +55,17 @@ class PMFPlotter:
         return sr_freq
 
     @staticmethod
-    def _get_title(feature_name: Optional[str] = None) -> str:
+    def _get_title(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return f"PMF: {feature_name}"
         return "PMF"
 
     @staticmethod
-    def _get_xlabel(feature_name: Optional[str] = None) -> str:
+    def _get_xlabel(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return feature_name
         return "Categories"
 
     @staticmethod
-    def _get_ls_unique_categories(sr_data: pd.Series) -> List[str]:
+    def _get_ls_unique_categories(sr_data: pd.Series) -> list[str]:
         return sr_data.astype(str).unique().tolist()  # type: ignore

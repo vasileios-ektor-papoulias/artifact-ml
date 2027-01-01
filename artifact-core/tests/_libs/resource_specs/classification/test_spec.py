@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 import pytest
 from artifact_core._libs.resource_specs.classification.spec import ClassSpec
 
@@ -16,8 +14,8 @@ from artifact_core._libs.resource_specs.classification.spec import ClassSpec
     ],
 )
 def test_init(
-    class_names: List[str],
-    label_name: Optional[str],
+    class_names: list[str],
+    label_name: str | None,
     expected_label_name: str,
     expected_n_classes: int,
 ):
@@ -37,7 +35,7 @@ def test_init(
         (["cat", "dog"], "dog", 1),
     ],
 )
-def test_get_class_idx(class_names: List[str], class_name: str, expected_idx: int):
+def test_get_class_idx(class_names: list[str], class_name: str, expected_idx: int):
     spec = ClassSpec(class_names=class_names)
     assert spec.get_class_idx(class_name) == expected_idx
 
@@ -51,7 +49,7 @@ def test_get_class_idx(class_names: List[str], class_name: str, expected_idx: in
         (["cat", "dog"], "bird"),
     ],
 )
-def test_get_class_idx_raises_on_unknown_class(class_names: List[str], class_name: str):
+def test_get_class_idx_raises_on_unknown_class(class_names: list[str], class_name: str):
     spec = ClassSpec(class_names=class_names)
     with pytest.raises(ValueError, match=f"Unknown class '{class_name}'"):
         spec.get_class_idx(class_name=class_name)
@@ -68,7 +66,7 @@ def test_get_class_idx_raises_on_unknown_class(class_names: List[str], class_nam
         (["cat", "dog"], "bird", False),
     ],
 )
-def test_has_class(class_names: List[str], class_name: str, expected: bool):
+def test_has_class(class_names: list[str], class_name: str, expected: bool):
     spec = ClassSpec(class_names=class_names)
     assert spec.has_class(class_name=class_name) == expected
 
@@ -107,7 +105,7 @@ def test_equality_with_non_classspec(class_spec: ClassSpec):
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_serialization_roundtrip(class_names: List[str], label_name: str):
+def test_serialization_roundtrip(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     json_str = spec.serialize()
     restored = ClassSpec.deserialize(json_str=json_str)
@@ -122,7 +120,7 @@ def test_serialization_roundtrip(class_names: List[str], label_name: str):
         (["A", "B", "C"], "target"),
     ],
 )
-def test_to_dict_from_dict_roundtrip(class_names: List[str], label_name: str):
+def test_to_dict_from_dict_roundtrip(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     data = spec.to_dict()
     restored = ClassSpec.from_dict(data=data)
@@ -130,7 +128,7 @@ def test_to_dict_from_dict_roundtrip(class_names: List[str], label_name: str):
 
 
 @pytest.mark.unit
-def test_repr(class_spec: ClassSpec, label_name: str, class_names: List[str]):
+def test_repr(class_spec: ClassSpec, label_name: str, class_names: list[str]):
     repr_str = repr(class_spec)
     assert "ClassSpec" in repr_str
     assert label_name in repr_str

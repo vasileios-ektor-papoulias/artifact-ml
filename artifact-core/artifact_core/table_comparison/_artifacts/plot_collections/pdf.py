@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pandas as pd
 from matplotlib.figure import Figure
 
@@ -18,7 +16,7 @@ from artifact_core.table_comparison._types.plot_collections import TableComparis
 class PDFPlots(TableComparisonPlotCollection[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
-    ) -> Dict[str, Figure]:
+    ) -> dict[str, Figure]:
         dict_plots = TabularOverlaidPDFPlotter.get_overlaid_pdf_plot_collection(
             dataset_real=dataset_real,
             dataset_synthetic=dataset_synthetic,

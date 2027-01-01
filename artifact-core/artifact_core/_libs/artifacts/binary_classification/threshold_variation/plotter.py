@@ -1,6 +1,7 @@
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
-from typing import Hashable, Literal, Mapping, Sequence, Tuple
+from typing import Literal
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,7 +34,7 @@ class ThresholdVariationCurveType(Enum):
 @dataclass(frozen=True)
 class ThresholdVariationCurvePlotterConfig:
     dpi: int = 120
-    figsize: Tuple[float, float] = (6.0, 4.5)
+    figsize: tuple[float, float] = (6.0, 4.5)
     linewidth: float = 2.0
     alpha: float = 1.0
     color: str = "blue"

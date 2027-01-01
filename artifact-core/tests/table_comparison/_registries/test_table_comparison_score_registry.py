@@ -1,5 +1,3 @@
-from typing import Type
-
 import pytest
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.base import (
@@ -26,7 +24,7 @@ from artifact_core.table_comparison._registries.scores import (
 def test_get(
     resource_spec: TabularDataSpecProtocol,
     artifact_type: TableComparisonScoreType,
-    artifact_class: Type[TableComparisonScore],
+    artifact_class: type[TableComparisonScore],
 ):
     artifact = TableComparisonScoreRegistry.get(
         artifact_type=artifact_type, resource_spec=resource_spec

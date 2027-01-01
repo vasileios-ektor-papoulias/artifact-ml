@@ -1,4 +1,4 @@
-from typing import List, cast
+from typing import cast
 
 import pandas as pd
 import pytest
@@ -22,7 +22,7 @@ from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
         ([1.0, 2.0, 3.0, 4.0], DescriptiveStatistic.Q3, 3.25),
     ],
 )
-def test_compute_stat(data: List[float], stat: DescriptiveStatistic, expected: float):
+def test_compute_stat(data: list[float], stat: DescriptiveStatistic, expected: float):
     sr = pd.Series(data)
     result = DescriptiveStatsCalculator.compute_stat(sr_cts_data=sr, stat=stat)
     assert result == pytest.approx(expected=expected)
@@ -50,7 +50,7 @@ def test_compute_stat_unsupported_raises():
         ([1.0, 2.0, 3.0, 4.0, 5.0], list(DescriptiveStatistic)),
     ],
 )
-def test_compute_dict_stats(data: List[float], stats: List[DescriptiveStatistic]):
+def test_compute_dict_stats(data: list[float], stats: list[DescriptiveStatistic]):
     sr = pd.Series(data)
     result = DescriptiveStatsCalculator.compute_dict_stats(sr_cts_data=sr, stats=stats)
     assert set(result.keys()) == set(stats)
@@ -66,7 +66,7 @@ def test_compute_dict_stats(data: List[float], stats: List[DescriptiveStatistic]
         ([1.0, 2.0, 3.0, 4.0, 5.0], [DescriptiveStatistic.MIN, DescriptiveStatistic.MAX]),
     ],
 )
-def test_compute_sr_stats(data: List[float], stats: List[DescriptiveStatistic]):
+def test_compute_sr_stats(data: list[float], stats: list[DescriptiveStatistic]):
     sr = pd.Series(data)
     result = DescriptiveStatsCalculator.compute_sr_stats(sr_cts_data=sr, stats=stats)
     assert isinstance(result, pd.Series)

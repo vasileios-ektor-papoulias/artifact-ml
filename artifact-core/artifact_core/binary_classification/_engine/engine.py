@@ -1,5 +1,3 @@
-from typing import Type
-
 from artifact_core.binary_classification._engine.base import BinaryClassificationEngineBase
 from artifact_core.binary_classification._registries.array_collections import (
     BinaryClassificationArrayCollectionRegistry,
@@ -48,25 +46,25 @@ class BinaryClassificationEngine(
     @classmethod
     def _get_score_registry(
         cls,
-    ) -> Type[BinaryClassificationScoreRegistryBase[BinaryClassificationScoreType]]:
+    ) -> type[BinaryClassificationScoreRegistryBase[BinaryClassificationScoreType]]:
         return BinaryClassificationScoreRegistry
 
     @classmethod
     def _get_array_registry(
         cls,
-    ) -> Type[BinaryClassificationArrayRegistryBase[BinaryClassificationArrayType]]:
+    ) -> type[BinaryClassificationArrayRegistryBase[BinaryClassificationArrayType]]:
         return BinaryClassificationArrayRegistry
 
     @classmethod
     def _get_plot_registry(
         cls,
-    ) -> Type[BinaryClassificationPlotRegistryBase[BinaryClassificationPlotType]]:
+    ) -> type[BinaryClassificationPlotRegistryBase[BinaryClassificationPlotType]]:
         return BinaryClassificationPlotRegistry
 
     @classmethod
     def _get_score_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         BinaryClassificationScoreCollectionRegistryBase[BinaryClassificationScoreCollectionType]
     ]:
         return BinaryClassificationScoreCollectionRegistry
@@ -74,7 +72,7 @@ class BinaryClassificationEngine(
     @classmethod
     def _get_array_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         BinaryClassificationArrayCollectionRegistryBase[BinaryClassificationArrayCollectionType]
     ]:
         return BinaryClassificationArrayCollectionRegistry
@@ -82,7 +80,7 @@ class BinaryClassificationEngine(
     @classmethod
     def _get_plot_collection_registry(
         cls,
-    ) -> Type[
+    ) -> type[
         BinaryClassificationPlotCollectionRegistryBase[BinaryClassificationPlotCollectionType]
     ]:
         return BinaryClassificationPlotCollectionRegistry

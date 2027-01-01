@@ -1,5 +1,3 @@
-from typing import List, Tuple
-
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.projections.truncated_svd import (
@@ -25,7 +23,7 @@ from sklearn.decomposition import TruncatedSVD
 )
 def test_project(
     mocker: MockerFixture,
-    dataset_dispatcher: Tuple[pd.DataFrame, List[str], List[str]],
+    dataset_dispatcher: tuple[pd.DataFrame, list[str], list[str]],
     projector_config: TruncatedSVDHyperparams,
 ):
     df, ls_cat_features, ls_cts_features = dataset_dispatcher
