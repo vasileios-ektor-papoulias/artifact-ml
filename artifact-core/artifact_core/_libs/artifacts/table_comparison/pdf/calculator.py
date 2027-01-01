@@ -16,14 +16,14 @@ class TabularPDFCalculator:
     @classmethod
     def compute_combined(
         cls,
-        ls_datasets: Sequence[pd.DataFrame],
+        seq_datasets: Sequence[pd.DataFrame],
         features_order: Sequence[str],
         cts_features: Sequence[str],
         cat_features: Sequence[str],
         cat_unique_map: Mapping[str, Sequence[str]],
     ) -> Array:
         feature_to_array = cls.compute_collection(
-            ls_datasets=ls_datasets,
+            seq_datasets=seq_datasets,
             features_order=features_order,
             cts_features=cts_features,
             cat_features=cat_features,
@@ -43,7 +43,7 @@ class TabularPDFCalculator:
     @classmethod
     def compute_collection(
         cls,
-        ls_datasets: Sequence[pd.DataFrame],
+        seq_datasets: Sequence[pd.DataFrame],
         features_order: Sequence[str],
         cts_features: Sequence[str],
         cat_features: Sequence[str],
@@ -53,12 +53,12 @@ class TabularPDFCalculator:
         for feature in features_order:
             if feature in cat_features:
                 feature_to_array[feature] = PMFCalculator.compute(
-                    ls_samples=[dataset[feature] for dataset in ls_datasets],
+                    seq_samples=[dataset[feature] for dataset in seq_datasets],
                     unique_categories=cat_unique_map.get(feature, []),
                 )
             elif feature in cts_features:
                 feature_to_array[feature] = PDFCalculator.compute(
-                    ls_samples=[dataset[feature] for dataset in ls_datasets], n_bins=cls._n_bins
+                    seq_samples=[dataset[feature] for dataset in seq_datasets], n_bins=cls._n_bins
                 )
         return feature_to_array
 

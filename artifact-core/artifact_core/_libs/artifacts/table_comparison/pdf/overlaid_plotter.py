@@ -90,7 +90,7 @@ class TabularOverlaidPDFPlotter:
         cat_unique_map: Mapping[str, Sequence[str]],
     ) -> Mapping[str, Figure]:
         feature_to_array = TabularPDFCalculator.compute_collection(
-            ls_datasets=[dataset_real, dataset_synthetic],
+            seq_datasets=[dataset_real, dataset_synthetic],
             features_order=features_order,
             cts_features=cts_features,
             cat_features=cat_features,

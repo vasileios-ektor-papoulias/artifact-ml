@@ -23,7 +23,7 @@ def test_plot_pmf_returns_figure(
     unique_categories: Sequence[str],
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(data)], unique_categories=unique_categories
+        seq_samples=[pd.Series(data)], unique_categories=unique_categories
     )
     result = PMFPlotter.plot_pmf(
         arr_pmf=arr_pmf, feature_name=feature_name, unique_categories=unique_categories
@@ -46,7 +46,7 @@ def test_plot_pmf_title(
     expected_title: str,
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(["A", "B", "A", "C", "B"])], unique_categories=["A", "B", "C"]
+        seq_samples=[pd.Series(["A", "B", "A", "C", "B"])], unique_categories=["A", "B", "C"]
     )
     result = PMFPlotter.plot_pmf(
         arr_pmf=arr_pmf, feature_name=feature_name, unique_categories=["A", "B", "C"]
@@ -59,7 +59,7 @@ def test_plot_pmf_with_custom_config(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(["A", "B", "A", "C", "B"])], unique_categories=["A", "B", "C"]
+        seq_samples=[pd.Series(["A", "B", "A", "C", "B"])], unique_categories=["A", "B", "C"]
     )
     config = PMFConfig(plot_color="blue", alpha=0.5, rotation="horizontal")
     result = PMFPlotter.plot_pmf(arr_pmf=arr_pmf, unique_categories=["A", "B", "C"], config=config)
@@ -71,7 +71,7 @@ def test_plot_pmf_preserves_category_order(
 ) -> None:
     unique_categories = ["A", "B", "C"]
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(["C", "A", "B", "A", "C"])], unique_categories=unique_categories
+        seq_samples=[pd.Series(["C", "A", "B", "A", "C"])], unique_categories=unique_categories
     )
     result = PMFPlotter.plot_pmf(
         arr_pmf=arr_pmf, feature_name="ordered", unique_categories=unique_categories

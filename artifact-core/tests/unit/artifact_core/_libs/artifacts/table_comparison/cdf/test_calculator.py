@@ -6,16 +6,16 @@ from artifact_core._libs.artifacts.table_comparison.cdf.calculator import Tabula
 
 
 @pytest.fixture
-def ls_datasets() -> list[pd.DataFrame]:
+def seq_datasets() -> list[pd.DataFrame]:
     return [
         pd.DataFrame({"cat": ["a", "b"], "x": [2.0, 1.0], "y": [5.0, 5.0]}),
         pd.DataFrame({"cat": ["a"], "x": [3.0], "y": [6.0]}),
     ]
 
 
-def test_compute_collection(ls_datasets: list[pd.DataFrame]) -> None:
+def test_compute_collection(seq_datasets: list[pd.DataFrame]) -> None:
     result = TabularCDFCalculator.compute_collection(
-        ls_datasets=ls_datasets, cts_features=["x", "y"]
+        seq_datasets=seq_datasets, cts_features=["x", "y"]
     )
     assert list(result) == ["x", "y"]
     np.testing.assert_allclose(result["x"], np.array([[0, 1, 0.5], [0, 2, 1], [1, 3, 1]]))
@@ -42,9 +42,9 @@ def test_compute_collection(ls_datasets: list[pd.DataFrame]) -> None:
     ],
 )
 def test_compute_combined(
-    ls_datasets: list[pd.DataFrame], cts_features: list[str], expected: Array
+    seq_datasets: list[pd.DataFrame], cts_features: list[str], expected: Array
 ) -> None:
     result = TabularCDFCalculator.compute_combined(
-        ls_datasets=ls_datasets, features_order=["cat", "x", "y"], cts_features=cts_features
+        seq_datasets=seq_datasets, features_order=["cat", "x", "y"], cts_features=cts_features
     )
     np.testing.assert_allclose(result, expected)

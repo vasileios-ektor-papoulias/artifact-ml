@@ -27,6 +27,6 @@ from artifact_core._libs.tools.calculators.cdf_calculator import CDFCalculator
 )
 def test_compute(samples: list[list[float]], expected: Array) -> None:
     result = CDFCalculator.compute(
-        ls_samples=[pd.Series(sample, dtype=float) for sample in samples]
+        seq_samples=[pd.Series(sample, dtype=float) for sample in samples]
     )
     np.testing.assert_allclose(result, expected)

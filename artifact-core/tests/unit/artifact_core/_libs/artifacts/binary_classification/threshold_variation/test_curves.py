@@ -72,7 +72,7 @@ def test_compute(
 def test_compute_raises() -> None:
     with pytest.raises(ValueError, match="Unsupported curve type"):
         ThresholdVariationCurveCalculator.compute(
-            curve_type="UNKNOWN",  # type: ignore
+            curve_type="UNKNOWN",  # type: ignore[arg-type]  # an unsupported value on purpose
             true={0: True},
             probs={0: 0.5},
         )

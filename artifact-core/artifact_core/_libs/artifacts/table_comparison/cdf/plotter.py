@@ -58,7 +58,7 @@ class TabularCDFPlotter:
         cts_features: Sequence[str],
     ) -> dict[str, Figure]:
         feature_to_arr_cdf = TabularCDFCalculator.compute_collection(
-            ls_datasets=[dataset], cts_features=cts_features
+            seq_datasets=[dataset], cts_features=cts_features
         )
         return {
             feature: CDFPlotter.plot_cdf(

@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Literal
 
 import pandas as pd
@@ -29,6 +29,12 @@ class ContinuousAssociationType(Enum):
     KENDALL = "kendall"
 
 
+class CorrelationPanel(StrEnum):
+    REAL = "Real"
+    SYNTHETIC = "Synthetic"
+    DIFFERENCE = "Absolute Difference"
+
+
 @dataclass
 class DythonAssociationConfig:
     categorical_continuous_correlation: (
@@ -39,9 +45,6 @@ class DythonAssociationConfig:
 
 
 class CorrelationCalculator:
-    real_key: str = "Real"
-    synthetic_key: str = "Synthetic"
-    difference_key: str = "Absolute Difference"
     _dict_assoc_df_key: str = "corr"
     _dict_assoc_ax_key: str = "ax"
     _dython_association_config = DythonAssociationConfig()
@@ -75,7 +78,7 @@ class CorrelationCalculator:
         dataset_real: pd.DataFrame,
         dataset_synthetic: pd.DataFrame,
         cat_features: Sequence[str],
-    ) -> dict[str, Array]:
+    ) -> dict[CorrelationPanel, Array]:
         panel_to_df = cls.compute_df_collection(
             categorical_correlation_type=categorical_correlation_type,
             continuous_correlation_type=continuous_correlation_type,
@@ -96,7 +99,7 @@ class CorrelationCalculator:
         dataset_real: pd.DataFrame,
         dataset_synthetic: pd.DataFrame,
         cat_features: Sequence[str],
-    ) -> dict[str, pd.DataFrame]:
+    ) -> dict[CorrelationPanel, pd.DataFrame]:
         df_real, df_synthetic = (
             cls.compute_df_correlations(
                 categorical_correlation_type=categorical_correlation_type,
@@ -107,9 +110,9 @@ class CorrelationCalculator:
             for dataset in (dataset_real, dataset_synthetic)
         )
         return {
-            cls.real_key: df_real,
-            cls.synthetic_key: df_synthetic,
-            cls.difference_key: abs(df_real - df_synthetic),
+            CorrelationPanel.REAL: df_real,
+            CorrelationPanel.SYNTHETIC: df_synthetic,
+            CorrelationPanel.DIFFERENCE: abs(df_real - df_synthetic),
         }
 
     @classmethod

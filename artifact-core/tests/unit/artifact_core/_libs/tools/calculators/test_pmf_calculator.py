@@ -28,7 +28,7 @@ from artifact_core._libs.tools.calculators.pmf_calculator import PMFCalculator
 )
 def test_compute(samples: list[list[str]], unique_categories: list[str], expected: Array) -> None:
     result = PMFCalculator.compute(
-        ls_samples=[pd.Series(sample, dtype=object) for sample in samples],
+        seq_samples=[pd.Series(sample, dtype=object) for sample in samples],
         unique_categories=unique_categories,
     )
     np.testing.assert_allclose(result, expected)

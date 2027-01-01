@@ -21,7 +21,7 @@ def test_plot_cdf_returns_figure(
     data: list[float],
     feature_name: str | None,
 ) -> None:
-    arr_cdf = CDFCalculator.compute(ls_samples=[pd.Series(data)])
+    arr_cdf = CDFCalculator.compute(seq_samples=[pd.Series(data)])
     result = CDFPlotter.plot_cdf(arr_cdf=arr_cdf, feature_name=feature_name)
     assert isinstance(result, Figure)
 
@@ -40,7 +40,7 @@ def test_plot_cdf_title(
     feature_name: str | None,
     expected_title: str,
 ) -> None:
-    arr_cdf = CDFCalculator.compute(ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])])
+    arr_cdf = CDFCalculator.compute(seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])])
     result = CDFPlotter.plot_cdf(arr_cdf=arr_cdf, feature_name=feature_name)
     title_texts = [t.get_text() for t in result.texts]
     assert expected_title in title_texts
@@ -49,14 +49,14 @@ def test_plot_cdf_title(
 def test_plot_cdf_with_custom_config(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
-    arr_cdf = CDFCalculator.compute(ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])])
+    arr_cdf = CDFCalculator.compute(seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])])
     config = CDFConfig(plot_color="green", line_width=2.0, plot_marker="x")
     result = CDFPlotter.plot_cdf(arr_cdf=arr_cdf, config=config)
     assert isinstance(result, Figure)
 
 
 def test_plot_cdf_has_one_line(set_agg_backend: None, close_all_figs_after_test: None) -> None:
-    arr_cdf = CDFCalculator.compute(ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])])
+    arr_cdf = CDFCalculator.compute(seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])])
     result = CDFPlotter.plot_cdf(arr_cdf=arr_cdf)
     ax = result.axes[0]
     assert len(ax.lines) == 1

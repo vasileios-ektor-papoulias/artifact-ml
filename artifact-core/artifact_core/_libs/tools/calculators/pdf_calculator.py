@@ -13,11 +13,11 @@ class PDFCalculator:
     _n_columns = 4
 
     @classmethod
-    def compute(cls, ls_samples: Sequence[pd.Series], n_bins: int) -> Array:
+    def compute(cls, seq_samples: Sequence[pd.Series], n_bins: int) -> Array:
         return ArrayStacker.stack(
             number_to_array={
                 series: cls._compute_bins(sr_data=sr_data, n_bins=n_bins)
-                for series, sr_data in enumerate(ls_samples)
+                for series, sr_data in enumerate(seq_samples)
             },
             n_columns=cls._n_columns,
         )
@@ -40,6 +40,6 @@ class PDFCalculator:
         if values.min() == values.max():
             return np.full(shape=len(points), fill_value=np.nan)
         try:
-            return gaussian_kde(dataset=values)(points)
+            return gaussian_kde(dataset=values).evaluate(points=points)
         except LinAlgError:
             return np.full(shape=len(points), fill_value=np.nan)

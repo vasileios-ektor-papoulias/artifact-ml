@@ -24,4 +24,4 @@ class GroundTruthProbPDFCalculator:
             classification_results=classification_results, true_class_store=true_class_store
         )
         sr_probs = pd.Series(data=list(id_to_prob_ground_truth.values()), dtype=float)
-        return PDFCalculator.compute(ls_samples=[sr_probs], n_bins=cls._n_bins)
+        return PDFCalculator.compute(seq_samples=[sr_probs], n_bins=cls._n_bins)

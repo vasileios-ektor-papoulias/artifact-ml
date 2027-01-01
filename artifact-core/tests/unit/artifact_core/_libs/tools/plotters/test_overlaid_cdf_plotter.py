@@ -24,7 +24,7 @@ def test_plot_overlaid_cdf_returns_figure(
     data_b: list[float],
     feature_name: str | None,
 ) -> None:
-    arr_cdf = CDFCalculator.compute(ls_samples=[pd.Series(data_a), pd.Series(data_b)])
+    arr_cdf = CDFCalculator.compute(seq_samples=[pd.Series(data_a), pd.Series(data_b)])
     result = OverlaidCDFPlotter.plot_overlaid_cdf(arr_cdf=arr_cdf, feature_name=feature_name)
     assert isinstance(result, Figure)
 
@@ -44,7 +44,7 @@ def test_plot_overlaid_cdf_title(
     expected_title: str,
 ) -> None:
     arr_cdf = CDFCalculator.compute(
-        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
+        seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
     )
     result = OverlaidCDFPlotter.plot_overlaid_cdf(arr_cdf=arr_cdf, feature_name=feature_name)
     title_texts = [t.get_text() for t in result.texts]
@@ -55,7 +55,7 @@ def test_plot_overlaid_cdf_with_custom_config(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_cdf = CDFCalculator.compute(
-        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
+        seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
     )
     config = OverlaidCDFConfig(
         plot_color_a="navy",
@@ -73,7 +73,7 @@ def test_plot_overlaid_cdf_has_legend(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_cdf = CDFCalculator.compute(
-        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
+        seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
     )
     result = OverlaidCDFPlotter.plot_overlaid_cdf(arr_cdf=arr_cdf)
     ax = result.axes[0]
@@ -85,7 +85,7 @@ def test_plot_overlaid_cdf_has_two_lines(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_cdf = CDFCalculator.compute(
-        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
+        seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])]
     )
     result = OverlaidCDFPlotter.plot_overlaid_cdf(arr_cdf=arr_cdf)
     ax = result.axes[0]

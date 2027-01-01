@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Hashable, Mapping
 
 import numpy as np
 import pytest
@@ -107,3 +107,15 @@ def test_compute_raises_on_unknown_metric() -> None:
             true={0: True},
             probs={0: 0.5},
         )
+
+
+@pytest.mark.parametrize(
+    "true, expected",
+    [
+        ({0: True, 1: False, 2: False, 3: False}, 0.25),
+        ({0: True}, 1.0),
+        ({0: False, 1: False}, 0.0),
+    ],
+)
+def test_compute_prevalence(true: Mapping[Hashable, bool], expected: float) -> None:
+    assert ThresholdVariationMetricCalculator.compute_prevalence(true=true) == expected

@@ -21,10 +21,11 @@ class CorrelationHeatmapArrays(TableComparisonArrayCollection[CorrelationHeatmap
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
     ) -> ArrayCollection:
-        return CorrelationCalculator.compute_collection(
+        dict_arrays = CorrelationCalculator.compute_collection(
             categorical_correlation_type=self._hyperparams.categorical_association_type,
             continuous_correlation_type=self._hyperparams.continuous_association_type,
             dataset_real=dataset_real,
             dataset_synthetic=dataset_synthetic,
             cat_features=self._resource_spec.cat_features,
         )
+        return {panel.value: array for panel, array in dict_arrays.items()}

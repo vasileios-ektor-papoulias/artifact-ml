@@ -18,6 +18,6 @@ class CDFArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
     ) -> ArrayCollection:
         return TabularCDFCalculator.compute_collection(
-            ls_datasets=[dataset_real, dataset_synthetic],
+            seq_datasets=[dataset_real, dataset_synthetic],
             cts_features=self._resource_spec.cts_features,
         )

@@ -5,9 +5,9 @@ from artifact_core._libs.artifacts.table_comparison.descriptive_stats.alignment_
     DescriptiveStatsAlignmentPlotter,
 )
 from artifact_core._libs.artifacts.table_comparison.descriptive_stats.calculator import (
-    DescriptiveStatistic,
     TableStatsCalculator,
 )
+from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 

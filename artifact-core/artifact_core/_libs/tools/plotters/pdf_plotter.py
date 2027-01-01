@@ -30,10 +30,10 @@ class PDFPlotter:
     def plot_pdf(
         cls, sr_data: pd.Series, feature_name: str | None = None, config: PDFConfig = PDFConfig()
     ) -> Figure:
-        arr_pdf = PDFCalculator.compute(ls_samples=[sr_data], n_bins=config.cts_density_n_bins)
+        arr_pdf = PDFCalculator.compute(seq_samples=[sr_data], n_bins=config.cts_density_n_bins)
         # A few wide bins are too coarse for the smoothed density.
         arr_curve = PDFCalculator.compute(
-            ls_samples=[sr_data], n_bins=max(config.cts_density_n_bins, cls._min_curve_bins)
+            seq_samples=[sr_data], n_bins=max(config.cts_density_n_bins, cls._min_curve_bins)
         )
         return cls._plot(
             arr_pdf=arr_pdf, arr_curve=arr_curve, feature_name=feature_name, config=config
@@ -54,14 +54,18 @@ class PDFPlotter:
         title = cls._get_title(feature_name=feature_name)
         fig, ax = plt.subplots()
         plt.close(fig)
-        DensityDrawer.draw(
+        DensityDrawer.draw_bins(
             ax=ax,
             arr_bins=ArrayStacker.select(arr_stacked=arr_pdf, number=0),
-            arr_curve=ArrayStacker.select(arr_stacked=arr_curve, number=0),
             color=config.plot_color,
             alpha=config.cts_densitiy_alpha,
-            enable_kde=config.cts_density_enable_kde,
         )
+        if config.cts_density_enable_kde:
+            DensityDrawer.draw_curve(
+                ax=ax,
+                arr_curve=ArrayStacker.select(arr_stacked=arr_curve, number=0),
+                color=config.plot_color,
+            )
         ax.grid(
             visible=True,
             which="minor",

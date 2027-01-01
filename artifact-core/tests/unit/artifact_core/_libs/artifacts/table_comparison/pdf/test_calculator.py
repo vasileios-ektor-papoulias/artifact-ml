@@ -7,7 +7,7 @@ from artifact_core._libs.tools.calculators.pdf_calculator import PDFCalculator
 
 def test_compute_collection(df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame) -> None:
     result = TabularPDFCalculator.compute_collection(
-        ls_datasets=[df_small_real, df_small_synthetic],
+        seq_datasets=[df_small_real, df_small_synthetic],
         features_order=["cat_1", "cts_1", "cts_2"],
         cts_features=["cts_1"],
         cat_features=["cat_1"],
@@ -21,14 +21,14 @@ def test_compute_collection(df_small_real: pd.DataFrame, df_small_synthetic: pd.
     np.testing.assert_allclose(
         result["cts_1"],
         PDFCalculator.compute(
-            ls_samples=[df_small_real["cts_1"], df_small_synthetic["cts_1"]], n_bins=50
+            seq_samples=[df_small_real["cts_1"], df_small_synthetic["cts_1"]], n_bins=50
         ),
     )
 
 
 def test_compute_combined(df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame) -> None:
     result = TabularPDFCalculator.compute_combined(
-        ls_datasets=[df_small_real, df_small_synthetic],
+        seq_datasets=[df_small_real, df_small_synthetic],
         features_order=["cts_1", "cts_2", "cat_1"],
         cts_features=["cts_1"],
         cat_features=["cat_1"],
@@ -38,7 +38,7 @@ def test_compute_combined(df_small_real: pd.DataFrame, df_small_synthetic: pd.Da
     np.testing.assert_allclose(
         result[result[:, 0] == 0, 1:],
         PDFCalculator.compute(
-            ls_samples=[df_small_real["cts_1"], df_small_synthetic["cts_1"]], n_bins=50
+            seq_samples=[df_small_real["cts_1"], df_small_synthetic["cts_1"]], n_bins=50
         ),
     )
     np.testing.assert_allclose(
@@ -58,7 +58,7 @@ def test_compute_combined(df_small_real: pd.DataFrame, df_small_synthetic: pd.Da
 def test_compute_combined_without_rows(features_order: list[str], cts_features: list[str]) -> None:
     df = pd.DataFrame({"cts_1": pd.Series(dtype=float)})
     result = TabularPDFCalculator.compute_combined(
-        ls_datasets=[df, df],
+        seq_datasets=[df, df],
         features_order=features_order,
         cts_features=cts_features,
         cat_features=[],

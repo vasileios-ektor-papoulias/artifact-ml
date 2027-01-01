@@ -9,6 +9,8 @@ from artifact_core._libs.artifacts.table_comparison.projections.truncated_svd im
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.arrays.truncated_svd import (
     TruncatedSVDJuxtapositionArray,
+)
+from artifact_core.table_comparison._hyperparams.plots import (
     TruncatedSVDJuxtapositionPlotHyperparams,
 )
 from pytest_mock import MockerFixture

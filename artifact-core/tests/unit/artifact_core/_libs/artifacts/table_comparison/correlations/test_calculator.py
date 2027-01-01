@@ -7,6 +7,7 @@ from artifact_core._libs.artifacts.table_comparison.correlations.calculator impo
     CategoricalAssociationType,
     ContinuousAssociationType,
     CorrelationCalculator,
+    CorrelationPanel,
 )
 from artifact_core._libs.tools.calculators.vector_distance_calculator import (
     VectorDistanceCalculator,
@@ -89,10 +90,11 @@ def test_compute_collection(
         cat_features=cat_features,
     )
 
-    assert list(result) == ["Real", "Synthetic", "Absolute Difference"]
+    assert list(result) == list(CorrelationPanel)
     assert all(array.shape == expected_shape for array in result.values())
     np.testing.assert_allclose(
-        result["Absolute Difference"], abs(result["Real"] - result["Synthetic"])
+        result[CorrelationPanel.DIFFERENCE],
+        abs(result[CorrelationPanel.REAL] - result[CorrelationPanel.SYNTHETIC]),
     )
 
 

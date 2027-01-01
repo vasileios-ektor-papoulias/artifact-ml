@@ -96,8 +96,7 @@ class TableComparisonArrays(ArtifactCatalog):
     """One row for each item: first the real data, then the synthetic data.
 
     Columns: first coordinate, second coordinate, series. Series 0 is the real data, series 1 the
-    synthetic data. The components are those of the
-    real data. No rows if the projection fails.
+    synthetic data. The components are those of the real data. No rows if the projection fails.
     """
     TRUNCATED_SVD_JUXTAPOSITION = TableComparisonArrayType(
         hyperparams_class=TruncatedSVDJuxtapositionPlotHyperparams
@@ -105,8 +104,7 @@ class TableComparisonArrays(ArtifactCatalog):
     """One row for each item: first the real data, then the synthetic data.
 
     Columns: first coordinate, second coordinate, series. Series 0 is the real data, series 1 the
-    synthetic data. The components are those of the
-    real data. No rows if the projection fails.
+    synthetic data. The components are those of the real data. No rows if the projection fails.
     """
     TSNE_JUXTAPOSITION = TableComparisonArrayType(
         hyperparams_class=TSNEJuxtapositionPlotHyperparams

@@ -11,25 +11,12 @@ class DensityDrawer:
     _n_curve_points = 200
     _max_spline_degree = 3
 
-    @classmethod
-    def draw(
-        cls,
-        ax: Axes,
-        arr_bins: Array,
-        arr_curve: Array,
-        color: str,
-        alpha: float,
-        enable_kde: bool,
-        label: str | None = None,
+    @staticmethod
+    def draw_bins(
+        ax: Axes, arr_bins: Array, color: str, alpha: float, label: str | None = None
     ) -> None:
         if len(arr_bins) == 0:
             return
-        cls._draw_bins(ax=ax, arr_bins=arr_bins, color=color, alpha=alpha, label=label)
-        if enable_kde:
-            cls._draw_curve(ax=ax, arr_curve=arr_curve, color=color)
-
-    @staticmethod
-    def _draw_bins(ax: Axes, arr_bins: Array, color: str, alpha: float, label: str | None) -> None:
         left_edges, right_edges, density, _ = arr_bins.T
         # Each bin is given to seaborn as one value that weighs as much as the bin holds.
         sns.histplot(
@@ -44,9 +31,9 @@ class DensityDrawer:
         )
 
     @classmethod
-    def _draw_curve(cls, ax: Axes, arr_curve: Array, color: str) -> None:
+    def draw_curve(cls, ax: Axes, arr_curve: Array, color: str) -> None:
         left_edges, right_edges, _, smoothed_density = arr_curve.T
-        if np.isnan(smoothed_density).any():
+        if len(arr_curve) == 0 or np.isnan(smoothed_density).any():
             return
         spline = make_interp_spline(
             x=(left_edges + right_edges) / 2,

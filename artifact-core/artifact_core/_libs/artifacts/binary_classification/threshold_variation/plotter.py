@@ -2,7 +2,6 @@ from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
-import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
@@ -69,7 +68,7 @@ class ThresholdVariationCurvePlotter:
             fig = cls._plot_pr(
                 arr_curve=arr_curve,
                 pr_auc=pr_auc,
-                prevalence=cls._compute_prevalence(true=true),
+                prevalence=ThresholdVariationMetricCalculator.compute_prevalence(true=true),
                 config=config,
             )
         elif curve_type is ThresholdVariationCurveType.DET:
@@ -79,7 +78,7 @@ class ThresholdVariationCurvePlotter:
         elif curve_type is ThresholdVariationCurveType.PRECISION_THRESHOLD:
             fig = cls._plot_precision_threshold(
                 arr_curve=arr_curve,
-                prevalence=cls._compute_prevalence(true=true),
+                prevalence=ThresholdVariationMetricCalculator.compute_prevalence(true=true),
                 config=config,
             )
         else:
@@ -288,10 +287,6 @@ class ThresholdVariationCurvePlotter:
         ax.set_xlabel(x)
         ax.set_ylabel(y)
         ax.grid(True, linestyle="--", linewidth=0.7, alpha=0.6)
-
-    @staticmethod
-    def _compute_prevalence(true: Mapping[Hashable, bool]) -> float:
-        return float(np.mean([bool(is_pos) for is_pos in true.values()]))
 
     @staticmethod
     def _empty_fig(config: ThresholdVariationCurvePlotterConfig, note: str) -> Figure:

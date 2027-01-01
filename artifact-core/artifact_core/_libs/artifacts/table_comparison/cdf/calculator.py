@@ -13,12 +13,12 @@ class TabularCDFCalculator:
     @classmethod
     def compute_combined(
         cls,
-        ls_datasets: Sequence[pd.DataFrame],
+        seq_datasets: Sequence[pd.DataFrame],
         features_order: Sequence[str],
         cts_features: Sequence[str],
     ) -> Array:
         feature_to_array = cls.compute_collection(
-            ls_datasets=ls_datasets, cts_features=cts_features
+            seq_datasets=seq_datasets, cts_features=cts_features
         )
         return ArrayStacker.stack(
             number_to_array={
@@ -31,9 +31,11 @@ class TabularCDFCalculator:
 
     @classmethod
     def compute_collection(
-        cls, ls_datasets: Sequence[pd.DataFrame], cts_features: Sequence[str]
+        cls, seq_datasets: Sequence[pd.DataFrame], cts_features: Sequence[str]
     ) -> dict[str, Array]:
         return {
-            feature: CDFCalculator.compute(ls_samples=[dataset[feature] for dataset in ls_datasets])
+            feature: CDFCalculator.compute(
+                seq_samples=[dataset[feature] for dataset in seq_datasets]
+            )
             for feature in cts_features
         }

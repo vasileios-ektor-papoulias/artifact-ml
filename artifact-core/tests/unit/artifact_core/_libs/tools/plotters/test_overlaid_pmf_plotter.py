@@ -29,7 +29,7 @@ def test_plot_overlaid_pmf_returns_figure(
     unique_categories: Sequence[str],
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(data_a), pd.Series(data_b)], unique_categories=unique_categories
+        seq_samples=[pd.Series(data_a), pd.Series(data_b)], unique_categories=unique_categories
     )
     result = OverlaidPMFPlotter.plot_overlaid_pmf(
         arr_pmf=arr_pmf,
@@ -54,7 +54,7 @@ def test_plot_overlaid_pmf_title(
     expected_title: str,
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(["A", "B", "A", "C"]), pd.Series(["B", "C", "C", "A"])],
+        seq_samples=[pd.Series(["A", "B", "A", "C"]), pd.Series(["B", "C", "C", "A"])],
         unique_categories=["A", "B", "C"],
     )
     result = OverlaidPMFPlotter.plot_overlaid_pmf(
@@ -68,7 +68,7 @@ def test_plot_overlaid_pmf_with_custom_config(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(["A", "B", "A", "C"]), pd.Series(["B", "C", "C", "A"])],
+        seq_samples=[pd.Series(["A", "B", "A", "C"]), pd.Series(["B", "C", "C", "A"])],
         unique_categories=["A", "B", "C"],
     )
     config = OverlaidPMFConfig(
@@ -88,7 +88,7 @@ def test_plot_overlaid_pmf_has_legend(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(["A", "B", "A", "C"]), pd.Series(["B", "C", "C", "A"])],
+        seq_samples=[pd.Series(["A", "B", "A", "C"]), pd.Series(["B", "C", "C", "A"])],
         unique_categories=["A", "B", "C"],
     )
     result = OverlaidPMFPlotter.plot_overlaid_pmf(
@@ -103,7 +103,7 @@ def test_plot_overlaid_pmf_has_two_bar_groups(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_pmf = PMFCalculator.compute(
-        ls_samples=[pd.Series(["A", "B", "B"]), pd.Series(["A", "B", "C"])],
+        seq_samples=[pd.Series(["A", "B", "B"]), pd.Series(["A", "B", "C"])],
         unique_categories=["A", "B", "C"],
     )
     result = OverlaidPMFPlotter.plot_overlaid_pmf(

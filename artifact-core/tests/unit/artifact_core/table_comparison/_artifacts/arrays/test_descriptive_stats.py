@@ -1,13 +1,13 @@
 import numpy as np
 import pandas as pd
 import pytest
-from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS
+from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS, NoArtifactHyperparams
 from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._libs.artifacts.table_comparison.descriptive_stats.calculator import (
-    DescriptiveStatistic,
     TableStatsCalculator,
 )
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
+from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic
 from artifact_core.table_comparison._artifacts.arrays.descriptive_stats import (
     DescriptiveStatsAlignmentArray,
     FirstQuartileAlignmentArray,
@@ -71,7 +71,7 @@ def test_compute(
     resource_spec: TabularDataSpecProtocol,
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
-    artifact_class: type[TableComparisonArray],
+    artifact_class: type[TableComparisonArray[NoArtifactHyperparams]],
     statistic: DescriptiveStatistic,
 ) -> None:
     fake_array = np.array([[1.0, 2.0]])

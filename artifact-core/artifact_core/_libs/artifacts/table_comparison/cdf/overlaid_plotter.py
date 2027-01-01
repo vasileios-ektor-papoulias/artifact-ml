@@ -71,7 +71,7 @@ class TabularOverlaidCDFPlotter:
         cts_features: Sequence[str],
     ) -> Mapping[str, Figure]:
         feature_to_arr_cdf = TabularCDFCalculator.compute_collection(
-            ls_datasets=[dataset_real, dataset_synthetic], cts_features=cts_features
+            seq_datasets=[dataset_real, dataset_synthetic], cts_features=cts_features
         )
         return {
             feature: OverlaidCDFPlotter.plot_overlaid_cdf(

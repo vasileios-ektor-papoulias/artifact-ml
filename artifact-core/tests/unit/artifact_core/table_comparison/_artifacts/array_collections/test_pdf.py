@@ -36,14 +36,14 @@ def test_compute(
     )
     result = artifact.compute(resources=resources)
     patch_compute.assert_called_once_with(
-        ls_datasets=mocker.ANY,
+        seq_datasets=mocker.ANY,
         cts_features=resource_spec.cts_features,
         cat_features=resource_spec.cat_features,
         features_order=resource_spec.features,
         cat_unique_map=resource_spec.cat_unique_map,
     )
     _, kwargs = patch_compute.call_args
-    passed_real, passed_synthetic = kwargs["ls_datasets"]
+    passed_real, passed_synthetic = kwargs["seq_datasets"]
     pd.testing.assert_frame_equal(passed_real, df_real)
     pd.testing.assert_frame_equal(passed_synthetic, df_synthetic)
     assert result == fake_arrays

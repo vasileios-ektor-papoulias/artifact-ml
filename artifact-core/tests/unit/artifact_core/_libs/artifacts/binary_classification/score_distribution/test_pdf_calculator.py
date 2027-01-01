@@ -1,5 +1,4 @@
 import numpy as np
-import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySampleSplit,
@@ -8,6 +7,7 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.pdf_
     ScorePDFCalculator,
 )
 from artifact_core._libs.tools.calculators.pdf_calculator import PDFCalculator
+from pytest_mock import MockerFixture
 
 from tests._support.binary_classification.sample_data import BinaryDataTuple
 
@@ -21,14 +21,23 @@ from tests._support.binary_classification.sample_data import BinaryDataTuple
     ],
 )
 def test_compute(
-    binary_data_balanced: BinaryDataTuple, split: BinarySampleSplit, expected_probs: list[float]
+    mocker: MockerFixture,
+    binary_data_balanced: BinaryDataTuple,
+    split: BinarySampleSplit,
+    expected_probs: list[float],
 ) -> None:
+    fake_array = np.array([[0.0, 0.0, 1.0, 1.0, 1.0]])
+    patch_compute = mocker.patch.object(
+        target=PDFCalculator, attribute="compute", return_value=fake_array
+    )
     id_to_is_pos, _, id_to_prob_pos = binary_data_balanced
     result = ScorePDFCalculator.compute(
         id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split
     )
-    expected = PDFCalculator.compute(ls_samples=[pd.Series(expected_probs)], n_bins=70)
-    np.testing.assert_allclose(result, expected)
+    assert result is fake_array
+    patch_compute.assert_called_once_with(seq_samples=mocker.ANY, n_bins=70)
+    ls_samples = [list(sample) for sample in patch_compute.call_args.kwargs["seq_samples"]]
+    assert ls_samples == [expected_probs]
 
 
 def test_compute_multiple(binary_data_balanced: BinaryDataTuple) -> None:
@@ -55,13 +64,19 @@ def test_compute_multiple(binary_data_balanced: BinaryDataTuple) -> None:
     indirect=["binary_data_dispatcher"],
 )
 def test_compute_overlaid(
-    binary_data_dispatcher: BinaryDataTuple, expected_samples: list[list[float]]
+    mocker: MockerFixture,
+    binary_data_dispatcher: BinaryDataTuple,
+    expected_samples: list[list[float]],
 ) -> None:
+    fake_array = np.array([[0.0, 0.0, 1.0, 1.0, 1.0]])
+    patch_compute = mocker.patch.object(
+        target=PDFCalculator, attribute="compute", return_value=fake_array
+    )
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     result = ScorePDFCalculator.compute_overlaid(
         id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos
     )
-    expected = PDFCalculator.compute(
-        ls_samples=[pd.Series(sample, dtype=float) for sample in expected_samples], n_bins=70
-    )
-    np.testing.assert_allclose(result, expected)
+    assert result is fake_array
+    patch_compute.assert_called_once_with(seq_samples=mocker.ANY, n_bins=70)
+    ls_samples = [list(sample) for sample in patch_compute.call_args.kwargs["seq_samples"]]
+    assert ls_samples == expected_samples

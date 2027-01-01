@@ -23,7 +23,7 @@ def test_plot_overlaid_pdf_returns_figure(
     data_b: list[float],
     feature_name: str | None,
 ) -> None:
-    arr_pdf = PDFCalculator.compute(ls_samples=[pd.Series(data_a), pd.Series(data_b)], n_bins=10)
+    arr_pdf = PDFCalculator.compute(seq_samples=[pd.Series(data_a), pd.Series(data_b)], n_bins=10)
     result = OverlaidPDFPlotter.plot_overlaid_pdf(arr_pdf=arr_pdf, feature_name=feature_name)
     assert isinstance(result, Figure)
 
@@ -43,7 +43,7 @@ def test_plot_overlaid_pdf_title(
     expected_title: str,
 ) -> None:
     arr_pdf = PDFCalculator.compute(
-        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
+        seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
         n_bins=10,
     )
     result = OverlaidPDFPlotter.plot_overlaid_pdf(arr_pdf=arr_pdf, feature_name=feature_name)
@@ -55,7 +55,7 @@ def test_plot_overlaid_pdf_with_custom_config(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_pdf = PDFCalculator.compute(
-        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
+        seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
         n_bins=10,
     )
     config = OverlaidPDFConfig(
@@ -72,7 +72,7 @@ def test_plot_overlaid_pdf_has_legend(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
     arr_pdf = PDFCalculator.compute(
-        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
+        seq_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
         n_bins=10,
     )
     result = OverlaidPDFPlotter.plot_overlaid_pdf(arr_pdf=arr_pdf)

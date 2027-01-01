@@ -14,7 +14,7 @@ class CDFArray(TableComparisonArray[NoArtifactHyperparams]):
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
     ) -> Array:
         return TabularCDFCalculator.compute_combined(
-            ls_datasets=[dataset_real, dataset_synthetic],
+            seq_datasets=[dataset_real, dataset_synthetic],
             features_order=self._resource_spec.features,
             cts_features=self._resource_spec.cts_features,
         )

@@ -18,7 +18,7 @@ class PDFArrays(TableComparisonArrayCollection[NoArtifactHyperparams]):
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
     ) -> ArrayCollection:
         return TabularPDFCalculator.compute_collection(
-            ls_datasets=[dataset_real, dataset_synthetic],
+            seq_datasets=[dataset_real, dataset_synthetic],
             features_order=self._resource_spec.features,
             cts_features=self._resource_spec.cts_features,
             cat_features=self._resource_spec.cat_features,

@@ -11,11 +11,11 @@ class CDFCalculator:
     _n_columns = 2
 
     @classmethod
-    def compute(cls, ls_samples: Sequence[pd.Series]) -> Array:
+    def compute(cls, seq_samples: Sequence[pd.Series]) -> Array:
         return ArrayStacker.stack(
             number_to_array={
                 series: cls._compute_shares(sr_data=sr_data)
-                for series, sr_data in enumerate(ls_samples)
+                for series, sr_data in enumerate(seq_samples)
             },
             n_columns=cls._n_columns,
         )

@@ -15,8 +15,10 @@ from artifact_core._libs.resources.binary_classification.classification_results 
     BinaryClassificationResults,
 )
 from artifact_core.binary_classification._artifacts.array_collections.score_distribution import (
-    ScoreDistributionPlotsHyperparams,
     ScorePDFArrays,
+)
+from artifact_core.binary_classification._hyperparams.plot_collections import (
+    ScoreDistributionPlotsHyperparams,
 )
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources
 from pytest_mock import MockerFixture

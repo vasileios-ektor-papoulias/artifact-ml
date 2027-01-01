@@ -12,6 +12,7 @@ from artifact_core._libs.artifacts.table_comparison.correlations.calculator impo
     CategoricalAssociationType,
     ContinuousAssociationType,
     CorrelationCalculator,
+    CorrelationPanel,
 )
 from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConfig, PlotCombiner
 
@@ -94,11 +95,11 @@ class CorrelationHeatmapPlotter:
             continuous_correlation_type=continuous_correlation_type,
         )
         return {
-            panel: cls._format_fig_heatmap(
+            panel.value: cls._format_fig_heatmap(
                 df_heatmap=df_heatmap,
                 subtitle=subtitle,
                 config=cls._correlation_difference_heatmap_config
-                if panel == CorrelationCalculator.difference_key
+                if panel is CorrelationPanel.DIFFERENCE
                 else cls._correlation_heatmap_config,
             )
             for panel, df_heatmap in panel_to_df.items()

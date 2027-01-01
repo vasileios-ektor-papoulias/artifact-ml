@@ -14,6 +14,8 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 )
 from artifact_core.binary_classification._artifacts.array_collections.threshold_variation import (
     ThresholdVariationCurveArrays,
+)
+from artifact_core.binary_classification._hyperparams.plot_collections import (
     ThresholdVariationCurvesHyperparams,
 )
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources

@@ -62,4 +62,4 @@ class ScorePDFCalculator:
             id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=splits
         )
         ls_samples = [pd.Series(data=split_to_sample[split], dtype=float) for split in splits]
-        return PDFCalculator.compute(ls_samples=ls_samples, n_bins=cls._n_bins)
+        return PDFCalculator.compute(seq_samples=ls_samples, n_bins=cls._n_bins)

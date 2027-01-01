@@ -31,8 +31,8 @@ from tests._support.binary_classification.sample_data import BinaryDataTuple
 )
 def test_plot(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
     curve_type: ThresholdVariationCurveType,
 ) -> None:
@@ -58,8 +58,8 @@ def test_plot(
 )
 def test_plot_multiple(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
     curve_types: list[ThresholdVariationCurveType],
 ) -> None:
@@ -86,8 +86,8 @@ def test_plot_multiple(
 )
 def test_plot_single_class_returns_empty_fig(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
     curve_type: ThresholdVariationCurveType,
 ) -> None:
@@ -103,8 +103,8 @@ def test_plot_single_class_returns_empty_fig(
 @pytest.mark.parametrize("binary_data_dispatcher", ["binary_data_balanced"], indirect=True)
 def test_plot_with_custom_config(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
 ) -> None:
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
@@ -169,8 +169,8 @@ def test_plot_precision_threshold_draws_the_precision_of_each_threshold(
 )
 def test_plot_draws_the_array(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_balanced: BinaryDataTuple,
     curve_type: ThresholdVariationCurveType,
     arr_curve: Array,
