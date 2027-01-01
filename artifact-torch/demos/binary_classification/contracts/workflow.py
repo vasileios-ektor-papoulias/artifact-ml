@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 import torch
 from artifact_torch.binary_classification import ClassificationParams
@@ -11,7 +10,7 @@ class WorkflowInput(ModelInput):
 
 
 class WorkflowOutput(ModelOutput):
-    t_loss: Optional[torch.Tensor]
+    t_loss: torch.Tensor | None
 
 
 @dataclass

@@ -1,4 +1,4 @@
-from typing import List, Type, TypeVar
+from typing import TypeVar
 
 import pandas as pd
 import torch
@@ -10,15 +10,15 @@ MLPClassifierDatasetT = TypeVar("MLPClassifierDatasetT", bound="MLPClassifierDat
 
 
 class MLPClassifierDataset(Dataset[MLPClassifierInput]):
-    def __init__(self, df: pd.DataFrame, ls_features: List[str], label_feature: str):
+    def __init__(self, df: pd.DataFrame, ls_features: list[str], label_feature: str):
         self._t_features = torch.tensor(df[ls_features].to_numpy(), dtype=torch.float32)
         self._t_targets = torch.tensor(df[label_feature].to_numpy(), dtype=torch.long)
 
     @classmethod
     def build(
-        cls: Type[MLPClassifierDatasetT],
+        cls: type[MLPClassifierDatasetT],
         df: pd.DataFrame,
-        ls_features: List[str],
+        ls_features: list[str],
         label_feature: str,
     ) -> MLPClassifierDatasetT:
         cls._validate_data(df=df, ls_features=ls_features, label_feature=label_feature)
@@ -35,7 +35,7 @@ class MLPClassifierDataset(Dataset[MLPClassifierInput]):
         return model_input
 
     @staticmethod
-    def _validate_data(df: pd.DataFrame, ls_features: List[str], label_feature: str):
+    def _validate_data(df: pd.DataFrame, ls_features: list[str], label_feature: str):
         missing = [c for c in ls_features + [label_feature] if c not in df.columns]
         if missing:
             raise ValueError(f"Missing columns in dataframe: {missing}")

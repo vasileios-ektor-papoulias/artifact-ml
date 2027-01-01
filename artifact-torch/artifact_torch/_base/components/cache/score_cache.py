@@ -1,5 +1,3 @@
-from typing import Dict, List, Optional
-
 import numpy as np
 import pandas as pd
 
@@ -19,19 +17,19 @@ class ScoreCache(AlignedCache[float]):
         super().clear()
         self._df_scores = self._build_df(cache=self._cache)
 
-    def append(self, items: Dict[str, float]) -> None:
+    def append(self, items: dict[str, float]) -> None:
         super().append(items)
         self._df_scores = self._build_df(self._cache)
 
-    def get_latest_non_null(self, key: str) -> Optional[float]:
+    def get_latest_non_null(self, key: str) -> float | None:
         if key in self._df_scores.columns:
             series = self._df_scores[key].dropna()
             if not series.empty:
                 return float(series.iloc[-1])
 
     @staticmethod
-    def _build_df(cache: Dict[str, List[Optional[float]]]) -> pd.DataFrame:
-        sanitized: Dict[str, List[float]] = {
+    def _build_df(cache: dict[str, list[float | None]]) -> pd.DataFrame:
+        sanitized: dict[str, list[float]] = {
             k: [np.nan if v_item is None else v_item for v_item in v_list]
             for k, v_list in cache.items()
         }

@@ -1,5 +1,3 @@
-from typing import List
-
 from artifact_torch.binary_classification import (
     BinaryClassificationArrayCollectionType,
     BinaryClassificationArrayType,
@@ -13,7 +11,7 @@ from artifact_torch.binary_classification import (
 
 class DemoBinaryClassificationPlan(BinaryClassificationPlan):
     @staticmethod
-    def _get_score_types() -> List[BinaryClassificationScoreType]:
+    def _get_score_types() -> list[BinaryClassificationScoreType]:
         return [
             BinaryClassificationScoreType.PRECISION,
             BinaryClassificationScoreType.RECALL,
@@ -22,18 +20,18 @@ class DemoBinaryClassificationPlan(BinaryClassificationPlan):
         ]
 
     @staticmethod
-    def _get_array_types() -> List[BinaryClassificationArrayType]:
+    def _get_array_types() -> list[BinaryClassificationArrayType]:
         return []
 
     @staticmethod
-    def _get_plot_types() -> List[BinaryClassificationPlotType]:
+    def _get_plot_types() -> list[BinaryClassificationPlotType]:
         return [
             BinaryClassificationPlotType.SCORE_PDF,
             BinaryClassificationPlotType.GROUND_TRUTH_PROB_PDF,
         ]
 
     @staticmethod
-    def _get_score_collection_types() -> List[BinaryClassificationScoreCollectionType]:
+    def _get_score_collection_types() -> list[BinaryClassificationScoreCollectionType]:
         return [
             BinaryClassificationScoreCollectionType.SCORE_MEANS,
             BinaryClassificationScoreCollectionType.SCORE_STDS,
@@ -41,11 +39,11 @@ class DemoBinaryClassificationPlan(BinaryClassificationPlan):
         ]
 
     @staticmethod
-    def _get_array_collection_types() -> List[BinaryClassificationArrayCollectionType]:
+    def _get_array_collection_types() -> list[BinaryClassificationArrayCollectionType]:
         return []
 
     @staticmethod
-    def _get_plot_collection_types() -> List[BinaryClassificationPlotCollectionType]:
+    def _get_plot_collection_types() -> list[BinaryClassificationPlotCollectionType]:
         return [
             BinaryClassificationPlotCollectionType.THRESHOLD_VARIATION_CURVES,
             BinaryClassificationPlotCollectionType.CONFUSION_MATRIX_PLOTS,

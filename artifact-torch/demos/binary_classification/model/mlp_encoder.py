@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import List, Type, TypeVar
+from typing import TypeVar
 
 import torch
 import torch.nn as nn
@@ -15,7 +15,7 @@ from demos.binary_classification.config.constants import (
 
 @dataclass(frozen=True)
 class MLPEncoderConfig:
-    ls_hidden_sizes: List[int] = field(default_factory=lambda: LS_HIDDEN_SIZES)
+    ls_hidden_sizes: list[int] = field(default_factory=lambda: LS_HIDDEN_SIZES)
     leaky_relu_slope: float = LEAKY_RELU_SLOPE
     bn_momentum: float = BN_MOMENTUM
     bn_epsilon: float = BN_EPSILON
@@ -49,13 +49,13 @@ class MLPEncoder(nn.Module):
 
     @classmethod
     def build(
-        cls: Type[MLPEncoderT],
+        cls: type[MLPEncoderT],
         in_dim: int,
         config: MLPEncoderConfig,
     ) -> MLPEncoderT:
         if len(config.ls_hidden_sizes) == 0:
             raise ValueError("ls_hidden_sizes must contain at least one hidden layer.")
-        layers: List[nn.Module] = []
+        layers: list[nn.Module] = []
         sz_previous = in_dim
         for sz_hidden in config.ls_hidden_sizes:
             layers.append(nn.Linear(sz_previous, sz_hidden))

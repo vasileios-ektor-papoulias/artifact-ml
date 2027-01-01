@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Generic, Iterator, TypeVar
+from collections.abc import Iterator
+from typing import Generic, TypeVar
 
 from torch.utils.data import Dataset as NativeDataset
 from torch.utils.data import IterableDataset as NativeIterableDataset

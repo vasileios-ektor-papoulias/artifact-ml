@@ -1,5 +1,6 @@
 from abc import abstractmethod
-from typing import Dict, Generic, List, Optional, Sequence, TypeVar
+from collections.abc import Sequence
+from typing import Generic, TypeVar
 
 import torch
 import torch.nn as nn
@@ -28,11 +29,11 @@ class HookCallback(
     PeriodicTrackingCallback[HookCallbackResources[ModelTContr], CacheDataTCov],
     Generic[ModelTContr, CacheDataTCov, HookResultT],
 ):
-    def __init__(self, period: int, writer: Optional[TrackingQueueWriter[CacheDataTCov]] = None):
+    def __init__(self, period: int, writer: TrackingQueueWriter[CacheDataTCov] | None = None):
         base_key = self._get_base_key()
         super().__init__(base_key=base_key, period=period, writer=writer)
-        self._hook_results: Dict[str, List[HookResultT]] = {}
-        self._handles: List[RemovableHandle] = []
+        self._hook_results: dict[str, list[HookResultT]] = {}
+        self._handles: list[RemovableHandle] = []
 
     @classmethod
     @abstractmethod
@@ -45,12 +46,12 @@ class HookCallback(
     @classmethod
     @abstractmethod
     def _attach(
-        cls, model: ModelTContr, sink: Dict[str, List[HookResultT]], handles: List[RemovableHandle]
+        cls, model: ModelTContr, sink: dict[str, list[HookResultT]], handles: list[RemovableHandle]
     ): ...
 
     @classmethod
     @abstractmethod
-    def _aggregate(cls, hook_results: Dict[str, List[HookResultT]]) -> CacheDataTCov: ...
+    def _aggregate(cls, hook_results: dict[str, list[HookResultT]]) -> CacheDataTCov: ...
 
     def attach(self, resources: HookCallbackResources[ModelTContr]) -> bool:
         if self._should_trigger(step=resources.step):
@@ -72,18 +73,18 @@ class HookCallback(
         self._handles.clear()
 
 
-HookScoreCallback = HookCallback[ModelTContr, Score, Dict[str, torch.Tensor]]
+HookScoreCallback = HookCallback[ModelTContr, Score, dict[str, torch.Tensor]]
 
-HookArrayCallback = HookCallback[ModelTContr, Array, Dict[str, torch.Tensor]]
-
-
-HookPlotCallback = HookCallback[ModelTContr, Plot, Dict[str, torch.Tensor]]
+HookArrayCallback = HookCallback[ModelTContr, Array, dict[str, torch.Tensor]]
 
 
-HookScoreCollectionCallback = HookCallback[ModelTContr, ScoreCollection, Dict[str, torch.Tensor]]
+HookPlotCallback = HookCallback[ModelTContr, Plot, dict[str, torch.Tensor]]
 
 
-HookArrayCollectionCallback = HookCallback[ModelTContr, ArrayCollection, Dict[str, torch.Tensor]]
+HookScoreCollectionCallback = HookCallback[ModelTContr, ScoreCollection, dict[str, torch.Tensor]]
 
 
-HookPlotCollectionCallback = HookCallback[ModelTContr, PlotCollection, Dict[str, torch.Tensor]]
+HookArrayCollectionCallback = HookCallback[ModelTContr, ArrayCollection, dict[str, torch.Tensor]]
+
+
+HookPlotCollectionCallback = HookCallback[ModelTContr, PlotCollection, dict[str, torch.Tensor]]

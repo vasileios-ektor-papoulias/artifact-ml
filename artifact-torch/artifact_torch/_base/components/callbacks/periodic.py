@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 
 from artifact_experiment.spi.callbacks import CacheCallback, Callback, TrackingCallback
 from artifact_experiment.tracking.spi import TrackingQueueWriter
@@ -88,7 +88,7 @@ class PeriodicTrackingCallback(
         self,
         base_key: str,
         period: int,
-        writer: Optional[TrackingQueueWriter[CacheDataTCov]] = None,
+        writer: TrackingQueueWriter[CacheDataTCov] | None = None,
     ):
         super().__init__(base_key=base_key, writer=writer)
         self._period = period

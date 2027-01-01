@@ -1,4 +1,4 @@
-from typing import Optional, TypedDict
+from typing import TypedDict
 
 import torch
 
@@ -12,4 +12,4 @@ class ModelInput(ModelIO):
 
 
 class ModelOutput(ModelIO):
-    t_loss: Optional[torch.Tensor]
+    t_loss: torch.Tensor | None

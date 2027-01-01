@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Generic, Optional, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.table_comparison.spi import TabularDataSpecProtocol
 
@@ -42,7 +42,7 @@ class TabularSynthesisExperiment(
     @abstractmethod
     def _get_trainer(
         cls,
-    ) -> Type[
+    ) -> type[
         Trainer[
             TableSynthesizerTContr,
             ModelInputTContr,
@@ -56,20 +56,21 @@ class TabularSynthesisExperiment(
     @abstractmethod
     def _get_train_diagnostics_routine(
         cls,
-    ) -> Optional[
-        Type[TrainDiagnosticsRoutine[TableSynthesizerTContr, ModelInputTContr, ModelOutputTContr]]
-    ]: ...
+    ) -> (
+        type[TrainDiagnosticsRoutine[TableSynthesizerTContr, ModelInputTContr, ModelOutputTContr]]
+        | None
+    ): ...
 
     @classmethod
     @abstractmethod
     def _get_loader_routine(
         cls,
-    ) -> Optional[
-        Type[DataLoaderRoutine[TableSynthesizerTContr, ModelInputTContr, ModelOutputTContr]]
-    ]: ...
+    ) -> (
+        type[DataLoaderRoutine[TableSynthesizerTContr, ModelInputTContr, ModelOutputTContr]] | None
+    ): ...
 
     @classmethod
     @abstractmethod
     def _get_artifact_routine(
         cls,
-    ) -> Optional[Type[TableComparisonRoutine[GenerationParamsTContr]]]: ...
+    ) -> type[TableComparisonRoutine[GenerationParamsTContr]] | None: ...

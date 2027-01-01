@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import List, Mapping, Tuple, Type, TypeVar
+from typing import TypeVar
 
 import torch
 import torch.nn as nn
@@ -27,7 +28,7 @@ from demos.table_comparison.libs.utils.sampler import LogitSampler, SamplingStra
 @dataclass(frozen=True)
 class VAEArchitectureConfig:
     n_embd: int = N_EMBD
-    ls_encoder_layer_sizes: List[int] = field(default_factory=lambda: LS_ENCODER_LAYER_SIZES.copy())
+    ls_encoder_layer_sizes: list[int] = field(default_factory=lambda: LS_ENCODER_LAYER_SIZES.copy())
     latent_dim: int = LATENT_DIM
     loss_beta: float = LOSS_BETA
     leaky_relu_slope: float = LEAKY_RELU_SLOPE
@@ -63,7 +64,7 @@ class VariationalAutoencoder(nn.Module):
 
     @classmethod
     def build(
-        cls: Type[VariationalAutoencoderT],
+        cls: type[VariationalAutoencoderT],
         data_spec: TabularDataSpec,
         config: VAEArchitectureConfig = VAEArchitectureConfig(),
     ) -> VariationalAutoencoderT:
@@ -100,7 +101,7 @@ class VariationalAutoencoder(nn.Module):
 
     def forward(
         self, t_features: torch.Tensor
-    ) -> Tuple[List[torch.Tensor], torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple[list[torch.Tensor], torch.Tensor, torch.Tensor, torch.Tensor]:
         t_embedded = self._embedder(t_features)
         t_input = self._embedding_bridge(t_embedded)
         t_hidden = self._encoder(t_input)
@@ -142,15 +143,15 @@ class VariationalAutoencoder(nn.Module):
     def _get_ls_n_cat_n_embd(
         dict_unique_counts: Mapping[str, int],
         n_embd: int,
-    ) -> List[Tuple[int, int]]:
+    ) -> list[tuple[int, int]]:
         ls_n_cat_n_embd = [(n_cat, n_embd) for n_cat in dict_unique_counts.values()]
         return ls_n_cat_n_embd
 
     @classmethod
     def _build(
-        cls: Type[VariationalAutoencoderT],
-        ls_n_cat_n_embd: List[Tuple[int, int]],
-        ls_encoder_layer_sizes: List[int],
+        cls: type[VariationalAutoencoderT],
+        ls_n_cat_n_embd: list[tuple[int, int]],
+        ls_encoder_layer_sizes: list[int],
         latent_dim: int,
         loss_beta: float,
         leaky_relu_slope: float,

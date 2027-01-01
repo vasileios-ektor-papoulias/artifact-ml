@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 import torch
 from artifact_torch.binary_classification import ClassificationParams
@@ -13,7 +12,7 @@ class MLPClassifierInput(ModelInput):
 
 class MLPClassifierOutput(ModelOutput):
     t_logits: torch.Tensor
-    t_loss: Optional[torch.Tensor]
+    t_loss: torch.Tensor | None
 
 
 @dataclass

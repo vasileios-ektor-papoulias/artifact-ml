@@ -1,4 +1,4 @@
-from typing import Type, TypeVar
+from typing import TypeVar
 
 import torch
 import torch.nn as nn
@@ -17,7 +17,7 @@ class MLPPredictor(nn.Module):
 
     @classmethod
     def build(
-        cls: Type[MLPPredictorT],
+        cls: type[MLPPredictorT],
         n_classes: int,
         in_dim: int,
         config: MLPEncoderConfig = MLPEncoderConfig(),

@@ -1,11 +1,9 @@
-from typing import List, Tuple
-
 import torch
 import torch.nn as nn
 
 
 class MultiFeatureEmbedder(nn.Module):
-    def __init__(self, ls_n_cat_n_embd: List[Tuple[int, int]]):
+    def __init__(self, ls_n_cat_n_embd: list[tuple[int, int]]):
         super().__init__()
         self._embeddings = nn.ModuleList(
             [

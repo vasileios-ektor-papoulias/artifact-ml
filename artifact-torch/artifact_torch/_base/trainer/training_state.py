@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Dict, Generic, Optional, TypeVar, Union
+from typing import Any, Generic, TypeVar
 
 import torch
 from torch import optim
@@ -18,7 +18,7 @@ class TrainingState(Generic[ModelTCov]):
         self,
         model: ModelTCov,
         optimizer: optim.Optimizer,
-        scheduler: Optional[optim.lr_scheduler._LRScheduler],
+        scheduler: optim.lr_scheduler._LRScheduler | None,
     ):
         self._model = model
         self._optimizer = optimizer
@@ -34,10 +34,10 @@ class TrainingState(Generic[ModelTCov]):
         return self._optimizer
 
     @property
-    def scheduler(self) -> Optional[optim.lr_scheduler._LRScheduler]:
+    def scheduler(self) -> optim.lr_scheduler._LRScheduler | None:
         return self._scheduler
 
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         checkpoint = {}
         checkpoint[self._model_state_checkpoint_key] = self._model.state_dict()
         checkpoint[self._optimizer_state_checkpoint_key] = self._optimizer.state_dict()
@@ -45,12 +45,12 @@ class TrainingState(Generic[ModelTCov]):
             checkpoint[self._scheduler_state_checkpoint_key] = self._scheduler.state_dict()
         return checkpoint
 
-    def export(self, path: Union[Path, str]):
+    def export(self, path: Path | str):
         path = self._validate_checkpoint_path(path=path)
         checkpoint = self.serialize()
         torch.save(checkpoint, path)
 
-    def load_checkpoint(self, checkpoint: Dict[str, Any]):
+    def load_checkpoint(self, checkpoint: dict[str, Any]):
         self._model.load_state_dict(checkpoint.get(self._model_state_checkpoint_key, {}))
         self._optimizer.load_state_dict(checkpoint.get(self._optimizer_state_checkpoint_key, {}))
         if self._scheduler is not None:
@@ -58,8 +58,8 @@ class TrainingState(Generic[ModelTCov]):
                 checkpoint.get(self._scheduler_state_checkpoint_key, {})
             )
 
-    def load(self, path: Union[Path, str], map_location: torch.device):
-        checkpoint: Dict[str, Any] = torch.load(path, weights_only=True, map_location=map_location)
+    def load(self, path: Path | str, map_location: torch.device):
+        checkpoint: dict[str, Any] = torch.load(path, weights_only=True, map_location=map_location)
         self.load_checkpoint(checkpoint=checkpoint)
 
     def _validate(self):
@@ -83,7 +83,7 @@ class TrainingState(Generic[ModelTCov]):
             raise ValueError("Scheduler not properly tied to optimizer.")
 
     @staticmethod
-    def _validate_checkpoint_path(path: Union[str, Path]) -> Path:
+    def _validate_checkpoint_path(path: str | Path) -> Path:
         path = Path(path)
         if path.suffix != ".pth":
             raise ValueError(f"Invalid file extension: {path.suffix}. Expected '.pth'")
