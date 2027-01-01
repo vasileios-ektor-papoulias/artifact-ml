@@ -155,13 +155,11 @@ class JSDistanceCalculator:
         sr_synth: pd.Series,
         unique_categories: Sequence[str] | None = None,
     ) -> Sequence[str]:
-        if unique_categories is None:
-            arr_real_values = sr_real.unique()
-            arr_synthetic_values = sr_synth.unique()
-            unique_categories = np.union1d(arr_real_values, arr_synthetic_values).tolist()  # type: ignore
-            if unique_categories is None:
-                unique_categories = []
-        return unique_categories
+        if unique_categories is not None:
+            return unique_categories
+        arr_real_values = np.asarray(sr_real.unique())
+        arr_synthetic_values = np.asarray(sr_synth.unique())
+        return list(np.union1d(arr_real_values, arr_synthetic_values).tolist())
 
     @staticmethod
     def _validate_no_missing_cols(

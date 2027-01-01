@@ -128,6 +128,4 @@ class ScorePDFPlotter:
             suffix = config.label_positive
         elif split is BinarySampleSplit.NEGATIVE:
             suffix = config.label_negative
-        else:
-            suffix = split.value
         return f"{prefix}{config.prob_col_name} — {suffix}"

@@ -31,12 +31,10 @@ class Artifact(
         return self.compute(resources=resources)
 
     @abstractmethod
-    def _compute(self, resources: ArtifactResourcesT) -> ArtifactResultT:
-        pass
+    def _compute(self, resources: ArtifactResourcesT) -> ArtifactResultT: ...
 
     @abstractmethod
-    def _validate(self, resources: ArtifactResourcesT) -> ArtifactResourcesT:
-        pass
+    def _validate(self, resources: ArtifactResourcesT) -> ArtifactResourcesT: ...
 
     def compute(self, resources: ArtifactResourcesT) -> ArtifactResultT:
         resources = self._validate(resources=resources)
