@@ -2,12 +2,15 @@ from collections.abc import Hashable, Mapping
 
 import numpy as np
 import pytest
+from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.artifacts.binary_classification.threshold_variation.curves import (
+    ThresholdVariationCurveCalculator,
+    ThresholdVariationCurveType,
+)
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
     ThresholdVariationCurvePlotter,
     ThresholdVariationCurvePlotterConfig,
-    ThresholdVariationCurveType,
 )
-from artifact_core._utils.collections.map_aligner import MapAligner
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
@@ -28,18 +31,20 @@ from tests._support.binary_classification.sample_data import BinaryDataTuple
 )
 def test_plot(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
     curve_type: ThresholdVariationCurveType,
 ) -> None:
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
-    spy_aligner = mocker.spy(obj=MapAligner, name="align")
+    spy_calculator = mocker.spy(obj=ThresholdVariationCurveCalculator, name="compute")
     result = ThresholdVariationCurvePlotter.plot(
         curve_type=curve_type, true=id_to_is_pos, probs=id_to_prob_pos
     )
     assert isinstance(result, Figure)
-    spy_aligner.assert_called_once()
+    spy_calculator.assert_called_once_with(
+        curve_type=curve_type, true=id_to_is_pos, probs=id_to_prob_pos
+    )
 
 
 @pytest.mark.parametrize(
@@ -53,8 +58,8 @@ def test_plot(
 )
 def test_plot_multiple(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
     curve_types: list[ThresholdVariationCurveType],
 ) -> None:
@@ -81,8 +86,8 @@ def test_plot_multiple(
 )
 def test_plot_single_class_returns_empty_fig(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
     curve_type: ThresholdVariationCurveType,
 ) -> None:
@@ -98,8 +103,8 @@ def test_plot_single_class_returns_empty_fig(
 @pytest.mark.parametrize("binary_data_dispatcher", ["binary_data_balanced"], indirect=True)
 def test_plot_with_custom_config(
     mocker: MockerFixture,
-    set_agg_backend,
-    close_all_figs_after_test,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
     binary_data_dispatcher: BinaryDataTuple,
 ) -> None:
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
@@ -150,3 +155,62 @@ def test_plot_precision_threshold_draws_the_precision_of_each_threshold(
     np.testing.assert_allclose(
         np.asarray(curve.get_ydata(), dtype=float), [3 / 6, 3 / 5, 3 / 4, 2 / 3, 1.0, 1.0]
     )
+
+
+@pytest.mark.parametrize(
+    "curve_type, arr_curve",
+    [
+        (ThresholdVariationCurveType.ROC, np.array([[0.1, 0.3, 0.9], [0.2, 0.7, 0.4]])),
+        (ThresholdVariationCurveType.PR, np.array([[0.1, 0.3, 0.9], [0.2, 0.7, 0.4]])),
+        (ThresholdVariationCurveType.DET, np.array([[0.1, 0.3, 0.9], [0.2, 0.7, 0.4]])),
+        (ThresholdVariationCurveType.RECALL_THRESHOLD, np.array([[0.9, 0.3], [0.4, 0.7]])),
+        (ThresholdVariationCurveType.PRECISION_THRESHOLD, np.array([[0.9, 0.3], [0.4, 0.7]])),
+    ],
+)
+def test_plot_draws_the_array(
+    mocker: MockerFixture,
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
+    binary_data_balanced: BinaryDataTuple,
+    curve_type: ThresholdVariationCurveType,
+    arr_curve: Array,
+) -> None:
+    id_to_is_pos, _, id_to_prob_pos = binary_data_balanced
+    mocker.patch.object(
+        target=ThresholdVariationCurveCalculator, attribute="compute", return_value=arr_curve
+    )
+    result = ThresholdVariationCurvePlotter.plot(
+        curve_type=curve_type, true=id_to_is_pos, probs=id_to_prob_pos
+    )
+    np.testing.assert_allclose(
+        np.asarray(result.axes[0].lines[0].get_xydata(), dtype=float), arr_curve[:, :2]
+    )
+
+
+@pytest.mark.parametrize(
+    "curve_type, expected_labels",
+    [
+        (ThresholdVariationCurveType.ROC, ["ROC (AUC=0.889)", "Baseline"]),
+        (ThresholdVariationCurveType.PR, ["PR (PR-AUC (AP)=0.917)", "Baseline (π=0.50)"]),
+        (ThresholdVariationCurveType.DET, ["DET", "Baseline"]),
+        (ThresholdVariationCurveType.RECALL_THRESHOLD, ["Recall-Threshold", "Baseline"]),
+        (
+            ThresholdVariationCurveType.PRECISION_THRESHOLD,
+            ["Precision-Threshold", "Baseline (π=0.50)"],
+        ),
+    ],
+)
+def test_plot_legend(
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
+    binary_data_balanced: BinaryDataTuple,
+    curve_type: ThresholdVariationCurveType,
+    expected_labels: list[str],
+) -> None:
+    id_to_is_pos, _, id_to_prob_pos = binary_data_balanced
+    result = ThresholdVariationCurvePlotter.plot(
+        curve_type=curve_type, true=id_to_is_pos, probs=id_to_prob_pos
+    )
+    legend = result.axes[0].get_legend()
+    assert legend is not None
+    assert [text.get_text() for text in legend.get_texts()] == expected_labels

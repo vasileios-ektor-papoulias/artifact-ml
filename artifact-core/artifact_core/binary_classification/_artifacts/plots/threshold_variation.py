@@ -1,9 +1,11 @@
 from matplotlib.figure import Figure
 
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
+from artifact_core._libs.artifacts.binary_classification.threshold_variation.curves import (
+    ThresholdVariationCurveType,
+)
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
     ThresholdVariationCurvePlotter,
-    ThresholdVariationCurveType,
 )
 from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore
 from artifact_core._libs.resources.binary_classification.classification_results import (

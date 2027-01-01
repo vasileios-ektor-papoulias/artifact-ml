@@ -43,6 +43,10 @@ class ThresholdVariationMetricCalculator:
             for metric_type in metric_types
         }
 
+    @staticmethod
+    def compute_prevalence(true: Mapping[Hashable, bool]) -> float:
+        return float(np.mean([bool(is_pos) for is_pos in true.values()]))
+
     @classmethod
     def _compute_roc_auc(
         cls,

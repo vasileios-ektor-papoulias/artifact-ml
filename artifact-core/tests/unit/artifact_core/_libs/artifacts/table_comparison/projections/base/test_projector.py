@@ -1,10 +1,11 @@
 import numpy as np
 import pandas as pd
 import pytest
+from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.artifacts.table_comparison.projections.base.plotter import (
     ProjectionPlotter,
 )
-from pytest_mock import MockType
+from pytest_mock import MockerFixture, MockType
 
 from tests._support.projections.projector import (
     DummyProjector,
@@ -193,32 +194,51 @@ def test_produce_projection_plot(
 
 
 @pytest.mark.parametrize(
-    "dataset_dispatcher",
+    "projections, expected",
     [
-        ("dataset_small"),
-        ("dataset_mixed"),
+        (
+            (np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([[5.0, 6.0]])),
+            [[1.0, 2.0, 0.0], [3.0, 4.0, 0.0], [5.0, 6.0, 1.0]],
+        ),
+        ((None, None), np.empty(shape=(0, 3))),
     ],
-    indirect=["dataset_dispatcher"],
 )
-def test_produce_projection_comparison_plot(
-    mock_plotter: MockType,
-    dataset_dispatcher: tuple[pd.DataFrame, list[str], list[str]],
+def test_compute_juxtaposition(
+    mocker: MockerFixture,
+    dataset_small: tuple[pd.DataFrame, list[str], list[str]],
+    projections: tuple[Array | None, Array | None],
+    expected: list[list[float]] | Array,
 ) -> None:
-    df, ls_cat_features, ls_cts_features = dataset_dispatcher
+    df, ls_cat_features, ls_cts_features = dataset_small
+    projector = DummyProjector.build(
+        ls_cat_features=ls_cat_features, ls_cts_features=ls_cts_features
+    )
+    mocker.patch.object(target=projector, attribute="project_comparison", return_value=projections)
+    result = projector.compute_juxtaposition(dataset_real=df, dataset_synthetic=df)
+    np.testing.assert_array_equal(result, expected)
+
+
+def test_produce_projection_comparison_plot(
+    mocker: MockerFixture,
+    mock_plotter: MockType,
+    dataset_small: tuple[pd.DataFrame, list[str], list[str]],
+) -> None:
+    df, ls_cat_features, ls_cts_features = dataset_small
     projector = DummyProjector(
         cat_features=ls_cat_features,
         cts_features=ls_cts_features,
         hyperparams=DummyProjectorHyperparams(projection_type="random"),
         plotter=mock_plotter,
     )
+    arr_juxtaposition = np.array([[1.0, 2.0, 0.0], [5.0, 6.0, 1.0]])
+    mocker.patch.object(
+        target=projector, attribute="compute_juxtaposition", return_value=arr_juxtaposition
+    )
     result = projector.produce_projection_comparison_plot(dataset_real=df, dataset_synthetic=df)
     assert result == mock_plotter.produce_projection_comparison_plot.return_value
-    mock_plotter.produce_projection_comparison_plot.assert_called_once()
-    args, kwargs = mock_plotter.produce_projection_comparison_plot.call_args
-    assert "projection_name" in kwargs
-    assert kwargs["projection_name"] == projector.projection_name
-    assert "dataset_projection_2d_real" in kwargs
-    assert "dataset_projection_2d_synthetic" in kwargs
+    mock_plotter.produce_projection_comparison_plot.assert_called_once_with(
+        arr_juxtaposition=arr_juxtaposition, projection_name=projector.projection_name
+    )
 
 
 def test_project_comparison_encodes_a_category_of_one_dataset_in_both() -> None:

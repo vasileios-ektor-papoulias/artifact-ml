@@ -29,7 +29,7 @@ pca_plot = engine.produce_dataset_comparison_plot(
 
     - **Scores** – Single numerical metrics.
 
-    - **Arrays** – NumPy arrays containing computed data.
+    - **Arrays** – Numeric NumPy arrays. Each plot has an array with the numbers that it draws. The page of the [toolkit](domain_toolkits/index.md) says what the rows and columns are.
 
     - **Plots** – Matplotlib figures used for visualization.
 

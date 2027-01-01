@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
-import pandas as pd
-import seaborn as sns
 from matplotlib.figure import Figure
+
+from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
+from artifact_core._libs.tools.plotters.density_drawer import DensityDrawer
 
 
 @dataclass(frozen=True)
@@ -17,7 +19,6 @@ class OverlaidPDFConfig:
     axis_font_size: str = "14"
     label_a: str = "A"
     label_b: str = "B"
-    cts_density_n_bins: int = 50
     cts_density_enable_kde: bool = True
     cts_densitiy_alpha_a: float = 0.8
     cts_densitiy_alpha_b: float = 0.4
@@ -29,34 +30,40 @@ class OverlaidPDFPlotter:
     @classmethod
     def plot_overlaid_pdf(
         cls,
-        sr_data_a: pd.Series,
-        sr_data_b: pd.Series,
+        arr_pdf: Array,
+        arr_curves: Array,
         feature_name: str | None = None,
         config: OverlaidPDFConfig = OverlaidPDFConfig(),
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
         fig, ax = plt.subplots()
         plt.close(fig)
-        sns.histplot(
-            data=sr_data_a.dropna(),  # pyright: ignore[reportArgumentType]
-            bins=config.cts_density_n_bins,
-            stat="density",
+        DensityDrawer.draw_bins(
+            ax=ax,
+            arr_bins=ArrayStacker.select(arr_stacked=arr_pdf, number=0),
             color=config.plot_color_a,
             alpha=config.cts_densitiy_alpha_a,
-            kde=config.cts_density_enable_kde,
             label=config.label_a,
-            ax=ax,
         )
-        sns.histplot(
-            data=sr_data_b.dropna(),  # pyright: ignore[reportArgumentType]
-            bins=config.cts_density_n_bins,
-            stat="density",
+        if config.cts_density_enable_kde:
+            DensityDrawer.draw_curve(
+                ax=ax,
+                arr_curve=ArrayStacker.select(arr_stacked=arr_curves, number=0),
+                color=config.plot_color_a,
+            )
+        DensityDrawer.draw_bins(
+            ax=ax,
+            arr_bins=ArrayStacker.select(arr_stacked=arr_pdf, number=1),
             color=config.plot_color_b,
             alpha=config.cts_densitiy_alpha_b,
-            kde=config.cts_density_enable_kde,
             label=config.label_b,
-            ax=ax,
         )
+        if config.cts_density_enable_kde:
+            DensityDrawer.draw_curve(
+                ax=ax,
+                arr_curve=ArrayStacker.select(arr_stacked=arr_curves, number=1),
+                color=config.plot_color_b,
+            )
         ax.grid(
             visible=True,
             which="minor",

@@ -43,19 +43,19 @@ class ProjectionPlotter:
 
     def produce_projection_comparison_plot(
         self,
-        dataset_projection_2d_real: Array | None,
-        dataset_projection_2d_synthetic: Array | None,
+        arr_juxtaposition: Array,
         projection_name: str,
     ) -> Figure:
-        fig_real = self.produce_projection_plot(
-            dataset_projection_2d=dataset_projection_2d_real,
-            projection_name=projection_name,
+        fig_real, fig_synth = (
+            self.produce_projection_plot(
+                dataset_projection_2d=self._select_series(
+                    arr_juxtaposition=arr_juxtaposition, series=series
+                ),
+                projection_name=projection_name,
+            )
+            for series in (0, 1)
         )
-        fig_synth = self.produce_projection_plot(
-            dataset_projection_2d=dataset_projection_2d_synthetic,
-            projection_name=projection_name,
-        )
-        if dataset_projection_2d_real is not None and dataset_projection_2d_synthetic is not None:
+        if len(arr_juxtaposition) > 0:
             self._share_limits(axes=[fig_real.axes[0], fig_synth.axes[0]])
         dict_plots = {
             self._config.combined_plot_real_key: fig_real,
@@ -89,6 +89,12 @@ class ProjectionPlotter:
             ax.set_ylabel("Dim 2")
             fig.suptitle(f"{self._config.title_prefix}: {projection_name}")
         return fig
+
+    @staticmethod
+    def _select_series(arr_juxtaposition: Array, series: int) -> Array | None:
+        if len(arr_juxtaposition) == 0:
+            return None
+        return arr_juxtaposition[arr_juxtaposition[:, 2] == series, :2]
 
     @staticmethod
     def _share_limits(axes: Sequence[Axes]):

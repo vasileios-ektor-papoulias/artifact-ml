@@ -11,7 +11,25 @@
       "vector_distance_metric": "RMSE"
     }
   },
-  "arrays": {},
+  "arrays": {
+    "CORRELATION_HEATMAP_JUXTAPOSITION": {
+      "categorical_association_type": "CRAMERS_V",
+      "continuous_association_type": "PEARSON"
+    },
+    "PCA_JUXTAPOSITION": {
+      "use_categorical": true
+    },
+    "TRUNCATED_SVD_JUXTAPOSITION": {
+      "use_categorical": true
+    },
+    "TSNE_JUXTAPOSITION": {
+      "use_categorical": true,
+      "perplexity": 30,
+      "learning_rate": "auto",
+      "max_iter": 1000,
+      "random_state": 0
+    }
+  },
   "plots": {
     "CORRELATION_HEATMAP_JUXTAPOSITION": {
       "categorical_association_type": "CRAMERS_V",
@@ -37,7 +55,12 @@
       "categorical_only": false
     }
   },
-  "array_collections": {},
+  "array_collections": {
+    "CORRELATION_HEATMAPS": {
+      "categorical_association_type": "CRAMERS_V",
+      "continuous_association_type": "PEARSON"
+    }
+  },
   "plot_collections": {
     "CORRELATION_HEATMAPS": {
       "categorical_association_type": "CRAMERS_V",

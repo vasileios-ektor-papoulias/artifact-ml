@@ -3,6 +3,7 @@ from collections.abc import Mapping, Sequence
 import pandas as pd
 from matplotlib.figure import Figure
 
+from artifact_core._libs.artifacts.table_comparison.cdf.calculator import TabularCDFCalculator
 from artifact_core._libs.tools.plotters.overlaid_cdf_plotter import (
     OverlaidCDFConfig,
     OverlaidCDFPlotter,
@@ -69,13 +70,12 @@ class TabularOverlaidCDFPlotter:
         dataset_synthetic: pd.DataFrame,
         cts_features: Sequence[str],
     ) -> Mapping[str, Figure]:
-        dict_plots = {}
-        for feature in cts_features:
-            cdf_plot = OverlaidCDFPlotter.plot_overlaid_cdf(
-                sr_data_a=dataset_real[feature],
-                sr_data_b=dataset_synthetic[feature],
-                feature_name=feature,
-                config=cls._cdf_config,
+        feature_to_arr_cdf = TabularCDFCalculator.compute_collection(
+            seq_datasets=[dataset_real, dataset_synthetic], cts_features=cts_features
+        )
+        return {
+            feature: OverlaidCDFPlotter.plot_overlaid_cdf(
+                arr_cdf=arr_cdf, feature_name=feature, config=cls._cdf_config
             )
-            dict_plots[feature] = cdf_plot
-        return dict_plots
+            for feature, arr_cdf in feature_to_arr_cdf.items()
+        }

@@ -1,14 +1,13 @@
 from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass
 
-import pandas as pd
 from matplotlib.figure import Figure
 
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySampleSplit,
 )
-from artifact_core._libs.artifacts.binary_classification.score_distribution.sampler import (
-    ScoreDistributionSampler,
+from artifact_core._libs.artifacts.binary_classification.score_distribution.pdf_calculator import (
+    ScorePDFCalculator,
 )
 from artifact_core._libs.tools.plotters.overlaid_pdf_plotter import (
     OverlaidPDFConfig,
@@ -36,7 +35,6 @@ class ScorePDFPlotter:
         major_ax_grid_linewidth=0.8,
         cts_density_enable_kde=True,
         cts_densitiy_alpha=0.6,
-        cts_density_n_bins=70,
     )
     _overlaid_pdf_config = OverlaidPDFConfig(
         label_a="Positive (true)",
@@ -45,7 +43,6 @@ class ScorePDFPlotter:
         plot_color_b="red",
         cts_densitiy_alpha_a=0.8,
         cts_densitiy_alpha_b=0.5,
-        cts_density_n_bins=70,
     )
 
     @classmethod
@@ -56,14 +53,18 @@ class ScorePDFPlotter:
         split: BinarySampleSplit,
         config: ScoreDistributionPlotterConfig = ScoreDistributionPlotterConfig(),
     ) -> Figure:
-        sample = ScoreDistributionSampler.get_sample(
-            id_to_is_pos=id_to_is_pos,
-            id_to_prob_pos=id_to_prob_pos,
-            split=split,
+        arr_pdf = ScorePDFCalculator.compute(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split
         )
-        col_name = cls._get_col_name(config=config, split=split)
-        plot = cls._sample_to_pdf(sample=sample, col_name=col_name)
-        return plot
+        arr_curve = ScorePDFCalculator.compute_curve(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split
+        )
+        return PDFPlotter.plot_arr_pdf(
+            arr_pdf=arr_pdf,
+            arr_curves=arr_curve,
+            feature_name=cls._get_col_name(config=config, split=split),
+            config=cls._pdf_config,
+        )
 
     @classmethod
     def plot_multiple(
@@ -73,16 +74,12 @@ class ScorePDFPlotter:
         splits: Iterable[BinarySampleSplit],
         config: ScoreDistributionPlotterConfig = ScoreDistributionPlotterConfig(),
     ) -> dict[BinarySampleSplit, Figure]:
-        samples_by_split = ScoreDistributionSampler.get_dict_samples(
-            id_to_is_pos=id_to_is_pos,
-            id_to_prob_pos=id_to_prob_pos,
-            splits=list(splits),
-        )
-        dict_plots: dict[BinarySampleSplit, Figure] = {}
-        for split, samples in samples_by_split.items():
-            col = cls._get_col_name(config=config, split=split)
-            dict_plots[split] = cls._sample_to_pdf(sample=samples, col_name=col)
-        return dict_plots
+        return {
+            split: cls.plot(
+                id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split, config=config
+            )
+            for split in splits
+        }
 
     @classmethod
     def plot_overlaid(
@@ -91,33 +88,19 @@ class ScorePDFPlotter:
         id_to_prob_pos: Mapping[Hashable, float],
         config: ScoreDistributionPlotterConfig = ScoreDistributionPlotterConfig(),
     ) -> Figure:
-        ls_pos_probs = ScoreDistributionSampler.get_sample(
-            id_to_is_pos=id_to_is_pos,
-            id_to_prob_pos=id_to_prob_pos,
-            split=BinarySampleSplit.POSITIVE,
+        arr_pdf = ScorePDFCalculator.compute_overlaid(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos
         )
-        ls_neg_probs = ScoreDistributionSampler.get_sample(
-            id_to_is_pos=id_to_is_pos,
-            id_to_prob_pos=id_to_prob_pos,
-            split=BinarySampleSplit.NEGATIVE,
+        arr_curves = ScorePDFCalculator.compute_overlaid_curves(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos
         )
-        sr_pos_probs = pd.Series(data=ls_pos_probs)
-        sr_neg_probs = pd.Series(data=ls_neg_probs)
         fig = OverlaidPDFPlotter.plot_overlaid_pdf(
-            sr_data_a=sr_pos_probs,
-            sr_data_b=sr_neg_probs,
+            arr_pdf=arr_pdf,
+            arr_curves=arr_curves,
             feature_name=config.prob_col_name,
             config=cls._overlaid_pdf_config,
         )
         return fig
-
-    @classmethod
-    def _sample_to_pdf(cls, sample: Iterable[float], col_name: str) -> Figure:
-        sr_probs = pd.Series(data=list(sample))
-        pdf_plot = PDFPlotter.plot_pdf(
-            sr_data=sr_probs, feature_name=col_name, config=cls._pdf_config
-        )
-        return pdf_plot
 
     @staticmethod
     def _get_col_name(config: ScoreDistributionPlotterConfig, split: BinarySampleSplit) -> str:

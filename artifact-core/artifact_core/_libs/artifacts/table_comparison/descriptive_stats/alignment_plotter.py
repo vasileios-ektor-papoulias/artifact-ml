@@ -1,4 +1,4 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -12,6 +12,7 @@ from artifact_core._libs.artifacts.table_comparison.descriptive_stats.calculator
     DescriptiveStatistic,
     TableStatsCalculator,
 )
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConfig, PlotCombiner
 
 
@@ -41,7 +42,6 @@ class DescriptiveStatsAlignmentPlotter:
         include_fig_titles=False,
         combined_title="Descriptive Statistics Comparison",
     )
-    _stats: Sequence[DescriptiveStatistic] = [stat for stat in DescriptiveStatistic]
 
     @classmethod
     def get_stat_alignment_plot(
@@ -51,25 +51,13 @@ class DescriptiveStatsAlignmentPlotter:
         cts_features: Sequence[str],
         stat: DescriptiveStatistic,
     ) -> Figure:
-        dict_stats = TableStatsCalculator.compute_juxtaposition(
+        arr_alignment = TableStatsCalculator.compute_alignment(
             df_real=dataset_real,
             df_synthetic=dataset_synthetic,
             cts_features=cts_features,
             stat=stat,
         )
-        if not dict_stats:
-            plot = cls._get_empty_figure()
-        else:
-            arr_descriptive_stats = np.stack(list(dict_stats.values()))
-            stats_real = arr_descriptive_stats[:, 0]
-            stats_synthetic = arr_descriptive_stats[:, 1]
-            plot = cls._get_stat_alignment_plot(
-                stats_real=stats_real,
-                stats_synthetic=stats_synthetic,
-                stat_name=stat.value,
-                plot_config=cls._plot_config,
-            )
-        return plot
+        return cls._plot_arr_alignment(arr_alignment=arr_alignment, stat=stat)
 
     @classmethod
     def get_combined_stat_alignment_plot(
@@ -78,33 +66,32 @@ class DescriptiveStatsAlignmentPlotter:
         dataset_synthetic: pd.DataFrame,
         cts_features: Sequence[str],
     ) -> Figure:
-        plots = cls._get_stat_alignment_plot_collection(
-            dataset_real=dataset_real,
-            dataset_synthetic=dataset_synthetic,
-            ls_cts_features=cts_features,
-            stats=cls._stats,
+        arr_combined = TableStatsCalculator.compute_combined_alignment(
+            df_real=dataset_real,
+            df_synthetic=dataset_synthetic,
+            cts_features=cts_features,
         )
+        plots = {
+            stat.name: cls._plot_arr_alignment(
+                arr_alignment=ArrayStacker.select(arr_stacked=arr_combined, number=number),
+                stat=stat,
+            )
+            for number, stat in enumerate(DescriptiveStatistic)
+        }
         combined_plot = PlotCombiner.combine(plots=plots, config=cls._plot_combiner_config)
         return combined_plot
 
     @classmethod
-    def _get_stat_alignment_plot_collection(
-        cls,
-        dataset_real: pd.DataFrame,
-        dataset_synthetic: pd.DataFrame,
-        ls_cts_features: Sequence[str],
-        stats: Sequence[DescriptiveStatistic],
-    ) -> Mapping[str, Figure]:
-        dict_plots = {}
-        for stat in stats:
-            plot = cls.get_stat_alignment_plot(
-                dataset_real=dataset_real,
-                dataset_synthetic=dataset_synthetic,
-                cts_features=ls_cts_features,
-                stat=stat,
-            )
-            dict_plots[stat.name] = plot
-        return dict_plots
+    def _plot_arr_alignment(cls, arr_alignment: Array, stat: DescriptiveStatistic) -> Figure:
+        if len(arr_alignment) == 0:
+            return cls._get_empty_figure()
+        stats_real, stats_synthetic = arr_alignment.T
+        return cls._get_stat_alignment_plot(
+            stats_real=stats_real,
+            stats_synthetic=stats_synthetic,
+            stat_name=stat.value,
+            plot_config=cls._plot_config,
+        )
 
     @classmethod
     def _get_stat_alignment_plot(
