@@ -4,8 +4,10 @@ from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
 import pandas as pd
-from artifact_core.table_comparison._artifacts.base import TableComparisonArtifactResources
-from artifact_core.table_comparison.spi import TabularDataSpecProtocol
+from artifact_core.table_comparison.spi import (
+    TableComparisonArtifactResources,
+    TabularDataSpecProtocol,
+)
 from artifact_experiment.table_comparison import TableComparisonPlan
 from artifact_experiment.tracking import DataSplit
 
