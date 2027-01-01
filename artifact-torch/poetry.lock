@@ -99,14 +99,14 @@ test = ["dateparser (==1.*)", "pre-commit", "pytest", "pytest-cov", "pytest-mock
 
 [[package]]
 name = "artifact-core"
-version = "0.2.0"
+version = "0.4.0"
 description = "Artifact-ML foundation: a declarative interface for the computation of validation artifacts in ML experiments."
 optional = false
 python-versions = "<3.14,>=3.11"
 groups = ["main"]
 files = [
-    {file = "artifact_core-0.2.0-py3-none-any.whl", hash = "sha256:f517aacb508080baaed4895f1a28cedb20fcccfff7cfdd386963d856f6ef24f4"},
-    {file = "artifact_core-0.2.0.tar.gz", hash = "sha256:22ad97f4152f2c56fd15eff8b7cc116628a18096d8954c043be4f94b81677443"},
+    {file = "artifact_core-0.4.0-py3-none-any.whl", hash = "sha256:7fa14df3772454775b70dbaa232392dd0ff6283335b721a4af73161196b2566d"},
+    {file = "artifact_core-0.4.0.tar.gz", hash = "sha256:c33e3e77895046226cc165b1bfbcc29611b67e16d93a10baaa26a37bbfc22de0"},
 ]
 
 [package.dependencies]
@@ -119,18 +119,18 @@ seaborn = ">=0.13.2,<0.14.0"
 
 [[package]]
 name = "artifact-experiment"
-version = "0.1.11"
+version = "0.3.0"
 description = "Artifact-ML experiment orchestration: declarative builder toolkit for reusable validation workflows with integrated tracking."
 optional = false
 python-versions = "<3.14,>=3.11"
 groups = ["main"]
 files = [
-    {file = "artifact_experiment-0.1.11-py3-none-any.whl", hash = "sha256:77e304e166437f7811f1e36faa696b6634d7e5f8209caf7cc00b6a47c541909c"},
-    {file = "artifact_experiment-0.1.11.tar.gz", hash = "sha256:a04fdecb67500fa1a356c4717891e22ead9c835e58865675450872de91f3baf3"},
+    {file = "artifact_experiment-0.3.0-py3-none-any.whl", hash = "sha256:bfdb8e3f5bb8b5d9328ca31b574cc7e2146c5daa62acc47a355c806346096193"},
+    {file = "artifact_experiment-0.3.0.tar.gz", hash = "sha256:ba264a8faf3f474ce1ec762ffb343a6e908a30ba50574f334b8ff6809e6615bc"},
 ]
 
 [package.dependencies]
-artifact-core = ">=0.2.0,<0.3.0"
+artifact-core = ">=0.4.0,<0.5.0"
 clearml = ">=2.0.0,<3.0.0"
 ipywidgets = ">=8.1.7,<9.0.0"
 mlflow = ">=2.22.0,<3.0.0"
@@ -4996,4 +4996,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.14"
-content-hash = "67b3bbf9e53d7ad4129811116f3f2ca56755e78614e6c78ada3aaa71a90513fd"
+content-hash = "f3a9d169daacac11c48fca50eeb6c93ad03c7fbe5f98f6d1820f0f36892d79d5"
