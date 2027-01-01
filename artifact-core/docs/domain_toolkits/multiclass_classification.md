@@ -56,11 +56,21 @@ The accuracy is 0.75: three of four items are right.
 - `true` and `predicted` map the identifier of each item to a class name.
 - `probs` maps the identifier of each item to the probabilities of all classes, in the order of `class_names`. They sum to 1.
 
-`probs` is optional. An item without probabilities counts as if the model gave the predicted class a probability of 1.
+`probs` is optional. An item without probabilities counts as if the model gave the predicted class a probability of 1. An identifier that is in `probs` but not in `predicted` raises an error.
 
 ## Terms
 
-**One class against the rest.** Precision, recall, F1 and the areas under the ROC and precision-recall curves are defined for two classes. To calculate them for a class, the toolkit compares it with all other classes together.
+**Precision, recall and F1 of a class.** Precision is the share of the items predicted as the class that belong to it. Recall is the share of the items of the class that are predicted as such. F1 combines the two into one number, their harmonic mean. It is high only if both are high.
+
+**Confusion matrix.** A table that counts the items of each true class (row) by their predicted class (column). Right predictions are on the diagonal. The matrix can also show shares in place of counts: this is its [normalization](#hyperparameters).
+
+**Decision threshold.** To decide whether an item belongs to one class, its probability of the class is compared with a threshold: an item at or above the threshold counts as the class. The two curves below show what happens as the threshold moves.
+
+**ROC curve** (receiver operating characteristic). For each threshold, the share of the items of the class that are found (true positive rate) against the share of the other items that are wrongly taken for the class (false positive rate). The area under it, the ROC AUC, is 1 for a model that separates the class from the rest and around 0.5 for a random one.
+
+**Precision-recall curve.** For each threshold, the precision against the recall. The area under it is called PR AUC.
+
+**One class against the rest.** All of these compare two groups of items. To calculate them for a class, the toolkit compares it with all other classes together.
 
 **Average.** The scores `PRECISION`, `RECALL`, `F1`, `ROC_AUC` and `PR_AUC` combine the values of the classes into one number. The hyperparameter `average` says how:
 
@@ -78,6 +88,8 @@ The accuracy is 0.75: three of four items are right.
 - The arrays of its curves have no rows, and its plots show a note in place of a curve.
 - Its recall is 0. `PRECISION`, `RECALL` and `F1` average over the classes that occur as a true or a predicted class.
 
+**Class with all items.** If all items belong to one class, there is no rest to compare it with. Its ROC AUC is NaN, its ROC curve has no rows, and the plot shows a note.
+
 ## Supported Artifacts
 
 ### Scores
@@ -88,9 +100,9 @@ The accuracy is 0.75: three of four items are right.
 - `PRECISION` — Share of the items predicted as a class that belong to it, averaged over the classes.
 - `RECALL` — Share of the items of a class that are predicted as such, averaged over the classes.
 - `F1` — Harmonic mean of precision and recall of a class, averaged over the classes.
-- `MCC` — Matthews correlation coefficient: 1 for a perfect prediction, around 0 for a random one.
-- `COHEN_KAPPA` — Cohen's kappa: the agreement of predicted and true classes beyond what chance gives. 1 for a perfect prediction, around 0 for a random one.
-- `LOG_LOSS` — Mean of the negative logarithm of the ground-truth probabilities. Lower is better.
+- `MCC` — Matthews correlation coefficient: 1 for a perfect prediction, around 0 for a random one. 0 if all items are of one class or predicted as one class.
+- `COHEN_KAPPA` — Cohen's kappa: the agreement of predicted and true classes beyond what chance gives. 1 for a perfect prediction, around 0 for a random one. NaN if all items are of one class and predicted as that class.
+- `LOG_LOSS` — Mean of the negative logarithm of the ground-truth probabilities. Lower is better. A probability of 0 counts as a very small number, so that a single item can't make the score infinite: it adds about 36 to the sum.
 - `ROC_AUC` — Area under the ROC curve of each class against the rest, averaged over the classes.
 - `PR_AUC` — Area under the precision-recall curve of each class against the rest, averaged over the classes.
 - `GROUND_TRUTH_PROB_MEAN`, `GROUND_TRUTH_PROB_STD`, `GROUND_TRUTH_PROB_VARIANCE`, `GROUND_TRUTH_PROB_MEDIAN`, `GROUND_TRUTH_PROB_FIRST_QUARTILE`, `GROUND_TRUTH_PROB_THIRD_QUARTILE`, `GROUND_TRUTH_PROB_MIN`, `GROUND_TRUTH_PROB_MAX` — Statistics of the ground-truth probabilities.
@@ -105,7 +117,7 @@ Each plot has an array with the numbers that the plot draws.
 | `GROUND_TRUTH_PROB_PDF` | bin | series (always 0), left edge of the bin, right edge, density, smoothed density at the centre of the bin |
 
 - The classes in the confusion matrix are in the order of the class specification.
-- The smoothed density is NaN if all values are equal.
+- The smoothed density is NaN if all values are equal. The line in the plot is the same smoothed density, calculated at 200 points.
 
 ### Plots
 
@@ -134,7 +146,7 @@ Each collection of plots has a collection of arrays with the same keys.
 | `ROC_CURVES` | class | decision threshold | false positive rate, true positive rate, threshold |
 | `PR_CURVES` | class | decision threshold | recall, precision, threshold |
 
-Each curve has one row where no item is predicted to be of the class. Its threshold is infinite.
+Each curve that has rows has one where no item is predicted to be of the class. Its threshold is infinite.
 
 ```python
 from artifact_core.multiclass_classification import (
@@ -171,7 +183,7 @@ The following artifacts take hyperparameters. You can set them [in a configurati
 | `TOP_K_ACCURACY` | `TopKAccuracyHyperparams` | `k`: whole number of at least 1 | 2 |
 | `PRECISION`<br>`RECALL`<br>`F1`<br>`ROC_AUC`<br>`PR_AUC` | `ClassAverageHyperparams` | `average`: `ClassAverage` | `MACRO` |
 | `CONFUSION_MATRIX`<br>`CONFUSION_MATRIX_PLOT` | `ConfusionMatrixHyperparams` | `normalization`: `ConfusionMatrixNormalizationStrategy` | `NONE` |
-| `CONFUSION_MATRICES`<br>`CONFUSION_MATRIX_PLOTS` | `ConfusionMatricesHyperparams` | `normalization_types`: list of `ConfusionMatrixNormalizationStrategy` | all |
+| `CONFUSION_MATRICES`<br>`CONFUSION_MATRIX_PLOTS` | `ConfusionMatrixCollectionHyperparams` | `normalization_types`: list of `ConfusionMatrixNormalizationStrategy` | all |
 | `GROUND_TRUTH_PROB_STATS` | `GroundTruthProbStatsHyperparams` | `stat_types`: list of `DescriptiveStatistic` | all |
 
 The classes are imported from `artifact_core.multiclass_classification.hyperparams`.
