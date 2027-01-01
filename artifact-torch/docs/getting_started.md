@@ -20,10 +20,10 @@ To work on `artifact-torch` itself—or to run the bundled [demos](https://githu
 git clone https://github.com/vasileios-ektor-papoulias/artifact-ml.git
 ```
 
-Then install the package (with dev dependencies) using [Poetry](https://python-poetry.org/):
+Then install the package (with dev dependencies) using [uv](https://docs.astral.sh/uv/):
 
 ```bash
 cd artifact-ml/artifact-torch
 
-poetry install --with dev
+uv sync
 ```
