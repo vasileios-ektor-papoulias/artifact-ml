@@ -1,8 +1,7 @@
 from typing import Self
 
 import pandas as pd
-from artifact_torch.table_comparison import TabularDataSpec
-from artifact_torch.table_comparison._model import TableSynthesizer
+from artifact_torch.table_comparison import TableSynthesizer, TabularDataSpec
 
 from demos.table_comparison.contracts.model import (
     TabularVAEGenerationParams,

@@ -44,3 +44,6 @@ types-tqdm = "^4.67.0"
 
 [tool.pyright]
 extends = "../pyproject.toml"
+
+[tool.coverage.run]
+source_pkgs = ["demos"]

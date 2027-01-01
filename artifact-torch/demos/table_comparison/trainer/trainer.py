@@ -4,7 +4,7 @@ import torch
 from artifact_torch.nn import Trainer
 from artifact_torch.nn.early_stopping import EarlyStopper, EpochBoundStopper, StopperUpdateData
 from artifact_torch.nn.model_tracking import ModelTracker, ModelTrackingCriterion
-from artifact_torch.table_comparison._model import TableSynthesizer
+from artifact_torch.table_comparison import TableSynthesizer
 from torch import optim
 
 from demos.table_comparison.config.constants import (
@@ -48,10 +48,10 @@ class DemoTrainer(
 
     @staticmethod
     def _get_model_tracker() -> ModelTracker[ModelTrackingCriterion] | None:
-        pass
+        return None
 
     def _get_model_tracking_criterion(self) -> ModelTrackingCriterion | None:
-        pass
+        return None
 
     @staticmethod
     def _get_early_stopper() -> EarlyStopper[StopperUpdateData]:

@@ -17,8 +17,8 @@ class DemoTrainDiagnosticsRoutine(
 
     @classmethod
     def _get_forward_hook_plan(cls) -> type[ForwardHookPlan[Model[Any, Any]]] | None:
-        pass
+        return None
 
     @classmethod
     def _get_backward_hook_plan(cls) -> type[BackwardHookPlan[Model[Any, Any]]] | None:
-        pass
+        return None
