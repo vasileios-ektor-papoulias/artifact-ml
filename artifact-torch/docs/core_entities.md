@@ -12,7 +12,7 @@
 
 - **Model I/O Types**: Type-safe contracts using `ModelInput` and `ModelOutput` TypedDict classes (exposed via `artifact_torch.nn`) that specify exactly what flows through models during training, enabling static type checking and callback compatibility verification. `ModelOutput` carries an optional `t_loss` entry: the training loop reads `model_output["t_loss"]` to drive backpropagation.
 
-- **Model Interfaces**: The generic `Model[ModelInputT, ModelOutputT]` base (exposed via `artifact_torch.nn`) and domain-specific interfaces (e.g. `TableSynthesizer` from `artifact_torch.table_comparison`, `BinaryClassifier` from `artifact_torch.binary_classification`) that define contracts for model integration with the training framework. Researchers extend these interfaces and implement required methods for training and validation.
+- **Model Interfaces**: The generic `Model[ModelInputT, ModelOutputT]` base (exposed via `artifact_torch.nn`) and domain-specific interfaces (e.g. `TableSynthesizer` from `artifact_torch.table_comparison`, `BinaryClassifier` from `artifact_torch.binary_classification`, `MulticlassClassifier` from `artifact_torch.multiclass_classification`) that define contracts for model integration with the training framework. Researchers extend these interfaces and implement required methods for training and validation.
 
 - **Data Abstractions**: Type-safe wrappers around PyTorch's data primitives with enhanced functionality, including the generic `Dataset[ModelInputT]` wrapper and an enhanced `DataLoader` with automatic device management (both exposed via `artifact_torch.nn`).
 
@@ -51,7 +51,7 @@ class TabularVAESynthesizer(
 
 ### User Configuration Layer
 
-- **Experiment**: The top-level orchestrator (base class in `artifact_torch.spi`, domain specializations `TabularSynthesisExperiment` and `BinaryClassificationExperiment` in the respective domain packages). Users subclass a domain experiment and declare—via classmethod hooks—which trainer and routine *classes* make up the workflow: `_get_trainer`, `_get_train_diagnostics_routine`, `_get_loader_routine`, `_get_artifact_routine`. The framework builds and wires all components in `Experiment.build(...)`; training runs with `experiment.run()`.
+- **Experiment**: The top-level orchestrator (base class in `artifact_torch.spi`, domain specializations `TabularSynthesisExperiment`, `BinaryClassificationExperiment` and `MulticlassClassificationExperiment` in the respective domain packages). Users subclass a domain experiment and declare—via classmethod hooks—which trainer and routine *classes* make up the workflow: `_get_trainer`, `_get_train_diagnostics_routine`, `_get_loader_routine`, `_get_artifact_routine`. The framework builds and wires all components in `Experiment.build(...)`; training runs with `experiment.run()`.
 
 ```python
 from typing import Any
@@ -147,7 +147,7 @@ class TabularVAETrainer(
 - **Validation Routines**: Validation workflow executors that integrate into the training pipeline (exposed via `artifact_torch.nn.routines` and `artifact_torch.spi`):
   - **TrainDiagnosticsRoutine**: monitors the training loop itself—its plans attach to the model during training batches (model I/O, forward hooks, backward hooks) and execute at epoch end. Users implement `_get_model_io_plan()`, `_get_forward_hook_plan()`, `_get_backward_hook_plan()`, each returning a plan class (or `None`).
   - **DataLoaderRoutine**: post-epoch callback execution on prescribed data loaders (e.g. train/validation splits). Built with `DataSplit`-keyed data loaders; users implement `_get_model_io_plan(data_split)` and `_get_forward_hook_plan(data_split)`, returning plan classes per split.
-  - **ArtifactRoutine**: periodic execution of domain-specific validation workflows provided by `artifact-core` (e.g. `TableComparisonRoutine`, `BinaryClassificationRoutine`). Users implement `_get_period(data_split)` and `_get_artifact_plan(data_split)` (returning an artifact plan *class*, e.g. a `TableComparisonPlan` subclass), plus domain hooks such as `_get_generation_params()`. Routines are built via `.build(data=..., data_spec=..., tracking_queue=...)` with `DataSplit`-keyed data.
+  - **ArtifactRoutine**: periodic execution of domain-specific validation workflows provided by `artifact-core` (e.g. `TableComparisonRoutine`, `BinaryClassificationRoutine`, `MulticlassClassificationRoutine`). Users implement `_get_period(data_split)` and `_get_artifact_plan(data_split)` (returning an artifact plan *class*, e.g. a `TableComparisonPlan` subclass), plus domain hooks such as `_get_generation_params()`. Routines are built via `.build(data=..., data_spec=..., tracking_queue=...)` with `DataSplit`-keyed data.
 
 ```python
 from typing import Any

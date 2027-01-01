@@ -4,12 +4,20 @@ from typing import Any
 from artifact_core.table_comparison.spi import TableComparisonArtifactResources
 from artifact_experiment.tracking import DataSplit
 from artifact_torch.binary_classification import BinaryClassificationRoutine
+from artifact_torch.multiclass_classification import (
+    ClassificationParams,
+    MulticlassClassificationRoutine,
+)
 from artifact_torch.nn import Model
 from artifact_torch.nn.plans import BackwardHookPlan, ForwardHookPlan, ModelIOPlan
 from artifact_torch.nn.routines import DataLoaderRoutine, TrainDiagnosticsRoutine
 from artifact_torch.table_comparison import TableComparisonRoutine, TableSynthesizer
 
-from tests._support.artifact_plans import AccuracyPlan, MeanJuxtapositionPlan
+from tests._support.artifact_plans import (
+    AccuracyPlan,
+    MeanJuxtapositionPlan,
+    MulticlassAccuracyPlan,
+)
 from tests._support.classifier import Threshold
 from tests._support.models import LinearModel, PairInput, PairOutput
 from tests._support.plans import EverySecondEpochLossPlan, GradientPlan, LossPlan, OutputPlan
@@ -142,3 +150,19 @@ class AccuracyRoutine(BinaryClassificationRoutine[Threshold, list[float]]):
     @classmethod
     def _get_classification_params(cls) -> Threshold:
         return Threshold(threshold=0.0)
+
+
+class MulticlassAccuracyRoutine(
+    MulticlassClassificationRoutine[ClassificationParams, list[list[float]]]
+):
+    @classmethod
+    def _get_period(cls, data_split: DataSplit) -> int | None:
+        return 2 if data_split is DataSplit.VALIDATION else 1
+
+    @classmethod
+    def _get_artifact_plan(cls, data_split: DataSplit) -> type[MulticlassAccuracyPlan] | None:
+        return MulticlassAccuracyPlan
+
+    @classmethod
+    def _get_classification_params(cls) -> ClassificationParams:
+        return ClassificationParams()
