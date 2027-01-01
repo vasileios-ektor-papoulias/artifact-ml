@@ -1,16 +1,13 @@
 from collections.abc import Hashable, Mapping
+from typing import Any
 
 import pandas as pd
 from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (
     GroundTruthProbCalculator,
 )
-from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
     ClassificationResults,
-)
-from artifact_core._libs.resources.classification.distribution_store import (
-    ClassDistributionStore,
 )
 from artifact_core._libs.tools.plotters.pdf_plotter import PDFConfig, PDFPlotter
 from matplotlib.figure import Figure
@@ -33,9 +30,7 @@ class GroundTruthProbPDFPlotter:
     @classmethod
     def plot(
         cls,
-        classification_results: ClassificationResults[
-            ClassSpecProtocol, ClassStore, ClassDistributionStore
-        ],
+        classification_results: ClassificationResults[Any, Any, Any],
         true_class_store: ClassStore,
     ) -> Figure:
         id_to_prob_ground_truth = GroundTruthProbCalculator.compute_id_to_prob_ground_truth(

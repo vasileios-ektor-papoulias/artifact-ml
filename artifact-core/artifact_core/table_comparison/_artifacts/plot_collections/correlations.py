@@ -1,6 +1,6 @@
 import pandas as pd
-from matplotlib.figure import Figure
 
+from artifact_core._base.typing.artifact_result import PlotCollection
 from artifact_core._libs.artifacts.table_comparison.correlations.heatmap_plotter import (
     CorrelationHeatmapPlotter,
 )
@@ -20,7 +20,7 @@ from artifact_core.table_comparison._types.plot_collections import TableComparis
 class CorrelationHeatmaps(TableComparisonPlotCollection[CorrelationHeatmapsHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
-    ) -> dict[str, Figure]:
+    ) -> PlotCollection:
         dict_plots = CorrelationHeatmapPlotter.get_correlation_heatmap_collection(
             categorical_correlation_type=self._hyperparams.categorical_association_type,
             continuous_correlation_type=self._hyperparams.continuous_association_type,

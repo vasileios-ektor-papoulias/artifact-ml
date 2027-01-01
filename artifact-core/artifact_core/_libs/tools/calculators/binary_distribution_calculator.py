@@ -8,7 +8,7 @@ class BinaryDistributionCalculator:
     def compute_id_to_probs(
         cls, id_to_prob_pos: Mapping[Hashable, float], pos_idx: int, eps: float = 1e-15
     ) -> Mapping[Hashable, np.ndarray]:
-        id_to_probs: Mapping[Hashable, np.ndarray] = {}
+        id_to_probs: dict[Hashable, np.ndarray] = {}
         for identifier, prob_pos in id_to_prob_pos.items():
             prob_pos = cls._normalize_prob(prob_pos, eps=eps)
             arr = cls._build_probs_array(prob_pos=prob_pos, pos_idx=pos_idx)

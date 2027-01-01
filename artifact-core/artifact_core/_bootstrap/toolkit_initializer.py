@@ -34,6 +34,7 @@ class ToolkitInitializer:
     ) -> Path | None:
         if relative_path and user_override_dir:
             return (user_override_dir.parent / relative_path).resolve()
+        return None
 
     @staticmethod
     def _locate_config_override() -> Path | None:

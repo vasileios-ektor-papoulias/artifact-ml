@@ -38,7 +38,7 @@ class OverlaidPDFPlotter:
         fig, ax = plt.subplots()
         plt.close(fig)
         sns.histplot(
-            data=sr_data_a.dropna(),  # type: ignore
+            data=sr_data_a.dropna(),  # pyright: ignore[reportArgumentType]
             bins=config.cts_density_n_bins,
             stat="density",
             color=config.plot_color_a,
@@ -48,7 +48,7 @@ class OverlaidPDFPlotter:
             ax=ax,
         )
         sns.histplot(
-            data=sr_data_b.dropna(),  # type: ignore
+            data=sr_data_b.dropna(),  # pyright: ignore[reportArgumentType]
             bins=config.cts_density_n_bins,
             stat="density",
             color=config.plot_color_b,

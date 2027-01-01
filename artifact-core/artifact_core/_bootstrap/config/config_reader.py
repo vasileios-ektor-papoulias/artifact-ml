@@ -31,6 +31,7 @@ class ToolkitConfigReader:
         override_filepath = override_dir / domain_toolkit.config_override_filename
         if override_filepath.exists():
             return cls._read_json(filepath=override_filepath)
+        return None
 
     @staticmethod
     def _read_json(filepath: Path) -> Mapping[str, Any]:

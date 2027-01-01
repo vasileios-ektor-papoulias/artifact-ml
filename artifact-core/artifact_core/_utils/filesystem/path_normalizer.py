@@ -15,3 +15,4 @@ class PathResolver:
     def resolve(path: Path | str | None) -> str | None:
         if path is not None:
             return str(Path(path).resolve())
+        return None
