@@ -112,6 +112,16 @@ jobs:
           cd ${{ matrix.component }}
           poetry run ruff check --no-fix .
 
+      - name: Check Types with Pyright
+        run: |
+          cd ${{ matrix.component }}
+          poetry run pyright
+
+      - name: Check Types with Mypy
+        run: |
+          cd ${{ matrix.component }}
+          poetry run mypy .
+
       - name: Run Unit Tests with Pytest
         run: |
           cd ${{ matrix.component }}

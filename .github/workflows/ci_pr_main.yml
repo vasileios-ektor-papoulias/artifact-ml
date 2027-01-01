@@ -90,6 +90,18 @@ jobs:
           cd ${{ matrix.component }}
           poetry run ruff check --no-fix .
 
+      - name: Check Types with Pyright
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          cd ${{ matrix.component }}
+          poetry run pyright
+
+      - name: Check Types with Mypy
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          cd ${{ matrix.component }}
+          poetry run mypy .
+
       - name: Run Unit Tests with Pytest
         if: steps.changes.outputs.has_changes == 'true'
         run: |

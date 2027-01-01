@@ -79,6 +79,18 @@ jobs:
           cd ${{ env.COMPONENT }}
           poetry run ruff check --no-fix .
 
+      - name: Check Types with Pyright
+        if: steps.pr_check.outputs.has_pr != 'true'
+        run: |
+          cd ${{ env.COMPONENT }}
+          poetry run pyright
+
+      - name: Check Types with Mypy
+        if: steps.pr_check.outputs.has_pr != 'true'
+        run: |
+          cd ${{ env.COMPONENT }}
+          poetry run mypy .
+
       - name: Run Unit Tests with Pytest
         if: steps.pr_check.outputs.has_pr != 'true'
         run: |
