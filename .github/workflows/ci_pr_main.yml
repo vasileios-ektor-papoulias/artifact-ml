@@ -108,6 +108,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v6
         with:
           projectBaseDir: ${{ matrix.component }}
+          args: -Dsonar.qualitygate.wait=true  # Fail this job if the quality gate fails
         env:
           SONAR_HOST_URL: https://sonarcloud.io
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

@@ -132,12 +132,15 @@ All Github Actions workflows follow the naming convention:
 | `lint-pr-title` | `LINT_TITLE_PR[MAIN]` |
 | `enforce-branch-naming` | `ENFORCE_BRANCH_NAMING_PR[MAIN]` |
 | `enforce-change-dirs` | `ENFORCE_CHANGE_DIRS_PR[MAIN]` |
+| `CodeFactor` | CodeFactor (GitHub app) |
 
-**Note:** SonarCloud and Codecov are integrated into the `ci-component` job—no separate status checks needed.
+**Note:** SonarCloud is required through `ci-component`: the job waits for the quality gate and fails with it. SonarCloud's own check is **not** in the list, because it reports only for a component that has changes. A pull request without such changes would wait for it forever.
+
+**Note:** CodeFactor is an app and not a workflow. It reports on every pull request into `main`, whatever files it changes.
 
 **Note:** For matrix jobs, use the job name with matrix values (e.g., `ci-component (artifact-core, artifact_core, core)`), NOT the workflow name prefix. Use GitHub's autocomplete when adding required checks.
 
-### `dev-branches-protection` Ruleset
+### `dev-protection` Ruleset
 
 **Target branch pattern:** `dev-*` (covers `dev-core`, `dev-experiment`, `dev-torch`)
 
@@ -158,9 +161,20 @@ All Github Actions workflows follow the naming convention:
 | `enforce-branch-naming` | `ENFORCE_BRANCH_NAMING_PR[DEV_*]` |
 | `enforce-change-dirs` | `ENFORCE_CHANGE_DIRS_PR[DEV_*]` |
 
-**Note:** SonarCloud and Codecov are integrated into the `ci-component` job—no separate status checks needed.
+**Note:** SonarCloud is required through `ci-component`, as on `main`. CodeFactor is not in the list: it reports on pull requests into `main` alone.
 
 **Note:** For `dev-*` branches, each component has its own CI workflow. The ruleset pattern `dev-*` covers all three. Since dev workflows don't use a matrix, the check name is simply `ci-component`.
+
+### `dev-no-deletion` Ruleset
+
+**Target branches:** `dev-core`, `dev-experiment`, `dev-torch`
+
+| Rule | Setting |
+|------|---------|
+| Restrict deletions | ✅ Enabled |
+| Bypass list | Empty |
+
+Repository admins bypass `dev-protection`. This ruleset has no bypass, so nobody can delete one of the three branches by mistake.
 
 
 ## CICD Scripts
