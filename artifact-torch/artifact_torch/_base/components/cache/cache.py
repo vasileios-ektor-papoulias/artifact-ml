@@ -15,6 +15,7 @@ class Cache(Generic[CacheDataT]):
     def __init__(self, mode: CacheMode = CacheMode.STANDARD):
         self._mode = mode
         self._cache: dict[str, list[CacheDataT | None]] = defaultdict(list)
+        self._n_appended = 0
 
     @property
     def keys(self) -> list[str]:
@@ -22,6 +23,8 @@ class Cache(Generic[CacheDataT]):
 
     @property
     def n_entries(self) -> int:
+        if self._mode == CacheMode.ALIGNED:
+            return self._n_appended
         if not self._cache:
             return 0
         first_key = next(iter(self._cache))
@@ -50,6 +53,7 @@ class Cache(Generic[CacheDataT]):
 
     def clear(self) -> None:
         self._cache.clear()
+        self._n_appended = 0
 
     def append(self, items: dict[str, CacheDataT]):
         if self._mode == CacheMode.STANDARD:
@@ -72,6 +76,7 @@ class Cache(Generic[CacheDataT]):
         for key in ls_new_keys:
             self._add_empty_history(cache=self._cache, key=key, n_entries=self.n_entries)
         self._add_items_aligned(cache=self._cache, items=items)
+        self._n_appended += 1
 
     @staticmethod
     def _add_items_aligned(cache: dict[str, list[CacheDataT | None]], items: dict[str, CacheDataT]):

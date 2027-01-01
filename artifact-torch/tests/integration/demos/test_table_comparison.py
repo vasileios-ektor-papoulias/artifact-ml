@@ -52,6 +52,6 @@ def test_run_valid(mocker: MockerFixture, tmp_path: Path) -> None:
         tracking_client=FilesystemTrackingClient.build(experiment_id=EXPERIMENT_ID),
     )
     experiment.run()
-    assert experiment.epoch_scores["LOSS_EPOCH"].notna().all()
+    assert experiment.epoch_scores["LOSS_EPOCH"].dropna().index.tolist() == [4]
     assert experiment.epoch_scores["MEAN_JS_DISTANCE_TRAIN"].dropna().size == 1
     assert list(tmp_path.glob(f"artifact_ml/{EXPERIMENT_ID}/*/artifacts/plots/*/*.png"))

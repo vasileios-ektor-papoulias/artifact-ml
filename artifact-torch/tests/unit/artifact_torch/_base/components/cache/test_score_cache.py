@@ -36,3 +36,11 @@ def test_get_latest_non_null_valid_with_nan_only() -> None:
     score_cache = ScoreCache()
     score_cache.append(items={"train": float("nan")})
     assert score_cache.get_latest_non_null(key="train") is None
+
+
+def test_append_valid_without_items() -> None:
+    score_cache = ScoreCache()
+    score_cache.append(items={})
+    assert score_cache.scores.shape == (1, 0)
+    score_cache.append(items={"train": 0.5})
+    np.testing.assert_array_equal(score_cache.scores["train"].to_numpy(), [np.nan, 0.5])

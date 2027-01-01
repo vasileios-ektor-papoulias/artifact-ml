@@ -69,3 +69,12 @@ def test_repr_valid() -> None:
     cache = StandardCache[int]()
     cache.append(items={"a": 1, "b": 2})
     assert repr(cache) == "Cache(['a', 'b'])"
+
+
+def test_append_valid_in_aligned_mode_without_items() -> None:
+    cache = AlignedCache[int]()
+    cache.append(items={})
+    cache.append(items={})
+    cache.append(items={"a": 1})
+    assert cache["a"] == [None, None, 1]
+    assert cache.n_entries == 3
