@@ -27,7 +27,8 @@
       "use_categorical": true,
       "perplexity": 30,
       "learning_rate": "auto",
-      "max_iter": 1000
+      "max_iter": 1000,
+      "random_state": 0
     }
   },
   "score_collections": {

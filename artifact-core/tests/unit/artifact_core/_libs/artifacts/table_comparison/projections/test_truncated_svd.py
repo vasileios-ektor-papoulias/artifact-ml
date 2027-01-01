@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.projections.truncated_svd import (
@@ -52,3 +53,35 @@ def test_project_returns_none_on_missing_values() -> None:
     projector = TruncatedSVDProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
     dataset = pd.DataFrame({"cts_1": [1.0, None, 3.0], "cts_2": [3.0, 2.0, 1.0]})
     assert projector.project(dataset=dataset) is None
+
+
+def test_project_comparison_shows_a_shift() -> None:
+    projector = TruncatedSVDProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
+    dataset_real = pd.DataFrame({"cts_1": [1.0, 2.0, 4.0, 3.0], "cts_2": [3.0, 2.0, 1.0, 5.0]})
+    projection_real, projection_synthetic = projector.project_comparison(
+        dataset_real=dataset_real, dataset_synthetic=dataset_real + 100.0
+    )
+    assert projection_real is not None
+    assert projection_synthetic is not None
+    shift = projection_synthetic - projection_real
+    np.testing.assert_allclose(shift, np.broadcast_to(shift[0], shift.shape), atol=1e-8)
+    assert np.linalg.norm(shift[0]) == pytest.approx(100.0 * np.sqrt(2.0))
+
+
+def test_project_comparison_leaves_the_real_projection_unchanged() -> None:
+    projector = TruncatedSVDProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
+    dataset_real = pd.DataFrame({"cts_1": [1.0, 2.0, 4.0, 3.0], "cts_2": [3.0, 2.0, 1.0, 5.0]})
+    projection_real, _ = projector.project_comparison(
+        dataset_real=dataset_real, dataset_synthetic=dataset_real * 7.0
+    )
+    projection_alone = projector.project(dataset=dataset_real)
+    assert projection_real is not None
+    assert projection_alone is not None
+    np.testing.assert_allclose(projection_real, projection_alone)
+
+
+def test_project_comparison_returns_none_on_missing_values() -> None:
+    projector = TruncatedSVDProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
+    dataset = pd.DataFrame({"cts_1": [1.0, None, 3.0], "cts_2": [3.0, 2.0, 1.0]})
+    projections = projector.project_comparison(dataset_real=dataset, dataset_synthetic=dataset)
+    assert projections == (None, None)

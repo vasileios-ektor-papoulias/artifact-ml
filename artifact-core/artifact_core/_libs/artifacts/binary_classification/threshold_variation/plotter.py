@@ -263,7 +263,7 @@ class ThresholdVariationCurvePlotter:
         fig, ax = plt.subplots(figsize=config.figsize, dpi=config.dpi)
         ax.plot(
             thr,
-            precision[1:],
+            precision[:-1],
             lw=config.linewidth,
             color=config.color,
             alpha=config.alpha,

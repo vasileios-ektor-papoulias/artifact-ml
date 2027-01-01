@@ -1,3 +1,6 @@
+from collections.abc import Hashable, Mapping
+
+import numpy as np
 import pytest
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
     ThresholdVariationCurvePlotter,
@@ -121,3 +124,29 @@ def test_plot_raises_on_unknown_curve() -> None:
             true={0: True},
             probs={0: 0.5},
         )
+
+
+def test_plot_precision_threshold_draws_the_precision_of_each_threshold(
+    set_agg_backend, close_all_figs_after_test
+) -> None:
+    id_to_is_pos: Mapping[Hashable, bool] = {
+        0: False,
+        1: False,
+        2: True,
+        3: False,
+        4: True,
+        5: True,
+    }
+    id_to_prob_pos: Mapping[Hashable, float] = {0: 0.1, 1: 0.2, 2: 0.35, 3: 0.6, 4: 0.7, 5: 0.9}
+    result = ThresholdVariationCurvePlotter.plot(
+        curve_type=ThresholdVariationCurveType.PRECISION_THRESHOLD,
+        true=id_to_is_pos,
+        probs=id_to_prob_pos,
+    )
+    curve = result.axes[0].lines[0]
+    np.testing.assert_allclose(
+        np.asarray(curve.get_xdata(), dtype=float), [0.1, 0.2, 0.35, 0.6, 0.7, 0.9]
+    )
+    np.testing.assert_allclose(
+        np.asarray(curve.get_ydata(), dtype=float), [3 / 6, 3 / 5, 3 / 4, 2 / 3, 1.0, 1.0]
+    )
