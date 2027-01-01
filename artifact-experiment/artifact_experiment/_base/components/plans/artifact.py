@@ -1,7 +1,7 @@
 from abc import abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from artifact_core.shared.collections import SequenceConcatenator
 from artifact_core.spi.artifact import ArtifactHyperparams
@@ -51,7 +51,6 @@ ScoreCollectionTypeT = TypeVar("ScoreCollectionTypeT", bound=ArtifactType)
 ArrayCollectionTypeT = TypeVar("ArrayCollectionTypeT", bound=ArtifactType)
 PlotCollectionTypeT = TypeVar("PlotCollectionTypeT", bound=ArtifactType)
 ResourceExportT = TypeVar("ResourceExportT")
-ArtifactPlanT = TypeVar("ArtifactPlanT", bound="ArtifactPlan")
 
 
 class ArtifactPlan(
@@ -86,10 +85,10 @@ class ArtifactPlan(
 
     @classmethod
     def create(
-        cls: type[ArtifactPlanT],
+        cls,
         resource_spec: ResourceSpecProtocolTContr,
         tracking_client: TrackingClient | None = None,
-    ) -> ArtifactPlanT:
+    ) -> Self:
         tracking_queue = tracking_client.queue if tracking_client is not None else None
         context = ArtifactPlanBuildContext(
             tracking_queue=tracking_queue, resource_spec=resource_spec

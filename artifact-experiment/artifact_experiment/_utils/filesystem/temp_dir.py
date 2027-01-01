@@ -3,12 +3,10 @@ import shutil
 import tempfile
 from pathlib import Path
 from types import TracebackType
-from typing import TypeVar
+from typing import Self
 from uuid import uuid4
 
 PathType = Path | str
-
-ManagedTempDirT = TypeVar("ManagedTempDirT", bound="ManagedTempDir")
 
 
 class ManagedTempDir:
@@ -24,7 +22,7 @@ class ManagedTempDir:
     def path(self) -> Path:
         return self._temp_dir
 
-    def __enter__(self: ManagedTempDirT) -> ManagedTempDirT:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(

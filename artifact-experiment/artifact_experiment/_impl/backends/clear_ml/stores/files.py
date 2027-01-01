@@ -1,10 +1,8 @@
-from typing import TypeVar
+from typing import Self
 
 from clearml.binding.artifacts import Artifact as ClearMLArtifact
 
 from artifact_experiment._impl.backends.clear_ml.stores.store import ClearMLStore
-
-ClearMLFileStoreT = TypeVar("ClearMLFileStoreT", bound="ClearMLFileStore")
 
 
 class ClearMLFileStore(ClearMLStore[ClearMLArtifact]):
@@ -18,10 +16,10 @@ class ClearMLFileStore(ClearMLStore[ClearMLArtifact]):
 
     @classmethod
     def build(
-        cls: type[ClearMLFileStoreT],
+        cls,
         dict_all_files: dict[str, ClearMLArtifact],
         root_dir: str | None = None,
-    ) -> ClearMLFileStoreT:
+    ) -> Self:
         if root_dir is None:
             root_dir = ""
         dict_artifact_files = {

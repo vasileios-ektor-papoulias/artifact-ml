@@ -1,7 +1,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypeVar
+from typing import Self
 
 from mlflow.entities import Experiment, FileInfo, Metric, Run, RunStatus
 from mlflow.tracking import MlflowClient
@@ -9,8 +9,6 @@ from mlflow.tracking import MlflowClient
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._base.tracking.backend.adapter import InactiveRunError, RunAdapter
 from artifact_experiment._utils.system.env_var_reader import EnvVarReader
-
-MlflowRunAdapterT = TypeVar("MlflowRunAdapterT", bound="MlflowRunAdapter")
 
 
 class InactiveMlflowRunError(InactiveRunError):
@@ -30,9 +28,7 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
     _tracking_uri: str | None = None
 
     @classmethod
-    def from_run_uuid(
-        cls: type[MlflowRunAdapterT], client: MlflowClient, run_uuid: str
-    ) -> MlflowRunAdapterT:
+    def from_run_uuid(cls, client: MlflowClient, run_uuid: str) -> Self:
         native_run = cls._get_native_run(native_client=client, run_uuid=run_uuid)
         run_adapter = cls.from_native_run(native_run=native_run)
         return run_adapter

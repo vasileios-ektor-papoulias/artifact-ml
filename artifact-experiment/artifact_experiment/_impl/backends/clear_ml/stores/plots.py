@@ -1,8 +1,6 @@
-from typing import Any, TypeVar
+from typing import Any, Self
 
 from artifact_experiment._impl.backends.clear_ml.stores.store import ClearMLStore
-
-ClearMLPlotStoreT = TypeVar("ClearMLPlotStoreT", bound="ClearMLPlotStore")
 
 
 class ClearMLPlot:
@@ -40,10 +38,10 @@ class ClearMLPlotStore(ClearMLStore[ClearMLPlotSeries]):
 
     @classmethod
     def build(
-        cls: type[ClearMLPlotStoreT],
+        cls,
         raw_plot_data: list[dict[str, Any]],
         root_dir: str = "",
-    ) -> ClearMLPlotStoreT:
+    ) -> Self:
         if root_dir is None:
             root_dir = ""
         ls_all_plots = [

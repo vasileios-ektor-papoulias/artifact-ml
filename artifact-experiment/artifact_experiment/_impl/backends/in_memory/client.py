@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Self
 
 from artifact_experiment._base.tracking.backend.client import TrackingClient
 from artifact_experiment._base.tracking.backend.worker import BackendLoggingWorker
@@ -6,22 +6,16 @@ from artifact_experiment._base.tracking.background.queue import TrackingQueue
 from artifact_experiment._impl.backends.in_memory.adapter import InMemoryRun, InMemoryRunAdapter
 from artifact_experiment._impl.backends.in_memory.worker import InMemoryLoggingWorker
 
-InMemoryTrackingClientT = TypeVar("InMemoryTrackingClientT", bound="InMemoryTrackingClient")
-
 
 class InMemoryTrackingClient(TrackingClient[InMemoryRunAdapter]):
     @classmethod
-    def build(
-        cls: type[InMemoryTrackingClientT], experiment_id: str, run_id: str | None = None
-    ) -> InMemoryTrackingClientT:
+    def build(cls, experiment_id: str, run_id: str | None = None) -> Self:
         run = InMemoryRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
         return client
 
     @classmethod
-    def from_native_run(
-        cls: type[InMemoryTrackingClientT], native_run: InMemoryRun
-    ) -> InMemoryTrackingClientT:
+    def from_native_run(cls, native_run: InMemoryRun) -> Self:
         run = InMemoryRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)
         return client

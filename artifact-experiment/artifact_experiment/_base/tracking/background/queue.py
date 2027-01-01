@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Self
 
 from artifact_core.typing import (
     Array,
@@ -23,8 +23,6 @@ from artifact_experiment._base.tracking.background.writer import (
 )
 from artifact_experiment._base.typing.tracking_data import TrackingData
 from artifact_experiment._utils.concurrency.typed_queue import TypedQueue
-
-TrackingQueueT = TypeVar("TrackingQueueT", bound="TrackingQueue")
 
 
 class TrackingQueue:
@@ -51,7 +49,7 @@ class TrackingQueue:
         self._temp_dir = temp_dir
 
     @classmethod
-    def build(cls: type[TrackingQueueT]) -> TrackingQueueT:
+    def build(cls) -> Self:
         queue: TypedQueue[TrackingQueueItem[TrackingData]] = TypedQueue()
         temp_dir = TrackingTempDir()
         score_writer = ScoreWriter(queue=queue)

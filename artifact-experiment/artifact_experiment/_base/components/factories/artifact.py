@@ -26,7 +26,6 @@ from artifact_experiment._base.tracking.background.writer import TrackingQueueWr
 
 ArtifactResourcesT = TypeVar("ArtifactResourcesT", bound=ArtifactResources)
 ResourceSpecProtocolT = TypeVar("ResourceSpecProtocolT", bound=ResourceSpecProtocol)
-ArtifactTypeT = TypeVar("ArtifactTypeT", bound=ArtifactType)
 ScoreTypeT = TypeVar("ScoreTypeT", bound=ArtifactType)
 ArrayTypeT = TypeVar("ArrayTypeT", bound=ArtifactType)
 PlotTypeT = TypeVar("PlotTypeT", bound=ArtifactType)
@@ -208,7 +207,7 @@ class ArtifactCallbackFactory(
         return callback
 
     @staticmethod
-    def _get_base_key(artifact_type: ArtifactTypeT | str) -> str:
+    def _get_base_key(artifact_type: ArtifactType | str) -> str:
         if isinstance(artifact_type, str):
             name = artifact_type
         else:

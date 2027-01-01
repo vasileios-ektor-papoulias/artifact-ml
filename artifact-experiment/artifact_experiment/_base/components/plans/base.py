@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -32,7 +32,6 @@ TrackingCallbackResourcesTContr = TypeVar(
 PlanBuildContextTContr = TypeVar(
     "PlanBuildContextTContr", bound=PlanBuildContext, contravariant=True
 )
-PlanT = TypeVar("PlanT", bound="CallbackExecutionPlan")
 
 
 class CallbackExecutionPlan(
@@ -51,7 +50,7 @@ class CallbackExecutionPlan(
         self._context = context
 
     @classmethod
-    def build(cls: type[PlanT], context: PlanBuildContextTContr) -> PlanT:
+    def build(cls, context: PlanBuildContextTContr) -> Self:
         handler_suite = cls._build_handler_suite(context=context)
         plan = cls(handler_suite=handler_suite, context=context)
         return plan

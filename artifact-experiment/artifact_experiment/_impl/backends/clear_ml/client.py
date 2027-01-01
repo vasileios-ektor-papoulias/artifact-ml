@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Self
 
 from clearml import Task
 
@@ -8,22 +8,16 @@ from artifact_experiment._base.tracking.background.queue import TrackingQueue
 from artifact_experiment._impl.backends.clear_ml.adapter import ClearMLRunAdapter
 from artifact_experiment._impl.backends.clear_ml.worker import ClearMLLoggingWorker
 
-ClearMLTrackingClientT = TypeVar("ClearMLTrackingClientT", bound="ClearMLTrackingClient")
-
 
 class ClearMLTrackingClient(TrackingClient[ClearMLRunAdapter]):
     @classmethod
-    def build(
-        cls: type[ClearMLTrackingClientT], experiment_id: str, run_id: str | None = None
-    ) -> ClearMLTrackingClientT:
+    def build(cls, experiment_id: str, run_id: str | None = None) -> Self:
         run = ClearMLRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
         return client
 
     @classmethod
-    def from_native_run(
-        cls: type[ClearMLTrackingClientT], native_run: Task
-    ) -> ClearMLTrackingClientT:
+    def from_native_run(cls, native_run: Task) -> Self:
         run = ClearMLRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)
         return client

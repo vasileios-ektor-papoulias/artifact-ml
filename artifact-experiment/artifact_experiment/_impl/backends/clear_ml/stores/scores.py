@@ -1,11 +1,8 @@
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
-from typing import TypeVar
+from typing import Self
 
 from artifact_experiment._impl.backends.clear_ml.stores.store import ClearMLStore
-
-ClearMLScoreT = TypeVar("ClearMLScoreT", bound="ClearMLScore")
-ClearMLScoreStoreT = TypeVar("ClearMLScoreStoreT", bound="ClearMLScoreStore")
 
 
 class ClearMLScoreSeries:
@@ -33,9 +30,7 @@ class ClearMLScore:
         self._dict_score_data = dict_score_data
 
     @classmethod
-    def build(
-        cls: type[ClearMLScoreT], raw_score_data: Mapping[str, Mapping[str, Sequence[float]]]
-    ) -> ClearMLScoreT:
+    def build(cls, raw_score_data: Mapping[str, Mapping[str, Sequence[float]]]) -> Self:
         dict_score_data = {
             series_name: ClearMLScoreSeries(raw_series_data=raw_series_data)
             for series_name, raw_series_data in raw_score_data.items()
@@ -71,10 +66,10 @@ class ClearMLScoreStore(ClearMLStore[ClearMLScore]):
 
     @classmethod
     def build(
-        cls: type[ClearMLScoreStoreT],
+        cls,
         raw_store_data: Mapping[str, Mapping[str, Mapping[str, Sequence[float]]]],
         root_dir: str = "",
-    ) -> ClearMLScoreStoreT:
+    ) -> Self:
         if root_dir is None:
             root_dir = ""
         dict_store_data = {

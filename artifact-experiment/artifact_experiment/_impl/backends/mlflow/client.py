@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Self
 
 from mlflow.tracking import MlflowClient
 
@@ -8,30 +8,22 @@ from artifact_experiment._base.tracking.background.queue import TrackingQueue
 from artifact_experiment._impl.backends.mlflow.adapter import MlflowNativeRun, MlflowRunAdapter
 from artifact_experiment._impl.backends.mlflow.worker import MlflowLoggingWorker
 
-MlflowTrackingClientT = TypeVar("MlflowTrackingClientT", bound="MlflowTrackingClient")
-
 
 class MlflowTrackingClient(TrackingClient[MlflowRunAdapter]):
     @classmethod
-    def build(
-        cls: type[MlflowTrackingClientT], experiment_id: str, run_id: str | None = None
-    ) -> MlflowTrackingClientT:
+    def build(cls, experiment_id: str, run_id: str | None = None) -> Self:
         run = MlflowRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
         return client
 
     @classmethod
-    def from_native_run(
-        cls: type[MlflowTrackingClientT], native_run: MlflowNativeRun
-    ) -> MlflowTrackingClientT:
+    def from_native_run(cls, native_run: MlflowNativeRun) -> Self:
         run = MlflowRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)
         return client
 
     @classmethod
-    def from_run_uuid(
-        cls: type[MlflowTrackingClientT], client: MlflowClient, run_uuid: str
-    ) -> MlflowTrackingClientT:
+    def from_run_uuid(cls, client: MlflowClient, run_uuid: str) -> Self:
         run = MlflowRunAdapter.from_run_uuid(client=client, run_uuid=run_uuid)
         tracking_client = cls._build(run=run)
         return tracking_client

@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Self
 
 import neptune
 
@@ -8,22 +8,16 @@ from artifact_experiment._base.tracking.background.queue import TrackingQueue
 from artifact_experiment._impl.backends.neptune.adapter import NeptuneRunAdapter
 from artifact_experiment._impl.backends.neptune.worker import NeptuneLoggingWorker
 
-NeptuneTrackingClientT = TypeVar("NeptuneTrackingClientT", bound="NeptuneTrackingClient")
-
 
 class NeptuneTrackingClient(TrackingClient[NeptuneRunAdapter]):
     @classmethod
-    def build(
-        cls: type[NeptuneTrackingClientT], experiment_id: str, run_id: str | None = None
-    ) -> NeptuneTrackingClientT:
+    def build(cls, experiment_id: str, run_id: str | None = None) -> Self:
         run = NeptuneRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         client = cls._build(run=run)
         return client
 
     @classmethod
-    def from_native_run(
-        cls: type[NeptuneTrackingClientT], native_run: neptune.Run
-    ) -> NeptuneTrackingClientT:
+    def from_native_run(cls, native_run: neptune.Run) -> Self:
         run = NeptuneRunAdapter.from_native_run(native_run=native_run)
         client = cls._build(run=run)
         return client
