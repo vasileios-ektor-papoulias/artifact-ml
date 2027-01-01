@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from artifact_experiment.spi.handler_suites import TrackingCallbackHandlerSuite
 
@@ -17,9 +17,6 @@ from artifact_torch._base.components.resources.hook import HookCallbackResources
 from artifact_torch._base.model.base import Model
 
 ModelTContr = TypeVar("ModelTContr", bound=Model, contravariant=True)
-HookCallbackHandlerSuiteT = TypeVar(
-    "HookCallbackHandlerSuiteT", bound="HookCallbackHandlerSuite[Any]"
-)
 
 
 class HookCallbackHandlerSuite(
@@ -32,14 +29,14 @@ class HookCallbackHandlerSuite(
 ):
     @classmethod
     def build(
-        cls: type[HookCallbackHandlerSuiteT],
+        cls,
         score_callbacks: Sequence[HookScoreCallback[ModelTContr]],
         array_callbacks: Sequence[HookArrayCallback[ModelTContr]],
         plot_callbacks: Sequence[HookPlotCallback[ModelTContr]],
         score_collection_callbacks: Sequence[HookScoreCollectionCallback[ModelTContr]],
         array_collection_callbacks: Sequence[HookArrayCollectionCallback[ModelTContr]],
         plot_collection_callbacks: Sequence[HookPlotCollectionCallback[ModelTContr]],
-    ) -> HookCallbackHandlerSuiteT:
+    ) -> Self:
         handler_suite = cls(
             score_handler=HookCallbackHandler(callbacks=score_callbacks),
             array_handler=HookCallbackHandler(callbacks=array_callbacks),

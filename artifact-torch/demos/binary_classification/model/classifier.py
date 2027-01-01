@@ -1,5 +1,5 @@
 from collections.abc import Hashable
-from typing import TypeVar
+from typing import Self
 
 import pandas as pd
 import torch
@@ -16,8 +16,6 @@ from demos.binary_classification.contracts.model import (
 )
 from demos.binary_classification.model.mlp_encoder import MLPEncoderConfig
 from demos.binary_classification.model.mlp_predictor import MLPPredictor
-
-MLPClassifierT = TypeVar("MLPClassifierT", bound="MLPClassifier")
 
 
 class MLPClassifier(
@@ -38,11 +36,11 @@ class MLPClassifier(
 
     @classmethod
     def build(
-        cls: type[MLPClassifierT],
+        cls,
         class_spec: BinaryClassSpec,
         ls_features: list[str],
         architecture_config: MLPEncoderConfig = MLPEncoderConfig(),
-    ) -> MLPClassifierT:
+    ) -> Self:
         if not ls_features:
             raise ValueError(f"ls_features must be a nonempty list, got: {ls_features}.")
         mlp = MLPPredictor.build(

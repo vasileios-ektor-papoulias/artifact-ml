@@ -1,10 +1,8 @@
 from collections.abc import Mapping
-from typing import TypeVar
+from typing import Self
 
 import numpy as np
 import pandas as pd
-
-EncoderT = TypeVar("EncoderT", bound="Encoder")
 
 
 class Encoder:
@@ -20,7 +18,7 @@ class Encoder:
         self._raise_if_not_fitted()
         return self._mappings
 
-    def fit(self: EncoderT, df: pd.DataFrame, ls_cat_features: list[str] | None = None) -> EncoderT:
+    def fit(self, df: pd.DataFrame, ls_cat_features: list[str] | None = None) -> Self:
         self._raise_if_fitted()
         if ls_cat_features is not None:
             self._ls_cat_features = ls_cat_features

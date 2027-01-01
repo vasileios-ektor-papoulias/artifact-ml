@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from collections.abc import Mapping
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 import torch
 from artifact_experiment.tracking import DataSplit
@@ -22,7 +22,6 @@ from artifact_torch._utils.collections.key_selector import KeySelector
 ModelTContr = TypeVar("ModelTContr", bound=Model[Any, Any], contravariant=True)
 ModelInputTContr = TypeVar("ModelInputTContr", bound=ModelInput, contravariant=True)
 ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravariant=True)
-DataLoaderRoutineT = TypeVar("DataLoaderRoutineT", bound="DataLoaderRoutine[Any, Any, Any]")
 
 
 class DataLoaderRoutine(
@@ -47,10 +46,10 @@ class DataLoaderRoutine(
 
     @classmethod
     def build(
-        cls: type[DataLoaderRoutineT],
+        cls,
         data_loaders: Mapping[DataSplit, DataLoader[ModelInputTContr]],
         tracking_queue: TrackingQueue | None = None,
-    ) -> DataLoaderRoutineT:
+    ) -> Self:
         model_io_build_context = ModelIOPlanBuildContext(tracking_queue=tracking_queue)
         forward_hook_build_context = ForwardHookPlanBuildContext(tracking_queue=tracking_queue)
         model_io_plans = {

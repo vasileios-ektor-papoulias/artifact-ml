@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import TypeVar
+from typing import Self
 
 import torch
 import torch.nn as nn
@@ -20,9 +20,6 @@ class MLPEncoderConfig:
     bn_momentum: float = BN_MOMENTUM
     bn_epsilon: float = BN_EPSILON
     dropout_rate: float = DROPOUT_RATE
-
-
-MLPEncoderT = TypeVar("MLPEncoderT", bound="MLPEncoder")
 
 
 class MLPEncoder(nn.Module):
@@ -49,10 +46,10 @@ class MLPEncoder(nn.Module):
 
     @classmethod
     def build(
-        cls: type[MLPEncoderT],
+        cls,
         in_dim: int,
         config: MLPEncoderConfig,
-    ) -> MLPEncoderT:
+    ) -> Self:
         if len(config.ls_hidden_sizes) == 0:
             raise ValueError("ls_hidden_sizes must contain at least one hidden layer.")
         layers: list[nn.Module] = []

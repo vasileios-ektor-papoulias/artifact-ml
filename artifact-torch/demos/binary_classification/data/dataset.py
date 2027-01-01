@@ -1,12 +1,10 @@
-from typing import TypeVar
+from typing import Self
 
 import pandas as pd
 import torch
 from artifact_torch.nn import Dataset
 
 from demos.binary_classification.contracts.model import MLPClassifierInput
-
-MLPClassifierDatasetT = TypeVar("MLPClassifierDatasetT", bound="MLPClassifierDataset")
 
 
 class MLPClassifierDataset(Dataset[MLPClassifierInput]):
@@ -16,11 +14,11 @@ class MLPClassifierDataset(Dataset[MLPClassifierInput]):
 
     @classmethod
     def build(
-        cls: type[MLPClassifierDatasetT],
+        cls,
         df: pd.DataFrame,
         ls_features: list[str],
         label_feature: str,
-    ) -> MLPClassifierDatasetT:
+    ) -> Self:
         cls._validate_data(df=df, ls_features=ls_features, label_feature=label_feature)
         dataset = cls(df=df, ls_features=ls_features, label_feature=label_feature)
         return dataset

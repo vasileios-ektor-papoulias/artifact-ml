@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 import pandas as pd
 from artifact_core.spi.resources import ResourceSpecProtocol
@@ -24,7 +24,6 @@ ArtifactRoutineDataTContr = TypeVar(
 ResourceSpecProtocolTContr = TypeVar(
     "ResourceSpecProtocolTContr", bound=ResourceSpecProtocol, contravariant=True
 )
-ExperimentT = TypeVar("ExperimentT", bound="Experiment")
 
 
 class Experiment(
@@ -44,13 +43,13 @@ class Experiment(
 
     @classmethod
     def build(
-        cls: type[ExperimentT],
+        cls,
         model: ModelTContr,
         data_loaders: Mapping[DataSplit, DataLoader[ModelInputTContr]],
         artifact_routine_data: Mapping[DataSplit, ArtifactRoutineDataTContr],
         artifact_routine_data_spec: ResourceSpecProtocolTContr | None = None,
         tracking_client: TrackingClient[Any] | None = None,
-    ) -> ExperimentT:
+    ) -> Self:
         assert DataSplit.TRAIN in data_loaders, "Training data not provided."
         tracking_queue = cls._get_tracking_queue(tracking_client=tracking_client)
         file_writer = cls._get_file_writer(tracking_client=tracking_client)

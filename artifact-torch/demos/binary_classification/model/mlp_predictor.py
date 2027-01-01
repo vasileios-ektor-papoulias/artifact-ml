@@ -1,11 +1,9 @@
-from typing import TypeVar
+from typing import Self
 
 import torch
 import torch.nn as nn
 
 from demos.binary_classification.model.mlp_encoder import MLPEncoder, MLPEncoderConfig
-
-MLPPredictorT = TypeVar("MLPPredictorT", bound="MLPPredictor")
 
 
 class MLPPredictor(nn.Module):
@@ -17,11 +15,11 @@ class MLPPredictor(nn.Module):
 
     @classmethod
     def build(
-        cls: type[MLPPredictorT],
+        cls,
         n_classes: int,
         in_dim: int,
         config: MLPEncoderConfig = MLPEncoderConfig(),
-    ) -> MLPPredictorT:
+    ) -> Self:
         encoder = MLPEncoder.build(in_dim=in_dim, config=config)
         head = nn.Linear(in_features=encoder.output_dim, out_features=n_classes)
         loss = nn.CrossEntropyLoss()
