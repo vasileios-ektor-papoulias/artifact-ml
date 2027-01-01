@@ -303,20 +303,20 @@ class MyArtifactPlan(TableComparisonPlan):
     @staticmethod
     def _get_score_types():
         return [
-          TableComparisonScoreType.MEAN_JS_DISTANCE,
-          TableComparisonScoreType.CORRELATION_DISTANCE,
+          TableComparisonScores.MEAN_JS_DISTANCE,
+          TableComparisonScores.CORRELATION_DISTANCE,
           ]
 
     @staticmethod
     def _get_plot_types():
         return [
-          TableComparisonPlotType.PDF
+          TableComparisonPlots.PDF
           ]
 
     @staticmethod
     def _get_array_collection_types():
         return [
-          TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION
+          TableComparisonArrayCollections.MEAN_JUXTAPOSITION
           ]
 ```
 

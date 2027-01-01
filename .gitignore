@@ -6,9 +6,6 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Neptune cache
-*.neptune
-
 # Mlflow cache
 mlflow.db
 mlflow.db-*
