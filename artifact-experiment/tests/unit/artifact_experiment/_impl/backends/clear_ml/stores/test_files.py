@@ -7,7 +7,7 @@ from pytest_mock import MockerFixture
 
 FIRST_PATH = os.path.join("artifact_ml", "MODEL", "0")
 SECOND_PATH = os.path.join("artifact_ml", "MODEL", "1")
-OTHER_PATH = os.path.join("artifact_ml", "TABLE", "0")
+OTHER_PATH = os.path.join("artifact_ml", "MODEL_BEST", "0")
 PATHS = [FIRST_PATH, SECOND_PATH, OTHER_PATH, "another"]
 
 
@@ -39,7 +39,8 @@ def test_get_raises(files: dict[str, Artifact]) -> None:
 
 
 @pytest.mark.parametrize(
-    "path, expected_paths", [("MODEL", [FIRST_PATH, SECOND_PATH]), ("WEIGHTS", [])]
+    "path, expected_paths",
+    [("MODEL", [FIRST_PATH, SECOND_PATH]), ("MODEL_BEST", [OTHER_PATH]), ("WEIGHTS", [])],
 )
 def test_get_history_valid(
     files: dict[str, Artifact], path: str, expected_paths: list[str]

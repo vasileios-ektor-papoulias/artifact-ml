@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 from threading import Thread
 
@@ -25,6 +26,8 @@ from artifact_experiment._base.tracking.background.item import (
 from artifact_experiment._base.tracking.background.temp_dir import TrackingTempDir
 from artifact_experiment._base.typing.tracking_data import TrackingData
 from artifact_experiment._utils.concurrency.typed_queue import TypedQueue
+
+_logger = logging.getLogger(__name__)
 
 
 class TrackingWorker(ABC):
@@ -73,7 +76,10 @@ class TrackingWorker(ABC):
             queue_item: TrackingQueueItem[TrackingData] = self._queue.get()
             if isinstance(queue_item, StopFlag):
                 break
-            self._process_item(queue_item=queue_item)
+            try:
+                self._process_item(queue_item=queue_item)
+            except Exception:
+                _logger.exception("Writing %s failed", queue_item.name)
 
     def _process_item(self, queue_item: TrackingQueueItem[TrackingData]):
         if isinstance(queue_item, ScoreQueueItem):

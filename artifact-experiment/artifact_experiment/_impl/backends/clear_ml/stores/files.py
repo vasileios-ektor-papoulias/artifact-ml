@@ -1,3 +1,4 @@
+import os
 from typing import Self
 
 from clearml.binding.artifacts import Artifact as ClearMLArtifact
@@ -54,7 +55,10 @@ class ClearMLFileStore(ClearMLStore[ClearMLArtifact]):
         dict_all_files: dict[str, ClearMLArtifact],
         path: str,
     ) -> dict[str, ClearMLArtifact]:
-        dict_file_history = {name: file for name, file in dict_all_files.items() if path in name}
+        history_dir = os.path.join(path, "")
+        dict_file_history = {
+            name: file for name, file in dict_all_files.items() if name.startswith(history_dir)
+        }
         return dict_file_history
 
     def _get(self, path: str) -> ClearMLArtifact:

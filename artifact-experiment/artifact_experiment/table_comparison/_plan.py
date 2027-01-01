@@ -102,6 +102,8 @@ class TableComparisonPlan(
         cls, resources: ArtifactCallbackResources[TableComparisonArtifactResources]
     ) -> ExportCallbackResources[pd.DataFrame]:
         export_resources = ExportCallbackResources(
-            export_data=resources.artifact_resources.dataset_synthetic, trigger="SYNTHETIC"
+            export_data=resources.artifact_resources.dataset_synthetic,
+            trigger="SYNTHETIC",
+            data_split=resources.data_split,
         )
         return export_resources

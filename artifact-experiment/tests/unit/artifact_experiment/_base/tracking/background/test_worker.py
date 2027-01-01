@@ -5,7 +5,7 @@ import pytest
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._base.tracking.background.queue import TrackingQueue
 
-from tests._support.tracking.results import RESULTS
+from tests._support.tracking.results import ARRAY, RESULTS
 from tests._support.tracking.worker import RecordingWorker
 
 
@@ -79,3 +79,17 @@ def test_stop_valid_before_start() -> None:
     worker.stop()
     assert tracking_queue.queue.empty()
     tracking_queue.temp_dir.cleanup()
+
+
+def test_start_valid_after_failed_write(caplog: pytest.LogCaptureFixture) -> None:
+    tracking_queue = TrackingQueue.build()
+    worker = RecordingWorker(
+        queue=tracking_queue.queue, temp_dir=tracking_queue.temp_dir, failing_name="WEIGHTS"
+    )
+    worker.start()
+    tracking_queue.put_array(name="WEIGHTS", value=ARRAY)
+    tracking_queue.put_score(name="LOSS", value=0.5)
+    worker.stop()
+    assert worker.records == [("score", "LOSS", 0.5)]
+    assert "Writing WEIGHTS failed" in caplog.text
+    assert "disk full" in caplog.text

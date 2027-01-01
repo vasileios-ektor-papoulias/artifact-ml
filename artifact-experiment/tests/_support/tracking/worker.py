@@ -23,9 +23,11 @@ class RecordingWorker(TrackingWorker):
         queue: TypedQueue[TrackingQueueItem[TrackingData]],
         temp_dir: TrackingTempDir,
         seconds_per_item: float = 0.0,
+        failing_name: str | None = None,
     ):
         super().__init__(queue=queue, temp_dir=temp_dir)
         self._seconds_per_item = seconds_per_item
+        self._failing_name = failing_name
         self.records: list[tuple[str, str, Any]] = []
 
     def _log_score(self, name: str, value: Score):
@@ -51,4 +53,6 @@ class RecordingWorker(TrackingWorker):
 
     def _record(self, kind: str, name: str, value: Any):
         time.sleep(self._seconds_per_item)
+        if name == self._failing_name:
+            raise OSError("disk full")
         self.records.append((kind, name, value))

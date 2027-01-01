@@ -46,3 +46,10 @@ def test_log_file_valid() -> None:
     assert run.ls_files == [file]
     assert run.n_files == 1
     assert run.search_file_store(store_path="files/MODEL") == ["files/MODEL/1"]
+
+
+def test_search_store_valid_names_with_one_beginning() -> None:
+    run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
+    run.log_score(path="scores/LOSS/1", score=0.5)
+    run.log_score(path="scores/LOSS_TRAIN/1", score=0.25)
+    assert run.search_score_store(store_path="scores/LOSS") == ["scores/LOSS/1"]
