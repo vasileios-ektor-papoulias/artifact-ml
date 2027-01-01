@@ -159,7 +159,8 @@ class JSDistanceCalculator:
             return unique_categories
         arr_real_values = np.asarray(sr_real.unique())
         arr_synthetic_values = np.asarray(sr_synth.unique())
-        return list(np.union1d(arr_real_values, arr_synthetic_values).tolist())
+        categories: list[str] = np.union1d(arr_real_values, arr_synthetic_values).tolist()  # type: ignore
+        return categories
 
     @staticmethod
     def _validate_no_missing_cols(
