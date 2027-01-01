@@ -1,5 +1,5 @@
 import pandas as pd
-from artifact_core._base.core.hyperparams import NoArtifactHyperparams
+from artifact_core.spi.artifact import NoArtifactHyperparams
 from artifact_core.table_comparison.spi import TableComparisonScore, TableComparisonScoreRegistry
 
 

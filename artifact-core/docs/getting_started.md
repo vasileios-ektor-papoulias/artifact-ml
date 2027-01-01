@@ -20,10 +20,10 @@ To work on `artifact-core` itself, clone the [Artifact-ML monorepo](https://gith
 git clone https://github.com/vasileios-ektor-papoulias/artifact-ml.git
 ```
 
-Then install the package (with dev dependencies) using [Poetry](https://python-poetry.org/):
+Then install the package (with dev dependencies) using [uv](https://docs.astral.sh/uv/):
 
 ```bash
 cd artifact-ml/artifact-core
 
-poetry install --with dev
+uv sync
 ```
