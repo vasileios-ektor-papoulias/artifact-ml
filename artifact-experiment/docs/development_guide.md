@@ -14,7 +14,8 @@ When contributing new artifact types to `artifact-core`, extend `artifact-experi
 ```python
 from artifact_experiment.spi.plans import ArtifactPlan
 
-class NewDomainPlan(ArtifactPlan[...]):
+# ArtifactPlan[artifact resources, resource specification, exported data]
+class NewDomainPlan(ArtifactPlan[NewDomainResources, NewDomainSpecProtocol, NewDomainExport]):
     @staticmethod
     def _get_callback_factory() -> type[NewDomainCallbackFactory]:
         return NewDomainCallbackFactory
@@ -31,13 +32,15 @@ The six artifact type getters (`_get_score_types`, `_get_array_types`, `_get_plo
 ```python
 from artifact_experiment.spi.factories import ArtifactCallbackFactory
 
-class NewDomainCallbackFactory(ArtifactCallbackFactory[...]):
+class NewDomainCallbackFactory(ArtifactCallbackFactory[NewDomainResources, NewDomainSpecProtocol]):
     # Implement the six registry getters (_get_score_registry, ...,
     # _get_plot_collection_registry), returning the domain's artifact-core registries.
     ...
 ```
 
-If your factory overrides a `build_*_callback` method, accept its optional `hyperparams` argument and hand it on, so that plans can override the hyperparameters of their artifacts.
+If your factory overrides a `build_*_callback` method, accept its `hyperparams` argument and hand it on: a plan passes the hyperparameters of an override, or `None`.
+
+Export `HyperparamsOverride` (from `artifact_experiment.spi.plans`) from your package next to the plan, as the shipped domains do. Users [override hyperparameters](user_guide.md#overriding-hyperparameters) with it. One class serves every domain and every kind of artifact.
 
 Domains living outside this repository need nothing beyond the public modules: the plan, callback, handler and resource bases under `artifact_experiment.spi.*`, and the abstract `TrackingClient` (for annotating code that accepts any tracking client) from `artifact_experiment.tracking`.
 

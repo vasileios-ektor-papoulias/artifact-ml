@@ -10,7 +10,6 @@ from artifact_experiment._impl.backends.mlflow.client import MlflowTrackingClien
 
 if TYPE_CHECKING:
     from artifact_experiment._impl.backends.clear_ml.client import ClearMLTrackingClient
-    from artifact_experiment._impl.backends.neptune.client import NeptuneTrackingClient
 
 __all__ = [
     "DataSplit",
@@ -20,14 +19,12 @@ __all__ = [
     "FilesystemTrackingClient",
     "InMemoryTrackingClient",
     "MlflowTrackingClient",
-    "NeptuneTrackingClient",
 ]
 
 # Clients whose backend SDKs are slow to import (and warn on import) load on first access
 # (PEP 562), so that importing the other clients doesn't pay for them.
 _LAZY_IMPORTS: dict[str, str] = {
     "ClearMLTrackingClient": "artifact_experiment._impl.backends.clear_ml.client",
-    "NeptuneTrackingClient": "artifact_experiment._impl.backends.neptune.client",
 }
 
 

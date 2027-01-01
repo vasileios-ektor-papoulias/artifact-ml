@@ -10,13 +10,13 @@
 
 ### User Specification Layer
 
-- **ArtifactPlan**: Provides declarative validation specification through subclass hooks. Users subclass a domain plan such as `TableComparisonPlan` or `BinaryClassificationPlan` and instantiate it with `create(resource_spec=..., tracking_client=...)`. Optional hooks override the hyperparameters of individual artifacts.
+- **ArtifactPlan**: Provides declarative validation specification through subclass hooks. Users subclass a domain plan such as `TableComparisonPlan` or `BinaryClassificationPlan` and instantiate it with `create(resource_spec=..., tracking_client=...)`. An optional hook, `_get_hyperparams_overrides`, overrides the hyperparameters of individual artifacts.
 
 ```python
 class MyArtifactPlan(TableComparisonPlan):
     @staticmethod
     def _get_score_types() -> list[TableComparisonScoreType]:
-        return [TableComparisonScoreType.MEAN_JS_DISTANCE]
+        return [TableComparisonScores.MEAN_JS_DISTANCE]
 
     @staticmethod
     def _get_array_types() -> list[TableComparisonArrayType]:
@@ -24,7 +24,7 @@ class MyArtifactPlan(TableComparisonPlan):
 
     @staticmethod
     def _get_plot_types() -> list[TableComparisonPlotType]:
-        return [TableComparisonPlotType.PDF]
+        return [TableComparisonPlots.PDF]
 
     @staticmethod
     def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
@@ -55,7 +55,6 @@ class MyArtifactPlan(TableComparisonPlan):
 # Unified interface across backends
 mlflow_client = MlflowTrackingClient.build(experiment_id="my_experiment")
 clearml_client = ClearMLTrackingClient.build(experiment_id="my_project")
-neptune_client = NeptuneTrackingClient.build(experiment_id="my_project")
 filesystem_client = FilesystemTrackingClient.build(experiment_id="my_experiment")
 in_memory_client = InMemoryTrackingClient.build(experiment_id="my_experiment")
 ```
@@ -70,7 +69,6 @@ Supported backends include:
 
   - [MLflow](https://mlflow.org/),
   - [ClearML](https://clear.ml/),
-  - [Neptune](https://neptune.ai/),
   - local filesystem,
   - in-memory caching,
 

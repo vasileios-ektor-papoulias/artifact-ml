@@ -2,35 +2,64 @@ from typing import Any
 
 import pytest
 from artifact_core.spi.artifact import NO_ARTIFACT_HYPERPARAMS
-from artifact_core.spi.orchestration import ArtifactType
+from artifact_experiment._base.components.plans.hyperparams_override import HyperparamsOverride
 from pytest_mock import MockerFixture, MockType
 
 from tests._support.dummy.factories.callback_factory import DummyCallbackFactory
+from tests._support.dummy.hyperparams.scores import OffsetScoreHyperparams, PowerScoreHyperparams
 from tests._support.dummy.plans.all_modalities import AllModalitiesPlan
 from tests._support.dummy.resource_spec import DummyResourceSpec
-from tests._support.dummy.types.array_collections import DummyArrayCollectionType
-from tests._support.dummy.types.arrays import DummyArrayType
-from tests._support.dummy.types.plot_collections import DummyPlotCollectionType
-from tests._support.dummy.types.plots import DummyPlotType
-from tests._support.dummy.types.score_collections import DummyScoreCollectionType
-from tests._support.dummy.types.scores import DummyScoreType
+from tests._support.dummy.types.array_collections import DummyArrayCollections
+from tests._support.dummy.types.arrays import DummyArrays
+from tests._support.dummy.types.plot_collections import DummyPlotCollections
+from tests._support.dummy.types.plots import DummyPlots
+from tests._support.dummy.types.score_collections import DummyScoreCollections
+from tests._support.dummy.types.scores import DummyScores
 
-MODALITIES = [
-    ("score", DummyScoreType.OFFSET_SCORE, "CUSTOM_SCORE"),
-    ("array", DummyArrayType.FIRST_ARRAY, "CUSTOM_ARRAY"),
-    ("plot", DummyPlotType.FIRST_PLOT, "CUSTOM_PLOT"),
-    (
-        "score_collection",
-        DummyScoreCollectionType.FIRST_SCORE_COLLECTION,
-        "CUSTOM_SCORE_COLLECTION",
-    ),
-    (
-        "array_collection",
-        DummyArrayCollectionType.FIRST_ARRAY_COLLECTION,
-        "CUSTOM_ARRAY_COLLECTION",
-    ),
-    ("plot_collection", DummyPlotCollectionType.FIRST_PLOT_COLLECTION, "CUSTOM_PLOT_COLLECTION"),
-]
+SCORE_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyScores.OFFSET_SCORE, hyperparams=OffsetScoreHyperparams(offset=1.0)
+)
+ARRAY_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyArrays.FIRST_ARRAY, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+PLOT_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyPlots.FIRST_PLOT, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+SCORE_COLLECTION_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyScoreCollections.FIRST_SCORE_COLLECTION, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+ARRAY_COLLECTION_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyArrayCollections.FIRST_ARRAY_COLLECTION, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+PLOT_COLLECTION_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyPlotCollections.FIRST_PLOT_COLLECTION, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+OUTSIDE_SCORE_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyScores.POWER_SCORE, hyperparams=PowerScoreHyperparams(exponent=2)
+)
+OUTSIDE_ARRAY_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyArrays.SECOND_ARRAY, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+OUTSIDE_PLOT_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyPlots.SECOND_PLOT, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+OUTSIDE_SCORE_COLLECTION_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyScoreCollections.SECOND_SCORE_COLLECTION, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+OUTSIDE_ARRAY_COLLECTION_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyArrayCollections.SECOND_ARRAY_COLLECTION, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+OUTSIDE_PLOT_COLLECTION_OVERRIDE = HyperparamsOverride(
+    artifact_type=DummyPlotCollections.SECOND_PLOT_COLLECTION, hyperparams=NO_ARTIFACT_HYPERPARAMS
+)
+MODALITY_TO_OVERRIDE = {
+    "score": SCORE_OVERRIDE,
+    "array": ARRAY_OVERRIDE,
+    "plot": PLOT_OVERRIDE,
+    "score_collection": SCORE_COLLECTION_OVERRIDE,
+    "array_collection": ARRAY_COLLECTION_OVERRIDE,
+    "plot_collection": PLOT_COLLECTION_OVERRIDE,
+}
 
 
 @pytest.fixture
@@ -47,111 +76,75 @@ def callback_factory(mocker: MockerFixture) -> MockType:
     return callback_factory
 
 
-def _get_build_arguments(callback_factory: MockType, modality: str) -> list[dict[str, Any]]:
-    build_callback = getattr(callback_factory, f"build_{modality}_callback")
-    return [call.kwargs for call in build_callback.call_args_list]
-
-
-@pytest.mark.parametrize("modality, artifact_type, custom_artifact_type", MODALITIES)
-def test_create_without_overrides(
-    callback_factory: MockType,
-    resource_spec: DummyResourceSpec,
-    modality: str,
-    artifact_type: ArtifactType,
-    custom_artifact_type: str,
-) -> None:
-    AllModalitiesPlan.create(resource_spec=resource_spec)
-    assert _get_build_arguments(callback_factory=callback_factory, modality=modality) == [
-        {f"{modality}_type": requested_type, "resource_spec": resource_spec, "writer": None}
-        for requested_type in (artifact_type, custom_artifact_type)
-    ]
-
-
-@pytest.mark.parametrize("modality, artifact_type, custom_artifact_type", MODALITIES)
-def test_create_with_override(
+@pytest.mark.parametrize(
+    "overridden_modalities",
+    [[], *[[modality] for modality in MODALITY_TO_OVERRIDE], list(MODALITY_TO_OVERRIDE)],
+)
+def test_create_valid(
     mocker: MockerFixture,
     callback_factory: MockType,
     resource_spec: DummyResourceSpec,
-    modality: str,
-    artifact_type: ArtifactType,
-    custom_artifact_type: str,
+    overridden_modalities: list[str],
 ) -> None:
     mocker.patch.object(
         target=AllModalitiesPlan,
-        attribute=f"_get_{modality}_hyperparams_overrides",
-        return_value={artifact_type: NO_ARTIFACT_HYPERPARAMS},
+        attribute="_get_hyperparams_overrides",
+        return_value=[MODALITY_TO_OVERRIDE[modality] for modality in overridden_modalities],
     )
     AllModalitiesPlan.create(resource_spec=resource_spec)
-    arguments, custom_arguments = _get_build_arguments(
-        callback_factory=callback_factory, modality=modality
-    )
-    assert arguments[f"{modality}_type"] is artifact_type
-    assert arguments["hyperparams"] is NO_ARTIFACT_HYPERPARAMS
-    assert custom_arguments[f"{modality}_type"] == custom_artifact_type
-    assert "hyperparams" not in custom_arguments
-
-
-@pytest.mark.parametrize("modality, artifact_type, custom_artifact_type", MODALITIES)
-def test_create_with_custom_override(
-    mocker: MockerFixture,
-    callback_factory: MockType,
-    resource_spec: DummyResourceSpec,
-    modality: str,
-    artifact_type: ArtifactType,
-    custom_artifact_type: str,
-) -> None:
-    mocker.patch.object(
-        target=AllModalitiesPlan,
-        attribute=f"_get_custom_{modality}_hyperparams_overrides",
-        return_value={custom_artifact_type: {"threshold": 0.5}},
-    )
-    AllModalitiesPlan.create(resource_spec=resource_spec)
-    arguments, custom_arguments = _get_build_arguments(
-        callback_factory=callback_factory, modality=modality
-    )
-    assert arguments[f"{modality}_type"] is artifact_type
-    assert "hyperparams" not in arguments
-    assert custom_arguments[f"{modality}_type"] == custom_artifact_type
-    assert custom_arguments["hyperparams"] == {"threshold": 0.5}
+    for modality, override in MODALITY_TO_OVERRIDE.items():
+        build_callback = getattr(callback_factory, f"build_{modality}_callback")
+        arguments: dict[str, Any] = {
+            f"{modality}_type": override.artifact_type,
+            "resource_spec": resource_spec,
+            "writer": None,
+            "hyperparams": override.hyperparams if modality in overridden_modalities else None,
+        }
+        build_callback.assert_called_once_with(**arguments)
 
 
 @pytest.mark.parametrize(
-    "hook, artifact_type",
+    "overrides, expected_message",
     [
-        ("_get_score_hyperparams_overrides", DummyScoreType.POWER_SCORE),
-        ("_get_array_hyperparams_overrides", DummyArrayType.SECOND_ARRAY),
-        ("_get_plot_hyperparams_overrides", DummyPlotType.SECOND_PLOT),
         (
-            "_get_score_collection_hyperparams_overrides",
-            DummyScoreCollectionType.SECOND_SCORE_COLLECTION,
+            [SCORE_OVERRIDE, OUTSIDE_SCORE_OVERRIDE],
+            r"outside the plan: \[DummyScores\.POWER_SCORE\]",
         ),
         (
-            "_get_array_collection_hyperparams_overrides",
-            DummyArrayCollectionType.SECOND_ARRAY_COLLECTION,
+            [SCORE_OVERRIDE, OUTSIDE_ARRAY_OVERRIDE],
+            r"outside the plan: \[DummyArrays\.SECOND_ARRAY\]",
         ),
         (
-            "_get_plot_collection_hyperparams_overrides",
-            DummyPlotCollectionType.SECOND_PLOT_COLLECTION,
+            [SCORE_OVERRIDE, OUTSIDE_PLOT_OVERRIDE],
+            r"outside the plan: \[DummyPlots\.SECOND_PLOT\]",
         ),
-        ("_get_custom_score_hyperparams_overrides", "UNLISTED_SCORE"),
-        ("_get_custom_array_hyperparams_overrides", "UNLISTED_ARRAY"),
-        ("_get_custom_plot_hyperparams_overrides", "UNLISTED_PLOT"),
-        ("_get_custom_score_collection_hyperparams_overrides", "UNLISTED_SCORE_COLLECTION"),
-        ("_get_custom_array_collection_hyperparams_overrides", "UNLISTED_ARRAY_COLLECTION"),
-        ("_get_custom_plot_collection_hyperparams_overrides", "UNLISTED_PLOT_COLLECTION"),
+        (
+            [SCORE_OVERRIDE, OUTSIDE_SCORE_COLLECTION_OVERRIDE],
+            r"outside the plan: \[DummyScoreCollections\.SECOND_SCORE_COLLECTION\]",
+        ),
+        (
+            [SCORE_OVERRIDE, OUTSIDE_ARRAY_COLLECTION_OVERRIDE],
+            r"outside the plan: \[DummyArrayCollections\.SECOND_ARRAY_COLLECTION\]",
+        ),
+        (
+            [SCORE_OVERRIDE, OUTSIDE_PLOT_COLLECTION_OVERRIDE],
+            r"outside the plan: \[DummyPlotCollections\.SECOND_PLOT_COLLECTION\]",
+        ),
+        (
+            [SCORE_OVERRIDE, ARRAY_OVERRIDE, SCORE_OVERRIDE],
+            r"More than one hyperparams override for artifacts: \[DummyScores\.OFFSET_SCORE\]",
+        ),
     ],
 )
-def test_create_refuses_override_outside_plan(
+def test_create_raises(
     mocker: MockerFixture,
     callback_factory: MockType,
     resource_spec: DummyResourceSpec,
-    hook: str,
-    artifact_type: ArtifactType | str,
+    overrides: list[HyperparamsOverride],
+    expected_message: str,
 ) -> None:
-    name = artifact_type if isinstance(artifact_type, str) else artifact_type.name
-    mocker.patch.object(target=AllModalitiesPlan, attribute=hook, return_value={artifact_type: {}})
-    with pytest.raises(
-        ValueError,
-        match=rf"Hyperparams overrides for artifacts outside the plan: \['{name}'\]",
-    ):
+    mocker.patch.object(
+        target=AllModalitiesPlan, attribute="_get_hyperparams_overrides", return_value=overrides
+    )
+    with pytest.raises(ValueError, match=expected_message):
         AllModalitiesPlan.create(resource_spec=resource_spec)

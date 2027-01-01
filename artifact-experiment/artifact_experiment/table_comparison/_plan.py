@@ -31,12 +31,6 @@ class TableComparisonPlan(
     ArtifactPlan[
         TableComparisonArtifactResources,
         TabularDataSpecProtocol,
-        TableComparisonScoreType,
-        TableComparisonArrayType,
-        TableComparisonPlotType,
-        TableComparisonScoreCollectionType,
-        TableComparisonArrayCollectionType,
-        TableComparisonPlotCollectionType,
         pd.DataFrame,
     ]
 ):
@@ -77,16 +71,7 @@ class TableComparisonPlan(
 
     @staticmethod
     def _get_callback_factory() -> type[
-        ArtifactCallbackFactory[
-            TableComparisonArtifactResources,
-            TabularDataSpecProtocol,
-            TableComparisonScoreType,
-            TableComparisonArrayType,
-            TableComparisonPlotType,
-            TableComparisonScoreCollectionType,
-            TableComparisonArrayCollectionType,
-            TableComparisonPlotCollectionType,
-        ]
+        ArtifactCallbackFactory[TableComparisonArtifactResources, TabularDataSpecProtocol]
     ]:
         return TableComparisonCallbackFactory
 
