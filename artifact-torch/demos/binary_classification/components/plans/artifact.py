@@ -2,9 +2,13 @@ from artifact_torch.binary_classification import (
     BinaryClassificationArrayCollectionType,
     BinaryClassificationArrayType,
     BinaryClassificationPlan,
+    BinaryClassificationPlotCollections,
     BinaryClassificationPlotCollectionType,
+    BinaryClassificationPlots,
     BinaryClassificationPlotType,
+    BinaryClassificationScoreCollections,
     BinaryClassificationScoreCollectionType,
+    BinaryClassificationScores,
     BinaryClassificationScoreType,
 )
 
@@ -13,10 +17,10 @@ class DemoBinaryClassificationPlan(BinaryClassificationPlan):
     @staticmethod
     def _get_score_types() -> list[BinaryClassificationScoreType]:
         return [
-            BinaryClassificationScoreType.PRECISION,
-            BinaryClassificationScoreType.RECALL,
-            BinaryClassificationScoreType.ROC_AUC,
-            BinaryClassificationScoreType.PR_AUC,
+            BinaryClassificationScores.PRECISION,
+            BinaryClassificationScores.RECALL,
+            BinaryClassificationScores.ROC_AUC,
+            BinaryClassificationScores.PR_AUC,
         ]
 
     @staticmethod
@@ -26,16 +30,16 @@ class DemoBinaryClassificationPlan(BinaryClassificationPlan):
     @staticmethod
     def _get_plot_types() -> list[BinaryClassificationPlotType]:
         return [
-            BinaryClassificationPlotType.SCORE_PDF,
-            BinaryClassificationPlotType.GROUND_TRUTH_PROB_PDF,
+            BinaryClassificationPlots.SCORE_PDF,
+            BinaryClassificationPlots.GROUND_TRUTH_PROB_PDF,
         ]
 
     @staticmethod
     def _get_score_collection_types() -> list[BinaryClassificationScoreCollectionType]:
         return [
-            BinaryClassificationScoreCollectionType.SCORE_MEANS,
-            BinaryClassificationScoreCollectionType.SCORE_STDS,
-            BinaryClassificationScoreCollectionType.SCORE_STATS,
+            BinaryClassificationScoreCollections.SCORE_MEANS,
+            BinaryClassificationScoreCollections.SCORE_STDS,
+            BinaryClassificationScoreCollections.SCORE_STATS,
         ]
 
     @staticmethod
@@ -45,6 +49,6 @@ class DemoBinaryClassificationPlan(BinaryClassificationPlan):
     @staticmethod
     def _get_plot_collection_types() -> list[BinaryClassificationPlotCollectionType]:
         return [
-            BinaryClassificationPlotCollectionType.THRESHOLD_VARIATION_CURVES,
-            BinaryClassificationPlotCollectionType.CONFUSION_MATRIX_PLOTS,
+            BinaryClassificationPlotCollections.THRESHOLD_VARIATION_CURVES,
+            BinaryClassificationPlotCollections.CONFUSION_MATRIX_PLOTS,
         ]

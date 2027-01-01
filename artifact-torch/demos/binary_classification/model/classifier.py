@@ -118,12 +118,7 @@ class MLPClassifier(
         id_to_class: dict,
         id_to_prob_pos: dict,
     ) -> BinaryClassificationResults:
-        pos = self._class_spec.positive_class
-        class_names = self._class_spec.class_names
-        classification_results = BinaryClassificationResults.build(
-            class_names=class_names,
-            positive_class=pos,
-            id_to_class=id_to_class,
-            id_to_prob_pos=id_to_prob_pos,
+        classification_results = BinaryClassificationResults.from_spec(
+            class_spec=self._class_spec, id_to_class=id_to_class, id_to_prob_pos=id_to_prob_pos
         )
         return classification_results

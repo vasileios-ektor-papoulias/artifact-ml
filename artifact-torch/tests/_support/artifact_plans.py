@@ -1,19 +1,23 @@
 from artifact_torch.binary_classification import (
     BinaryClassificationArrayCollectionType,
+    BinaryClassificationArrays,
     BinaryClassificationArrayType,
     BinaryClassificationPlan,
     BinaryClassificationPlotCollectionType,
     BinaryClassificationPlotType,
     BinaryClassificationScoreCollectionType,
+    BinaryClassificationScores,
     BinaryClassificationScoreType,
 )
 from artifact_torch.table_comparison import (
+    TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
     TableComparisonPlan,
     TableComparisonPlotCollectionType,
     TableComparisonPlotType,
     TableComparisonScoreCollectionType,
+    TableComparisonScores,
     TableComparisonScoreType,
 )
 
@@ -21,7 +25,7 @@ from artifact_torch.table_comparison import (
 class MeanJuxtapositionPlan(TableComparisonPlan):
     @staticmethod
     def _get_score_types() -> list[TableComparisonScoreType]:
-        return [TableComparisonScoreType.MEAN_JS_DISTANCE]
+        return [TableComparisonScores.MEAN_JS_DISTANCE]
 
     @staticmethod
     def _get_array_types() -> list[TableComparisonArrayType]:
@@ -37,7 +41,7 @@ class MeanJuxtapositionPlan(TableComparisonPlan):
 
     @staticmethod
     def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
-        return [TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION]
+        return [TableComparisonArrayCollections.MEAN_JUXTAPOSITION]
 
     @staticmethod
     def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]:
@@ -47,11 +51,11 @@ class MeanJuxtapositionPlan(TableComparisonPlan):
 class AccuracyPlan(BinaryClassificationPlan):
     @staticmethod
     def _get_score_types() -> list[BinaryClassificationScoreType]:
-        return [BinaryClassificationScoreType.ACCURACY]
+        return [BinaryClassificationScores.ACCURACY]
 
     @staticmethod
     def _get_array_types() -> list[BinaryClassificationArrayType]:
-        return [BinaryClassificationArrayType.CONFUSION_MATRIX]
+        return [BinaryClassificationArrays.CONFUSION_MATRIX]
 
     @staticmethod
     def _get_plot_types() -> list[BinaryClassificationPlotType]:
