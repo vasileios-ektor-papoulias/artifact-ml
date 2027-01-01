@@ -1,19 +1,18 @@
-from collections.abc import Hashable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Mapping, Sequence
 from enum import Enum
 from typing import Literal
 
 import numpy as np
 from sklearn.metrics import (
     accuracy_score,
-    balanced_accuracy_score,
     cohen_kappa_score,
     f1_score,
     matthews_corrcoef,
-    precision_recall_fscore_support,
     precision_score,
     recall_score,
 )
 
+from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.artifacts.multiclass_classification.average import ClassAverage
 from artifact_core._utils.collections.map_aligner import MapAligner
 
@@ -45,7 +44,7 @@ class MulticlassPredictionMetricCalculator:
         if metric_type is MulticlassPredictionMetric.ACCURACY:
             return float(accuracy_score(y_true=y_true, y_pred=y_pred))
         elif metric_type is MulticlassPredictionMetric.BALANCED_ACCURACY:
-            return float(balanced_accuracy_score(y_true=y_true, y_pred=y_pred))
+            return cls._compute_balanced_accuracy(y_true=y_true, y_pred=y_pred)
         elif metric_type is MulticlassPredictionMetric.MCC:
             return float(matthews_corrcoef(y_true=y_true, y_pred=y_pred))
         elif metric_type is MulticlassPredictionMetric.COHEN_KAPPA:
@@ -61,14 +60,7 @@ class MulticlassPredictionMetricCalculator:
         predicted: Mapping[Hashable, int],
         average: ClassAverage,
     ) -> float:
-        if metric_type is ClassPredictionMetric.PRECISION:
-            compute_metric = precision_score
-        elif metric_type is ClassPredictionMetric.RECALL:
-            compute_metric = recall_score
-        elif metric_type is ClassPredictionMetric.F1:
-            compute_metric = f1_score
-        else:
-            raise ValueError(f"Unsupported prediction metric of one class: {metric_type}")
+        compute_metric = cls._get_metric_function(metric_type=metric_type)
         _, y_true, y_pred = MapAligner.align(left=true, right=predicted)
         score = compute_metric(
             y_true=y_true, y_pred=y_pred, average=average.value, zero_division=cls._zero_division
@@ -84,21 +76,13 @@ class MulticlassPredictionMetricCalculator:
         class_names: Sequence[str],
     ) -> dict[str, float]:
         _, y_true, y_pred = MapAligner.align(left=true, right=predicted)
-        precision, recall, f1, _ = precision_recall_fscore_support(
+        values = cls._get_metric_function(metric_type=metric_type)(
             y_true=y_true,
             y_pred=y_pred,
             labels=range(len(class_names)),
             average=None,
             zero_division=cls._zero_division,
         )
-        if metric_type is ClassPredictionMetric.PRECISION:
-            values = precision
-        elif metric_type is ClassPredictionMetric.RECALL:
-            values = recall
-        elif metric_type is ClassPredictionMetric.F1:
-            values = f1
-        else:
-            raise ValueError(f"Unsupported prediction metric of one class: {metric_type}")
         return {
             class_name: float(value) for class_name, value in zip(class_names, np.asarray(values))
         }
@@ -109,3 +93,22 @@ class MulticlassPredictionMetricCalculator:
     ) -> dict[str, float]:
         counts = np.bincount(list(true.values()), minlength=len(class_names))
         return {class_name: float(count) for class_name, count in zip(class_names, counts)}
+
+    @staticmethod
+    def _compute_balanced_accuracy(y_true: Sequence[int], y_pred: Sequence[int]) -> float:
+        # scikit-learn's own function warns if a class without items is predicted.
+        classes_with_items = sorted(set(y_true))
+        return float(
+            recall_score(y_true=y_true, y_pred=y_pred, labels=classes_with_items, average="macro")
+        )
+
+    @staticmethod
+    def _get_metric_function(metric_type: ClassPredictionMetric) -> Callable[..., float | Array]:
+        if metric_type is ClassPredictionMetric.PRECISION:
+            return precision_score
+        elif metric_type is ClassPredictionMetric.RECALL:
+            return recall_score
+        elif metric_type is ClassPredictionMetric.F1:
+            return f1_score
+        else:
+            raise ValueError(f"Unsupported prediction metric of one class: {metric_type}")

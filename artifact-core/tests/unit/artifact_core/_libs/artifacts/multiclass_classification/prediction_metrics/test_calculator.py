@@ -68,6 +68,27 @@ def test_compute_by_class(metric_type: ClassPredictionMetric, expected: dict[str
     assert result == pytest.approx(expected)
 
 
+@pytest.mark.filterwarnings("error")
+def test_compute_balanced_accuracy_with_a_predicted_class_without_items() -> None:
+    result = MulticlassPredictionMetricCalculator.compute(
+        metric_type=MulticlassPredictionMetric.BALANCED_ACCURACY,
+        true={0: 0, 1: 0, 2: 1, 3: 1},
+        predicted={0: 0, 1: 2, 2: 1, 3: 1},
+    )
+    assert result == pytest.approx(3 / 4)
+
+
+@pytest.mark.filterwarnings("error")
+def test_compute_by_class_warns_of_the_computed_metric_only() -> None:
+    result = MulticlassPredictionMetricCalculator.compute_by_class(
+        metric_type=ClassPredictionMetric.RECALL,
+        true={0: 0, 1: 0, 2: 1, 3: 2},
+        predicted={0: 0, 1: 1, 2: 1, 3: 1},
+        class_names=["A", "B", "C"],
+    )
+    assert result == pytest.approx({"A": 1 / 2, "B": 1, "C": 0})
+
+
 def test_compute_n_items_by_class() -> None:
     result = MulticlassPredictionMetricCalculator.compute_n_items_by_class(
         true=TRUE, class_names=["A", "B", "C", "D"]
