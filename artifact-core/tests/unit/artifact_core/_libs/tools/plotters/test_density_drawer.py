@@ -30,6 +30,7 @@ def test_draw_bins(set_agg_backend: None, close_all_figs_after_test: None, arr_b
     [
         (np.array([[0.0, 0.1], [1.0, 0.4], [3.0, 0.2]]), 1),
         (np.array([[0.0, np.nan], [1.0, np.nan]]), 0),
+        (np.empty(shape=(0, 2)), 0),
     ],
 )
 def test_draw_curve(

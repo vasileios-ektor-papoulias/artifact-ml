@@ -29,6 +29,6 @@ class DensityDrawer:
     @staticmethod
     def draw_curve(ax: Axes, arr_curve: Array, color: str) -> None:
         points, smoothed_density = arr_curve.T
-        if np.isnan(smoothed_density).any():
+        if len(arr_curve) == 0 or np.isnan(smoothed_density).any():
             return
         ax.plot(points, smoothed_density, color=to_rgba(c=color))
