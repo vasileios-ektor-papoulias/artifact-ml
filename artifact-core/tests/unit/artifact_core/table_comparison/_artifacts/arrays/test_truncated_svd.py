@@ -18,7 +18,7 @@ from pytest_mock import MockerFixture
 
 @pytest.fixture
 def hyperparams() -> TruncatedSVDJuxtapositionPlotHyperparams:
-    hyperparams = TruncatedSVDJuxtapositionPlotHyperparams(use_categorical=True)
+    hyperparams = TruncatedSVDJuxtapositionPlotHyperparams(use_categorical=False)
     return hyperparams
 
 

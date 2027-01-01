@@ -185,3 +185,32 @@ def test_plot_draws_the_array(
     np.testing.assert_allclose(
         np.asarray(result.axes[0].lines[0].get_xydata(), dtype=float), arr_curve[:, :2]
     )
+
+
+@pytest.mark.parametrize(
+    "curve_type, expected_labels",
+    [
+        (ThresholdVariationCurveType.ROC, ["ROC (AUC=0.889)", "Baseline"]),
+        (ThresholdVariationCurveType.PR, ["PR (PR-AUC (AP)=0.917)", "Baseline (π=0.50)"]),
+        (ThresholdVariationCurveType.DET, ["DET", "Baseline"]),
+        (ThresholdVariationCurveType.RECALL_THRESHOLD, ["Recall-Threshold", "Baseline"]),
+        (
+            ThresholdVariationCurveType.PRECISION_THRESHOLD,
+            ["Precision-Threshold", "Baseline (π=0.50)"],
+        ),
+    ],
+)
+def test_plot_legend(
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
+    binary_data_balanced: BinaryDataTuple,
+    curve_type: ThresholdVariationCurveType,
+    expected_labels: list[str],
+) -> None:
+    id_to_is_pos, _, id_to_prob_pos = binary_data_balanced
+    result = ThresholdVariationCurvePlotter.plot(
+        curve_type=curve_type, true=id_to_is_pos, probs=id_to_prob_pos
+    )
+    legend = result.axes[0].get_legend()
+    assert legend is not None
+    assert [text.get_text() for text in legend.get_texts()] == expected_labels

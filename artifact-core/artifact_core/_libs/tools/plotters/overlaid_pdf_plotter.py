@@ -31,32 +31,39 @@ class OverlaidPDFPlotter:
     def plot_overlaid_pdf(
         cls,
         arr_pdf: Array,
+        arr_curves: Array,
         feature_name: str | None = None,
         config: OverlaidPDFConfig = OverlaidPDFConfig(),
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
-        arr_pdf_a = ArrayStacker.select(arr_stacked=arr_pdf, number=0)
-        arr_pdf_b = ArrayStacker.select(arr_stacked=arr_pdf, number=1)
         fig, ax = plt.subplots()
         plt.close(fig)
         DensityDrawer.draw_bins(
             ax=ax,
-            arr_bins=arr_pdf_a,
+            arr_bins=ArrayStacker.select(arr_stacked=arr_pdf, number=0),
             color=config.plot_color_a,
             alpha=config.cts_densitiy_alpha_a,
             label=config.label_a,
         )
         if config.cts_density_enable_kde:
-            DensityDrawer.draw_curve(ax=ax, arr_curve=arr_pdf_a, color=config.plot_color_a)
+            DensityDrawer.draw_curve(
+                ax=ax,
+                arr_curve=ArrayStacker.select(arr_stacked=arr_curves, number=0),
+                color=config.plot_color_a,
+            )
         DensityDrawer.draw_bins(
             ax=ax,
-            arr_bins=arr_pdf_b,
+            arr_bins=ArrayStacker.select(arr_stacked=arr_pdf, number=1),
             color=config.plot_color_b,
             alpha=config.cts_densitiy_alpha_b,
             label=config.label_b,
         )
         if config.cts_density_enable_kde:
-            DensityDrawer.draw_curve(ax=ax, arr_curve=arr_pdf_b, color=config.plot_color_b)
+            DensityDrawer.draw_curve(
+                ax=ax,
+                arr_curve=ArrayStacker.select(arr_stacked=arr_curves, number=1),
+                color=config.plot_color_b,
+            )
         ax.grid(
             visible=True,
             which="minor",

@@ -32,6 +32,12 @@ class GroundTruthProbPDFPlotter:
         arr_pdf = GroundTruthProbPDFCalculator.compute(
             classification_results=classification_results, true_class_store=true_class_store
         )
+        arr_curve = GroundTruthProbPDFCalculator.compute_curve(
+            classification_results=classification_results, true_class_store=true_class_store
+        )
         return PDFPlotter.plot_arr_pdf(
-            arr_pdf=arr_pdf, feature_name=cls._prob_col_name, config=cls._pdf_config
+            arr_pdf=arr_pdf,
+            arr_curves=arr_curve,
+            feature_name=cls._prob_col_name,
+            config=cls._pdf_config,
         )

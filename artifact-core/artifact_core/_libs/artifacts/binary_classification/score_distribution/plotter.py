@@ -3,7 +3,6 @@ from dataclasses import dataclass
 
 from matplotlib.figure import Figure
 
-from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySampleSplit,
 )
@@ -57,7 +56,15 @@ class ScorePDFPlotter:
         arr_pdf = ScorePDFCalculator.compute(
             id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split
         )
-        return cls._plot_arr_pdf(arr_pdf=arr_pdf, split=split, config=config)
+        arr_curve = ScorePDFCalculator.compute_curve(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split
+        )
+        return PDFPlotter.plot_arr_pdf(
+            arr_pdf=arr_pdf,
+            arr_curves=arr_curve,
+            feature_name=cls._get_col_name(config=config, split=split),
+            config=cls._pdf_config,
+        )
 
     @classmethod
     def plot_multiple(
@@ -67,12 +74,11 @@ class ScorePDFPlotter:
         splits: Iterable[BinarySampleSplit],
         config: ScoreDistributionPlotterConfig = ScoreDistributionPlotterConfig(),
     ) -> dict[BinarySampleSplit, Figure]:
-        split_to_arr_pdf = ScorePDFCalculator.compute_multiple(
-            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=list(splits)
-        )
         return {
-            split: cls._plot_arr_pdf(arr_pdf=arr_pdf, split=split, config=config)
-            for split, arr_pdf in split_to_arr_pdf.items()
+            split: cls.plot(
+                id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split, config=config
+            )
+            for split in splits
         }
 
     @classmethod
@@ -85,22 +91,16 @@ class ScorePDFPlotter:
         arr_pdf = ScorePDFCalculator.compute_overlaid(
             id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos
         )
+        arr_curves = ScorePDFCalculator.compute_overlaid_curves(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos
+        )
         fig = OverlaidPDFPlotter.plot_overlaid_pdf(
             arr_pdf=arr_pdf,
+            arr_curves=arr_curves,
             feature_name=config.prob_col_name,
             config=cls._overlaid_pdf_config,
         )
         return fig
-
-    @classmethod
-    def _plot_arr_pdf(
-        cls, arr_pdf: Array, split: BinarySampleSplit, config: ScoreDistributionPlotterConfig
-    ) -> Figure:
-        return PDFPlotter.plot_arr_pdf(
-            arr_pdf=arr_pdf,
-            feature_name=cls._get_col_name(config=config, split=split),
-            config=cls._pdf_config,
-        )
 
     @staticmethod
     def _get_col_name(config: ScoreDistributionPlotterConfig, split: BinarySampleSplit) -> str:

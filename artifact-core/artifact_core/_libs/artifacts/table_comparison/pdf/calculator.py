@@ -63,6 +63,17 @@ class TabularPDFCalculator:
         return feature_to_array
 
     @staticmethod
+    def compute_curves(
+        seq_datasets: Sequence[pd.DataFrame], cts_features: Sequence[str]
+    ) -> dict[str, Array]:
+        return {
+            feature: PDFCalculator.compute_curves(
+                seq_samples=[dataset[feature] for dataset in seq_datasets]
+            )
+            for feature in cts_features
+        }
+
+    @staticmethod
     def _convert_pmf_to_pdf(arr_pmf: Array) -> Array:
         series, categories, shares = arr_pmf.T
         no_smoothed_density = np.full(shape=len(arr_pmf), fill_value=np.nan)

@@ -61,7 +61,7 @@ class ThresholdVariationCurveCalculator:
     def _compute_roc(cls, y_pos: Array, y_prob: Array) -> Array:
         if not cls._has_both_classes(y_pos=y_pos):
             return np.empty(shape=(0, 3))
-        fpr, tpr, thresholds = roc_curve(y_true=y_pos, y_score=y_prob)
+        fpr, tpr, thresholds = roc_curve(y_true=y_pos, y_score=y_prob, drop_intermediate=False)
         return np.column_stack([fpr, tpr, thresholds])
 
     @staticmethod

@@ -32,7 +32,9 @@ class BinaryClassificationArrays(ArtifactCatalog):
     DET_CURVE = BinaryClassificationArrayType(hyperparams_class=NoArtifactHyperparams)
     """One row for each decision threshold, from the lowest to the highest.
 
-    Columns: false positive rate, false negative rate, threshold. No rows if a class has no items.
+    Columns: false positive rate, false negative rate, threshold. Thresholds so low that no item is
+    a false negative have one row, the highest of them. Thresholds so high that no item is a false
+    positive have one row, the lowest of them. No rows if a class has no items.
     """
     RECALL_THRESHOLD_CURVE = BinaryClassificationArrayType(hyperparams_class=NoArtifactHyperparams)
     """One row for each decision threshold, from the highest to the lowest.

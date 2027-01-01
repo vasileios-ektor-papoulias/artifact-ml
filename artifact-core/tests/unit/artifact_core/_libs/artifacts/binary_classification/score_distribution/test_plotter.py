@@ -40,14 +40,16 @@ def test_plot(
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_sampler = mocker.spy(obj=ScoreDistributionSampler, name="get_sample")
     spy_calculator = mocker.spy(obj=ScorePDFCalculator, name="compute")
+    spy_curve_calculator = mocker.spy(obj=ScorePDFCalculator, name="compute_curve")
     spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_arr_pdf")
     result = ScorePDFPlotter.plot(
         id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split
     )
     assert isinstance(result, Figure)
-    spy_sampler.assert_called_once()
+    assert {call.kwargs["split"] for call in spy_sampler.call_args_list} == {split}
     spy_pdf.assert_called_once()
     assert spy_pdf.call_args.kwargs["arr_pdf"] is spy_calculator.spy_return
+    assert spy_pdf.call_args.kwargs["arr_curves"] is spy_curve_calculator.spy_return
 
 
 @pytest.mark.parametrize(
@@ -89,12 +91,17 @@ def test_plot_overlaid(
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_sampler = mocker.spy(obj=ScoreDistributionSampler, name="get_sample")
     spy_calculator = mocker.spy(obj=ScorePDFCalculator, name="compute_overlaid")
+    spy_curve_calculator = mocker.spy(obj=ScorePDFCalculator, name="compute_overlaid_curves")
     spy_overlaid = mocker.spy(obj=OverlaidPDFPlotter, name="plot_overlaid_pdf")
     result = ScorePDFPlotter.plot_overlaid(id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos)
     assert isinstance(result, Figure)
-    assert spy_sampler.call_count == 2
+    assert {call.kwargs["split"] for call in spy_sampler.call_args_list} == {
+        BinarySampleSplit.POSITIVE,
+        BinarySampleSplit.NEGATIVE,
+    }
     spy_overlaid.assert_called_once()
     assert spy_overlaid.call_args.kwargs["arr_pdf"] is spy_calculator.spy_return
+    assert spy_overlaid.call_args.kwargs["arr_curves"] is spy_curve_calculator.spy_return
 
 
 @pytest.mark.parametrize("binary_data_dispatcher", ["binary_data_balanced"], indirect=True)

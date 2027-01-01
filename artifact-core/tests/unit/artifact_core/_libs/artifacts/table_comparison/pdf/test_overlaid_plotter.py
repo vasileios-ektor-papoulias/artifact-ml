@@ -72,6 +72,7 @@ def test_get_overlaid_pdf_plot_collection(
     expected_pmf_calls: int,
 ) -> None:
     spy_calculator = mocker.spy(obj=TabularPDFCalculator, name="compute_collection")
+    spy_curves = mocker.spy(obj=TabularPDFCalculator, name="compute_curves")
     spy_pdf = mocker.spy(obj=OverlaidPDFPlotter, name="plot_overlaid_pdf")
     spy_pmf = mocker.spy(obj=OverlaidPMFPlotter, name="plot_overlaid_pmf")
     df_real, df_synthetic = df_pair_dispatcher
@@ -90,6 +91,7 @@ def test_get_overlaid_pdf_plot_collection(
     for call in spy_pdf.call_args_list:
         feature = call.kwargs["feature_name"]
         assert call.kwargs["arr_pdf"] is spy_calculator.spy_return[feature]
+        assert call.kwargs["arr_curves"] is spy_curves.spy_return[feature]
     for call in spy_pmf.call_args_list:
         feature = call.kwargs["feature_name"]
         assert call.kwargs["arr_pmf"] is spy_calculator.spy_return[feature]

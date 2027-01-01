@@ -58,6 +58,7 @@ def test_plot(
         obj=GroundTruthProbCalculator, name="compute_id_to_prob_ground_truth"
     )
     spy_pdf_calculator = mocker.spy(obj=GroundTruthProbPDFCalculator, name="compute")
+    spy_curve_calculator = mocker.spy(obj=GroundTruthProbPDFCalculator, name="compute_curve")
     spy_plotter = mocker.spy(obj=PDFPlotter, name="plot_arr_pdf")
     result = GroundTruthProbPDFPlotter.plot(
         classification_results=classification_results,
@@ -65,9 +66,10 @@ def test_plot(
     )
     assert isinstance(result, Figure)
     assert result.get_axes()
-    spy_calculator.assert_called_once()
+    assert spy_calculator.call_count == 2
     spy_plotter.assert_called_once()
     assert spy_plotter.call_args.kwargs["arr_pdf"] is spy_pdf_calculator.spy_return
+    assert spy_plotter.call_args.kwargs["arr_curves"] is spy_curve_calculator.spy_return
     assert spy_plotter.call_args.kwargs["feature_name"] == "P(y=ground_truth)"
 
 

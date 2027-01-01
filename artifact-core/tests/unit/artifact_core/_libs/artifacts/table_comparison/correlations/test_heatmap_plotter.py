@@ -129,7 +129,14 @@ def test_get_correlation_heatmap_collection(
         cat_features=["cat_1", "cat_2"],
     )
     assert list(plots) == ["Real", "Synthetic", "Absolute Difference"]
-    assert all(isinstance(plot, Figure) for plot in plots.values())
+    assert [plot.texts[0].get_text() for plot in plots.values()] == [
+        "Pairwise Correlations",
+        "Pairwise Correlations",
+        "Pairwise Correlation Absolute Differences",
+    ]
+    assert {plot.axes[0].get_title() for plot in plots.values()} == {
+        "Categorical: CRAMERS_V|Continuous: PEARSON"
+    }
     for panel, plot in plots.items():
         drawn = np.asarray(plot.axes[0].collections[0].get_array())
         np.testing.assert_allclose(drawn, spy_calculator.spy_return[panel])

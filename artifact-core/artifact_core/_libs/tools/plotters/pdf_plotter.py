@@ -24,32 +24,27 @@ class PDFConfig:
 
 
 class PDFPlotter:
-    _min_curve_bins = 200
-
     @classmethod
     def plot_pdf(
         cls, sr_data: pd.Series, feature_name: str | None = None, config: PDFConfig = PDFConfig()
     ) -> Figure:
-        arr_pdf = PDFCalculator.compute(seq_samples=[sr_data], n_bins=config.cts_density_n_bins)
-        # A few wide bins are too coarse for the smoothed density.
-        arr_curve = PDFCalculator.compute(
-            seq_samples=[sr_data], n_bins=max(config.cts_density_n_bins, cls._min_curve_bins)
+        arr_bins = PDFCalculator.compute_bins(
+            seq_samples=[sr_data], n_bins=config.cts_density_n_bins
         )
-        return cls._plot(
-            arr_pdf=arr_pdf, arr_curve=arr_curve, feature_name=feature_name, config=config
+        arr_curves = PDFCalculator.compute_curves(
+            seq_samples=[sr_data] if config.cts_density_enable_kde else []
+        )
+        return cls.plot_arr_pdf(
+            arr_pdf=arr_bins, arr_curves=arr_curves, feature_name=feature_name, config=config
         )
 
     @classmethod
     def plot_arr_pdf(
-        cls, arr_pdf: Array, feature_name: str | None = None, config: PDFConfig = PDFConfig()
-    ) -> Figure:
-        return cls._plot(
-            arr_pdf=arr_pdf, arr_curve=arr_pdf, feature_name=feature_name, config=config
-        )
-
-    @classmethod
-    def _plot(
-        cls, arr_pdf: Array, arr_curve: Array, feature_name: str | None, config: PDFConfig
+        cls,
+        arr_pdf: Array,
+        arr_curves: Array,
+        feature_name: str | None = None,
+        config: PDFConfig = PDFConfig(),
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
         fig, ax = plt.subplots()
@@ -63,7 +58,7 @@ class PDFPlotter:
         if config.cts_density_enable_kde:
             DensityDrawer.draw_curve(
                 ax=ax,
-                arr_curve=ArrayStacker.select(arr_stacked=arr_curve, number=0),
+                arr_curve=ArrayStacker.select(arr_stacked=arr_curves, number=0),
                 color=config.plot_color,
             )
         ax.grid(

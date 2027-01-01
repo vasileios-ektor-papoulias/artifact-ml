@@ -80,3 +80,22 @@ def test_compute_overlaid(
     patch_compute.assert_called_once_with(seq_samples=mocker.ANY, n_bins=70)
     ls_samples = [list(sample) for sample in patch_compute.call_args.kwargs["seq_samples"]]
     assert ls_samples == expected_samples
+
+
+def test_compute_curve(binary_data_balanced: BinaryDataTuple) -> None:
+    id_to_is_pos, _, id_to_prob_pos = binary_data_balanced
+    result = ScorePDFCalculator.compute_curve(
+        id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=BinarySampleSplit.POSITIVE
+    )
+    assert set(result[:, 0]) == {0}
+    assert (result[0, 1], result[-1, 1]) == (0.4, 0.9)
+
+
+def test_compute_overlaid_curves(binary_data_balanced: BinaryDataTuple) -> None:
+    id_to_is_pos, _, id_to_prob_pos = binary_data_balanced
+    result = ScorePDFCalculator.compute_overlaid_curves(
+        id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos
+    )
+    series, points, _ = result.T
+    assert (points[series == 0].min(), points[series == 0].max()) == (0.4, 0.9)
+    assert (points[series == 1].min(), points[series == 1].max()) == (0.1, 0.6)

@@ -102,7 +102,7 @@ An array holds numbers only, so it numbers what has a name:
 
 Rows and columns without a number are in the order of `data_spec.features`, or of `data_spec.cts_features` where only continuous features have one.
 
-In `PDF`, a category has its number as both edges, its share of the items as density, and NaN as smoothed density. The smoothed density is also NaN for a series whose values are all equal.
+In `PDF`, a category has its number as both edges, its share of the items as density, and NaN as smoothed density. The smoothed density is also NaN for a series whose values are all equal. The lines in the plot are the same smoothed density, calculated at 200 points.
 
 The values are those before the plot scales its axes: `MEAN_ALIGNMENT` holds the means, while its plot draws the logarithms of their absolute values.
 

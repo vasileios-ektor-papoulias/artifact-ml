@@ -61,27 +61,33 @@ def test_plot_pdf_with_custom_config(
     assert isinstance(result, Figure)
 
 
-def test_plot_pdf_with_nan_values(set_agg_backend: None, close_all_figs_after_test: None) -> None:
-    sr_data = pd.Series([1.0, 2.0, float("nan"), 4.0, 5.0])
-    result = PDFPlotter.plot_pdf(sr_data=sr_data, feature_name="with_nan")
-    assert isinstance(result, Figure)
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
+def test_plot_pdf_leaves_out_values_that_are_not_finite(
+    set_agg_backend: None, close_all_figs_after_test: None, value: float
+) -> None:
+    result = PDFPlotter.plot_pdf(sr_data=pd.Series([1.0, 2.0, value, 4.0, 5.0]))
+    expected = PDFPlotter.plot_pdf(sr_data=pd.Series([1.0, 2.0, 4.0, 5.0]))
+    np.testing.assert_array_equal(
+        np.asarray(result.axes[0].lines[0].get_xydata(), dtype=float),
+        np.asarray(expected.axes[0].lines[0].get_xydata(), dtype=float),
+    )
 
 
-@pytest.mark.parametrize("n_bins, expected_n_bins_of_curve", [(10, 200), (300, 300)])
-def test_plot_pdf_calculates_the_curve_with_enough_bins(
+@pytest.mark.parametrize("enable_kde, expected_samples_of_curve", [(True, 1), (False, 0)])
+def test_plot_pdf_calculates_what_it_draws(
     mocker: MockerFixture,
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    n_bins: int,
-    expected_n_bins_of_curve: int,
+    enable_kde: bool,
+    expected_samples_of_curve: int,
 ) -> None:
-    spy_compute = mocker.spy(obj=PDFCalculator, name="compute")
+    spy_bins = mocker.spy(obj=PDFCalculator, name="compute_bins")
+    spy_curves = mocker.spy(obj=PDFCalculator, name="compute_curves")
     sr_data = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
-    PDFPlotter.plot_pdf(sr_data=sr_data, config=PDFConfig(cts_density_n_bins=n_bins))
-    assert [call.kwargs["n_bins"] for call in spy_compute.call_args_list] == [
-        n_bins,
-        expected_n_bins_of_curve,
-    ]
+    config = PDFConfig(cts_density_n_bins=7, cts_density_enable_kde=enable_kde)
+    PDFPlotter.plot_pdf(sr_data=sr_data, config=config)
+    assert spy_bins.call_args.kwargs["n_bins"] == 7
+    assert len(spy_curves.call_args.kwargs["seq_samples"]) == expected_samples_of_curve
 
 
 @pytest.mark.parametrize("enable_kde, expected_n_lines", [(True, 1), (False, 0)])
@@ -92,8 +98,10 @@ def test_plot_arr_pdf(
     expected_n_lines: int,
 ) -> None:
     arr_pdf = np.array([[0, 0, 1, 0.1, 0.2], [0, 1, 2, 0.7, 0.5], [0, 2, 3, 0.2, 0.2]])
+    arr_curves = np.array([[0, 0, 0.1], [0, 1.5, 0.6], [0, 3, 0.2]])
     result = PDFPlotter.plot_arr_pdf(
         arr_pdf=arr_pdf,
+        arr_curves=arr_curves,
         feature_name="my_feature",
         config=PDFConfig(cts_density_enable_kde=enable_kde),
     )
@@ -102,4 +110,6 @@ def test_plot_arr_pdf(
     np.testing.assert_allclose([bar.get_x() for bar in bars], arr_pdf[:, 1])
     np.testing.assert_allclose([bar.get_height() for bar in bars], arr_pdf[:, 3])
     assert len(ax.lines) == expected_n_lines
+    for line in ax.lines:
+        np.testing.assert_allclose(np.asarray(line.get_xydata(), dtype=float), arr_curves[:, 1:])
     assert "PDF: my_feature" in [text.get_text() for text in result.texts]

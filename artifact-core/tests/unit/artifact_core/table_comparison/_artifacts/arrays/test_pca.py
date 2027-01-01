@@ -14,7 +14,7 @@ from pytest_mock import MockerFixture
 
 @pytest.fixture
 def hyperparams() -> PCAJuxtapositionPlotHyperparams:
-    hyperparams = PCAJuxtapositionPlotHyperparams(use_categorical=True)
+    hyperparams = PCAJuxtapositionPlotHyperparams(use_categorical=False)
     return hyperparams
 
 

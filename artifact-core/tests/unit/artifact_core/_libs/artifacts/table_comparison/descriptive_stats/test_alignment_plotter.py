@@ -8,6 +8,7 @@ from artifact_core._libs.artifacts.table_comparison.descriptive_stats.calculator
     TableStatsCalculator,
 )
 from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic
+from artifact_core._libs.tools.plotters.plot_combiner import PlotCombiner
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
@@ -255,3 +256,27 @@ def test_get_stat_alignment_plot_draws_the_array(
     np.testing.assert_allclose(
         np.asarray(fig.axes[0].collections[-1].get_offsets()), np.log(abs(arr_alignment) + 1e-5)
     )
+
+
+def test_get_combined_stat_alignment_plot_draws_each_statistic(
+    mocker: MockerFixture, df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame
+) -> None:
+    spy_combiner = mocker.spy(obj=PlotCombiner, name="combine")
+    DescriptiveStatsAlignmentPlotter.get_combined_stat_alignment_plot(
+        dataset_real=df_small_real,
+        dataset_synthetic=df_small_synthetic,
+        cts_features=["cts_1", "cts_2"],
+    )
+    plots = spy_combiner.call_args.kwargs["plots"]
+    assert len(plots) == len(DescriptiveStatistic)
+    for stat, plot in zip(DescriptiveStatistic, plots.values()):
+        arr_alignment = TableStatsCalculator.compute_alignment(
+            df_real=df_small_real,
+            df_synthetic=df_small_synthetic,
+            cts_features=["cts_1", "cts_2"],
+            stat=stat,
+        )
+        np.testing.assert_allclose(
+            np.asarray(plot.axes[0].collections[-1].get_offsets()),
+            np.log(abs(arr_alignment) + 1e-5),
+        )

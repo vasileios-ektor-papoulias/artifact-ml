@@ -1,3 +1,5 @@
+from collections.abc import Hashable
+
 import numpy as np
 import pytest
 from artifact_core._base.typing.artifact_result import Array
@@ -90,3 +92,23 @@ def test_compute_multiple(binary_data_balanced: BinaryDataTuple) -> None:
             curve_type=curve_type, true=id_to_is_pos, probs=id_to_prob_pos
         )
         np.testing.assert_array_equal(array, expected)
+
+
+@pytest.mark.parametrize(
+    "curve_type, idx_threshold",
+    [
+        (ThresholdVariationCurveType.ROC, 2),
+        (ThresholdVariationCurveType.RECALL_THRESHOLD, 0),
+        (ThresholdVariationCurveType.PR, 2),
+        (ThresholdVariationCurveType.PRECISION_THRESHOLD, 0),
+    ],
+)
+def test_compute_has_a_row_for_each_threshold(
+    curve_type: ThresholdVariationCurveType, idx_threshold: int
+) -> None:
+    probs: dict[Hashable, float] = {0: 0.95, 1: 0.94, 2: 0.93, 3: 0.1, 4: 0.05}
+    result = ThresholdVariationCurveCalculator.compute(
+        curve_type=curve_type, true={0: True, 1: True, 2: True, 3: True, 4: False}, probs=probs
+    )
+    thresholds = result[:, idx_threshold]
+    assert set(thresholds[np.isfinite(thresholds)]) == set(probs.values())

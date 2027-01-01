@@ -21,8 +21,8 @@ from pytest_mock import MockerFixture
 @pytest.fixture
 def hyperparams() -> CorrelationHeatmapsHyperparams:
     return CorrelationHeatmapsHyperparams(
-        categorical_association_type=CategoricalAssociationType.CRAMERS_V,
-        continuous_association_type=ContinuousAssociationType.PEARSON,
+        categorical_association_type=CategoricalAssociationType.THEILS_U,
+        continuous_association_type=ContinuousAssociationType.KENDALL,
     )
 
 
@@ -48,8 +48,8 @@ def test_compute(
     )
     result = artifact.compute(resources=resources)
     patch_compute.assert_called_once_with(
-        categorical_correlation_type=CategoricalAssociationType.CRAMERS_V,
-        continuous_correlation_type=ContinuousAssociationType.PEARSON,
+        categorical_correlation_type=CategoricalAssociationType.THEILS_U,
+        continuous_correlation_type=ContinuousAssociationType.KENDALL,
         dataset_real=mocker.ANY,
         dataset_synthetic=mocker.ANY,
         cat_features=resource_spec.cat_features,

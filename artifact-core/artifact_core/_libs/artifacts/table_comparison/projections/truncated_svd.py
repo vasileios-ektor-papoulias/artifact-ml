@@ -51,7 +51,8 @@ class TruncatedSVDProjector(ProjectorBase[TruncatedSVDHyperparams]):
     def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None:
         try:
             tsvd_model = self._build_model()
-            return tsvd_model.fit_transform(X=dataset_preprocessed)
+            projection = tsvd_model.fit_transform(X=dataset_preprocessed)
+            return projection if self._has_all_components(projection=projection) else None
         except (ValueError, LinAlgError, NotFittedError):
             return None
 
@@ -65,9 +66,15 @@ class TruncatedSVDProjector(ProjectorBase[TruncatedSVDHyperparams]):
             tsvd_model.fit(X=dataset_real_preprocessed)
             projection_real = tsvd_model.transform(X=dataset_real_preprocessed)
             projection_synthetic = tsvd_model.transform(X=dataset_synthetic_preprocessed)
+            if not self._has_all_components(projection=projection_real):
+                return None, None
             return projection_real, projection_synthetic
         except (ValueError, LinAlgError, NotFittedError):
             return None, None
+
+    def _has_all_components(self, projection: Array) -> bool:
+        # A dataset with one row gives one component.
+        return projection.shape[1] == self._n_components
 
     def _build_model(self) -> TruncatedSVD:
         return TruncatedSVD(n_components=self._n_components, random_state=self._random_state)

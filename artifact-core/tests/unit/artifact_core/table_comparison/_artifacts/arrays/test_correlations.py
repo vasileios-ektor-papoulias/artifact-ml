@@ -20,8 +20,8 @@ from pytest_mock import MockerFixture
 @pytest.fixture
 def hyperparams() -> CorrelationHeatmapJuxtapositionPlotHyperparams:
     hyperparams = CorrelationHeatmapJuxtapositionPlotHyperparams(
-        categorical_association_type=CategoricalAssociationType.CRAMERS_V,
-        continuous_association_type=ContinuousAssociationType.PEARSON,
+        categorical_association_type=CategoricalAssociationType.THEILS_U,
+        continuous_association_type=ContinuousAssociationType.KENDALL,
     )
     return hyperparams
 

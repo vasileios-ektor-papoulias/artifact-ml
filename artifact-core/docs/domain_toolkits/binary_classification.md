@@ -108,8 +108,9 @@ Each plot has an array of the same name, which holds the numbers that the plot d
 | `GROUND_TRUTH_PROB_PDF` | bin | series (always 0), left edge of the bin, right edge, density, smoothed density at the centre of the bin |
 
 - The ROC and PR curves have one row where no sample is predicted positive. Its threshold is infinite.
+- The DET curve has one row for all thresholds without a false negative, the highest of them, and one for all thresholds without a false positive, the lowest of them.
 - The ROC, DET and recall curves need samples of both classes. Without them, the array has its columns and no rows.
-- The smoothed density is NaN for a series whose values are all equal.
+- The smoothed density is NaN for a series whose values are all equal. The line in the plot is the same smoothed density, calculated at 200 points.
 
 ```python
 from artifact_core.binary_classification import (

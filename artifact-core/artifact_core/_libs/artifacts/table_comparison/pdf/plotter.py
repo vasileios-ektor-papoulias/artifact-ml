@@ -71,6 +71,9 @@ class TabularPDFPlotter:
             cat_features=cat_features,
             cat_unique_map=cat_unique_map,
         )
+        feature_to_curves = TabularPDFCalculator.compute_curves(
+            seq_datasets=[dataset], cts_features=cts_features
+        )
         return {
             feature: PMFPlotter.plot_pmf(
                 arr_pmf=array,
@@ -80,7 +83,10 @@ class TabularPDFPlotter:
             )
             if feature in cat_features
             else PDFPlotter.plot_arr_pdf(
-                arr_pdf=array, feature_name=feature, config=cls._pdf_config
+                arr_pdf=array,
+                arr_curves=feature_to_curves[feature],
+                feature_name=feature,
+                config=cls._pdf_config,
             )
             for feature, array in feature_to_array.items()
         }

@@ -112,3 +112,4 @@ def test_plot_overlaid_pmf_has_two_bar_groups(
     ax = result.axes[0]
     bars = [patch for patch in ax.patches if isinstance(patch, Rectangle)]
     np.testing.assert_allclose([bar.get_height() for bar in bars], arr_pmf[:, 2])
+    assert [label.get_text() for label in ax.get_xticklabels()] == ["A", "B", "C"]

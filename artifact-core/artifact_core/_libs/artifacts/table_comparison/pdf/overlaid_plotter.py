@@ -96,6 +96,9 @@ class TabularOverlaidPDFPlotter:
             cat_features=cat_features,
             cat_unique_map=cat_unique_map,
         )
+        feature_to_curves = TabularPDFCalculator.compute_curves(
+            seq_datasets=[dataset_real, dataset_synthetic], cts_features=cts_features
+        )
         return {
             feature: OverlaidPMFPlotter.plot_overlaid_pmf(
                 arr_pmf=array,
@@ -105,7 +108,10 @@ class TabularOverlaidPDFPlotter:
             )
             if feature in cat_features
             else OverlaidPDFPlotter.plot_overlaid_pdf(
-                arr_pdf=array, feature_name=feature, config=cls._pdf_config
+                arr_pdf=array,
+                arr_curves=feature_to_curves[feature],
+                feature_name=feature,
+                config=cls._pdf_config,
             )
             for feature, array in feature_to_array.items()
         }

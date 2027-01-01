@@ -37,29 +37,48 @@ class ScorePDFCalculator:
         id_to_prob_pos: Mapping[Hashable, float],
         split: BinarySampleSplit,
     ) -> Array:
-        return cls._compute_for_splits(
+        ls_samples = cls._get_samples(
             id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=[split]
         )
+        return PDFCalculator.compute(seq_samples=ls_samples, n_bins=cls._n_bins)
 
     @classmethod
     def compute_overlaid(
+        cls, id_to_is_pos: Mapping[Hashable, bool], id_to_prob_pos: Mapping[Hashable, float]
+    ) -> Array:
+        ls_samples = cls._get_samples(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=cls._overlaid_splits
+        )
+        return PDFCalculator.compute(seq_samples=ls_samples, n_bins=cls._n_bins)
+
+    @classmethod
+    def compute_curve(
         cls,
         id_to_is_pos: Mapping[Hashable, bool],
         id_to_prob_pos: Mapping[Hashable, float],
+        split: BinarySampleSplit,
     ) -> Array:
-        return cls._compute_for_splits(
-            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=cls._overlaid_splits
+        ls_samples = cls._get_samples(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=[split]
         )
+        return PDFCalculator.compute_curves(seq_samples=ls_samples)
 
     @classmethod
-    def _compute_for_splits(
-        cls,
+    def compute_overlaid_curves(
+        cls, id_to_is_pos: Mapping[Hashable, bool], id_to_prob_pos: Mapping[Hashable, float]
+    ) -> Array:
+        ls_samples = cls._get_samples(
+            id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=cls._overlaid_splits
+        )
+        return PDFCalculator.compute_curves(seq_samples=ls_samples)
+
+    @staticmethod
+    def _get_samples(
         id_to_is_pos: Mapping[Hashable, bool],
         id_to_prob_pos: Mapping[Hashable, float],
         splits: Sequence[BinarySampleSplit],
-    ) -> Array:
+    ) -> list[pd.Series]:
         split_to_sample = ScoreDistributionSampler.get_dict_samples(
             id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=splits
         )
-        ls_samples = [pd.Series(data=split_to_sample[split], dtype=float) for split in splits]
-        return PDFCalculator.compute(seq_samples=ls_samples, n_bins=cls._n_bins)
+        return [pd.Series(data=split_to_sample[split], dtype=float) for split in splits]
