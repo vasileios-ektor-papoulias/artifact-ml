@@ -270,6 +270,8 @@ class TabularVAEComparisonPlan(TableComparisonPlan):
 
 Note that you only declare the plan *class*: the framework builds it internally (against the experiment's resource spec and tracking queue) when the artifact routine is constructed. There is no user-side `.build(...)` call.
 
+A plan can also override the hyperparameters of individual artifacts. See [Overriding Hyperparameters](https://artifact-ml.readthedocs.io/en/latest/artifact-experiment/user_guide/#overriding-hyperparameters) in the `artifact-experiment` User Guide.
+
 ### Step 6: Routine Configuration
 
 **What you need to do**: Configure all validation hooks you would like to inject into your training loop:

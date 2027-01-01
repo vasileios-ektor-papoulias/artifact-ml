@@ -25,8 +25,8 @@ packages = [{ include = "artifact_torch" }]
 [tool.poetry.dependencies]
 python = ">=3.11,<3.14"
 torch = ">=2.7.0,<3.0.0"
-artifact-core = "^0.2.0"
-artifact-experiment = "^0.1.11"
+artifact-core = ">=0.4.0,<0.5.0"
+artifact-experiment = ">=0.3.0,<0.4.0"
 
 [tool.poetry.group.dev]
 optional = true
