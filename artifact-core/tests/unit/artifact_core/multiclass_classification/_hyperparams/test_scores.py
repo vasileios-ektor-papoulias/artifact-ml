@@ -3,7 +3,7 @@ from artifact_core._libs.artifacts.multiclass_classification.average import (
     ClassAverage,
     ClassAverageLiteral,
 )
-from artifact_core.multiclass_classification._hyperparams.average import ClassAverageHyperparams
+from artifact_core.multiclass_classification._hyperparams.scores import ClassAverageHyperparams
 
 
 @pytest.mark.parametrize("average", ["WEIGHTED", ClassAverage.WEIGHTED])

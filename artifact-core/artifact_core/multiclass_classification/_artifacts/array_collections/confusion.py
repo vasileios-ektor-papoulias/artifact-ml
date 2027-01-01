@@ -9,8 +9,8 @@ from artifact_core._libs.resources.multiclass_classification.classification_resu
 from artifact_core.multiclass_classification._artifacts.base import (
     MulticlassClassificationArrayCollection,
 )
-from artifact_core.multiclass_classification._hyperparams.confusion import (
-    ConfusionMatricesHyperparams,
+from artifact_core.multiclass_classification._hyperparams.array_collections import (
+    ConfusionMatrixCollectionHyperparams,
 )
 from artifact_core.multiclass_classification._registries.array_collections import (
     MulticlassClassificationArrayCollectionRegistry,
@@ -23,7 +23,9 @@ from artifact_core.multiclass_classification._types.array_collections import (
 @MulticlassClassificationArrayCollectionRegistry.register_artifact(
     artifact_type=MulticlassClassificationArrayCollections.CONFUSION_MATRICES
 )
-class ConfusionMatrixArrays(MulticlassClassificationArrayCollection[ConfusionMatricesHyperparams]):
+class ConfusionMatrixArrays(
+    MulticlassClassificationArrayCollection[ConfusionMatrixCollectionHyperparams]
+):
     def _evaluate_classification(
         self,
         true_class_store: MulticlassClassStore,

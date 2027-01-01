@@ -10,21 +10,7 @@ from artifact_core._libs.artifacts.shared.confusion.normalizer import (
 
 
 @dataclass(frozen=True)
-class ConfusionMatrixHyperparams(ArtifactHyperparams):
-    normalization: ConfusionMatrixNormalizationStrategy
-
-    @classmethod
-    def build(
-        cls,
-        normalization: ConfusionMatrixNormalizationStrategy | ConfusionNormalizationStrategyLiteral,
-    ) -> Self:
-        if not isinstance(normalization, ConfusionMatrixNormalizationStrategy):
-            normalization = ConfusionMatrixNormalizationStrategy[normalization]
-        return cls(normalization=normalization)
-
-
-@dataclass(frozen=True)
-class ConfusionMatricesHyperparams(ArtifactHyperparams):
+class ConfusionMatrixCollectionHyperparams(ArtifactHyperparams):
     normalization_types: Sequence[ConfusionMatrixNormalizationStrategy]
 
     @classmethod
@@ -36,7 +22,9 @@ class ConfusionMatricesHyperparams(ArtifactHyperparams):
     ) -> Self:
         return cls(
             normalization_types=[
-                ConfusionMatrixHyperparams.build(normalization=normalization).normalization
+                normalization
+                if isinstance(normalization, ConfusionMatrixNormalizationStrategy)
+                else ConfusionMatrixNormalizationStrategy[normalization]
                 for normalization in normalization_types
             ]
         )

@@ -3,7 +3,7 @@ def test_public_api_exports() -> None:
 
     expected_all = [
         "ClassAverageHyperparams",
-        "ConfusionMatricesHyperparams",
+        "ConfusionMatrixCollectionHyperparams",
         "ConfusionMatrixHyperparams",
         "GroundTruthProbStatsHyperparams",
         "TopKAccuracyHyperparams",

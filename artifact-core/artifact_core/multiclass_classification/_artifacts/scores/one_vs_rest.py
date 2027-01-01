@@ -9,7 +9,7 @@ from artifact_core._libs.resources.multiclass_classification.classification_resu
     MulticlassClassificationResults,
 )
 from artifact_core.multiclass_classification._artifacts.base import MulticlassClassificationScore
-from artifact_core.multiclass_classification._hyperparams.average import ClassAverageHyperparams
+from artifact_core.multiclass_classification._hyperparams.scores import ClassAverageHyperparams
 from artifact_core.multiclass_classification._registries.scores import (
     MulticlassClassificationScoreRegistry,
 )

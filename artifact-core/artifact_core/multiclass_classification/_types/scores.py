@@ -3,8 +3,10 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import Score
-from artifact_core.multiclass_classification._hyperparams.average import ClassAverageHyperparams
-from artifact_core.multiclass_classification._hyperparams.top_k import TopKAccuracyHyperparams
+from artifact_core.multiclass_classification._hyperparams.scores import (
+    ClassAverageHyperparams,
+    TopKAccuracyHyperparams,
+)
 from artifact_core.multiclass_classification._resources import (
     MulticlassClassificationArtifactResourcesBase,
 )

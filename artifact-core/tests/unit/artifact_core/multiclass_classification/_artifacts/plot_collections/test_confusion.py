@@ -6,8 +6,8 @@ from artifact_core._libs.resource_specs.classification.protocol import ClassSpec
 from artifact_core.multiclass_classification._artifacts.plot_collections.confusion import (
     ConfusionMatrixPlots,
 )
-from artifact_core.multiclass_classification._hyperparams.confusion import (
-    ConfusionMatricesHyperparams,
+from artifact_core.multiclass_classification._hyperparams.array_collections import (
+    ConfusionMatrixCollectionHyperparams,
 )
 from artifact_core.multiclass_classification._resources import (
     MulticlassClassificationArtifactResources,
@@ -24,7 +24,7 @@ def test_compute(
 ) -> None:
     artifact = ConfusionMatrixPlots(
         resource_spec=resource_spec,
-        hyperparams=ConfusionMatricesHyperparams(
+        hyperparams=ConfusionMatrixCollectionHyperparams(
             normalization_types=[
                 ConfusionMatrixNormalizationStrategy.ALL,
                 ConfusionMatrixNormalizationStrategy.NONE,

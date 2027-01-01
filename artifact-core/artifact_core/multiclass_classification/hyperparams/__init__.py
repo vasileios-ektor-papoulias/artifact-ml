@@ -3,19 +3,23 @@ from artifact_core._libs.artifacts.shared.confusion.normalizer import (
     ConfusionMatrixNormalizationStrategy,
 )
 from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic
-from artifact_core.multiclass_classification._hyperparams.average import ClassAverageHyperparams
-from artifact_core.multiclass_classification._hyperparams.confusion import (
-    ConfusionMatricesHyperparams,
+from artifact_core.multiclass_classification._hyperparams.array_collections import (
+    ConfusionMatrixCollectionHyperparams,
+)
+from artifact_core.multiclass_classification._hyperparams.arrays import (
     ConfusionMatrixHyperparams,
 )
-from artifact_core.multiclass_classification._hyperparams.ground_truth_prob import (
+from artifact_core.multiclass_classification._hyperparams.score_collections import (
     GroundTruthProbStatsHyperparams,
 )
-from artifact_core.multiclass_classification._hyperparams.top_k import TopKAccuracyHyperparams
+from artifact_core.multiclass_classification._hyperparams.scores import (
+    ClassAverageHyperparams,
+    TopKAccuracyHyperparams,
+)
 
 __all__ = [
     "ClassAverageHyperparams",
-    "ConfusionMatricesHyperparams",
+    "ConfusionMatrixCollectionHyperparams",
     "ConfusionMatrixHyperparams",
     "GroundTruthProbStatsHyperparams",
     "TopKAccuracyHyperparams",

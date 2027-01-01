@@ -3,8 +3,8 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import ArrayCollection
-from artifact_core.multiclass_classification._hyperparams.confusion import (
-    ConfusionMatricesHyperparams,
+from artifact_core.multiclass_classification._hyperparams.array_collections import (
+    ConfusionMatrixCollectionHyperparams,
 )
 from artifact_core.multiclass_classification._resources import (
     MulticlassClassificationArtifactResourcesBase,
@@ -22,7 +22,7 @@ class MulticlassClassificationArrayCollectionType(
 
 class MulticlassClassificationArrayCollections(ArtifactCatalog):
     CONFUSION_MATRICES = MulticlassClassificationArrayCollectionType(
-        hyperparams_class=ConfusionMatricesHyperparams
+        hyperparams_class=ConfusionMatrixCollectionHyperparams
     )
     """One array for each normalization, under its name, e.g. `TRUE`.
 

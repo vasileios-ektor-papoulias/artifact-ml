@@ -8,7 +8,7 @@ from artifact_core._libs.resources.multiclass_classification.classification_resu
 from artifact_core.multiclass_classification._artifacts.base import (
     MulticlassClassificationScoreCollection,
 )
-from artifact_core.multiclass_classification._hyperparams.ground_truth_prob import (
+from artifact_core.multiclass_classification._hyperparams.score_collections import (
     GroundTruthProbStatsHyperparams,
 )
 from artifact_core.multiclass_classification._registries.score_collections import (

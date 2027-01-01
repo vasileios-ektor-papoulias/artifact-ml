@@ -10,8 +10,8 @@ from artifact_core._libs.resources.multiclass_classification.classification_resu
 from artifact_core.multiclass_classification._artifacts.base import (
     MulticlassClassificationPlotCollection,
 )
-from artifact_core.multiclass_classification._hyperparams.confusion import (
-    ConfusionMatricesHyperparams,
+from artifact_core.multiclass_classification._hyperparams.array_collections import (
+    ConfusionMatrixCollectionHyperparams,
 )
 from artifact_core.multiclass_classification._registries.plot_collections import (
     MulticlassClassificationPlotCollectionRegistry,
@@ -24,7 +24,9 @@ from artifact_core.multiclass_classification._types.plot_collections import (
 @MulticlassClassificationPlotCollectionRegistry.register_artifact(
     artifact_type=MulticlassClassificationPlotCollections.CONFUSION_MATRIX_PLOTS
 )
-class ConfusionMatrixPlots(MulticlassClassificationPlotCollection[ConfusionMatricesHyperparams]):
+class ConfusionMatrixPlots(
+    MulticlassClassificationPlotCollection[ConfusionMatrixCollectionHyperparams]
+):
     def _evaluate_classification(
         self,
         true_class_store: MulticlassClassStore,

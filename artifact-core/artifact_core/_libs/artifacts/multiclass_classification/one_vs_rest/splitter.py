@@ -1,12 +1,13 @@
 from collections.abc import Hashable, Mapping
-from typing import NamedTuple
+from dataclasses import dataclass
 
 from artifact_core._base.typing.artifact_result import Array
 
 
-class OneVsRestSplit(NamedTuple):
-    true: dict[Hashable, bool]
-    probs: dict[Hashable, float]
+@dataclass(frozen=True)
+class OneVsRestSplit:
+    true: Mapping[Hashable, bool]
+    probs: Mapping[Hashable, float]
 
 
 class OneVsRestSplitter:
@@ -23,10 +24,11 @@ class OneVsRestSplitter:
     def split_and_pool(
         cls, true: Mapping[Hashable, int], probs: Mapping[Hashable, Array], n_classes: int
     ) -> OneVsRestSplit:
-        pooled = OneVsRestSplit(true={}, probs={})
+        pooled_true: dict[Hashable, bool] = {}
+        pooled_probs: dict[Hashable, float] = {}
         for class_idx in range(n_classes):
             split = cls.split(true=true, probs=probs, class_idx=class_idx)
             for identifier in true:
-                pooled.true[identifier, class_idx] = split.true[identifier]
-                pooled.probs[identifier, class_idx] = split.probs[identifier]
-        return pooled
+                pooled_true[identifier, class_idx] = split.true[identifier]
+                pooled_probs[identifier, class_idx] = split.probs[identifier]
+        return OneVsRestSplit(true=pooled_true, probs=pooled_probs)

@@ -16,3 +16,8 @@ class ClassAverageHyperparams(ArtifactHyperparams):
     def build(cls, average: ClassAverage | ClassAverageLiteral) -> Self:
         average = average if isinstance(average, ClassAverage) else ClassAverage[average]
         return cls(average=average)
+
+
+@dataclass(frozen=True)
+class TopKAccuracyHyperparams(ArtifactHyperparams):
+    k: int

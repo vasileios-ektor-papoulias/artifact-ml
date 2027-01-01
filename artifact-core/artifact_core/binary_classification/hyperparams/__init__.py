@@ -1,6 +1,3 @@
-from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
-    ConfusionMatrixNormalizationStrategy,
-)
 from artifact_core._libs.artifacts.binary_classification.prediction_metrics.calculator import (
     BinaryPredictionMetric,
 )
@@ -9,6 +6,9 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.part
 )
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.curves import (
     ThresholdVariationCurveType,
+)
+from artifact_core._libs.artifacts.shared.confusion.normalizer import (
+    ConfusionMatrixNormalizationStrategy,
 )
 from artifact_core._libs.artifacts.shared.threshold_variation.calculator import (
     ThresholdVariationMetric,

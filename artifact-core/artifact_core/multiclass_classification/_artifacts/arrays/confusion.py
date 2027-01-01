@@ -7,7 +7,7 @@ from artifact_core._libs.resources.multiclass_classification.classification_resu
     MulticlassClassificationResults,
 )
 from artifact_core.multiclass_classification._artifacts.base import MulticlassClassificationArray
-from artifact_core.multiclass_classification._hyperparams.confusion import (
+from artifact_core.multiclass_classification._hyperparams.arrays import (
     ConfusionMatrixHyperparams,
 )
 from artifact_core.multiclass_classification._registries.arrays import (

@@ -3,9 +3,6 @@ from dataclasses import dataclass
 from typing import Self
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
-from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
-    ConfusionMatrixNormalizationStrategy,
-)
 from artifact_core._libs.artifacts.binary_classification.prediction_metrics.calculator import (
     BinaryPredictionMetric,
     BinaryPredictionMetricLiteral,
@@ -17,6 +14,7 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.part
     BinarySampleSplitLiteral,
 )
 from artifact_core._libs.artifacts.shared.confusion.normalizer import (
+    ConfusionMatrixNormalizationStrategy,
     ConfusionNormalizationStrategyLiteral,
 )
 from artifact_core._libs.artifacts.shared.threshold_variation.calculator import (

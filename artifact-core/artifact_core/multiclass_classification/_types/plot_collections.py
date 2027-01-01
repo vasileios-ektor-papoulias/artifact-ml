@@ -3,8 +3,8 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import PlotCollection
-from artifact_core.multiclass_classification._hyperparams.confusion import (
-    ConfusionMatricesHyperparams,
+from artifact_core.multiclass_classification._hyperparams.array_collections import (
+    ConfusionMatrixCollectionHyperparams,
 )
 from artifact_core.multiclass_classification._resources import (
     MulticlassClassificationArtifactResourcesBase,
@@ -22,7 +22,7 @@ class MulticlassClassificationPlotCollectionType(
 
 class MulticlassClassificationPlotCollections(ArtifactCatalog):
     CONFUSION_MATRIX_PLOTS = MulticlassClassificationPlotCollectionType(
-        hyperparams_class=ConfusionMatricesHyperparams
+        hyperparams_class=ConfusionMatrixCollectionHyperparams
     )
     ROC_CURVES = MulticlassClassificationPlotCollectionType(hyperparams_class=NoArtifactHyperparams)
     PR_CURVES = MulticlassClassificationPlotCollectionType(hyperparams_class=NoArtifactHyperparams)
