@@ -20,6 +20,7 @@ from artifact_core._bootstrap.primitives.domain_toolkit import DomainToolkit
             "multiclass_classification",
             "multiclass_classification.json",
         ),
+        (DomainToolkit.REGRESSION, "regression", "regression.json"),
     ],
 )
 def test_domain_toolkit_properties(
