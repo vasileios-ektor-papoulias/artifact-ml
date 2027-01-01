@@ -16,6 +16,7 @@ from artifact_core._libs.resources.multiclass_classification.class_store import 
 from artifact_core._libs.resources.multiclass_classification.classification_results import (
     MulticlassClassificationResults,
 )
+from artifact_core.regression.spi import RegressionArtifactResources
 from artifact_core.spi.artifact import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core.spi.orchestration import (
     ArtifactCatalog,
@@ -96,6 +97,7 @@ ToolkitClassificationResources = ClassificationArtifactResources[
 ToolkitMulticlassClassificationResources = ClassificationArtifactResources[
     MulticlassClassStore, MulticlassClassificationResults
 ]
+ToolkitRegressionResources = RegressionArtifactResources
 
 
 class ToolkitScoreRegistry(ArtifactRegistry[ToolkitResources, ToolkitSpec, Score]): ...

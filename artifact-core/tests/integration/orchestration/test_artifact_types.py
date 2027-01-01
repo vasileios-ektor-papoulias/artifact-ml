@@ -6,6 +6,7 @@ from typing import Any, get_args, get_type_hints
 
 import artifact_core.binary_classification.hyperparams as binary_classification_hyperparams
 import artifact_core.multiclass_classification.hyperparams as multiclass_classification_hyperparams
+import artifact_core.regression.hyperparams as regression_hyperparams
 import artifact_core.table_comparison.hyperparams as table_comparison_hyperparams
 import pytest
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
@@ -41,6 +42,22 @@ from artifact_core.multiclass_classification.spi import (
     MulticlassClassificationPlotRegistry,
     MulticlassClassificationScoreCollectionRegistry,
     MulticlassClassificationScoreRegistry,
+)
+from artifact_core.regression import (
+    RegressionArrayCollections,
+    RegressionArrays,
+    RegressionPlotCollections,
+    RegressionPlots,
+    RegressionScoreCollections,
+    RegressionScores,
+)
+from artifact_core.regression.spi import (
+    RegressionArrayCollectionRegistry,
+    RegressionArrayRegistry,
+    RegressionPlotCollectionRegistry,
+    RegressionPlotRegistry,
+    RegressionScoreCollectionRegistry,
+    RegressionScoreRegistry,
 )
 from artifact_core.spi.orchestration import ArtifactRegistry
 from artifact_core.table_comparison import (
@@ -106,6 +123,17 @@ TOOLKITS: list[tuple[ModuleType, list[CatalogAndRegistry]]] = [
             ),
         ],
     ),
+    (
+        regression_hyperparams,
+        [
+            (RegressionScores, RegressionScoreRegistry),
+            (RegressionArrays, RegressionArrayRegistry),
+            (RegressionPlots, RegressionPlotRegistry),
+            (RegressionScoreCollections, RegressionScoreCollectionRegistry),
+            (RegressionArrayCollections, RegressionArrayCollectionRegistry),
+            (RegressionPlotCollections, RegressionPlotCollectionRegistry),
+        ],
+    ),
 ]
 
 ARTIFACT_TYPES = [
@@ -139,6 +167,10 @@ PLOTS_AND_ARRAYS: list[tuple[CatalogAndRegistry, CatalogAndRegistry]] = [
     (
         (MulticlassClassificationPlotCollections, MulticlassClassificationPlotCollectionRegistry),
         (MulticlassClassificationArrayCollections, MulticlassClassificationArrayCollectionRegistry),
+    ),
+    (
+        (RegressionPlots, RegressionPlotRegistry),
+        (RegressionArrays, RegressionArrayRegistry),
     ),
 ]
 

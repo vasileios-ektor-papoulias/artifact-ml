@@ -139,6 +139,44 @@ for hyperparams in [None, CustomScoreHyperparams(threshold=0.9), None]:
     print(score)
 """
 
+REGRESSION_ARTIFACT = """
+from dataclasses import dataclass
+
+from artifact_core.regression import RegressionScoreType
+from artifact_core.regression.spi import RegressionScore, RegressionScoreRegistry
+from artifact_core.spi.artifact import ArtifactHyperparams
+from artifact_core.spi.orchestration import ArtifactCatalog
+
+
+@dataclass(frozen=True)
+class CustomScoreHyperparams(ArtifactHyperparams):
+    threshold: float
+
+
+class CustomScores(ArtifactCatalog):
+    CUSTOM_SCORE = RegressionScoreType(hyperparams_class=CustomScoreHyperparams)
+
+
+@RegressionScoreRegistry.register_artifact(artifact_type=CustomScores.CUSTOM_SCORE)
+class CustomScore(RegressionScore[CustomScoreHyperparams]):
+    def _evaluate_regression(self, true_store, predicted_store) -> float:
+        return self._hyperparams.threshold
+"""
+
+REGRESSION_SCRIPT = """
+from artifact_core.regression import RegressionEngine, TargetSpec
+
+engine = RegressionEngine.build(resource_spec=TargetSpec(target_name="x"))
+for hyperparams in [None, CustomScoreHyperparams(threshold=0.9), None]:
+    score = engine.produce_regression_score(
+        score_type=CustomScores.CUSTOM_SCORE,
+        true={0: 1.0, 1: 2.0},
+        predicted={0: 1.0, 1: 2.0},
+        hyperparams=hyperparams,
+    )
+    print(score)
+"""
+
 
 parametrize_toolkits = pytest.mark.parametrize(
     "toolkit, artifact, script",
@@ -150,8 +188,9 @@ parametrize_toolkits = pytest.mark.parametrize(
             MULTICLASS_CLASSIFICATION_ARTIFACT,
             MULTICLASS_CLASSIFICATION_SCRIPT,
         ),
+        ("regression", REGRESSION_ARTIFACT, REGRESSION_SCRIPT),
     ],
-    ids=["table_comparison", "binary_classification", "multiclass_classification"],
+    ids=["table_comparison", "binary_classification", "multiclass_classification", "regression"],
 )
 
 
