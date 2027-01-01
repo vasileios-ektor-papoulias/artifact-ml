@@ -25,7 +25,7 @@ set -euo pipefail
 #   1 — validation or git failure (missing args, commit/tag/push failed)
 #
 # Behaviour:
-#   - Stages <file_path> and commits with author/committer set to
+#   - Stages <file_path>, and the uv.lock beside it if there is one, and commits with author/committer set to
 #     "github-actions[bot]" and message "Bump version to <tag_name> [skip ci]".
 #   - Creates an annotated tag named <tag_name> with message <tag_name>.
 #   - Pushes the new commit to the current branch’s remote (origin HEAD).
@@ -34,7 +34,7 @@ set -euo pipefail
 # Notes:
 #   - Requires a writable checkout with correct auth to push commits and tags
 #     (e.g., GITHUB_TOKEN with permissions: contents: write).
-#   - Assumes the working tree is clean except for the version-bumped file.
+#   - Assumes the working tree is clean except for the version-bumped file and its uv.lock.
 #   - Fails if the tag already exists on the remote; ensure uniqueness upstream.
 #   - The "[skip ci]" marker in the commit message can prevent re-trigger loops.
 #
@@ -56,6 +56,11 @@ if [[ -z "$TAG_NAME" || -z "$FILE_PATH" ]]; then
 fi
 
 git add "$FILE_PATH"
+
+LOCK_PATH="$(dirname "$FILE_PATH")/uv.lock"
+if [[ -f "$LOCK_PATH" ]]; then
+    git add "$LOCK_PATH"
+fi
 
 GIT_AUTHOR_NAME="github-actions[bot]"
 GIT_AUTHOR_EMAIL="github-actions[bot]@users.noreply.github.com"

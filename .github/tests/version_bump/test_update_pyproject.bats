@@ -19,12 +19,12 @@ setup() {
   cp "$SCRIPT" "$FAKE_BIN_DIR/.github/scripts/version_bump/"
   chmod +x "$FAKE_BIN_DIR/.github/scripts/version_bump/update_pyproject.sh"
 
-  # Create a fake poetry command that simulates version bumping
-  cat << "EOF" > "$FAKE_BIN_DIR/poetry"
+  # Create a fake uv command that simulates version bumping
+  cat << "EOF" > "$FAKE_BIN_DIR/uv"
 #!/bin/bash
-# Fake poetry command for testing
-if [[ "$1" == "version" && "$3" == "--short" ]]; then
-  BUMP_TYPE="$2"
+# Fake uv command for testing
+if [[ "$1" == "version" && "$2" == "--bump" && "$4" == "--short" && "$5" == "--no-sync" ]]; then
+  BUMP_TYPE="$3"
   
   # Look for any pyproject.toml or test-pyproject.toml in current directory
   PYPROJECT_FILE=""
@@ -73,10 +73,10 @@ if [[ "$1" == "version" && "$3" == "--short" ]]; then
   exit 0
 fi
 
-echo "Error: Invalid poetry command" >&2
+echo "Error: Invalid uv command" >&2
 exit 1
 EOF
-  chmod +x "$FAKE_BIN_DIR/poetry"
+  chmod +x "$FAKE_BIN_DIR/uv"
   
   export PATH="$FAKE_BIN_DIR:$PATH"
 
@@ -89,7 +89,7 @@ teardown() {
 }
 
 @test "bumps patch version correctly" {
-  echo '[tool.poetry]
+  echo '[project]
 name = "test-project"
 version = "1.2.3"
 description = "Test project"' > "$FAKE_BIN_DIR/test-pyproject.toml"
@@ -103,7 +103,7 @@ description = "Test project"' > "$FAKE_BIN_DIR/test-pyproject.toml"
 }
 
 @test "bumps minor version correctly" {
-  echo '[tool.poetry]
+  echo '[project]
 name = "test-project"
 version = "1.2.3"
 description = "Test project"' > "$FAKE_BIN_DIR/test-pyproject.toml"
@@ -117,7 +117,7 @@ description = "Test project"' > "$FAKE_BIN_DIR/test-pyproject.toml"
 }
 
 @test "bumps major version correctly" {
-  echo '[tool.poetry]
+  echo '[project]
 name = "test-project"
 version = "1.2.3"
 description = "Test project"' > "$FAKE_BIN_DIR/test-pyproject.toml"
@@ -139,7 +139,7 @@ description = "Test project"' > "$FAKE_BIN_DIR/test-pyproject.toml"
 }
 
 @test "exits with error when bump type is invalid" {
-  echo '[tool.poetry]
+  echo '[project]
 name = "test-project"
 version = "1.2.3"
 description = "Test project"' > "$FAKE_BIN_DIR/test-pyproject.toml"

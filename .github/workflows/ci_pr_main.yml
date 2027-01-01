@@ -55,46 +55,47 @@ jobs:
             echo "⏭️ Component ${{ matrix.component }} has NO changes - skipping CI"
           fi
 
-      - name: Set up Python
+      - name: Set up uv
         if: steps.changes.outputs.has_changes == 'true'
-        uses: actions/setup-python@v5
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.11'
-
-      - name: Install Poetry
-        if: steps.changes.outputs.has_changes == 'true'
-        uses: snok/install-poetry@v1
-        with:
-          version: latest
-          virtualenvs-create: true
-          virtualenvs-in-project: true
-
-      - name: Cache virtual environment
-        if: steps.changes.outputs.has_changes == 'true'
-        uses: actions/cache@v4
-        with:
-          path: ${{ matrix.component }}/.venv
-          key: ${{ runner.os }}-venv-${{ matrix.component }}-${{ hashFiles(format('{0}/poetry.lock', matrix.component)) }}
-          restore-keys: |
-            ${{ runner.os }}-venv-${{ matrix.component }}-
 
       - name: Install Dependencies
         if: steps.changes.outputs.has_changes == 'true'
         run: |
           cd ${{ matrix.component }}
-          poetry install --with dev
+          if [ -f uv.lock ]; then
+            uv sync --locked
+          else
+            uvx poetry@2.1.1 install --with dev
+          fi
+        env:
+          POETRY_VIRTUALENVS_IN_PROJECT: true
 
       - name: Run Linting with Ruff
         if: steps.changes.outputs.has_changes == 'true'
         run: |
           cd ${{ matrix.component }}
-          poetry run ruff check .
+          uv run --no-sync ruff check --no-fix .
+
+      - name: Check Types with Pyright
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          cd ${{ matrix.component }}
+          uv run --no-sync pyright
+
+      - name: Check Types with Mypy
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          cd ${{ matrix.component }}
+          uv run --no-sync mypy .
 
       - name: Run Unit Tests with Pytest
         if: steps.changes.outputs.has_changes == 'true'
         run: |
           cd ${{ matrix.component }}
-          poetry run pytest \
+          uv run --no-sync pytest \
             --cov="${{ matrix.module }}" \
             --cov-report=term-missing \
             --cov-report=xml:coverage.xml
@@ -121,4 +122,4 @@ jobs:
         if: steps.changes.outputs.has_changes == 'true'
         run: |
           cd ${{ matrix.component }}
-          poetry build
+          uv build

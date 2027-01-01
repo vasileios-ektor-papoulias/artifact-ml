@@ -32,6 +32,9 @@ Thumbs.db
 # Pytest cache
 .pytest_cache/
 
+# Mypy cache
+.mypy_cache/
+
 # Logs
 *.log
 

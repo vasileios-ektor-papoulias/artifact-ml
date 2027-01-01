@@ -50,7 +50,7 @@ All Github Actions workflows follow the naming convention:
 ##### Branch: main
 - `ci_push_main.yml` (workflow name: CI_PUSH[MAIN]): unified post-merge workflow with the following job chain:
   1. **`validate-and-extract`**: single job with 4 steps: (a) lints merge commit message, (b) lints merge commit description, (c) extracts component name via `get_component_name.sh`, (d) extracts bump type via `get_bump_type.sh`. Outputs `component` and `bump_type`.
-  2. **`ci-component`** (needs: validate-and-extract): runs CI checks (lint, test, Codecov, SonarCloud, build) for **all components**.
+  2. **`ci-component`** (needs: validate-and-extract): runs CI checks (lint, type checks, test, Codecov, SonarCloud, build) for **all components**.
   3. **`bump-version`** (needs: ci-component, validate-and-extract): calls `job.sh` directly with the extracted component and bump type to update `pyproject.toml` and push version tag (format: `<component>-v<version>`, e.g., `core-v1.2.3`). Skipped if component is root or bump type is no-bump.
   4. **`publish`** (needs: bump-version, validate-and-extract): triggers `PUBLISH[PYPI]` via `gh workflow run` with the component name after bump completes successfully. The publish workflow reads the current version from the component's `pyproject.toml` and creates a GitHub Release for the version tag that was pushed by bump-version.
   5. **`sync-dev-branches`** (needs: ci-component, bump-version): triggers `SYNC[DEV_BRANCHES]` via `gh workflow run`. Skipped if the CI checks or the version bump failed.
@@ -75,25 +75,25 @@ All Github Actions workflows follow the naming convention:
 #### PR Triggers
 
 ##### dev-core
-- `ci_pr_dev_core.yml` (workflow name: CI_PR[DEV_CORE]): runs full CI (lint, test with coverage, Codecov, SonarCloud, build) for PRs targeting `dev-core` (pre-merge gating). **Skips CI if `artifact-core/` has no changes** (uses `check_component_changed.sh`),
+- `ci_pr_dev_core.yml` (workflow name: CI_PR[DEV_CORE]): runs full CI (lint, type checks, test with coverage, Codecov, SonarCloud, build) for PRs targeting `dev-core` (pre-merge gating). **Skips CI if `artifact-core/` has no changes** (uses `check_component_changed.sh`),
 - `enforce_branch_naming_pr_dev_core.yml` (workflow name: ENFORCE_BRANCH_NAMING_PR[DEV_CORE]): ensures that branches being PR'd to `dev-core` follow the naming convention: `feature-core/<descriptive_name>`, `fix-core/<descriptive_name>`,
 - `enforce_change_dirs_pr_dev_core.yml` (workflow name: ENFORCE_CHANGE_DIRS_PR[DEV_CORE]): ensures PRs to `dev-core` only modify files in their corresponding directories,
 - `enforce_no_merge_commits_pr_dev_core.yml` (workflow name: ENFORCE_NO_MERGE_COMMITS_PR[DEV_CORE]): ensures PR head branches contain no merge commits (stale branches must be rebased, not back-merged),
 
 ##### dev-experiment
-- `ci_pr_dev_experiment.yml` (workflow name: CI_PR[DEV_EXPERIMENT]): runs full CI (lint, test with coverage, Codecov, SonarCloud, build) for PRs targeting `dev-experiment` (pre-merge gating). **Skips CI if `artifact-experiment/` has no changes** (uses `check_component_changed.sh`),
+- `ci_pr_dev_experiment.yml` (workflow name: CI_PR[DEV_EXPERIMENT]): runs full CI (lint, type checks, test with coverage, Codecov, SonarCloud, build) for PRs targeting `dev-experiment` (pre-merge gating). **Skips CI if `artifact-experiment/` has no changes** (uses `check_component_changed.sh`),
 - `enforce_branch_naming_pr_dev_experiment.yml` (workflow name: ENFORCE_BRANCH_NAMING_PR[DEV_EXPERIMENT]): ensures that branches being PR'd to `dev-experiment` follow the naming convention: `feature-experiment/<descriptive_name>`, `fix-experiment/<descriptive_name>`,
 - `enforce_change_dirs_pr_dev_experiment.yml` (workflow name: ENFORCE_CHANGE_DIRS_PR[DEV_EXPERIMENT]): ensures PRs to `dev-experiment` only modify files in their corresponding directories,
 - `enforce_no_merge_commits_pr_dev_experiment.yml` (workflow name: ENFORCE_NO_MERGE_COMMITS_PR[DEV_EXPERIMENT]): ensures PR head branches contain no merge commits (stale branches must be rebased, not back-merged),
 
 ##### dev-torch
-- `ci_pr_dev_torch.yml` (workflow name: CI_PR[DEV_TORCH]): runs full CI (lint, test with coverage, Codecov, SonarCloud, build) for PRs targeting `dev-torch` (pre-merge gating). **Skips CI if `artifact-torch/` has no changes** (uses `check_component_changed.sh`),
+- `ci_pr_dev_torch.yml` (workflow name: CI_PR[DEV_TORCH]): runs full CI (lint, type checks, test with coverage, Codecov, SonarCloud, build) for PRs targeting `dev-torch` (pre-merge gating). **Skips CI if `artifact-torch/` has no changes** (uses `check_component_changed.sh`),
 - `enforce_branch_naming_pr_dev_torch.yml` (workflow name: ENFORCE_BRANCH_NAMING_PR[DEV_TORCH]): ensures that branches being PR'd to `dev-torch` follow the naming convention: `feature-torch/<descriptive_name>`, `fix-torch/<descriptive_name>`,
 - `enforce_change_dirs_pr_dev_torch.yml` (workflow name: ENFORCE_CHANGE_DIRS_PR[DEV_TORCH]): ensures PRs to `dev-torch` only modify files in their corresponding directories,
 - `enforce_no_merge_commits_pr_dev_torch.yml` (workflow name: ENFORCE_NO_MERGE_COMMITS_PR[DEV_TORCH]): ensures PR head branches contain no merge commits (stale branches must be rebased, not back-merged),
 
 ##### main
-- `ci_pr_main.yml` (workflow name: CI_PR[MAIN]): runs full CI (lint, test with coverage, Codecov, SonarCloud, build) for PRs targeting `main` (pre-merge gating). **Skips CI for components that have no changes** (uses `check_component_changed.sh` to detect),
+- `ci_pr_main.yml` (workflow name: CI_PR[MAIN]): runs full CI (lint, type checks, test with coverage, Codecov, SonarCloud, build) for PRs targeting `main` (pre-merge gating). **Skips CI for components that have no changes** (uses `check_component_changed.sh` to detect),
 - `lint_title_pr_main.yml` (workflow name: LINT_TITLE_PR[MAIN]): ensures PR titles to `main` follow the appropriate semantic versioning prefix convention (see *Versioning and PRs to `main`*),
 - `lint_workflows_pr_main.yml` (workflow name: LINT_WORKFLOWS_PR[MAIN]): checks the workflow files themselves, with [actionlint](https://github.com/rhysd/actionlint) for mistakes and [zizmor](https://docs.zizmor.sh) for security (rules switched off in `.github/zizmor.yml`, each with its reason),
 - `enforce_branch_naming_pr_main.yml` (workflow name: ENFORCE_BRANCH_NAMING_PR[MAIN]): ensures that branches being PR'd to `main` follow the naming convention: `dev-<component>`, `hotfix-<component>/*`, or `setup-<component>/*`
@@ -346,9 +346,9 @@ This approach aligns with GitHub Actions' standard execution context, where work
 
 - `update_pyproject.sh`:
   - **Given:** `<pyproject_path>` and `<bump_type>` (`patch|minor|major`).
-  - **Does:** uses **Poetry's `version` command** to bump the version in the given `pyproject.toml`. Poetry handles reading the current version, calculating the new version according to semantic versioning rules, and updating the file in place.
-  - **Outcome:** prints the **new version** to stdout (e.g., `1.3.0`) and exits `0`; exits `1` if the file is missing, bump type is invalid, or Poetry encounters an error.
-  - **Note:** Requires Poetry to be installed and available in PATH.
+  - **Does:** uses **`uv version`** to bump the version in the given `pyproject.toml` and in the `uv.lock` beside it. uv handles reading the current version, calculating the new version according to semantic versioning rules, and updating the files in place.
+  - **Outcome:** prints the **new version** to stdout (e.g., `1.3.0`) and exits `0`; exits `1` if the file is missing, bump type is invalid, or uv encounters an error.
+  - **Note:** Requires uv to be installed and available in PATH.
 
 - `get_component_tag.sh`:
   - **Given:** `<version>` and optional `<component_name>` (e.g., `1.3.0` and `core`).
@@ -357,12 +357,12 @@ This approach aligns with GitHub Actions' standard execution context, where work
 
 - `push_version_update.sh`:
   - **Given:** the modified repo state, `<tag_name>`, and commit message context.
-  - **Does:** stages changes (e.g., `pyproject.toml`), creates a commit, creates/updates the Git tag, and pushes commit + tag to the remote (typically `origin`). Can be gated by CI permissions on forks.
+  - **Does:** stages the changes (`pyproject.toml` and the `uv.lock` beside it), creates a commit, creates/updates the Git tag, and pushes commit + tag to the remote (typically `origin`). Can be gated by CI permissions on forks.
   - **Outcome:** prints a short summary (commit and tag) to stderr/stdout and exits `0`; exits `1` on any git error (e.g., auth, non-fast-forward, missing remote).
 
 - `bump_component_version.sh`:
   - **Given:** `<bump_type>`, `<component_name>`, and optionally an explicit `<pyproject_path>`.
-  - **Does:** resolves the `pyproject.toml` (via `get_pyproject_path.sh` if needed), uses Poetry to bump the version (`update_pyproject.sh`), computes the **tag** (`get_component_tag.sh`), and pushes the changes with the tag (`push_version_update.sh`).
+  - **Does:** resolves the `pyproject.toml` (via `get_pyproject_path.sh` if needed), uses uv to bump the version (`update_pyproject.sh`), computes the **tag** (`get_component_tag.sh`), and pushes the changes with the tag (`push_version_update.sh`).
   - **Outcome:** prints the **new version** and **tag** to stdout (or logs), exits `0` on success; exits `1` if any step fails (resolve, update, tag, or push).
 
 - `job.sh`:
