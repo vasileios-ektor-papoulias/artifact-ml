@@ -1,10 +1,8 @@
 import pandas as pd
 import pytest
+from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._libs.artifacts.table_comparison.js.calculator import JSDistanceCalculator
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
-from artifact_core.table_comparison._artifacts.base import (
-    DatasetComparisonArtifactResources,
-)
 from artifact_core.table_comparison._artifacts.score_collections.js import (
     JSDistanceScores,
     JSDistanceScoresHyperparams,

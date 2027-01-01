@@ -1,9 +1,20 @@
-from artifact_core._base.orchestration.registry import ArtifactType
+from typing import TypeVar
+
+from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
+from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
+from artifact_core._base.typing.artifact_result import Score
+
+from tests._support.base.hyperparams.scores import DummyScoreHyperparams
+from tests._support.base.resources import DummyArtifactResources
+
+ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
 
-class DummyScoreType(ArtifactType):
-    DUMMY_SCORE_ARTIFACT = "dummy_score_artifact"
-    NO_HYPERPARAMS_ARTIFACT = "no_hyperparams_artifact"
-    IN_ALTERNATIVE_REGISTRY = "in_alternative_registry"
-    NOT_REGISTERED = "not_registered"
-    NEW_SCORE = "new_score"
+class DummyScoreType(ArtifactType[DummyArtifactResources, Score, ArtifactHyperparamsT]): ...
+
+
+class DummyScores(ArtifactCatalog):
+    DUMMY_SCORE_ARTIFACT = DummyScoreType(hyperparams_class=DummyScoreHyperparams)
+    NO_HYPERPARAMS_ARTIFACT = DummyScoreType(hyperparams_class=NoArtifactHyperparams)
+    IN_ALTERNATIVE_REGISTRY = DummyScoreType(hyperparams_class=NoArtifactHyperparams)
+    NOT_REGISTERED = DummyScoreType(hyperparams_class=NoArtifactHyperparams)

@@ -1,35 +1,21 @@
-from dataclasses import dataclass
-
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
-
 from tests._support.classification.artifacts.base import DummyClassificationArtifact
+from tests._support.classification.hyperparams.scores import DummyClassificationScoreHyperparams
 from tests._support.classification.registries.scores import DummyClassificationScoreRegistry
-from tests._support.classification.resources import (
-    DummyClassificationResults,
-    DummyClassStore,
+from tests._support.classification.resources import DummyClassificationArtifactResources
+from tests._support.classification.types.scores import (
+    DummyClassificationScores,
 )
-from tests._support.classification.types.scores import DummyClassificationScoreType
-
-
-@DummyClassificationScoreRegistry.register_artifact_hyperparams(
-    artifact_type=DummyClassificationScoreType.DUMMY_SCORE
-)
-@dataclass(frozen=True)
-class DummyClassificationScoreHyperparams(ArtifactHyperparams):
-    weight: float
 
 
 @DummyClassificationScoreRegistry.register_artifact(
-    artifact_type=DummyClassificationScoreType.DUMMY_SCORE
+    artifact_type=DummyClassificationScores.DUMMY_SCORE
 )
 class DummyClassificationScore(
     DummyClassificationArtifact[DummyClassificationScoreHyperparams, float]
 ):
-    def _evaluate_classification(
-        self,
-        true_class_store: DummyClassStore,
-        classification_results: DummyClassificationResults,
-    ) -> float:
+    def _compute(self, resources: DummyClassificationArtifactResources) -> float:
+        true_class_store = resources.true_class_store
+        classification_results = resources.classification_results
         correct = 0
         total = 0
         for identifier in true_class_store.ids:

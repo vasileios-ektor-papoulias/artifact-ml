@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.base import (
@@ -14,6 +16,9 @@ from artifact_core.table_comparison._artifacts.plot_collections.pdf import (
 )
 from artifact_core.table_comparison._registries.plot_collections import (
     TableComparisonPlotCollectionRegistry,
+)
+from artifact_core.table_comparison._types.plot_collections import (
+    TableComparisonPlotCollections,
     TableComparisonPlotCollectionType,
 )
 
@@ -21,14 +26,14 @@ from artifact_core.table_comparison._registries.plot_collections import (
 @pytest.mark.parametrize(
     "artifact_type, artifact_class",
     [
-        (TableComparisonPlotCollectionType.CDF, CDFPlots),
-        (TableComparisonPlotCollectionType.PDF, PDFPlots),
-        (TableComparisonPlotCollectionType.CORRELATION_HEATMAPS, CorrelationHeatmaps),
+        (TableComparisonPlotCollections.CDF, CDFPlots),
+        (TableComparisonPlotCollections.PDF, PDFPlots),
+        (TableComparisonPlotCollections.CORRELATION_HEATMAPS, CorrelationHeatmaps),
     ],
 )
 def test_get(
     resource_spec: TabularDataSpecProtocol,
-    artifact_type: TableComparisonPlotCollectionType,
+    artifact_type: TableComparisonPlotCollectionType[Any],
     artifact_class: type[TableComparisonPlotCollection],
 ) -> None:
     artifact = TableComparisonPlotCollectionRegistry.get(

@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -16,6 +18,7 @@ from artifact_core.binary_classification._registries.plot_collections import (
     BinaryClassificationPlotCollectionRegistry,
 )
 from artifact_core.binary_classification._types.plot_collections import (
+    BinaryClassificationPlotCollections,
     BinaryClassificationPlotCollectionType,
 )
 
@@ -24,19 +27,19 @@ from artifact_core.binary_classification._types.plot_collections import (
     "artifact_type, artifact_class",
     [
         (
-            BinaryClassificationPlotCollectionType.CONFUSION_MATRIX_PLOTS,
+            BinaryClassificationPlotCollections.CONFUSION_MATRIX_PLOTS,
             ConfusionMatrixPlotCollection,
         ),
         (
-            BinaryClassificationPlotCollectionType.THRESHOLD_VARIATION_CURVES,
+            BinaryClassificationPlotCollections.THRESHOLD_VARIATION_CURVES,
             ThresholdVariationCurves,
         ),
-        (BinaryClassificationPlotCollectionType.SCORE_PDF_PLOTS, ScoreDistributionPlots),
+        (BinaryClassificationPlotCollections.SCORE_PDF_PLOTS, ScoreDistributionPlots),
     ],
 )
 def test_get(
     resource_spec: BinaryClassSpecProtocol,
-    artifact_type: BinaryClassificationPlotCollectionType,
+    artifact_type: BinaryClassificationPlotCollectionType[Any],
     artifact_class: type[BinaryClassificationPlotCollection],
 ) -> None:
     artifact = BinaryClassificationPlotCollectionRegistry.get(

@@ -9,10 +9,12 @@ from artifact_core.table_comparison._artifacts.base import TableComparisonPlotCo
 from artifact_core.table_comparison._registries.plot_collections import (
     TableComparisonPlotCollectionRegistry,
 )
-from artifact_core.table_comparison._types.plot_collections import TableComparisonPlotCollectionType
+from artifact_core.table_comparison._types.plot_collections import TableComparisonPlotCollections
 
 
-@TableComparisonPlotCollectionRegistry.register_artifact(TableComparisonPlotCollectionType.CDF)
+@TableComparisonPlotCollectionRegistry.register_artifact(
+    artifact_type=TableComparisonPlotCollections.CDF
+)
 class CDFPlots(TableComparisonPlotCollection[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame

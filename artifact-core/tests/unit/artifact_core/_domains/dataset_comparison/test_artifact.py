@@ -1,8 +1,8 @@
 import pytest
 from artifact_core._domains.dataset_comparison.artifact import DatasetComparisonArtifactResources
 
-from tests._support.dataset_comparison.artifacts.scores.dummy import (
-    DummyDatasetComparisonScore,
+from tests._support.dataset_comparison.artifacts.scores.dummy import DummyDatasetComparisonScore
+from tests._support.dataset_comparison.hyperparams.scores import (
     DummyDatasetComparisonScoreHyperparams,
 )
 from tests._support.dataset_comparison.resource_spec import DummyDatasetSpec

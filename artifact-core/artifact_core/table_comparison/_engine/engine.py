@@ -1,16 +1,20 @@
-from artifact_core.table_comparison._engine.base import TableComparisonEngineBase
+import pandas as pd
+
+from artifact_core._base.typing.artifact_result import (
+    Array,
+    ArrayCollection,
+    Plot,
+    PlotCollection,
+    Score,
+    ScoreCollection,
+)
+from artifact_core._domains.dataset_comparison.engine import DatasetComparisonEngine
+from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._registries.array_collections import (
     TableComparisonArrayCollectionRegistry,
 )
 from artifact_core.table_comparison._registries.arrays import TableComparisonArrayRegistry
-from artifact_core.table_comparison._registries.base import (
-    TableComparisonArrayCollectionRegistryBase,
-    TableComparisonArrayRegistryBase,
-    TableComparisonPlotCollectionRegistryBase,
-    TableComparisonPlotRegistryBase,
-    TableComparisonScoreCollectionRegistryBase,
-    TableComparisonScoreRegistryBase,
-)
+from artifact_core.table_comparison._registries.base import TableComparisonArtifactRegistry
 from artifact_core.table_comparison._registries.plot_collections import (
     TableComparisonPlotCollectionRegistry,
 )
@@ -19,60 +23,33 @@ from artifact_core.table_comparison._registries.score_collections import (
     TableComparisonScoreCollectionRegistry,
 )
 from artifact_core.table_comparison._registries.scores import TableComparisonScoreRegistry
-from artifact_core.table_comparison._types.array_collections import (
-    TableComparisonArrayCollectionType,
-)
-from artifact_core.table_comparison._types.arrays import TableComparisonArrayType
-from artifact_core.table_comparison._types.plot_collections import TableComparisonPlotCollectionType
-from artifact_core.table_comparison._types.plots import TableComparisonPlotType
-from artifact_core.table_comparison._types.score_collections import (
-    TableComparisonScoreCollectionType,
-)
-from artifact_core.table_comparison._types.scores import TableComparisonScoreType
 
 
-class TableComparisonEngine(
-    TableComparisonEngineBase[
-        TableComparisonScoreType,
-        TableComparisonArrayType,
-        TableComparisonPlotType,
-        TableComparisonScoreCollectionType,
-        TableComparisonArrayCollectionType,
-        TableComparisonPlotCollectionType,
-    ]
-):
+class TableComparisonEngine(DatasetComparisonEngine[pd.DataFrame, TabularDataSpecProtocol]):
     @classmethod
-    def _get_score_registry(
-        cls,
-    ) -> type[TableComparisonScoreRegistryBase[TableComparisonScoreType]]:
+    def _get_score_registry(cls) -> type[TableComparisonArtifactRegistry[Score]]:
         return TableComparisonScoreRegistry
 
     @classmethod
-    def _get_array_registry(
-        cls,
-    ) -> type[TableComparisonArrayRegistryBase[TableComparisonArrayType]]:
+    def _get_array_registry(cls) -> type[TableComparisonArtifactRegistry[Array]]:
         return TableComparisonArrayRegistry
 
     @classmethod
-    def _get_plot_registry(
-        cls,
-    ) -> type[TableComparisonPlotRegistryBase[TableComparisonPlotType]]:
+    def _get_plot_registry(cls) -> type[TableComparisonArtifactRegistry[Plot]]:
         return TableComparisonPlotRegistry
 
     @classmethod
     def _get_score_collection_registry(
         cls,
-    ) -> type[TableComparisonScoreCollectionRegistryBase[TableComparisonScoreCollectionType]]:
+    ) -> type[TableComparisonArtifactRegistry[ScoreCollection]]:
         return TableComparisonScoreCollectionRegistry
 
     @classmethod
     def _get_array_collection_registry(
         cls,
-    ) -> type[TableComparisonArrayCollectionRegistryBase[TableComparisonArrayCollectionType]]:
+    ) -> type[TableComparisonArtifactRegistry[ArrayCollection]]:
         return TableComparisonArrayCollectionRegistry
 
     @classmethod
-    def _get_plot_collection_registry(
-        cls,
-    ) -> type[TableComparisonPlotCollectionRegistryBase[TableComparisonPlotCollectionType]]:
+    def _get_plot_collection_registry(cls) -> type[TableComparisonArtifactRegistry[PlotCollection]]:
         return TableComparisonPlotCollectionRegistry

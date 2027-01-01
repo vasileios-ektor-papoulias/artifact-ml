@@ -27,17 +27,29 @@ from tests._support.classification.stores import (
     make_classification_results,
 )
 from tests._support.classification.types.array_collections import (
+    DummyClassificationArrayCollections,
     DummyClassificationArrayCollectionType,
 )
-from tests._support.classification.types.arrays import DummyClassificationArrayType
+from tests._support.classification.types.arrays import (
+    DummyClassificationArrays,
+    DummyClassificationArrayType,
+)
 from tests._support.classification.types.plot_collections import (
+    DummyClassificationPlotCollections,
     DummyClassificationPlotCollectionType,
 )
-from tests._support.classification.types.plots import DummyClassificationPlotType
+from tests._support.classification.types.plots import (
+    DummyClassificationPlots,
+    DummyClassificationPlotType,
+)
 from tests._support.classification.types.score_collections import (
+    DummyClassificationScoreCollections,
     DummyClassificationScoreCollectionType,
 )
-from tests._support.classification.types.scores import DummyClassificationScoreType
+from tests._support.classification.types.scores import (
+    DummyClassificationScores,
+    DummyClassificationScoreType,
+)
 
 
 @pytest.fixture
@@ -63,9 +75,9 @@ def engine_factory(
         return_value: ArtifactResult,
     ) -> tuple[MockType, MockType, MockType, DummyClassificationEngine]:
         artifact = mocker.Mock(name="artifact", spec_set=DummyClassificationArtifact[Any, Any])
-        registry = mocker.Mock(name="registry", spec_set=DummyClassificationRegistry[Any, Any])
+        registry = mocker.Mock(name="registry", spec_set=DummyClassificationRegistry[Any])
         other_registry = mocker.Mock(
-            name="other_registry", spec_set=DummyClassificationRegistry[Any, Any]
+            name="other_registry", spec_set=DummyClassificationRegistry[Any]
         )
         artifact.compute.return_value = return_value
         registry.get.return_value = artifact
@@ -91,17 +103,17 @@ def engine_factory(
     "artifact_type, resource_spec, expected_result",
     [
         (
-            "SCORE_TYPE_1",
+            DummyClassificationScores.DUMMY_SCORE,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             1,
         ),
         (
-            "SCORE_TYPE_2",
+            DummyClassificationScores.DUMMY_SCORE,
             DummyClassSpec(class_names=["a", "b", "c"], label_name="label"),
             2,
         ),
         (
-            "CUSTOM_SCORE",
+            DummyClassificationScores.DUMMY_SCORE,
             DummyClassSpec(class_names=["x", "y"], label_name="class"),
             3,
         ),
@@ -114,7 +126,7 @@ def test_produce_classification_score(
     ],
     id_to_class_idx: dict[IdentifierType, int],
     id_to_predicted_class_idx: dict[IdentifierType, int],
-    artifact_type: DummyClassificationScoreType | str,
+    artifact_type: DummyClassificationScoreType[Any],
     resource_spec: DummyClassSpec,
     expected_result: Score,
 ) -> None:
@@ -143,17 +155,17 @@ def test_produce_classification_score(
     "artifact_type, resource_spec, expected_result",
     [
         (
-            "ARRAY_TYPE_1",
+            DummyClassificationArrays.DUMMY_ARRAY,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             np.array([1]),
         ),
         (
-            "ARRAY_TYPE_2",
+            DummyClassificationArrays.DUMMY_ARRAY,
             DummyClassSpec(class_names=["a", "b", "c"], label_name="label"),
             np.array([2]),
         ),
         (
-            "CUSTOM_ARRAY",
+            DummyClassificationArrays.DUMMY_ARRAY,
             DummyClassSpec(class_names=["x", "y"], label_name="class"),
             np.array([3]),
         ),
@@ -166,7 +178,7 @@ def test_produce_classification_array(
     ],
     id_to_class_idx: dict[IdentifierType, int],
     id_to_predicted_class_idx: dict[IdentifierType, int],
-    artifact_type: DummyClassificationArrayType | str,
+    artifact_type: DummyClassificationArrayType[Any],
     resource_spec: DummyClassSpec,
     expected_result: Array,
 ) -> None:
@@ -195,17 +207,17 @@ def test_produce_classification_array(
     "artifact_type, resource_spec, expected_result",
     [
         (
-            "PLOT_TYPE_1",
+            DummyClassificationPlots.DUMMY_PLOT,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             Figure(),
         ),
         (
-            "PLOT_TYPE_2",
+            DummyClassificationPlots.DUMMY_PLOT,
             DummyClassSpec(class_names=["a", "b", "c"], label_name="label"),
             Figure(),
         ),
         (
-            "CUSTOM_PLOT",
+            DummyClassificationPlots.DUMMY_PLOT,
             DummyClassSpec(class_names=["x", "y"], label_name="class"),
             Figure(),
         ),
@@ -218,7 +230,7 @@ def test_produce_classification_plot(
     ],
     id_to_class_idx: dict[IdentifierType, int],
     id_to_predicted_class_idx: dict[IdentifierType, int],
-    artifact_type: DummyClassificationPlotType | str,
+    artifact_type: DummyClassificationPlotType[Any],
     resource_spec: DummyClassSpec,
     expected_result: Plot,
 ) -> None:
@@ -247,17 +259,17 @@ def test_produce_classification_plot(
     "artifact_type, resource_spec, expected_result",
     [
         (
-            "SCORE_COLLECTION_TYPE_1",
+            DummyClassificationScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             {"item": 1},
         ),
         (
-            "SCORE_COLLECTION_TYPE_2",
+            DummyClassificationScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyClassSpec(class_names=["a", "b", "c"], label_name="label"),
             {"item": 2},
         ),
         (
-            "CUSTOM_SCORE_COLLECTION",
+            DummyClassificationScoreCollections.DUMMY_SCORE_COLLECTION,
             DummyClassSpec(class_names=["x", "y"], label_name="class"),
             {"item": 3},
         ),
@@ -270,7 +282,7 @@ def test_produce_classification_score_collection(
     ],
     id_to_class_idx: dict[IdentifierType, int],
     id_to_predicted_class_idx: dict[IdentifierType, int],
-    artifact_type: DummyClassificationScoreCollectionType | str,
+    artifact_type: DummyClassificationScoreCollectionType[Any],
     resource_spec: DummyClassSpec,
     expected_result: ScoreCollection,
 ) -> None:
@@ -299,17 +311,17 @@ def test_produce_classification_score_collection(
     "artifact_type, resource_spec, expected_result",
     [
         (
-            "ARRAY_COLLECTION_TYPE_1",
+            DummyClassificationArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             {"item": np.array([1])},
         ),
         (
-            "ARRAY_COLLECTION_TYPE_2",
+            DummyClassificationArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyClassSpec(class_names=["a", "b", "c"], label_name="label"),
             {"item": np.array([2])},
         ),
         (
-            "CUSTOM_ARRAY_COLLECTION",
+            DummyClassificationArrayCollections.DUMMY_ARRAY_COLLECTION,
             DummyClassSpec(class_names=["x", "y"], label_name="class"),
             {"item": np.array([3])},
         ),
@@ -322,7 +334,7 @@ def test_produce_classification_array_collection(
     ],
     id_to_class_idx: dict[IdentifierType, int],
     id_to_predicted_class_idx: dict[IdentifierType, int],
-    artifact_type: DummyClassificationArrayCollectionType | str,
+    artifact_type: DummyClassificationArrayCollectionType[Any],
     resource_spec: DummyClassSpec,
     expected_result: ArrayCollection,
 ) -> None:
@@ -352,17 +364,17 @@ def test_produce_classification_array_collection(
     "artifact_type, resource_spec, expected_result",
     [
         (
-            "PLOT_COLLECTION_TYPE_1",
+            DummyClassificationPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyClassSpec(class_names=["cat", "dog"], label_name="target"),
             {"item": Figure()},
         ),
         (
-            "PLOT_COLLECTION_TYPE_2",
+            DummyClassificationPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyClassSpec(class_names=["a", "b", "c"], label_name="label"),
             {"item": Figure()},
         ),
         (
-            "CUSTOM_PLOT_COLLECTION",
+            DummyClassificationPlotCollections.DUMMY_PLOT_COLLECTION,
             DummyClassSpec(class_names=["x", "y"], label_name="class"),
             {"item": Figure()},
         ),
@@ -375,7 +387,7 @@ def test_produce_classification_plot_collection(
     ],
     id_to_class_idx: dict[IdentifierType, int],
     id_to_predicted_class_idx: dict[IdentifierType, int],
-    artifact_type: DummyClassificationPlotCollectionType | str,
+    artifact_type: DummyClassificationPlotCollectionType[Any],
     resource_spec: DummyClassSpec,
     expected_result: PlotCollection,
 ) -> None:
@@ -412,6 +424,7 @@ def test_produce_classification_plot_collection(
     ],
 )
 def test_produce_with_hyperparams(
+    mocker: MockerFixture,
     engine_factory: Callable[
         [str, DummyClassSpec, ArtifactResult],
         tuple[MockType, MockType, MockType, DummyClassificationEngine],
@@ -421,6 +434,7 @@ def test_produce_with_hyperparams(
     modality: str,
     expected_result: ArtifactResult,
 ) -> None:
+    artifact_type = mocker.sentinel.artifact_type
     resource_spec = DummyClassSpec(class_names=["cat", "dog"], label_name="target")
     true_class_store = make_class_store(resource_spec, id_to_class_idx)
     classification_results = make_classification_results(resource_spec, id_to_predicted_class_idx)
@@ -429,14 +443,14 @@ def test_produce_with_hyperparams(
     )
     produce = getattr(engine, f"produce_classification_{modality}")
     result = produce(
-        **{f"{modality}_type": "ARTIFACT_TYPE"},
+        **{f"{modality}_type": artifact_type},
         true_class_store=true_class_store,
         classification_results=classification_results,
         hyperparams=NO_ARTIFACT_HYPERPARAMS,
     )
     other_registry.get.assert_not_called()
     registry.get.assert_called_once_with(
-        artifact_type="ARTIFACT_TYPE",
+        artifact_type=artifact_type,
         resource_spec=resource_spec,
         hyperparams=NO_ARTIFACT_HYPERPARAMS,
     )

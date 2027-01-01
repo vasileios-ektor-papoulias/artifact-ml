@@ -21,32 +21,14 @@ from artifact_core._utils.collections.entity_store import IdentifierType
         (["cat", "dog", "bird", "fish"], "animal"),
     ],
 )
-def test_build_empty(class_names: list[str], label_name: str) -> None:
-    spec = ClassSpec(class_names=class_names, label_name=label_name)
-    results: ClassificationResults[Any, Any, Any] = ClassificationResults.build_empty(
-        class_spec=spec
-    )
-    assert results.n_items == 0
-    assert results.label_name == label_name
-    assert list(results.class_names) == class_names
-    assert results.n_classes == len(class_names)
-    assert results.pred_store is not None
-    assert results.distn_store is not None
-
-
-@pytest.mark.parametrize(
-    "class_names, label_name",
-    [
-        (["A", "B", "C"], "target"),
-        (["neg", "pos"], "label"),
-        (["cat", "dog", "bird", "fish"], "animal"),
-    ],
-)
 def test_init(class_names: list[str], label_name: str) -> None:
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     pred_store = ClassStore(class_spec=spec)
     distn_store = ClassDistributionStore(class_spec=spec)
-    results = ClassificationResults(class_spec=spec, pred_store=pred_store, distn_store=distn_store)
+    results = ClassificationResults(pred_store=pred_store, distn_store=distn_store)
+    assert results.class_spec is spec
+    assert results.pred_store is pred_store
+    assert results.distn_store is distn_store
     assert results.n_items == 0
     assert results.label_name == label_name
     assert list(results.class_names) == class_names
@@ -250,7 +232,7 @@ def test_pred_store_and_distn_store(class_names: list[str], label_name: str) -> 
     spec = ClassSpec(class_names=class_names, label_name=label_name)
     pred_store = ClassStore(class_spec=spec)
     distn_store = ClassDistributionStore(class_spec=spec)
-    results = ClassificationResults(class_spec=spec, pred_store=pred_store, distn_store=distn_store)
+    results = ClassificationResults(pred_store=pred_store, distn_store=distn_store)
     assert results.pred_store is not None
     assert results.distn_store is not None
     assert results.pred_store == pred_store
@@ -278,22 +260,28 @@ def test_repr(
     assert "n_items=1" in repr_str
 
 
-class UnknownInferenceResults(ClassificationResults[Any, Any, Any]):
+class UnknownInferenceResults(ClassificationResults[ClassSpec]):
     _distn_inference_type: Any = "UNKNOWN"
 
 
 def test_set_single_raises_on_unknown_distribution_inference(class_spec: ClassSpec) -> None:
-    results = UnknownInferenceResults.build_empty(class_spec=class_spec)
+    results = UnknownInferenceResults(
+        pred_store=ClassStore(class_spec=class_spec),
+        distn_store=ClassDistributionStore(class_spec=class_spec),
+    )
     with pytest.raises(ValueError, match="Unrecognized distribution inference type"):
         results.set_single(identifier=0, predicted_class="A")
 
 
-class NaNInferenceResults(ClassificationResults[Any, Any, Any]):
+class NaNInferenceResults(ClassificationResults[ClassSpec]):
     _distn_inference_type = DistributionInferenceType.NAN
 
 
 def test_set_single_without_logits_nan_inference(class_spec: ClassSpec) -> None:
-    results = NaNInferenceResults.build_empty(class_spec=class_spec)
+    results = NaNInferenceResults(
+        pred_store=ClassStore(class_spec=class_spec),
+        distn_store=ClassDistributionStore(class_spec=class_spec),
+    )
     results.set_single(identifier=0, predicted_class="A")
     assert results.id_to_predicted_class == {0: "A"}
     assert np.isnan(results.id_to_logits[0]).all()

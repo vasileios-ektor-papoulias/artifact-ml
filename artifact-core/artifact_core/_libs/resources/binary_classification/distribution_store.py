@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import Self
+from typing import Self, TypeVar
 
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
@@ -13,12 +13,14 @@ from artifact_core._libs.tools.calculators.binary_distribution_calculator import
 from artifact_core._libs.tools.calculators.sigmoid_calculator import SigmoidCalculator
 from artifact_core._utils.collections.entity_store import IdentifierType
 
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
+
 
 class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
     def __init__(
         self,
         class_spec: BinaryClassSpecProtocol,
-        id_to_logits: Mapping[IdentifierType, Array] | None = None,
+        id_to_logits: Mapping[IdentifierT, Array] | None = None,
     ):
         super().__init__(class_spec=class_spec, id_to_logits=id_to_logits)
         self._pos_idx = self._idx_for_class(class_name=class_spec.positive_class)
@@ -30,7 +32,7 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
         class_names: Sequence[str],
         positive_class: str,
         label_name: str | None = None,
-        id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
+        id_to_prob_pos: Mapping[IdentifierT, float] | None = None,
     ) -> Self:
         class_spec = BinaryClassSpec(
             class_names=class_names,
@@ -44,7 +46,7 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
     def from_spec(
         cls,
         class_spec: BinaryClassSpecProtocol,
-        id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
+        id_to_prob_pos: Mapping[IdentifierT, float] | None = None,
     ) -> Self:
         store = cls(class_spec=class_spec)
         if id_to_prob_pos is not None:
@@ -109,11 +111,11 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
         )
         self.set_probs(identifier=identifier, probs=arr_probs)
 
-    def set_prob_pos_multiple(self, id_to_prob_pos: Mapping[IdentifierType, float]) -> None:
+    def set_prob_pos_multiple(self, id_to_prob_pos: Mapping[IdentifierT, float]) -> None:
         for identifier, prob_pos in id_to_prob_pos.items():
             self.set_prob_pos(identifier=identifier, prob_pos=prob_pos)
 
-    def set_logit_pos_multiple(self, id_to_logit_pos: Mapping[IdentifierType, float]) -> None:
+    def set_logit_pos_multiple(self, id_to_logit_pos: Mapping[IdentifierT, float]) -> None:
         for identifier, logit_pos in id_to_logit_pos.items():
             self.set_logit_pos(identifier=identifier, logit_pos=logit_pos)
 

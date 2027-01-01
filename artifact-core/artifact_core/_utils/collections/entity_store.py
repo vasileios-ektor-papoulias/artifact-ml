@@ -6,11 +6,12 @@ from typing import (
 
 IdentifierType = Hashable
 
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 StoreDataT = TypeVar("StoreDataT")
 
 
 class EntityStore(Generic[StoreDataT]):
-    def __init__(self, initial: Mapping[IdentifierType, StoreDataT] | None = None):
+    def __init__(self, initial: Mapping[IdentifierT, StoreDataT] | None = None):
         self._data: dict[IdentifierType, StoreDataT] = (
             {identifier: value for identifier, value in initial.items()}
             if initial is not None
@@ -59,7 +60,7 @@ class EntityStore(Generic[StoreDataT]):
     def set(self, identifier: IdentifierType, value: StoreDataT) -> None:
         self._data[identifier] = value
 
-    def set_multiple(self, mapping: Mapping[IdentifierType, StoreDataT]) -> None:
+    def set_multiple(self, mapping: Mapping[IdentifierT, StoreDataT]) -> None:
         for identifier, value in mapping.items():
             self.set(identifier=identifier, value=value)
 

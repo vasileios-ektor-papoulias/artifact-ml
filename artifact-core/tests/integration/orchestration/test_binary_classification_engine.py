@@ -6,10 +6,10 @@ from artifact_core._libs.resource_specs.binary_classification.protocol import (
 )
 from artifact_core._libs.resource_specs.binary_classification.spec import BinaryClassSpec
 from artifact_core.binary_classification import (
-    BinaryClassificationArrayType,
+    BinaryClassificationArrays,
     BinaryClassificationEngine,
-    BinaryClassificationScoreCollectionType,
-    BinaryClassificationScoreType,
+    BinaryClassificationScoreCollections,
+    BinaryClassificationScores,
 )
 from artifact_core.binary_classification.hyperparams import (
     BinarySampleSplit,
@@ -33,29 +33,17 @@ def resource_spec() -> BinaryClassSpecProtocol:
     return spec
 
 
-@pytest.mark.parametrize(
-    "score_collection_type",
-    [BinaryClassificationScoreCollectionType.SCORE_MEANS, "SCORE_MEANS"],
-)
-@pytest.mark.parametrize(
-    "hyperparams",
-    [
-        ScoreStatsBySplitHyperparams(split_types=[BinarySampleSplit.POSITIVE]),
-        {"split_types": ["POSITIVE"]},
-        {"split_types": [BinarySampleSplit.POSITIVE]},
-    ],
-)
 def test_produce_binary_classification_score_collection_with_hyperparams(
     resource_spec: BinaryClassSpecProtocol,
-    score_collection_type: BinaryClassificationScoreCollectionType | str,
-    hyperparams: Any,
 ) -> None:
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
     configured = engine.produce_binary_classification_score_collection(
-        score_collection_type=score_collection_type, **LABELS
+        score_collection_type=BinaryClassificationScoreCollections.SCORE_MEANS, **LABELS
     )
     result = engine.produce_binary_classification_score_collection(
-        score_collection_type=score_collection_type, **LABELS, hyperparams=hyperparams
+        score_collection_type=BinaryClassificationScoreCollections.SCORE_MEANS,
+        **LABELS,
+        hyperparams=ScoreStatsBySplitHyperparams(split_types=[BinarySampleSplit.POSITIVE]),
     )
     assert set(result) == {"POSITIVE"}
     assert result["POSITIVE"] == pytest.approx(0.7)
@@ -77,7 +65,7 @@ def test_produce_binary_classification_array_with_hyperparams(
 ) -> None:
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
     result = engine.produce_binary_classification_array(
-        array_type=BinaryClassificationArrayType.CONFUSION_MATRIX,
+        array_type=BinaryClassificationArrays.CONFUSION_MATRIX,
         **LABELS,
         hyperparams=ConfusionMatrixHyperparams(normalization=normalization),
     )
@@ -88,10 +76,13 @@ def test_hyperparams_for_artifact_without_hyperparams(
     resource_spec: BinaryClassSpecProtocol,
 ) -> None:
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
-    with pytest.raises(ValueError, match="Artifact F1 takes no hyperparams, got {'trim': 0.1}"):
+    # The annotation lets hyperparameters of another class past the checkers.
+    hyperparams: Any = ScoreStatsBySplitHyperparams(split_types=[BinarySampleSplit.POSITIVE])
+    with pytest.raises(TypeError, match="Artifact F1 takes hyperparams of type .*NoArtifact"):
         engine.produce_binary_classification_score(
-            score_type="F1", **LABELS, hyperparams={"trim": 0.1}
+            score_type=BinaryClassificationScores.F1, **LABELS, hyperparams=hyperparams
         )
-    assert engine.produce_binary_classification_score(
-        score_type=BinaryClassificationScoreType.F1, **LABELS
-    ) == pytest.approx(0.8)
+    score = engine.produce_binary_classification_score(
+        score_type=BinaryClassificationScores.F1, **LABELS
+    )
+    assert score == pytest.approx(0.8)

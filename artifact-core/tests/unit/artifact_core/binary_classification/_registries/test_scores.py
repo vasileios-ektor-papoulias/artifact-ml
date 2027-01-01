@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -29,46 +31,47 @@ from artifact_core.binary_classification._artifacts.scores.threshold_variation i
     PRAUCScore,
     ROCAUCScore,
 )
-from artifact_core.binary_classification._registries.scores import (
-    BinaryClassificationScoreRegistry,
+from artifact_core.binary_classification._registries.scores import BinaryClassificationScoreRegistry
+from artifact_core.binary_classification._types.scores import (
+    BinaryClassificationScores,
+    BinaryClassificationScoreType,
 )
-from artifact_core.binary_classification._types.scores import BinaryClassificationScoreType
 
 
 @pytest.mark.parametrize(
     "artifact_type, artifact_class",
     [
-        (BinaryClassificationScoreType.ACCURACY, AccuracyScore),
-        (BinaryClassificationScoreType.BALANCED_ACCURACY, BalancedAccuracyScore),
-        (BinaryClassificationScoreType.PRECISION, PrecisionScore),
-        (BinaryClassificationScoreType.NPV, NPVScore),
-        (BinaryClassificationScoreType.RECALL, RecallScore),
-        (BinaryClassificationScoreType.TNR, TNRScore),
-        (BinaryClassificationScoreType.FPR, FPRScore),
-        (BinaryClassificationScoreType.FNR, FNRScore),
-        (BinaryClassificationScoreType.F1, F1ScoreScore),
-        (BinaryClassificationScoreType.MCC, MCCScore),
-        (BinaryClassificationScoreType.ROC_AUC, ROCAUCScore),
-        (BinaryClassificationScoreType.PR_AUC, PRAUCScore),
-        (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MEAN, GroundTruthProbMean),
-        (BinaryClassificationScoreType.GROUND_TRUTH_PROB_STD, GroundTruthProbSTD),
-        (BinaryClassificationScoreType.GROUND_TRUTH_PROB_VARIANCE, GroundTruthProbVariance),
-        (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MEDIAN, GroundTruthProbMedian),
+        (BinaryClassificationScores.ACCURACY, AccuracyScore),
+        (BinaryClassificationScores.BALANCED_ACCURACY, BalancedAccuracyScore),
+        (BinaryClassificationScores.PRECISION, PrecisionScore),
+        (BinaryClassificationScores.NPV, NPVScore),
+        (BinaryClassificationScores.RECALL, RecallScore),
+        (BinaryClassificationScores.TNR, TNRScore),
+        (BinaryClassificationScores.FPR, FPRScore),
+        (BinaryClassificationScores.FNR, FNRScore),
+        (BinaryClassificationScores.F1, F1ScoreScore),
+        (BinaryClassificationScores.MCC, MCCScore),
+        (BinaryClassificationScores.ROC_AUC, ROCAUCScore),
+        (BinaryClassificationScores.PR_AUC, PRAUCScore),
+        (BinaryClassificationScores.GROUND_TRUTH_PROB_MEAN, GroundTruthProbMean),
+        (BinaryClassificationScores.GROUND_TRUTH_PROB_STD, GroundTruthProbSTD),
+        (BinaryClassificationScores.GROUND_TRUTH_PROB_VARIANCE, GroundTruthProbVariance),
+        (BinaryClassificationScores.GROUND_TRUTH_PROB_MEDIAN, GroundTruthProbMedian),
         (
-            BinaryClassificationScoreType.GROUND_TRUTH_PROB_FIRST_QUARTILE,
+            BinaryClassificationScores.GROUND_TRUTH_PROB_FIRST_QUARTILE,
             GroundTruthProbFirstQuartile,
         ),
         (
-            BinaryClassificationScoreType.GROUND_TRUTH_PROB_THIRD_QUARTILE,
+            BinaryClassificationScores.GROUND_TRUTH_PROB_THIRD_QUARTILE,
             GroundTruthProbThirdQuartile,
         ),
-        (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MIN, GroundTruthProbMin),
-        (BinaryClassificationScoreType.GROUND_TRUTH_PROB_MAX, GroundTruthProbMax),
+        (BinaryClassificationScores.GROUND_TRUTH_PROB_MIN, GroundTruthProbMin),
+        (BinaryClassificationScores.GROUND_TRUTH_PROB_MAX, GroundTruthProbMax),
     ],
 )
 def test_get(
     resource_spec: BinaryClassSpecProtocol,
-    artifact_type: BinaryClassificationScoreType,
+    artifact_type: BinaryClassificationScoreType[Any],
     artifact_class: type[BinaryClassificationScore],
 ) -> None:
     artifact = BinaryClassificationScoreRegistry.get(

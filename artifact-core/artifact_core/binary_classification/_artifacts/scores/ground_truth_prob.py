@@ -9,11 +9,11 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScore
 from artifact_core.binary_classification._registries.scores import BinaryClassificationScoreRegistry
-from artifact_core.binary_classification._types.scores import BinaryClassificationScoreType
+from artifact_core.binary_classification._types.scores import BinaryClassificationScores
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_MEAN
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_MEAN
 )
 class GroundTruthProbMean(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -30,7 +30,7 @@ class GroundTruthProbMean(BinaryClassificationScore[NoArtifactHyperparams]):
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_STD
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_STD
 )
 class GroundTruthProbSTD(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -47,7 +47,7 @@ class GroundTruthProbSTD(BinaryClassificationScore[NoArtifactHyperparams]):
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_VARIANCE
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_VARIANCE
 )
 class GroundTruthProbVariance(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -64,7 +64,7 @@ class GroundTruthProbVariance(BinaryClassificationScore[NoArtifactHyperparams]):
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_MEDIAN
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_MEDIAN
 )
 class GroundTruthProbMedian(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -81,7 +81,7 @@ class GroundTruthProbMedian(BinaryClassificationScore[NoArtifactHyperparams]):
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_FIRST_QUARTILE
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_FIRST_QUARTILE
 )
 class GroundTruthProbFirstQuartile(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -98,7 +98,7 @@ class GroundTruthProbFirstQuartile(BinaryClassificationScore[NoArtifactHyperpara
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_THIRD_QUARTILE
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_THIRD_QUARTILE
 )
 class GroundTruthProbThirdQuartile(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -115,7 +115,7 @@ class GroundTruthProbThirdQuartile(BinaryClassificationScore[NoArtifactHyperpara
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_MIN
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_MIN
 )
 class GroundTruthProbMin(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -132,7 +132,7 @@ class GroundTruthProbMin(BinaryClassificationScore[NoArtifactHyperparams]):
 
 
 @BinaryClassificationScoreRegistry.register_artifact(
-    BinaryClassificationScoreType.GROUND_TRUTH_PROB_MAX
+    artifact_type=BinaryClassificationScores.GROUND_TRUTH_PROB_MAX
 )
 class GroundTruthProbMax(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(

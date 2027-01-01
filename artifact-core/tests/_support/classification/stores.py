@@ -34,9 +34,7 @@ def make_classification_results(
 ) -> DummyClassificationResults:
     pred_store = ClassStore(class_spec=class_spec)
     distn_store = ClassDistributionStore(class_spec=class_spec)
-    results = ClassificationResults(
-        class_spec=class_spec, pred_store=pred_store, distn_store=distn_store
-    )
+    results = ClassificationResults(pred_store=pred_store, distn_store=distn_store)
     for identifier, class_idx in id_to_predicted_class_idx.items():
         class_name = class_spec.class_names[class_idx]
         results.set_single(identifier=identifier, predicted_class=class_name)

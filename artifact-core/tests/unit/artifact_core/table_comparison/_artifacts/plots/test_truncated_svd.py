@@ -1,11 +1,11 @@
 import pandas as pd
 import pytest
+from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._libs.artifacts.table_comparison.projections.truncated_svd import (
     TruncatedSVDHyperparams,
     TruncatedSVDProjector,
 )
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
-from artifact_core.table_comparison._artifacts.base import DatasetComparisonArtifactResources
 from artifact_core.table_comparison._artifacts.plots.truncated_svd import (
     TruncatedSVDJuxtapositionPlot,
     TruncatedSVDJuxtapositionPlotHyperparams,

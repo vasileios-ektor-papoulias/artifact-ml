@@ -11,10 +11,12 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationPlot
 from artifact_core.binary_classification._registries.plots import BinaryClassificationPlotRegistry
-from artifact_core.binary_classification._types.plots import BinaryClassificationPlotType
+from artifact_core.binary_classification._types.plots import BinaryClassificationPlots
 
 
-@BinaryClassificationPlotRegistry.register_artifact(BinaryClassificationPlotType.ROC_CURVE)
+@BinaryClassificationPlotRegistry.register_artifact(
+    artifact_type=BinaryClassificationPlots.ROC_CURVE
+)
 class ROCCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -28,7 +30,9 @@ class ROCCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
         )
 
 
-@BinaryClassificationPlotRegistry.register_artifact(BinaryClassificationPlotType.PR_CURVE)
+@BinaryClassificationPlotRegistry.register_artifact(
+    artifact_type=BinaryClassificationPlots.PR_CURVE
+)
 class PRCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -42,7 +46,9 @@ class PRCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
         )
 
 
-@BinaryClassificationPlotRegistry.register_artifact(BinaryClassificationPlotType.DET_CURVE)
+@BinaryClassificationPlotRegistry.register_artifact(
+    artifact_type=BinaryClassificationPlots.DET_CURVE
+)
 class DETCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -57,7 +63,7 @@ class DETCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
 
 
 @BinaryClassificationPlotRegistry.register_artifact(
-    BinaryClassificationPlotType.RECALL_THRESHOLD_CURVE
+    artifact_type=BinaryClassificationPlots.RECALL_THRESHOLD_CURVE
 )
 class RecallThresholdCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
     def _evaluate_classification(
@@ -73,7 +79,7 @@ class RecallThresholdCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
 
 
 @BinaryClassificationPlotRegistry.register_artifact(
-    BinaryClassificationPlotType.PRECISION_THRESHOLD_CURVE
+    artifact_type=BinaryClassificationPlots.PRECISION_THRESHOLD_CURVE
 )
 class PrecisionThresholdCurve(BinaryClassificationPlot[NoArtifactHyperparams]):
     def _evaluate_classification(

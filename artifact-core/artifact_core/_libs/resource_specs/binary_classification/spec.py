@@ -1,11 +1,15 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, Self
 
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
 )
-from artifact_core._libs.resource_specs.classification.spec import ClassSpec
+from artifact_core._libs.resource_specs.classification.spec import ClassSpec, ClassSpecData
 from artifact_core._libs.tools.schema.feature_spec.categorical import CategoricalFeatureSpec
+
+
+class BinaryClassSpecData(ClassSpecData):
+    positive_class: str
 
 
 class BinaryClassSpec(ClassSpec, BinaryClassSpecProtocol):
@@ -63,13 +67,11 @@ class BinaryClassSpec(ClassSpec, BinaryClassSpecProtocol):
             raise ValueError(f"Unknown class '{class_name}'. Known classes: {self.class_names}")
         return class_name == self._negative_class
 
-    def to_dict(self) -> dict[str, Any]:
-        base = super().to_dict()
-        base[self._positive_class_key] = self._positive_class
-        return base
+    def to_dict(self) -> BinaryClassSpecData:
+        return BinaryClassSpecData(**super().to_dict(), positive_class=self._positive_class)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> Self:
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
         label_name = cls._get_from_data(key=cls._label_name_key, data=data)
         positive_class = cls._get_from_data(key=cls._positive_class_key, data=data)
         categorical_spec_data = cls._get_from_data(key=cls._categorical_spec_key, data=data)

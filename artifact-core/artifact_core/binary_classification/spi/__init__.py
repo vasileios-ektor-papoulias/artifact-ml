@@ -28,7 +28,10 @@ from artifact_core.binary_classification._registries.score_collections import (
 from artifact_core.binary_classification._registries.scores import (
     BinaryClassificationScoreRegistry,
 )
-from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources
+from artifact_core.binary_classification._resources import (
+    BinaryClassificationArtifactResources,
+    BinaryClassificationArtifactResourcesBase,
+)
 
 __all__ = [
     "BinaryClassSpecProtocol",
@@ -46,4 +49,5 @@ __all__ = [
     "BinaryClassificationScoreCollectionRegistry",
     "BinaryClassificationScoreRegistry",
     "BinaryClassificationArtifactResources",
+    "BinaryClassificationArtifactResourcesBase",
 ]

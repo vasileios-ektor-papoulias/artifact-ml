@@ -13,12 +13,12 @@ from artifact_core.binary_classification._registries.score_collections import (
     BinaryClassificationScoreCollectionRegistry,
 )
 from artifact_core.binary_classification._types.score_collections import (
-    BinaryClassificationScoreCollectionType,
+    BinaryClassificationScoreCollections,
 )
 
 
 @BinaryClassificationScoreCollectionRegistry.register_artifact(
-    BinaryClassificationScoreCollectionType.GROUND_TRUTH_PROB_STATS
+    artifact_type=BinaryClassificationScoreCollections.GROUND_TRUTH_PROB_STATS
 )
 class GroundTruthProbStats(BinaryClassificationScoreCollection[GroundTruthProbStatsHyperparams]):
     def _evaluate_classification(

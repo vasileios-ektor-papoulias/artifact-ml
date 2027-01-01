@@ -5,10 +5,12 @@ from artifact_core._libs.artifacts.table_comparison.js.calculator import JSDista
 from artifact_core.table_comparison._artifacts.base import TableComparisonScore
 from artifact_core.table_comparison._hyperparams.scores import MeanJSDistanceScoreHyperparams
 from artifact_core.table_comparison._registries.scores import TableComparisonScoreRegistry
-from artifact_core.table_comparison._types.scores import TableComparisonScoreType
+from artifact_core.table_comparison._types.scores import TableComparisonScores
 
 
-@TableComparisonScoreRegistry.register_artifact(TableComparisonScoreType.MEAN_JS_DISTANCE)
+@TableComparisonScoreRegistry.register_artifact(
+    artifact_type=TableComparisonScores.MEAN_JS_DISTANCE
+)
 class MeanJSDistanceScore(TableComparisonScore[MeanJSDistanceScoreHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame

@@ -4,8 +4,12 @@ import pytest
 from artifact_core._libs.resource_specs.binary_classification.spec import (
     BinaryClassSpec,
 )
+from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore
 from artifact_core._libs.resources.binary_classification.classification_results import (
     BinaryClassificationResults,
+)
+from artifact_core._libs.resources.binary_classification.distribution_store import (
+    BinaryDistributionStore,
 )
 from artifact_core._utils.collections.entity_store import IdentifierType
 
@@ -20,18 +24,21 @@ from tests._support.binary_classification.spec_params import BinarySpecParams
         (["no", "yes"], "yes", "result"),
     ],
 )
-def test_build_empty(class_names: list[str], positive_class: str, label_name: str) -> None:
+def test_init_empty(class_names: list[str], positive_class: str, label_name: str) -> None:
     spec = BinaryClassSpec(
         class_names=class_names, positive_class=positive_class, label_name=label_name
     )
-    results = BinaryClassificationResults.build_empty(class_spec=spec)
+    pred_store = BinaryClassStore(class_spec=spec)
+    distn_store = BinaryDistributionStore(class_spec=spec)
+    results = BinaryClassificationResults(pred_store=pred_store, distn_store=distn_store)
+    assert results.class_spec is spec
     assert results.n_items == 0
     assert results.label_name == label_name
     assert list(results.class_names) == class_names
     assert results.n_classes == 2
     assert results.positive_class == positive_class
-    assert results.pred_store is not None
-    assert results.distn_store is not None
+    assert results.pred_store is pred_store
+    assert results.distn_store is distn_store
 
 
 @pytest.mark.parametrize(

@@ -29,16 +29,19 @@ def binary_spec(binary_spec_params: BinarySpecParams) -> BinaryClassSpec:
 
 @pytest.fixture
 def binary_class_store(binary_spec: BinaryClassSpec) -> BinaryClassStore:
-    return BinaryClassStore.build_empty(class_spec=binary_spec)
+    return BinaryClassStore(class_spec=binary_spec)
 
 
 @pytest.fixture
 def binary_distribution_store(binary_spec: BinaryClassSpec) -> BinaryDistributionStore:
-    return BinaryDistributionStore.build_empty(class_spec=binary_spec)
+    return BinaryDistributionStore(class_spec=binary_spec)
 
 
 @pytest.fixture
 def binary_classification_results(
     binary_spec: BinaryClassSpec,
 ) -> BinaryClassificationResults:
-    return BinaryClassificationResults.build_empty(class_spec=binary_spec)
+    return BinaryClassificationResults(
+        pred_store=BinaryClassStore(class_spec=binary_spec),
+        distn_store=BinaryDistributionStore(class_spec=binary_spec),
+    )

@@ -1,10 +1,10 @@
 import pandas as pd
 from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS
+from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._libs.artifacts.table_comparison.pdf.overlaid_plotter import (
     TabularOverlaidPDFPlotter,
 )
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
-from artifact_core.table_comparison._artifacts.base import DatasetComparisonArtifactResources
 from artifact_core.table_comparison._artifacts.plots.pdf import PDFPlot
 from matplotlib.figure import Figure
 from pytest_mock import MockerFixture

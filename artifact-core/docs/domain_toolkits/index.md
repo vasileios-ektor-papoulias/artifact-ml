@@ -14,7 +14,7 @@ Thereby, toolkits provide their own:
 
 `ResourceSpec`: schema definitions that describe the structural and semantic properties of validation resources (e.g., feature types and data formats for tabular data).
 
-`ArtifactType`: enumeration system that assigns unique identifiers to artifact implementations.
+`ArtifactCatalog`: a class that lists the artifacts of one kind by name, e.g. `TableComparisonPlots`. Each of its members is an `ArtifactType`, which identifies one artifact.
 
 `ArtifactHyperparams`: configuration objects that parameterize artifact behavior.
 
@@ -25,7 +25,7 @@ import pandas as pd
 
 from artifact_core.table_comparison import (
     TableComparisonEngine,
-    TableComparisonPlotType,
+    TableComparisonPlots,
     TabularDataSpec
 )
 
@@ -42,7 +42,7 @@ data_spec = TabularDataSpec.from_df(
 engine = TableComparisonEngine.build(resource_spec=data_spec)
 
 pca_plot = engine.produce_dataset_comparison_plot(
-    plot_type=TableComparisonPlotType.PCA_JUXTAPOSITION,
+    plot_type=TableComparisonPlots.PCA_JUXTAPOSITION,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
 )

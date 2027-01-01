@@ -9,10 +9,12 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScore
 from artifact_core.binary_classification._registries.scores import BinaryClassificationScoreRegistry
-from artifact_core.binary_classification._types.scores import BinaryClassificationScoreType
+from artifact_core.binary_classification._types.scores import BinaryClassificationScores
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.ROC_AUC)
+@BinaryClassificationScoreRegistry.register_artifact(
+    artifact_type=BinaryClassificationScores.ROC_AUC
+)
 class ROCAUCScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,
@@ -27,7 +29,9 @@ class ROCAUCScore(BinaryClassificationScore[NoArtifactHyperparams]):
         return result
 
 
-@BinaryClassificationScoreRegistry.register_artifact(BinaryClassificationScoreType.PR_AUC)
+@BinaryClassificationScoreRegistry.register_artifact(
+    artifact_type=BinaryClassificationScores.PR_AUC
+)
 class PRAUCScore(BinaryClassificationScore[NoArtifactHyperparams]):
     def _evaluate_classification(
         self,

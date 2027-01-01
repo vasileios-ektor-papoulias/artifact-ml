@@ -1,26 +1,19 @@
-from dataclasses import dataclass
-
-from artifact_core._base.core.hyperparams import ArtifactHyperparams
-
 from tests._support.dataset_comparison.artifacts.base import DummyDatasetComparisonArtifact
+from tests._support.dataset_comparison.hyperparams.scores import (
+    DummyDatasetComparisonScoreHyperparams,
+)
 from tests._support.dataset_comparison.registries.scores import (
     DummyDatasetComparisonScoreRegistry,
 )
 from tests._support.dataset_comparison.resource_spec import DummyDatasetSpec
 from tests._support.dataset_comparison.resources import DummyDataset
-from tests._support.dataset_comparison.types.scores import DummyDatasetComparisonScoreType
-
-
-@DummyDatasetComparisonScoreRegistry.register_artifact_hyperparams(
-    artifact_type=DummyDatasetComparisonScoreType.DUMMY_SCORE
+from tests._support.dataset_comparison.types.scores import (
+    DummyDatasetComparisonScores,
 )
-@dataclass(frozen=True)
-class DummyDatasetComparisonScoreHyperparams(ArtifactHyperparams):
-    adjust_scale: bool
 
 
 @DummyDatasetComparisonScoreRegistry.register_artifact(
-    artifact_type=DummyDatasetComparisonScoreType.DUMMY_SCORE
+    artifact_type=DummyDatasetComparisonScores.DUMMY_SCORE
 )
 class DummyDatasetComparisonScore(
     DummyDatasetComparisonArtifact[DummyDatasetComparisonScoreHyperparams, float]

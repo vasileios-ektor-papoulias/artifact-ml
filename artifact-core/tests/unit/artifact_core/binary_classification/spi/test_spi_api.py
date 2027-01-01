@@ -17,6 +17,7 @@ def test_public_api_exports() -> None:
         "BinaryClassificationScoreCollectionRegistry",
         "BinaryClassificationScoreRegistry",
         "BinaryClassificationArtifactResources",
+        "BinaryClassificationArtifactResourcesBase",
     ]
     assert hasattr(module, "__all__")
     assert set(module.__all__) == set(expected_all)

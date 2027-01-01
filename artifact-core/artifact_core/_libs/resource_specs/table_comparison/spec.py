@@ -165,7 +165,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
         return cls.deserialize(json_str=json_str)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> Self:
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
         dict_cts_raw: dict[str, Any] = cls._get_from_data(key=cls._cts_specs_key, data=data)
         dict_cts_specs = {
             name: ContinuousFeatureSpec.from_dict(data=raw_spec)

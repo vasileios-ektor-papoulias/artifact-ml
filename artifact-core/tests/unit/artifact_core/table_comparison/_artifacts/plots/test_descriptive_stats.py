@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 from artifact_core._base.core.hyperparams import NO_ARTIFACT_HYPERPARAMS
+from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._libs.artifacts.table_comparison.descriptive_stats.alignment_plotter import (
     DescriptiveStatsAlignmentPlotter,
 )
@@ -8,10 +9,7 @@ from artifact_core._libs.artifacts.table_comparison.descriptive_stats.calculator
     DescriptiveStatistic,
 )
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
-from artifact_core.table_comparison._artifacts.base import (
-    DatasetComparisonArtifactResources,
-    TableComparisonPlot,
-)
+from artifact_core.table_comparison._artifacts.base import TableComparisonPlot
 from artifact_core.table_comparison._artifacts.plots.descriptive_stats import (
     DescriptiveStatsAlignmentPlot,
     FirstQuartileAlignmentPlot,

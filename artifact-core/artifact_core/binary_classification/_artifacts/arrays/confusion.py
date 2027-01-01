@@ -9,10 +9,12 @@ from artifact_core._libs.resources.binary_classification.classification_results 
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationArray
 from artifact_core.binary_classification._hyperparams.arrays import ConfusionMatrixHyperparams
 from artifact_core.binary_classification._registries.arrays import BinaryClassificationArrayRegistry
-from artifact_core.binary_classification._types.arrays import BinaryClassificationArrayType
+from artifact_core.binary_classification._types.arrays import BinaryClassificationArrays
 
 
-@BinaryClassificationArrayRegistry.register_artifact(BinaryClassificationArrayType.CONFUSION_MATRIX)
+@BinaryClassificationArrayRegistry.register_artifact(
+    artifact_type=BinaryClassificationArrays.CONFUSION_MATRIX
+)
 class ConfusionMatrix(BinaryClassificationArray[ConfusionMatrixHyperparams]):
     def _evaluate_classification(
         self,

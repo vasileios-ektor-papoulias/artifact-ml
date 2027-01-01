@@ -15,7 +15,7 @@ import pandas as pd
 
 from artifact_core.table_comparison import (
     TableComparisonEngine,
-    TableComparisonPlotType,
+    TableComparisonPlots,
     TabularDataSpec
 )
 
@@ -32,7 +32,7 @@ data_spec = TabularDataSpec.from_df(
 engine = TableComparisonEngine.build(resource_spec=data_spec)
 
 pca_plot = engine.produce_dataset_comparison_plot(
-    plot_type=TableComparisonPlotType.PCA_JUXTAPOSITION,
+    plot_type=TableComparisonPlots.PCA_JUXTAPOSITION,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
 )
@@ -62,7 +62,7 @@ The configuration file follows the same structure as the default configuration:
 ```json
 {
   "scores": {
-    "score_type_name": {
+    "ARTIFACT_NAME": {
       "param1": value1,
       "param2": value2
     }
@@ -109,11 +109,11 @@ This will override the default settings for the `MEAN_JS_DISTANCE` score and the
 Hyperparameters can also be passed with a call. Import the hyperparameters class of the artifact from the toolkit's `hyperparams` module:
 
 ```python
-from artifact_core.table_comparison import TableComparisonScoreType
+from artifact_core.table_comparison import TableComparisonScores
 from artifact_core.table_comparison.hyperparams import MeanJSDistanceScoreHyperparams
 
 js_distance = engine.produce_dataset_comparison_score(
-    score_type=TableComparisonScoreType.MEAN_JS_DISTANCE,
+    score_type=TableComparisonScores.MEAN_JS_DISTANCE,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
     hyperparams=MeanJSDistanceScoreHyperparams(
@@ -124,6 +124,8 @@ js_distance = engine.produce_dataset_comparison_score(
 ```
 
 They apply to this call only. The configuration is not read for it, so provide all hyperparameters of the artifact.
+
+Hyperparameters of another artifact raise a `TypeError`. Type checkers report the mismatch in your editor.
 
 The toolkit pages list the hyperparameters of each artifact: [table comparison](domain_toolkits/table_comparison.md#hyperparameters), [binary classification](domain_toolkits/binary_classification.md#hyperparameters).
 
@@ -153,16 +155,22 @@ Update the relevant domain toolkit configuration file (see the relevant section 
 
 **2. Implement Custom Artifact**
 
-Create your custom artifact by extending the appropriate base class.
+In a module of that directory, write a catalog that names your artifact, and the artifact itself:
 
-Select the relevant domain-specific registry corresponding to your artifact's modality (e.g. score, array, plot etc.) and register your implementation.
+- The catalog extends `ArtifactCatalog`. Each of its attributes is an artifact type of the toolkit, e.g. `TableComparisonScoreType`, and holds the hyperparameters class of the artifact.
+- The artifact extends the base class of its modality (e.g. score, array, plot etc.) and is registered with the registry of that modality.
 
 ```python
 import pandas as pd
 from artifact_core.spi.artifact import NoArtifactHyperparams
+from artifact_core.spi.orchestration import ArtifactCatalog
+from artifact_core.table_comparison import TableComparisonScoreType
 from artifact_core.table_comparison.spi import TableComparisonScore, TableComparisonScoreRegistry
 
-@TableComparisonScoreRegistry.register_custom_artifact("CUSTOM_SCORE")
+class CustomScores(ArtifactCatalog):
+    CUSTOM_SCORE = TableComparisonScoreType(hyperparams_class=NoArtifactHyperparams)
+
+@TableComparisonScoreRegistry.register_artifact(artifact_type=CustomScores.CUSTOM_SCORE)
 class CustomScore(TableComparisonScore[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
@@ -172,25 +180,30 @@ class CustomScore(TableComparisonScore[NoArtifactHyperparams]):
         return custom_metric
 ```
 
-
-If your custom artifact requires configuration parameters create a corresponding hyperparameters class and pass the desired values in the toolkit config file:
+If your custom artifact requires configuration parameters, create a corresponding hyperparameters class, name it in the artifact type, and write the desired values in the toolkit config file under the name of the artifact type:
 
 ```python
 from dataclasses import dataclass
 
 import pandas as pd
 from artifact_core.spi.artifact import ArtifactHyperparams
+from artifact_core.spi.orchestration import ArtifactCatalog
+from artifact_core.table_comparison import TableComparisonScoreType
 from artifact_core.table_comparison.spi import TableComparisonScore, TableComparisonScoreRegistry
 
-@TableComparisonScoreRegistry.register_custom_artifact_hyperparams("CUSTOM_SCORE")
 @dataclass(frozen=True)
 class CustomScoreHyperparams(ArtifactHyperparams):
     threshold: float
     use_weights: bool
 
-@TableComparisonScoreRegistry.register_custom_artifact("CUSTOM_SCORE")
+class CustomScores(ArtifactCatalog):
+    CUSTOM_SCORE = TableComparisonScoreType(hyperparams_class=CustomScoreHyperparams)
+
+@TableComparisonScoreRegistry.register_artifact(artifact_type=CustomScores.CUSTOM_SCORE)
 class CustomScore(TableComparisonScore[CustomScoreHyperparams]):
-    def _compare_datasets(self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame) -> float:
+    def _compare_datasets(
+        self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
+    ) -> float:
         # Access hyperparameters via self._hyperparams.threshold, self._hyperparams.use_weights
         return computed_score
 ```
@@ -208,25 +221,28 @@ class CustomScore(TableComparisonScore[CustomScoreHyperparams]):
 
 ### Usage
 
-Once configured, custom artifacts can be used exactly like built-in ones:
+Import your catalog, and use your artifact exactly like a built-in one:
 
 ```python
-# Use custom artifact with string identifier
+from my_project.custom_artifacts.custom_score import CustomScoreHyperparams, CustomScores
+
 custom_score = engine.produce_dataset_comparison_score(
-    score_type="CUSTOM_SCORE",
+    score_type=CustomScores.CUSTOM_SCORE,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
 )
 ```
 
-Hyperparameters for a single call are passed as a dictionary, with the same names as in the configuration file:
+Start the import path with the folder that holds `.artifact-ml` (`my_project` above). `artifact-core` imports your custom artifacts by that path. Under another path Python loads the module a second time, and `artifact-core` warns that two artifact types share a name.
+
+Hyperparameters for a single call are passed in the same way:
 
 ```python
 custom_score = engine.produce_dataset_comparison_score(
-    score_type="CUSTOM_SCORE",
+    score_type=CustomScores.CUSTOM_SCORE,
     dataset_real=df_real,
     dataset_synthetic=df_synthetic,
-    hyperparams={"threshold": 0.5, "use_weights": True},
+    hyperparams=CustomScoreHyperparams(threshold=0.5, use_weights=True),
 )
 ```
 

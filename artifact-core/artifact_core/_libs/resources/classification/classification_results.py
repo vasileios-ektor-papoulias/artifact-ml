@@ -8,10 +8,8 @@ from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.distribution_store import ClassDistributionStore
 from artifact_core._utils.collections.entity_store import IdentifierType
 
-ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
-ClassStoreT = TypeVar("ClassStoreT", bound=ClassStore)
-ClassDistributionStoreT = TypeVar("ClassDistributionStoreT", bound=ClassDistributionStore)
-ClassificationResultsT = TypeVar("ClassificationResultsT", bound="ClassificationResults")
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
+ClassSpecProtocolTCov = TypeVar("ClassSpecProtocolTCov", bound=ClassSpecProtocol, covariant=True)
 
 
 class DistributionInferenceType(Enum):
@@ -19,26 +17,16 @@ class DistributionInferenceType(Enum):
     CONCENTRATED = "CONCENTRATED"
 
 
-class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistributionStoreT]):
+class ClassificationResults(Generic[ClassSpecProtocolTCov]):
     _distn_inference_type = DistributionInferenceType.CONCENTRATED
 
     def __init__(
         self,
-        class_spec: ClassSpecProtocolT,
-        pred_store: ClassStoreT,
-        distn_store: ClassDistributionStoreT,
+        pred_store: ClassStore[ClassSpecProtocolTCov],
+        distn_store: ClassDistributionStore[ClassSpecProtocolTCov],
     ):
-        self._class_spec = class_spec
         self._pred_store = pred_store
         self._distn_store = distn_store
-
-    @classmethod
-    def build_empty(  # noqa: PYI019 (cls takes the stores created here)
-        cls: type[ClassificationResultsT], class_spec: ClassSpecProtocolT
-    ) -> ClassificationResultsT:
-        pred_store = ClassStore.build_empty(class_spec=class_spec)
-        distn_store = ClassDistributionStore.build_empty(class_spec=class_spec)
-        return cls(class_spec=class_spec, pred_store=pred_store, distn_store=distn_store)
 
     def __len__(self) -> int:
         return self.n_items
@@ -50,28 +38,28 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
         )
 
     @property
-    def class_spec(self) -> ClassSpecProtocolT:
-        return self._class_spec
+    def class_spec(self) -> ClassSpecProtocolTCov:
+        return self._pred_store.class_spec
 
     @property
-    def pred_store(self) -> ClassStoreT:
+    def pred_store(self) -> ClassStore[ClassSpecProtocolTCov]:
         return self._pred_store
 
     @property
-    def distn_store(self) -> ClassDistributionStoreT:
+    def distn_store(self) -> ClassDistributionStore[ClassSpecProtocolTCov]:
         return self._distn_store
 
     @property
     def label_name(self) -> str:
-        return self._class_spec.label_name
+        return self.class_spec.label_name
 
     @property
     def class_names(self) -> Sequence[str]:
-        return self._class_spec.class_names
+        return self.class_spec.class_names
 
     @property
     def n_classes(self) -> int:
-        return self._class_spec.n_classes
+        return self.class_spec.n_classes
 
     @property
     def n_items(self) -> int:
@@ -119,8 +107,8 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
 
     def set_multiple(
         self,
-        id_to_class: Mapping[IdentifierType, str],
-        id_to_logits: Mapping[IdentifierType, Array] | None = None,
+        id_to_class: Mapping[IdentifierT, str],
+        id_to_logits: Mapping[IdentifierT, Array] | None = None,
     ) -> None:
         for identifier in id_to_class.keys():
             class_name = id_to_class[identifier]

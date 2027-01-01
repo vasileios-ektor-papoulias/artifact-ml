@@ -7,10 +7,12 @@ from artifact_core._libs.artifacts.table_comparison.correlations.calculator impo
 from artifact_core.table_comparison._artifacts.base import TableComparisonScore
 from artifact_core.table_comparison._hyperparams.scores import CorrelationDistanceScoreHyperparams
 from artifact_core.table_comparison._registries.scores import TableComparisonScoreRegistry
-from artifact_core.table_comparison._types.scores import TableComparisonScoreType
+from artifact_core.table_comparison._types.scores import TableComparisonScores
 
 
-@TableComparisonScoreRegistry.register_artifact(TableComparisonScoreType.CORRELATION_DISTANCE)
+@TableComparisonScoreRegistry.register_artifact(
+    artifact_type=TableComparisonScores.CORRELATION_DISTANCE
+)
 class CorrelationDistanceScore(TableComparisonScore[CorrelationDistanceScoreHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
