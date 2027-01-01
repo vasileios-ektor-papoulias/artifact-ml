@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from collections.abc import Sequence
-from typing import Any, Dict, Generic, List, Optional, Tuple, TypeVar
+from typing import Any, Generic, TypeVar
 
 import torch
 import torch.nn as nn
@@ -40,50 +40,48 @@ class ModelIOCallback(
 
     @classmethod
     @abstractmethod
-    def _aggregate_batch_results(cls, ls_batch_results: List[BatchResultT]) -> CacheDataT: ...
+    def _aggregate_batch_results(cls, ls_batch_results: list[BatchResultT]) -> CacheDataT: ...
 
     @classmethod
     def _get_layers(cls, model: Model[ModelInputTContr, ModelOutputTContr]) -> Sequence[nn.Module]:
         return [model]
 
     @classmethod
-    def _hook(
-        cls, module: nn.Module, inputs: Tuple[Any, ...], output: Any
-    ) -> Optional[BatchResultT]:
+    def _hook(cls, module: nn.Module, inputs: tuple[Any, ...], output: Any) -> BatchResultT | None:
         _ = module
         return cls._compute_on_batch(model_input=inputs[0], model_output=output)
 
     @classmethod
-    def _aggregate(cls, hook_results: Dict[str, List[BatchResultT]]) -> CacheDataT:
+    def _aggregate(cls, hook_results: dict[str, list[BatchResultT]]) -> CacheDataT:
         ls_batch_results = next(iter(hook_results.values()), [])
         return cls._aggregate_batch_results(ls_batch_results=ls_batch_results)
 
 
 ModelIOScoreCallback = ModelIOCallback[
-    ModelInputTContr, ModelOutputTContr, Score, Dict[str, torch.Tensor]
+    ModelInputTContr, ModelOutputTContr, Score, dict[str, torch.Tensor]
 ]
 
 
 ModelIOArrayCallback = ModelIOCallback[
-    ModelInputTContr, ModelOutputTContr, Array, Dict[str, torch.Tensor]
+    ModelInputTContr, ModelOutputTContr, Array, dict[str, torch.Tensor]
 ]
 
 
 ModelIOPlotCallback = ModelIOCallback[
-    ModelInputTContr, ModelOutputTContr, Plot, Dict[str, torch.Tensor]
+    ModelInputTContr, ModelOutputTContr, Plot, dict[str, torch.Tensor]
 ]
 
 
 ModelIOScoreCollectionCallback = ModelIOCallback[
-    ModelInputTContr, ModelOutputTContr, ScoreCollection, Dict[str, torch.Tensor]
+    ModelInputTContr, ModelOutputTContr, ScoreCollection, dict[str, torch.Tensor]
 ]
 
 
 ModelIOArrayCollectionCallback = ModelIOCallback[
-    ModelInputTContr, ModelOutputTContr, ArrayCollection, Dict[str, torch.Tensor]
+    ModelInputTContr, ModelOutputTContr, ArrayCollection, dict[str, torch.Tensor]
 ]
 
 
 ModelIOPlotCollectionCallback = ModelIOCallback[
-    ModelInputTContr, ModelOutputTContr, PlotCollection, Dict[str, torch.Tensor]
+    ModelInputTContr, ModelOutputTContr, PlotCollection, dict[str, torch.Tensor]
 ]

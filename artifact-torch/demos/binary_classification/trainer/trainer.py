@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Any
 
 import torch
 from artifact_torch.binary_classification import BinaryClassifier
@@ -34,7 +34,7 @@ class DemoTrainer(
     @staticmethod
     def _get_scheduler(
         optimizer: optim.Optimizer,
-    ) -> Optional[optim.lr_scheduler._LRScheduler]:
+    ) -> optim.lr_scheduler._LRScheduler | None:
         _ = optimizer
 
     @staticmethod
@@ -42,14 +42,14 @@ class DemoTrainer(
         return DEVICE
 
     @staticmethod
-    def _get_checkpoint_period() -> Optional[int]:
+    def _get_checkpoint_period() -> int | None:
         return CHECKPOINT_PERIOD
 
     @staticmethod
-    def _get_model_tracker() -> Optional[ModelTracker[ModelTrackingCriterion]]:
+    def _get_model_tracker() -> ModelTracker[ModelTrackingCriterion] | None:
         pass
 
-    def _get_model_tracking_criterion(self) -> Optional[ModelTrackingCriterion]:
+    def _get_model_tracking_criterion(self) -> ModelTrackingCriterion | None:
         pass
 
     @staticmethod

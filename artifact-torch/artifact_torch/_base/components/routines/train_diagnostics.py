@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Generic, Optional, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_experiment.tracking.spi import TrackingQueue
 
@@ -32,9 +32,9 @@ class TrainDiagnosticsRoutine(
 
     def __init__(
         self,
-        model_io_plan: Optional[ModelIOPlan[ModelInputTContr, ModelOutputTContr]],
-        forward_hook_plan: Optional[ForwardHookPlan[ModelTContr]],
-        backward_hook_plan: Optional[BackwardHookPlan[ModelTContr]],
+        model_io_plan: ModelIOPlan[ModelInputTContr, ModelOutputTContr] | None,
+        forward_hook_plan: ForwardHookPlan[ModelTContr] | None,
+        backward_hook_plan: BackwardHookPlan[ModelTContr] | None,
     ):
         self._model_io_plan = model_io_plan
         self._forward_hook_plan = forward_hook_plan
@@ -48,7 +48,7 @@ class TrainDiagnosticsRoutine(
 
     @classmethod
     def build(
-        cls: Type[TrainDiagnosticsRoutineT], tracking_queue: Optional[TrackingQueue] = None
+        cls: type[TrainDiagnosticsRoutineT], tracking_queue: TrackingQueue | None = None
     ) -> TrainDiagnosticsRoutineT:
         model_io_build_context = ModelIOPlanBuildContext(tracking_queue=tracking_queue)
         forward_hook_build_context = ForwardHookPlanBuildContext(tracking_queue=tracking_queue)
@@ -67,15 +67,15 @@ class TrainDiagnosticsRoutine(
     @abstractmethod
     def _get_model_io_plan(
         cls,
-    ) -> Optional[Type[ModelIOPlan[ModelInputTContr, ModelOutputTContr]]]: ...
+    ) -> type[ModelIOPlan[ModelInputTContr, ModelOutputTContr]] | None: ...
 
     @classmethod
     @abstractmethod
-    def _get_forward_hook_plan(cls) -> Optional[Type[ForwardHookPlan[ModelTContr]]]: ...
+    def _get_forward_hook_plan(cls) -> type[ForwardHookPlan[ModelTContr]] | None: ...
 
     @classmethod
     @abstractmethod
-    def _get_backward_hook_plan(cls) -> Optional[Type[BackwardHookPlan[ModelTContr]]]: ...
+    def _get_backward_hook_plan(cls) -> type[BackwardHookPlan[ModelTContr]] | None: ...
 
     def execute(self, resources: RoutineResources[ModelTContr]):
         callback_resources = HookCallbackResources[ModelTContr](
@@ -105,7 +105,7 @@ class TrainDiagnosticsRoutine(
     def _build_model_io_plan(
         cls,
         context: ModelIOPlanBuildContext,
-    ) -> Optional[ModelIOPlan[ModelInputTContr, ModelOutputTContr]]:
+    ) -> ModelIOPlan[ModelInputTContr, ModelOutputTContr] | None:
         plan_class = cls._get_model_io_plan()
         if plan_class is not None:
             return plan_class.build(context=context)
@@ -114,7 +114,7 @@ class TrainDiagnosticsRoutine(
     def _build_forward_hook_plan(
         cls,
         context: ForwardHookPlanBuildContext,
-    ) -> Optional[ForwardHookPlan[ModelTContr]]:
+    ) -> ForwardHookPlan[ModelTContr] | None:
         plan_class = cls._get_forward_hook_plan()
         if plan_class is not None:
             return plan_class.build(context=context)
@@ -123,7 +123,7 @@ class TrainDiagnosticsRoutine(
     def _build_backward_hook_plan(
         cls,
         context: BackwardHookPlanBuildContext,
-    ) -> Optional[BackwardHookPlan[ModelTContr]]:
+    ) -> BackwardHookPlan[ModelTContr] | None:
         plan_class = cls._get_backward_hook_plan()
         if plan_class is not None:
             return plan_class.build(context=context)

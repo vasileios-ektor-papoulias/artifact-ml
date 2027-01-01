@@ -1,4 +1,5 @@
-from typing import Dict, List, Mapping, Optional, TypeVar
+from collections.abc import Mapping
+from typing import TypeVar
 
 import numpy as np
 import pandas as pd
@@ -7,21 +8,19 @@ EncoderT = TypeVar("EncoderT", bound="Encoder")
 
 
 class Encoder:
-    def __init__(self, cat_unique_map: Optional[Mapping[str, List[str]]] = None):
-        self._cat_unique_map: Dict[str, List[str]] = (
+    def __init__(self, cat_unique_map: Mapping[str, list[str]] | None = None):
+        self._cat_unique_map: dict[str, list[str]] = (
             dict(cat_unique_map) if cat_unique_map is not None else {}
         )
-        self._ls_cat_features: List[str] = list(self._cat_unique_map.keys())
-        self._mappings: Dict[str, Dict[str, int]] = {}
+        self._ls_cat_features: list[str] = list(self._cat_unique_map.keys())
+        self._mappings: dict[str, dict[str, int]] = {}
         self._is_fitted: bool = False
 
     def get_mappings(self) -> Mapping[str, Mapping[str, int]]:
         self._raise_if_not_fitted()
         return self._mappings
 
-    def fit(
-        self: EncoderT, df: pd.DataFrame, ls_cat_features: Optional[List[str]] = None
-    ) -> EncoderT:
+    def fit(self: EncoderT, df: pd.DataFrame, ls_cat_features: list[str] | None = None) -> EncoderT:
         self._raise_if_fitted()
         if ls_cat_features is not None:
             self._ls_cat_features = ls_cat_features
@@ -81,21 +80,21 @@ class Encoder:
             df_decoded[feature] = df_decoded[feature].map(inverse_mapping)
         return df_decoded
 
-    def _get_or_extract_categories(self, df: pd.DataFrame, feature: str) -> List[str]:
+    def _get_or_extract_categories(self, df: pd.DataFrame, feature: str) -> list[str]:
         if feature in self._cat_unique_map:
             return self._cat_unique_map[feature]
         return self._extract_unique_values(df[feature])
 
     @staticmethod
-    def _build_mapping_from_categories(ls_categories: List[str]) -> Dict[str, int]:
+    def _build_mapping_from_categories(ls_categories: list[str]) -> dict[str, int]:
         return {val: idx for idx, val in enumerate(ls_categories)}
 
     @staticmethod
-    def _extract_unique_values(series: pd.Series) -> List[str]:
+    def _extract_unique_values(series: pd.Series) -> list[str]:
         return [str(x) for x in sorted(series.dropna().astype(str).unique())]
 
     @staticmethod
-    def _invert_mapping(mapping: Dict[str, int]) -> Dict[int, str]:
+    def _invert_mapping(mapping: dict[str, int]) -> dict[int, str]:
         return {v: k for k, v in mapping.items()}
 
     @staticmethod
@@ -107,7 +106,7 @@ class Encoder:
     def _validate_no_unknowns(values: pd.Series, known: set, context: str, feature: str) -> None:
         unknowns = set(values.dropna().unique())
         unknowns = {
-            int(x) if isinstance(x, (np.integer, float)) and x == int(x) else x for x in unknowns
+            int(x) if isinstance(x, np.integer | float) and x == int(x) else x for x in unknowns
         }
         unknowns -= known
         if unknowns:

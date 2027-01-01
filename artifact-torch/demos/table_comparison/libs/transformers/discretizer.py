@@ -1,4 +1,5 @@
-from typing import Any, Dict, List, Optional, Sequence, Tuple, TypeVar
+from collections.abc import Sequence
+from typing import Any, TypeVar
 
 import numpy as np
 import pandas as pd
@@ -8,19 +9,19 @@ DiscretizerT = TypeVar("DiscretizerT", bound="Discretizer")
 
 
 class Discretizer:
-    def __init__(self, n_bins: int = 5, ls_cts_features: Optional[Sequence[str]] = None):
+    def __init__(self, n_bins: int = 5, ls_cts_features: Sequence[str] | None = None):
         self._n_bins = n_bins
         if ls_cts_features is None:
             ls_cts_features = []
-        self._ls_cts_features: List[str] = list(ls_cts_features)
-        self._bin_edges: Dict[str, Array] = {}
+        self._ls_cts_features: list[str] = list(ls_cts_features)
+        self._bin_edges: dict[str, Array] = {}
         self._is_fitted: bool = False
 
     def fit(
         self: DiscretizerT,
         df: pd.DataFrame,
-        n_bins: Optional[int] = None,
-        cts_features: Optional[Sequence[str]] = None,
+        n_bins: int | None = None,
+        cts_features: Sequence[str] | None = None,
     ) -> DiscretizerT:
         if cts_features is not None:
             self._ls_cts_features = list(cts_features)
@@ -43,8 +44,8 @@ class Discretizer:
     @classmethod
     def _fit(
         cls, df: pd.DataFrame, ls_cts_features: Sequence[str], n_bins: int
-    ) -> Dict[str, Array]:
-        bin_edges: Dict[str, Array] = {}
+    ) -> dict[str, Array]:
+        bin_edges: dict[str, Array] = {}
         for feature in ls_cts_features:
             cls._validate_feature(df=df, feature=feature)
             _, edges = cls._bin_feature(series=df[feature], bins=n_bins)
@@ -53,7 +54,7 @@ class Discretizer:
 
     @classmethod
     def _transform(
-        cls, df: pd.DataFrame, cts_features: Sequence[str], bin_edges: Dict[str, Array]
+        cls, df: pd.DataFrame, cts_features: Sequence[str], bin_edges: dict[str, Array]
     ) -> pd.DataFrame:
         df_binned = df.copy()
 
@@ -68,7 +69,7 @@ class Discretizer:
 
     @classmethod
     def _inverse_transform(
-        cls, df_binned: pd.DataFrame, bin_edges: Dict[str, Array]
+        cls, df_binned: pd.DataFrame, bin_edges: dict[str, Array]
     ) -> pd.DataFrame:
         df_reconstructed = df_binned.copy()
 
@@ -86,8 +87,8 @@ class Discretizer:
 
     @staticmethod
     def _bin_feature(
-        series: pd.Series, bins: int, bin_edges: Optional[Array] = None
-    ) -> Tuple[pd.Series, Array]:
+        series: pd.Series, bins: int, bin_edges: Array | None = None
+    ) -> tuple[pd.Series, Array]:
         if bin_edges is None:
             binned, edges = pd.cut(
                 x=series, bins=bins, labels=False, retbins=True, duplicates="drop"

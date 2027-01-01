@@ -75,7 +75,6 @@ Suggested directory: `contracts/model.py`
 
 ```python
 from dataclasses import dataclass
-from typing import List, Optional
 
 import torch
 from artifact_torch.nn import ModelInput, ModelOutput
@@ -87,10 +86,10 @@ class TabularVAEInput(ModelInput):
 
 
 class TabularVAEOutput(ModelOutput):
-    ls_t_logits: List[torch.Tensor]
+    ls_t_logits: list[torch.Tensor]
     t_latent_mean: torch.Tensor
     t_latent_log_var: torch.Tensor
-    t_loss: Optional[torch.Tensor]
+    t_loss: torch.Tensor | None
 
 
 @dataclass
@@ -210,8 +209,6 @@ loader = DataLoader(
 Suggested directory: `components/plans/artifact.py`
 
 ```python
-from typing import List
-
 from artifact_core.table_comparison import (
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
@@ -225,18 +222,18 @@ from artifact_experiment.table_comparison import TableComparisonPlan
 
 class TabularVAEComparisonPlan(TableComparisonPlan):
     @staticmethod
-    def _get_score_types() -> List[TableComparisonScoreType]:
+    def _get_score_types() -> list[TableComparisonScoreType]:
         return [
             TableComparisonScoreType.MEAN_JS_DISTANCE,
             TableComparisonScoreType.CORRELATION_DISTANCE,
         ]
 
     @staticmethod
-    def _get_array_types() -> List[TableComparisonArrayType]:
+    def _get_array_types() -> list[TableComparisonArrayType]:
         return []
 
     @staticmethod
-    def _get_plot_types() -> List[TableComparisonPlotType]:
+    def _get_plot_types() -> list[TableComparisonPlotType]:
         return [
             TableComparisonPlotType.PDF,
             TableComparisonPlotType.CDF,
@@ -246,13 +243,13 @@ class TabularVAEComparisonPlan(TableComparisonPlan):
         ]
 
     @staticmethod
-    def _get_score_collection_types() -> List[TableComparisonScoreCollectionType]:
+    def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
         return [
             TableComparisonScoreCollectionType.JS_DISTANCE,
         ]
 
     @staticmethod
-    def _get_array_collection_types() -> List[TableComparisonArrayCollectionType]:
+    def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
         return [
             TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION,
             TableComparisonArrayCollectionType.STD_JUXTAPOSITION,
@@ -261,7 +258,7 @@ class TabularVAEComparisonPlan(TableComparisonPlan):
         ]
 
     @staticmethod
-    def _get_plot_collection_types() -> List[TableComparisonPlotCollectionType]:
+    def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]:
         return [
             TableComparisonPlotCollectionType.PDF,
             TableComparisonPlotCollectionType.CDF,
@@ -285,8 +282,6 @@ All routines are declared as classes and instantiated by the framework. Routine 
 **Artifact Routine Configuration** (Suggested directory: `components/routines/artifact.py`)
 
 ```python
-from typing import Optional, Type
-
 from artifact_experiment.tracking import DataSplit
 from artifact_torch.table_comparison import TableComparisonPlan, TableComparisonRoutine
 
@@ -296,7 +291,7 @@ from project.contracts.model import TabularVAEGenerationParams
 
 class TabularVAEComparisonRoutine(TableComparisonRoutine[TabularVAEGenerationParams]):
     @classmethod
-    def _get_period(cls, data_split: DataSplit) -> Optional[int]:
+    def _get_period(cls, data_split: DataSplit) -> int | None:
         # Configure how often validation runs (per data split; None disables the split)
         if data_split is DataSplit.TRAIN:
             return ARTIFACT_ROUTINE_PERIOD
@@ -309,7 +304,7 @@ class TabularVAEComparisonRoutine(TableComparisonRoutine[TabularVAEGenerationPar
         )
 
     @classmethod
-    def _get_artifact_plan(cls, data_split: DataSplit) -> Optional[Type[TableComparisonPlan]]:
+    def _get_artifact_plan(cls, data_split: DataSplit) -> type[TableComparisonPlan] | None:
         # Configure which artifact plan (class) to use per data split
         if data_split is DataSplit.TRAIN:
             return TabularVAEComparisonPlan
@@ -320,8 +315,6 @@ class TabularVAEComparisonRoutine(TableComparisonRoutine[TabularVAEGenerationPar
 `DataLoaderRoutine` and `TrainDiagnosticsRoutine` don't hold callbacks directly: they execute *plans* (`ModelIOPlan`, `ForwardHookPlan`, `BackwardHookPlan`), each grouping callbacks of a given kind. Plan hooks receive a build context exposing tracking writers.
 
 ```python
-from typing import List
-
 from artifact_torch.nn.callbacks.model_io import (
     LossCallback,
     ModelIOArrayCallback,
@@ -340,41 +333,41 @@ class TabularVAEModelIOPlan(ModelIOPlan[TabularVAEInput, TabularVAEOutput]):
     @classmethod
     def _get_score_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCallback[TabularVAEInput, TabularVAEOutput]]:
+    ) -> list[ModelIOScoreCallback[TabularVAEInput, TabularVAEOutput]]:
         return [LossCallback(period=TRAIN_LOADER_ROUTINE_PERIOD, writer=context.score_writer)]
 
     @classmethod
     def _get_array_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCallback[TabularVAEInput, TabularVAEOutput]]:
+    ) -> list[ModelIOArrayCallback[TabularVAEInput, TabularVAEOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCallback[TabularVAEInput, TabularVAEOutput]]:
+    ) -> list[ModelIOPlotCallback[TabularVAEInput, TabularVAEOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_score_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCollectionCallback[TabularVAEInput, TabularVAEOutput]]:
+    ) -> list[ModelIOScoreCollectionCallback[TabularVAEInput, TabularVAEOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_array_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCollectionCallback[TabularVAEInput, TabularVAEOutput]]:
+    ) -> list[ModelIOArrayCollectionCallback[TabularVAEInput, TabularVAEOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCollectionCallback[TabularVAEInput, TabularVAEOutput]]:
+    ) -> list[ModelIOPlotCollectionCallback[TabularVAEInput, TabularVAEOutput]]:
         _ = context
         return []
 ```
@@ -382,7 +375,8 @@ class TabularVAEModelIOPlan(ModelIOPlan[TabularVAEInput, TabularVAEOutput]):
 **Forward Hook Plan Configuration** (Suggested directory: `components/plans/forward_hook.py`)
 
 ```python
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from artifact_torch.nn import Model
 from artifact_torch.nn.callbacks.forward_hook import (
@@ -413,7 +407,7 @@ class TabularVAEForwardHookPlan(ForwardHookPlan[Model[Any, Any]]):
 **Data Loader Routine Configuration** (Suggested directory: `components/routines/loader.py`)
 
 ```python
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_experiment.tracking import DataSplit
 from artifact_torch.nn import Model
@@ -431,14 +425,14 @@ class TabularVAELoaderRoutine(
     @classmethod
     def _get_model_io_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ModelIOPlan[TabularVAEInput, TabularVAEOutput]]]:
+    ) -> type[ModelIOPlan[TabularVAEInput, TabularVAEOutput]] | None:
         if data_split is DataSplit.TRAIN:
             return TabularVAEModelIOPlan
 
     @classmethod
     def _get_forward_hook_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ForwardHookPlan[Model[Any, Any]]]]:
+    ) -> type[ForwardHookPlan[Model[Any, Any]]] | None:
         if data_split is DataSplit.TRAIN:
             return TabularVAEForwardHookPlan
 ```
@@ -448,7 +442,7 @@ class TabularVAELoaderRoutine(
 Unlike the data loader routine (which re-runs the model over prescribed loaders after each epoch), the train diagnostics routine attaches its plans to the model *during* training batches and reports at epoch end. Its hooks are not split-keyed.
 
 ```python
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_torch.nn import Model
 from artifact_torch.nn.plans import BackwardHookPlan, ForwardHookPlan, ModelIOPlan
@@ -462,15 +456,15 @@ class TabularVAETrainDiagnosticsRoutine(
     TrainDiagnosticsRoutine[Model[Any, TabularVAEOutput], TabularVAEInput, TabularVAEOutput]
 ):
     @classmethod
-    def _get_model_io_plan(cls) -> Optional[Type[ModelIOPlan[TabularVAEInput, TabularVAEOutput]]]:
+    def _get_model_io_plan(cls) -> type[ModelIOPlan[TabularVAEInput, TabularVAEOutput]] | None:
         return TabularVAEModelIOPlan
 
     @classmethod
-    def _get_forward_hook_plan(cls) -> Optional[Type[ForwardHookPlan[Model[Any, Any]]]]:
+    def _get_forward_hook_plan(cls) -> type[ForwardHookPlan[Model[Any, Any]]] | None:
         pass
 
     @classmethod
-    def _get_backward_hook_plan(cls) -> Optional[Type[BackwardHookPlan[Model[Any, Any]]]]:
+    def _get_backward_hook_plan(cls) -> type[BackwardHookPlan[Model[Any, Any]]] | None:
         pass
 ```
 
@@ -499,7 +493,7 @@ Note that routines are *not* configured on the trainer: they are injected via `T
 Suggested directory: `trainer/trainer.py`
 
 ```python
-from typing import Any, Optional
+from typing import Any
 
 import torch
 from artifact_torch.nn import Trainer
@@ -525,7 +519,7 @@ class TabularVAETrainer(
         return optim.Adam(params=model.parameters(), lr=LEARNING_RATE)
 
     @staticmethod
-    def _get_scheduler(optimizer: optim.Optimizer) -> Optional[optim.lr_scheduler._LRScheduler]:
+    def _get_scheduler(optimizer: optim.Optimizer) -> optim.lr_scheduler._LRScheduler | None:
         _ = optimizer
 
     @staticmethod
@@ -533,14 +527,14 @@ class TabularVAETrainer(
         return DEVICE
 
     @staticmethod
-    def _get_checkpoint_period() -> Optional[int]:
+    def _get_checkpoint_period() -> int | None:
         return CHECKPOINT_PERIOD
 
     @staticmethod
-    def _get_model_tracker() -> Optional[ModelTracker[ModelTrackingCriterion]]:
+    def _get_model_tracker() -> ModelTracker[ModelTrackingCriterion] | None:
         pass
 
-    def _get_model_tracking_criterion(self) -> Optional[ModelTrackingCriterion]:
+    def _get_model_tracking_criterion(self) -> ModelTrackingCriterion | None:
         pass
 
     @staticmethod
@@ -558,7 +552,7 @@ class TabularVAETrainer(
 Suggested directory: `experiment/experiment.py`
 
 ```python
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_torch.nn import Trainer
 from artifact_torch.nn.routines import DataLoaderRoutine, TrainDiagnosticsRoutine
@@ -590,7 +584,7 @@ class TabularVAEExperiment(
     @classmethod
     def _get_trainer(
         cls,
-    ) -> Type[
+    ) -> type[
         Trainer[
             TableSynthesizer[Any, TabularVAEOutput, TabularVAEGenerationParams],
             TabularVAEInput,
@@ -604,35 +598,37 @@ class TabularVAEExperiment(
     @classmethod
     def _get_train_diagnostics_routine(
         cls,
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             TrainDiagnosticsRoutine[
                 TableSynthesizer[Any, TabularVAEOutput, TabularVAEGenerationParams],
                 TabularVAEInput,
                 TabularVAEOutput,
             ]
         ]
-    ]:
+        | None
+    ):
         return TabularVAETrainDiagnosticsRoutine
 
     @classmethod
     def _get_loader_routine(
         cls,
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             DataLoaderRoutine[
                 TableSynthesizer[Any, TabularVAEOutput, TabularVAEGenerationParams],
                 TabularVAEInput,
                 TabularVAEOutput,
             ]
         ]
-    ]:
+        | None
+    ):
         return TabularVAELoaderRoutine
 
     @classmethod
     def _get_artifact_routine(
         cls,
-    ) -> Optional[Type[TableComparisonRoutine[TabularVAEGenerationParams]]]:
+    ) -> type[TableComparisonRoutine[TabularVAEGenerationParams]] | None:
         return TabularVAEComparisonRoutine
 ```
 

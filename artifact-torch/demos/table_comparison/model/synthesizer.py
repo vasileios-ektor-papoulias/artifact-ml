@@ -1,4 +1,4 @@
-from typing import Type, TypeVar
+from typing import TypeVar
 
 import pandas as pd
 from artifact_torch.table_comparison import TabularDataSpec
@@ -37,7 +37,7 @@ class TabularVAESynthesizer(
 
     @classmethod
     def build(
-        cls: Type[TabularVAESynthesizerT],
+        cls: type[TabularVAESynthesizerT],
         data_spec: TabularDataSpec,
         discretizer: Discretizer,
         encoder: Encoder,

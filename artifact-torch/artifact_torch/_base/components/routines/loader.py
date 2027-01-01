@@ -1,5 +1,6 @@
 from abc import abstractmethod
-from typing import Any, Generic, List, Mapping, Optional, Type, TypeVar
+from collections.abc import Mapping
+from typing import Any, Generic, TypeVar
 
 import torch
 from artifact_experiment.tracking import DataSplit
@@ -46,9 +47,9 @@ class DataLoaderRoutine(
 
     @classmethod
     def build(
-        cls: Type[DataLoaderRoutineT],
+        cls: type[DataLoaderRoutineT],
         data_loaders: Mapping[DataSplit, DataLoader[ModelInputTContr]],
-        tracking_queue: Optional[TrackingQueue] = None,
+        tracking_queue: TrackingQueue | None = None,
     ) -> DataLoaderRoutineT:
         model_io_build_context = ModelIOPlanBuildContext(tracking_queue=tracking_queue)
         forward_hook_build_context = ForwardHookPlanBuildContext(tracking_queue=tracking_queue)
@@ -80,20 +81,20 @@ class DataLoaderRoutine(
         return routine
 
     @property
-    def _data_splits(self) -> List[DataSplit]:
+    def _data_splits(self) -> list[DataSplit]:
         return list(self._data_loaders.keys())
 
     @classmethod
     @abstractmethod
     def _get_model_io_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ModelIOPlan[ModelInputTContr, ModelOutputTContr]]]: ...
+    ) -> type[ModelIOPlan[ModelInputTContr, ModelOutputTContr]] | None: ...
 
     @classmethod
     @abstractmethod
     def _get_forward_hook_plan(
         cls, data_split: DataSplit
-    ) -> Optional[Type[ForwardHookPlan[ModelTContr]]]: ...
+    ) -> type[ForwardHookPlan[ModelTContr]] | None: ...
 
     def execute(self, resources: RoutineResources[ModelTContr]):
         for data_split in self._data_splits:
@@ -114,8 +115,8 @@ class DataLoaderRoutine(
     def _execute(
         cls,
         callback_resources: HookCallbackResources[ModelTContr],
-        model_io_plan: Optional[ModelIOPlan[ModelInputTContr, ModelOutputTContr]],
-        forward_hook_plan: Optional[ForwardHookPlan[ModelTContr]],
+        model_io_plan: ModelIOPlan[ModelInputTContr, ModelOutputTContr] | None,
+        forward_hook_plan: ForwardHookPlan[ModelTContr] | None,
         data_loader: DataLoader[ModelInputTContr],
     ):
         any_attached = cls._attach(
@@ -133,8 +134,8 @@ class DataLoaderRoutine(
     @staticmethod
     def _attach(
         callback_resources: HookCallbackResources[ModelTContr],
-        model_io_plan: Optional[ModelIOPlan[ModelInputTContr, ModelOutputTContr]],
-        forward_hook_plan: Optional[ForwardHookPlan[ModelTContr]],
+        model_io_plan: ModelIOPlan[ModelInputTContr, ModelOutputTContr] | None,
+        forward_hook_plan: ForwardHookPlan[ModelTContr] | None,
     ) -> bool:
         any_attached = False
         if model_io_plan is not None:
@@ -159,7 +160,7 @@ class DataLoaderRoutine(
     @classmethod
     def _build_model_io_plan(
         cls, data_split: DataSplit, context: ModelIOPlanBuildContext
-    ) -> Optional[ModelIOPlan[ModelInputTContr, ModelOutputTContr]]:
+    ) -> ModelIOPlan[ModelInputTContr, ModelOutputTContr] | None:
         plan_class = cls._get_model_io_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)
@@ -167,7 +168,7 @@ class DataLoaderRoutine(
     @classmethod
     def _build_forward_hook_plan(
         cls, data_split: DataSplit, context: ForwardHookPlanBuildContext
-    ) -> Optional[ForwardHookPlan[ModelTContr]]:
+    ) -> ForwardHookPlan[ModelTContr] | None:
         plan_class = cls._get_forward_hook_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)

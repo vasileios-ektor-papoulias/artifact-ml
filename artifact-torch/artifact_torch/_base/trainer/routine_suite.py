@@ -1,4 +1,4 @@
-from typing import Any, Dict, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -24,20 +24,20 @@ ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravarian
 class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
     def __init__(
         self,
-        train_diagnostics_routine: Optional[
-            TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ] = None,
-        loader_routine: Optional[
-            DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ] = None,
-        artifact_routine: Optional[ArtifactRoutine[ModelTContr, Any, Any, Any, Any]] = None,
+        train_diagnostics_routine: TrainDiagnosticsRoutine[
+            ModelTContr, ModelInputTContr, ModelOutputTContr
+        ]
+        | None = None,
+        loader_routine: DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
+        | None = None,
+        artifact_routine: ArtifactRoutine[ModelTContr, Any, Any, Any, Any] | None = None,
     ):
         self._train_diagnostics_routine = train_diagnostics_routine
         self._loader_routine = loader_routine
         self._artifact_routine = artifact_routine
 
     @property
-    def scores(self) -> Dict[str, Score]:
+    def scores(self) -> dict[str, Score]:
         scores = {}
         if self._train_diagnostics_routine is not None:
             scores.update(self._train_diagnostics_routine.scores)
@@ -48,7 +48,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return scores
 
     @property
-    def arrays(self) -> Dict[str, Array]:
+    def arrays(self) -> dict[str, Array]:
         arrays = {}
         if self._train_diagnostics_routine is not None:
             arrays.update(self._train_diagnostics_routine.arrays)
@@ -59,7 +59,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return arrays
 
     @property
-    def plots(self) -> Dict[str, Plot]:
+    def plots(self) -> dict[str, Plot]:
         plots = {}
         if self._train_diagnostics_routine is not None:
             plots.update(self._train_diagnostics_routine.plots)
@@ -70,7 +70,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return plots
 
     @property
-    def score_collections(self) -> Dict[str, ScoreCollection]:
+    def score_collections(self) -> dict[str, ScoreCollection]:
         score_collections = {}
         if self._train_diagnostics_routine is not None:
             score_collections.update(self._train_diagnostics_routine.score_collections)
@@ -81,7 +81,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return score_collections
 
     @property
-    def array_collections(self) -> Dict[str, ArrayCollection]:
+    def array_collections(self) -> dict[str, ArrayCollection]:
         array_collections = {}
         if self._train_diagnostics_routine is not None:
             array_collections.update(self._train_diagnostics_routine.array_collections)
@@ -92,7 +92,7 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return array_collections
 
     @property
-    def plot_collections(self) -> Dict[str, PlotCollection]:
+    def plot_collections(self) -> dict[str, PlotCollection]:
         plot_collections = {}
         if self._train_diagnostics_routine is not None:
             plot_collections.update(self._train_diagnostics_routine.plot_collections)

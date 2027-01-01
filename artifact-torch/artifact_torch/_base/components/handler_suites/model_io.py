@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any, Generic, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_experiment.spi.handler_suites import TrackingCallbackHandlerSuite
 
@@ -33,7 +33,7 @@ class ModelIOCallbackHandlerSuite(
 ):
     @classmethod
     def build(
-        cls: Type[ModelIOCallbackHandlerSuiteT],
+        cls: type[ModelIOCallbackHandlerSuiteT],
         score_callbacks: Sequence[ModelIOScoreCallback[ModelInputTContr, ModelOutputTContr]],
         array_callbacks: Sequence[ModelIOArrayCallback[ModelInputTContr, ModelOutputTContr]],
         plot_callbacks: Sequence[ModelIOPlotCallback[ModelInputTContr, ModelOutputTContr]],

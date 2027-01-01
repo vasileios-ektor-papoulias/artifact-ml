@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from collections.abc import Sequence
-from typing import Dict, Generic, List, Optional, Tuple, TypeVar
+from typing import Generic, TypeVar
 
 import torch
 import torch.nn as nn
@@ -40,22 +40,22 @@ class BackwardHookCallback(
     def _hook(
         cls,
         module: nn.Module,
-        grad_input: Tuple[Optional[torch.Tensor], ...],
-        grad_output: Tuple[Optional[torch.Tensor], ...],
-    ) -> Optional[HookResultT]: ...
+        grad_input: tuple[torch.Tensor | None, ...],
+        grad_output: tuple[torch.Tensor | None, ...],
+    ) -> HookResultT | None: ...
 
     @classmethod
     @abstractmethod
-    def _aggregate(cls, hook_results: Dict[str, List[HookResultT]]) -> CacheDataTCov: ...
+    def _aggregate(cls, hook_results: dict[str, list[HookResultT]]) -> CacheDataTCov: ...
 
     @classmethod
     def _attach(
-        cls, model: ModelTContr, sink: Dict[str, List[HookResultT]], handles: List[RemovableHandle]
+        cls, model: ModelTContr, sink: dict[str, list[HookResultT]], handles: list[RemovableHandle]
     ):
         def _wrapped_hook(
             module: nn.Module,
-            grad_input: Tuple[Optional[torch.Tensor], ...],
-            grad_output: Tuple[Optional[torch.Tensor], ...],
+            grad_input: tuple[torch.Tensor | None, ...],
+            grad_output: tuple[torch.Tensor | None, ...],
         ):
             hook_return_value = cls._hook(module, grad_input, grad_output)
             if hook_return_value is not None:
@@ -69,24 +69,24 @@ class BackwardHookCallback(
             handles.append(handle)
 
 
-BackwardHookScoreCallback = BackwardHookCallback[ModelTContr, Score, Dict[str, torch.Tensor]]
+BackwardHookScoreCallback = BackwardHookCallback[ModelTContr, Score, dict[str, torch.Tensor]]
 
-BackwardHookArrayCallback = BackwardHookCallback[ModelTContr, Array, Dict[str, torch.Tensor]]
+BackwardHookArrayCallback = BackwardHookCallback[ModelTContr, Array, dict[str, torch.Tensor]]
 
 
-BackwardHookPlotCallback = BackwardHookCallback[ModelTContr, Plot, Dict[str, torch.Tensor]]
+BackwardHookPlotCallback = BackwardHookCallback[ModelTContr, Plot, dict[str, torch.Tensor]]
 
 
 BackwardHookScoreCollectionCallback = BackwardHookCallback[
-    ModelTContr, ScoreCollection, Dict[str, torch.Tensor]
+    ModelTContr, ScoreCollection, dict[str, torch.Tensor]
 ]
 
 
 BackwardHookArrayCollectionCallback = BackwardHookCallback[
-    ModelTContr, ArrayCollection, Dict[str, torch.Tensor]
+    ModelTContr, ArrayCollection, dict[str, torch.Tensor]
 ]
 
 
 BackwardHookPlotCollectionCallback = BackwardHookCallback[
-    ModelTContr, PlotCollection, Dict[str, torch.Tensor]
+    ModelTContr, PlotCollection, dict[str, torch.Tensor]
 ]

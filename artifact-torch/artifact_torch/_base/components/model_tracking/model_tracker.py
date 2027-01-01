@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Dict, Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_torch._base.model.base import Model
 
@@ -20,7 +20,7 @@ class ModelTracker(ABC, Generic[ModelTrackingCriterionT]):
         self.reset()
 
     @property
-    def best_model_state(self) -> Dict[str, Any]:
+    def best_model_state(self) -> dict[str, Any]:
         return self._best_model_state
 
     @property

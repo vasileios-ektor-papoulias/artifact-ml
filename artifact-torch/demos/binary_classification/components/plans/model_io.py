@@ -1,5 +1,3 @@
-from typing import List
-
 from artifact_torch.nn.callbacks import (
     LossCallback,
     ModelIOArrayCallback,
@@ -22,41 +20,41 @@ class DataLoaderModelIOPlan(ModelIOPlan[WorkflowInput, WorkflowOutput]):
     @classmethod
     def _get_score_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOScoreCallback[WorkflowInput, WorkflowOutput]]:
         return [LossCallback(period=LOADER_VALIDATION_PERIOD, writer=context.score_writer)]
 
     @classmethod
     def _get_array_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOArrayCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOPlotCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_score_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOScoreCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_array_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOArrayCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOPlotCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
@@ -65,40 +63,40 @@ class TrainDiagnosticsModelIOPlan(ModelIOPlan[WorkflowInput, WorkflowOutput]):
     @classmethod
     def _get_score_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOScoreCallback[WorkflowInput, WorkflowOutput]]:
         return [LossCallback(period=TRAIN_DIAGNOSTICS_PERIOD, writer=context.score_writer)]
 
     @classmethod
     def _get_array_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOArrayCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOPlotCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_score_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOScoreCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_array_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOArrayCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOPlotCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any, Dict, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 import torch
 from torch import optim
@@ -41,7 +41,7 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
         return self._training_state.optimizer
 
     @property
-    def scheduler(self) -> Optional[optim.lr_scheduler._LRScheduler]:
+    def scheduler(self) -> optim.lr_scheduler._LRScheduler | None:
         return self._training_state.scheduler
 
     @property
@@ -102,7 +102,7 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
     def _training_step(
         t_loss: torch.Tensor,
         optimizer: optim.Optimizer,
-        scheduler: Optional[optim.lr_scheduler._LRScheduler] = None,
+        scheduler: optim.lr_scheduler._LRScheduler | None = None,
     ):
         optimizer.zero_grad()
         t_loss.backward()
@@ -116,5 +116,5 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
         assert loss is not None
         return loss
 
-    def _get_checkpoint(self) -> Dict[str, Any]:
+    def _get_checkpoint(self) -> dict[str, Any]:
         return self._training_state.serialize()

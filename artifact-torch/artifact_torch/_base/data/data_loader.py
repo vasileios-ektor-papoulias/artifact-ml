@@ -1,4 +1,5 @@
-from typing import Generic, Iterator, TypeVar, Union
+from collections.abc import Iterator
+from typing import Generic, TypeVar
 
 import torch
 from torch.utils.data import DataLoader as NativeDataLoader
@@ -13,7 +14,7 @@ ModelInputTCov = TypeVar("ModelInputTCov", bound=ModelInput, covariant=True)
 class DataLoader(NativeDataLoader, Generic[ModelInputTCov]):
     def __init__(
         self,
-        dataset: Union[Dataset[ModelInputTCov], IterableDataset[ModelInputTCov]],
+        dataset: Dataset[ModelInputTCov] | IterableDataset[ModelInputTCov],
         *args,
         **kwargs,
     ):
