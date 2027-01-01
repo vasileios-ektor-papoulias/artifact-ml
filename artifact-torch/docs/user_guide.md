@@ -10,7 +10,8 @@ For comprehensive usage examples and detailed implementation patterns, refer to 
 
 - [synthetic tabular data demo project](https://github.com/vasileios-ektor-papoulias/artifact-ml/tree/main/artifact-torch/demos/table_comparison),
 - [binary classification demo project](https://github.com/vasileios-ektor-papoulias/artifact-ml/tree/main/artifact-torch/demos/binary_classification),
-- [multiclass classification demo project](https://github.com/vasileios-ektor-papoulias/artifact-ml/tree/main/artifact-torch/demos/multiclass_classification).
+- [multiclass classification demo project](https://github.com/vasileios-ektor-papoulias/artifact-ml/tree/main/artifact-torch/demos/multiclass_classification),
+- [regression demo project](https://github.com/vasileios-ektor-papoulias/artifact-ml/tree/main/artifact-torch/demos/regression).
 
 
 ## Building a Project with Artifact-Torch
@@ -55,7 +56,8 @@ Currently, supported domains include:
 
 - **tabular data synthesis** (used as an example in this guide): `artifact_torch.table_comparison`,
 - **binary classification**: `artifact_torch.binary_classification`,
-- **multiclass classification** (a choice between more than two classes): `artifact_torch.multiclass_classification`.
+- **multiclass classification** (a choice between more than two classes): `artifact_torch.multiclass_classification`,
+- **regression** (the prediction of a number): `artifact_torch.regression`.
 
 For each supported domain, [`artifact-torch`](https://github.com/vasileios-ektor-papoulias/artifact-ml/tree/main/artifact-torch) provides three **core interfaces** for you to implement:
 
