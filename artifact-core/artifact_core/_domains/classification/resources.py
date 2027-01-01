@@ -20,10 +20,10 @@ class ClassificationArtifactResources(
     classification_results: ClassificationResultsT
 
     def serialize(self) -> Mapping[str, Any]:
-        true = self.true_class_store.id_to_class_name
-        true = {str(identifier): category for identifier, category in true.items()}
-        predicted = self.classification_results.id_to_predicted_class
-        predicted = {str(identifier): category for identifier, category in predicted.items()}
+        id_to_true = self.true_class_store.id_to_class_name
+        true = {str(identifier): category for identifier, category in id_to_true.items()}
+        id_to_predicted = self.classification_results.id_to_predicted_class
+        predicted = {str(identifier): category for identifier, category in id_to_predicted.items()}
         dict_artifact_resources = {
             identifier: {"true": true.get(identifier), "predicted": predicted.get(identifier)}
             for identifier in set(true) | set(predicted)

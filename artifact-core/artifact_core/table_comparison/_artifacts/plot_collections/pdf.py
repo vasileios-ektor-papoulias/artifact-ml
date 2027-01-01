@@ -1,7 +1,7 @@
 import pandas as pd
-from matplotlib.figure import Figure
 
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
+from artifact_core._base.typing.artifact_result import PlotCollection
 from artifact_core._libs.artifacts.table_comparison.pdf.overlaid_plotter import (
     TabularOverlaidPDFPlotter,
 )
@@ -16,7 +16,7 @@ from artifact_core.table_comparison._types.plot_collections import TableComparis
 class PDFPlots(TableComparisonPlotCollection[NoArtifactHyperparams]):
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
-    ) -> dict[str, Figure]:
+    ) -> PlotCollection:
         dict_plots = TabularOverlaidPDFPlotter.get_overlaid_pdf_plot_collection(
             dataset_real=dataset_real,
             dataset_synthetic=dataset_synthetic,

@@ -218,7 +218,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
         self, sr_data: pd.Series, cat_feature_spec: CategoricalFeatureSpec, name: str
     ) -> None:
         idx_unknown = pd.Index(sr_data.dropna().astype(str).unique()).difference(
-            pd.Index(cat_feature_spec.ls_categories)
+            cat_feature_spec.ls_categories
         )
         if len(idx_unknown):
             raise ValueError(f"Categorical '{name}' has unseen values: {list(idx_unknown)}")

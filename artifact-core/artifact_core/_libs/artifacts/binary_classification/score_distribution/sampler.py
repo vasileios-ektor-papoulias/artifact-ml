@@ -19,7 +19,7 @@ class ScoreDistributionSampler:
         arr = BinarySamplePartitioner.partition(
             y_true_bin=list(y_true_bin), y_prob=list(y_prob), split=split
         )
-        return arr.tolist()  # type: ignore
+        return [float(prob) for prob in arr]
 
     @classmethod
     def get_dict_samples(

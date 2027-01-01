@@ -32,7 +32,7 @@ class ArtifactRegistry(
         ArtifactResourcesT, ResourceSpecProtocolT, ArtifactResultT
     ] = {}
     _artifact_hyperparams_repository: ArtifactHyperparamsRepository = {}
-    _artifact_configurations = {}
+    _artifact_configurations: Mapping[str, Mapping[str, Any]] = {}
 
     @classmethod
     @abstractmethod

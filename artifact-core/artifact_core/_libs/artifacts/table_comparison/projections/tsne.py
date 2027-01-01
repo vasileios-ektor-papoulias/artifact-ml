@@ -55,7 +55,8 @@ class TSNEProjector(ProjectorBase[TSNEHyperparams]):
             tsne_model = TSNE(
                 n_components=self._n_components,
                 perplexity=self._hyperparams.perplexity,
-                learning_rate=self._hyperparams.learning_rate,
+                # scikit-learn has no type hints, so Pyright reads the type off the default.
+                learning_rate=self._hyperparams.learning_rate,  # pyright: ignore[reportArgumentType]
                 max_iter=self._hyperparams.max_iter,
             )
             return tsne_model.fit_transform(X=dataset_preprocessed)
