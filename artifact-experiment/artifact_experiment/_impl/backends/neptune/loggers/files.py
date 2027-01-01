@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._impl.backends.neptune.adapter import NeptuneRunAdapter
@@ -17,12 +17,12 @@ class NeptuneFileLogger(NeptuneLogger[File]):
         self._run.log_file(backend_dir=item_path, file=item)
 
     @staticmethod
-    def _get_namespace_data(run: NeptuneRunAdapter, path: str) -> Dict[str, Any]:
+    def _get_namespace_data(run: NeptuneRunAdapter, path: str) -> dict[str, Any]:
         namespace_data = run.get_namespace_data(backend_path=path)
         return namespace_data
 
     @staticmethod
-    def _get_next_step_from_namespace_data(namespace_data: Dict[str, Any]) -> int:
+    def _get_next_step_from_namespace_data(namespace_data: dict[str, Any]) -> int:
         return 1 + len(namespace_data)
 
     @staticmethod

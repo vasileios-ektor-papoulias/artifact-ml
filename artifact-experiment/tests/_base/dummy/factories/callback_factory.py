@@ -1,5 +1,3 @@
-from typing import Type
-
 from artifact_experiment._base.components.factories.artifact import ArtifactCallbackFactory
 
 from tests._base.dummy.registries.array_collections import DummyArrayCollectionRegistry
@@ -31,25 +29,25 @@ class DummyCallbackFactory(
     ]
 ):
     @staticmethod
-    def _get_score_registry() -> Type[DummyScoreRegistry]:
+    def _get_score_registry() -> type[DummyScoreRegistry]:
         return DummyScoreRegistry
 
     @staticmethod
-    def _get_array_registry() -> Type[DummyArrayRegistry]:
+    def _get_array_registry() -> type[DummyArrayRegistry]:
         return DummyArrayRegistry
 
     @staticmethod
-    def _get_plot_registry() -> Type[DummyPlotRegistry]:
+    def _get_plot_registry() -> type[DummyPlotRegistry]:
         return DummyPlotRegistry
 
     @staticmethod
-    def _get_score_collection_registry() -> Type[DummyScoreCollectionRegistry]:
+    def _get_score_collection_registry() -> type[DummyScoreCollectionRegistry]:
         return DummyScoreCollectionRegistry
 
     @staticmethod
-    def _get_array_collection_registry() -> Type[DummyArrayCollectionRegistry]:
+    def _get_array_collection_registry() -> type[DummyArrayCollectionRegistry]:
         return DummyArrayCollectionRegistry
 
     @staticmethod
-    def _get_plot_collection_registry() -> Type[DummyPlotCollectionRegistry]:
+    def _get_plot_collection_registry() -> type[DummyPlotCollectionRegistry]:
         return DummyPlotCollectionRegistry

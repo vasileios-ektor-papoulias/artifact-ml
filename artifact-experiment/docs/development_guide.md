@@ -12,13 +12,11 @@ Each artifact engine in `artifact-core` should have a corresponding plan in `art
 When contributing new artifact types to `artifact-core`, extend `artifact-experiment` with the corresponding plan:
 
 ```python
-from typing import Type
-
 from artifact_experiment.spi.plans import ArtifactPlan
 
 class NewDomainPlan(ArtifactPlan[...]):
     @staticmethod
-    def _get_callback_factory() -> Type[NewDomainCallbackFactory]:
+    def _get_callback_factory() -> type[NewDomainCallbackFactory]:
         return NewDomainCallbackFactory
 
     # Provide a domain-specific execution entrypoint delegating to
@@ -58,7 +56,6 @@ The MLflow backend (`artifact_experiment/_impl/backends/mlflow/`) is the referen
 
 ```python
 import os
-from typing import Optional
 
 from artifact_core.typing import Score
 
@@ -121,7 +118,7 @@ class MyBackendLoggingWorker(BackendLoggingWorker[MyBackendRunAdapter]):
 class MyBackendTrackingClient(TrackingClient[MyBackendRunAdapter]):
     @classmethod
     def build(
-        cls, experiment_id: str, run_id: Optional[str] = None
+        cls, experiment_id: str, run_id: str | None = None
     ) -> "MyBackendTrackingClient":
         run = MyBackendRunAdapter.build(experiment_id=experiment_id, run_id=run_id)
         return cls._build(run=run)

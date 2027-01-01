@@ -1,5 +1,3 @@
-from typing import Optional, Union
-
 from artifact_core.typing import Score
 from artifact_experiment._base.components.callbacks.artifact import ArtifactScoreCallback
 from artifact_experiment._base.tracking.background.writer import TrackingQueueWriter
@@ -14,9 +12,9 @@ class FixedSignatureCallbackFactory(DummyCallbackFactory):
     @classmethod
     def build_score_callback(
         cls,
-        score_type: Union[DummyScoreType, str],
+        score_type: DummyScoreType | str,
         resource_spec: DummyResourceSpec,
-        writer: Optional[TrackingQueueWriter[Score]] = None,
+        writer: TrackingQueueWriter[Score] | None = None,
     ) -> ArtifactScoreCallback[DummyArtifactResources, DummyResourceSpec]:
         return super().build_score_callback(
             score_type=score_type, resource_spec=resource_spec, writer=writer

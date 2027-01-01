@@ -1,5 +1,3 @@
-from typing import List
-
 from mlflow.entities import FileInfo
 
 from artifact_experiment._base.primitives.file import File
@@ -18,12 +16,12 @@ class MlflowFileLogger(MlflowLogger[File]):
         self._run.log_file(backend_dir=backend_dir, file=item)
 
     @staticmethod
-    def _get_file_history(run: MlflowRunAdapter, path: str) -> List[FileInfo]:
+    def _get_file_history(run: MlflowRunAdapter, path: str) -> list[FileInfo]:
         ls_history = run.get_ls_artifact_info(backend_path=path)
         return ls_history
 
     @staticmethod
-    def _get_next_step_from_history(ls_history: List[FileInfo]) -> int:
+    def _get_next_step_from_history(ls_history: list[FileInfo]) -> int:
         return 1 + len(ls_history)
 
     @classmethod

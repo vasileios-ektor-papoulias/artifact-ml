@@ -1,4 +1,5 @@
-from typing import Any, Dict, Mapping, Type
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 from artifact_core.spi.artifact import ArtifactHyperparams
@@ -48,7 +49,7 @@ def test_execute_artifacts(
     mocker: MockerFixture,
     overrides: Mapping[DummyScoreType, ArtifactHyperparams],
     custom_overrides: Mapping[str, Mapping[str, Any]],
-    expected_scores: Dict[str, float],
+    expected_scores: dict[str, float],
 ):
     mocker.patch.object(
         target=ScoresPlan, attribute="_get_score_hyperparams_overrides", return_value=overrides
@@ -92,7 +93,7 @@ def test_create_refuses_wrong_hyperparams(
     mocker: MockerFixture,
     hook: str,
     overrides: Mapping[Any, Any],
-    expected_error: Type[Exception],
+    expected_error: type[Exception],
     expected_message: str,
 ):
     mocker.patch.object(target=ScoresPlan, attribute=hook, return_value=overrides)

@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from copy import deepcopy
-from typing import Any, Dict, Mapping
+from typing import Any
 
 from artifact_core.typing import (
     Array,
@@ -19,13 +20,13 @@ class InMemoryRun:
         self._is_active = True
         self._experiment_id = experiment_id
         self._run_id = run_id
-        self._dict_scores: Dict[str, Score] = {}
-        self._dict_arrays: Dict[str, Array] = {}
-        self._dict_plots: Dict[str, Plot] = {}
-        self._dict_score_collections: Dict[str, ScoreCollection] = {}
-        self._dict_array_collections: Dict[str, ArrayCollection] = {}
-        self._dict_plot_collections: Dict[str, PlotCollection] = {}
-        self._dict_files: Dict[str, File] = {}
+        self._dict_scores: dict[str, Score] = {}
+        self._dict_arrays: dict[str, Array] = {}
+        self._dict_plots: dict[str, Plot] = {}
+        self._dict_score_collections: dict[str, ScoreCollection] = {}
+        self._dict_array_collections: dict[str, ArrayCollection] = {}
+        self._dict_plot_collections: dict[str, PlotCollection] = {}
+        self._dict_files: dict[str, File] = {}
 
     @property
     def experiment_id(self) -> str:
@@ -93,7 +94,7 @@ class InMemoryRun:
         self._log(key=key, value=file, store=self._dict_files)
 
     @staticmethod
-    def _log(key: str, value: TrackingData, store: Dict[str, Any]):
+    def _log(key: str, value: TrackingData, store: dict[str, Any]):
         if key in store.keys():
             raise ValueError(f"Artifact already registered at path {key}")
         store[key] = value

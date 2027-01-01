@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import List, Mapping, Optional, Type
+from collections.abc import Mapping
 
 from artifact_core.binary_classification import (
     BinaryClassificationArrayCollectionType,
@@ -46,34 +46,34 @@ class BinaryClassificationPlan(
 ):
     @staticmethod
     @abstractmethod
-    def _get_score_types() -> List[BinaryClassificationScoreType]: ...
+    def _get_score_types() -> list[BinaryClassificationScoreType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_array_types() -> List[BinaryClassificationArrayType]: ...
+    def _get_array_types() -> list[BinaryClassificationArrayType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_plot_types() -> List[BinaryClassificationPlotType]: ...
+    def _get_plot_types() -> list[BinaryClassificationPlotType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_score_collection_types() -> List[BinaryClassificationScoreCollectionType]: ...
+    def _get_score_collection_types() -> list[BinaryClassificationScoreCollectionType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_array_collection_types() -> List[BinaryClassificationArrayCollectionType]: ...
+    def _get_array_collection_types() -> list[BinaryClassificationArrayCollectionType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_plot_collection_types() -> List[BinaryClassificationPlotCollectionType]: ...
+    def _get_plot_collection_types() -> list[BinaryClassificationPlotCollectionType]: ...
 
     def execute_classifier_evaluation(
         self,
         true: Mapping[IdentifierType, str],
         predicted: Mapping[IdentifierType, str],
-        probs_pos: Optional[Mapping[IdentifierType, float]] = None,
-        data_split: Optional[DataSplit] = None,
+        probs_pos: Mapping[IdentifierType, float] | None = None,
+        data_split: DataSplit | None = None,
     ):
         artifact_resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=self._context.resource_spec,
@@ -84,7 +84,7 @@ class BinaryClassificationPlan(
         super().execute_artifacts(resources=artifact_resources, data_split=data_split)
 
     @staticmethod
-    def _get_callback_factory() -> Type[
+    def _get_callback_factory() -> type[
         ArtifactCallbackFactory[
             BinaryClassificationArtifactResources,
             BinaryClassSpecProtocol,
@@ -101,7 +101,7 @@ class BinaryClassificationPlan(
     @classmethod
     def _get_export_callback(
         cls, context: ArtifactPlanBuildContext[BinaryClassSpecProtocol]
-    ) -> Optional[ExportCallback[ExportCallbackResources[Metadata]]]:
+    ) -> ExportCallback[ExportCallbackResources[Metadata]] | None:
         if context.file_writer is not None:
             return ClassificationExportCallback(writer=context.file_writer)
 

@@ -1,4 +1,4 @@
-from typing import Any, Optional, Type
+from typing import Any
 
 from artifact_experiment._base.components.callbacks.export import ExportCallback
 from artifact_experiment._base.components.plans.artifact import (
@@ -33,13 +33,13 @@ class DummyPlanBase(
     ]
 ):
     @staticmethod
-    def _get_callback_factory() -> Type[DummyCallbackFactory]:
+    def _get_callback_factory() -> type[DummyCallbackFactory]:
         return DummyCallbackFactory
 
     @classmethod
     def _get_export_callback(
         cls, context: ArtifactPlanBuildContext[DummyResourceSpec]
-    ) -> Optional[ExportCallback[ExportCallbackResources[Any]]]:
+    ) -> ExportCallback[ExportCallbackResources[Any]] | None:
         return None
 
     @classmethod

@@ -1,5 +1,4 @@
 import os
-from typing import List, Optional
 
 from artifact_experiment._utils.filesystem.extension_normalizer import ExtensionNormalizer
 
@@ -10,7 +9,7 @@ class IncrementalPathFormatter:
         cls,
         dir_path: str,
         next_idx: int,
-        extension: Optional[str] = None,
+        extension: str | None = None,
     ) -> str:
         if extension is not None:
             extension = ExtensionNormalizer.normalize(extension=extension)
@@ -19,13 +18,13 @@ class IncrementalPathFormatter:
         return path
 
     @staticmethod
-    def _format_filename(index: int, fmt: Optional[str]) -> str:
+    def _format_filename(index: int, fmt: str | None) -> str:
         return f"{index}{fmt}" if fmt else str(index)
 
 
 class IncrementalPathGenerator:
     @classmethod
-    def generate(cls, dir_path: str, ext: Optional[str] = None) -> str:
+    def generate(cls, dir_path: str, ext: str | None = None) -> str:
         if ext is not None:
             ext = ExtensionNormalizer.normalize(extension=ext)
         cls._ensure_directory(dir_path=dir_path)
@@ -36,12 +35,12 @@ class IncrementalPathGenerator:
         return path
 
     @staticmethod
-    def _compute_next_index(ls_indices: List[int]) -> int:
+    def _compute_next_index(ls_indices: list[int]) -> int:
         return max(ls_indices) + 1 if ls_indices else 0
 
     @classmethod
-    def _gather_indices(cls, ls_filenames: List[str], fmt: Optional[str] = None) -> List[int]:
-        ls_indices: List[int] = []
+    def _gather_indices(cls, ls_filenames: list[str], fmt: str | None = None) -> list[int]:
+        ls_indices: list[int] = []
         for filename in ls_filenames:
             index = cls._get_index_from_filename(filename=filename, fmt=fmt)
             if index is not None:
@@ -49,7 +48,7 @@ class IncrementalPathGenerator:
         return ls_indices
 
     @staticmethod
-    def _get_index_from_filename(filename: str, fmt: Optional[str] = None) -> Optional[int]:
+    def _get_index_from_filename(filename: str, fmt: str | None = None) -> int | None:
         name, ext = os.path.splitext(filename)
         filename_is_valid = name.isdigit() and (
             (fmt is None and ext == "") or (fmt is not None and ext == fmt)

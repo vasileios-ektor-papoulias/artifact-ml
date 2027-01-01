@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Optional, Union
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 from artifact_core.spi.artifact import Artifact, ArtifactHyperparams
@@ -48,7 +49,7 @@ def test_build_callback(
     artifact_type: ArtifactType,
     by_name: bool,
     arguments: Mapping[str, Any],
-    expected_hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]],
+    expected_hyperparams: ArtifactHyperparams | Mapping[str, Any] | None,
 ):
     requested_type = artifact_type.name if by_name else artifact_type
     resource_spec = DummyResourceSpec(scale=1.0)

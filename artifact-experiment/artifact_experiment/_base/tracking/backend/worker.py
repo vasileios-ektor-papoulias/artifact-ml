@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Generic, Type, TypeVar
+from typing import Generic, Self, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -20,7 +20,6 @@ from artifact_experiment._base.typing.tracking_data import TrackingData
 from artifact_experiment._utils.concurrency.typed_queue import TypedQueue
 
 RunAdapterT = TypeVar("RunAdapterT", bound=RunAdapter)
-BackendLoggingWorkerT = TypeVar("BackendLoggingWorkerT", bound="BackendLoggingWorker")
 
 
 class BackendLoggingWorker(TrackingWorker, Generic[RunAdapterT]):
@@ -49,11 +48,11 @@ class BackendLoggingWorker(TrackingWorker, Generic[RunAdapterT]):
 
     @classmethod
     def build(
-        cls: Type[BackendLoggingWorkerT],
+        cls,
         run: RunAdapterT,
         queue: TypedQueue[TrackingQueueItem[TrackingData]],
         temp_dir: TrackingTempDir,
-    ) -> BackendLoggingWorkerT:
+    ) -> Self:
         score_logger = cls._get_score_logger(run=run)
         array_logger = cls._get_array_logger(run=run)
         plot_logger = cls._get_plot_logger(run=run)

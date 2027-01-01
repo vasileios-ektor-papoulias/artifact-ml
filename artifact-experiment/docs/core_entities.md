@@ -15,27 +15,27 @@
 ```python
 class MyArtifactPlan(TableComparisonPlan):
     @staticmethod
-    def _get_score_types() -> List[TableComparisonScoreType]:
+    def _get_score_types() -> list[TableComparisonScoreType]:
         return [TableComparisonScoreType.MEAN_JS_DISTANCE]
 
     @staticmethod
-    def _get_array_types() -> List[TableComparisonArrayType]:
+    def _get_array_types() -> list[TableComparisonArrayType]:
         return []
 
     @staticmethod
-    def _get_plot_types() -> List[TableComparisonPlotType]:
+    def _get_plot_types() -> list[TableComparisonPlotType]:
         return [TableComparisonPlotType.PDF]
 
     @staticmethod
-    def _get_score_collection_types() -> List[TableComparisonScoreCollectionType]:
+    def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
         return []
 
     @staticmethod
-    def _get_array_collection_types() -> List[TableComparisonArrayCollectionType]:
+    def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
         return []
 
     @staticmethod
-    def _get_plot_collection_types() -> List[TableComparisonPlotCollectionType]:
+    def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]:
         return []
 ```
 

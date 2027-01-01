@@ -1,6 +1,5 @@
 import os
 import tempfile
-from typing import List
 
 import numpy as np
 from artifact_core.typing import Array
@@ -29,12 +28,12 @@ class MlflowArrayLogger(MlflowArtifactLogger[Array]):
             self._run.log_file(backend_dir=item_path, file=file)
 
     @staticmethod
-    def _get_array_history(run: MlflowRunAdapter, path: str) -> List[FileInfo]:
+    def _get_array_history(run: MlflowRunAdapter, path: str) -> list[FileInfo]:
         ls_history = run.get_ls_artifact_info(backend_path=path)
         return ls_history
 
     @staticmethod
-    def _get_next_step_from_history(ls_history: List[FileInfo]) -> int:
+    def _get_next_step_from_history(ls_history: list[FileInfo]) -> int:
         return 1 + len(ls_history)
 
     @classmethod

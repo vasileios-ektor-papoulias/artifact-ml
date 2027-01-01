@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Generic, Type, TypeVar
+from typing import Generic, Self, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -25,7 +25,6 @@ from artifact_experiment._base.tracking.background.writer import (
 )
 
 RunAdapterT = TypeVar("RunAdapterT", bound=RunAdapter)
-TrackingClientT = TypeVar("TrackingClientT", bound="TrackingClient")
 
 
 class TrackingClient(Generic[RunAdapterT]):
@@ -41,7 +40,7 @@ class TrackingClient(Generic[RunAdapterT]):
         self._logger_worker.start()
 
     @classmethod
-    def from_run(cls: Type[TrackingClientT], run: RunAdapterT) -> TrackingClientT:
+    def from_run(cls, run: RunAdapterT) -> Self:
         client = cls._build(run=run)
         return client
 
@@ -114,7 +113,7 @@ class TrackingClient(Generic[RunAdapterT]):
         self._run.stop()
 
     @classmethod
-    def _build(cls: Type[TrackingClientT], run: RunAdapterT) -> TrackingClientT:
+    def _build(cls, run: RunAdapterT) -> Self:
         tracking_queue = TrackingQueue.build()
         logger_worker = cls._get_worker(tracking_queue=tracking_queue, run=run)
         client = cls(

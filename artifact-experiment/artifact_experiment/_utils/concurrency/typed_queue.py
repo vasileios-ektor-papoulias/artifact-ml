@@ -1,5 +1,5 @@
 from queue import Queue
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 
 QueueDataT = TypeVar("QueueDataT")
 
@@ -8,10 +8,10 @@ class TypedQueue(Generic[QueueDataT]):
     def __init__(self):
         self._queue: Queue[QueueDataT] = Queue()
 
-    def put(self, item: QueueDataT, block: bool = True, timeout: Optional[float] = None) -> None:
+    def put(self, item: QueueDataT, block: bool = True, timeout: float | None = None) -> None:
         self._queue.put(item, block=block, timeout=timeout)
 
-    def get(self, block: bool = True, timeout: Optional[float] = None) -> QueueDataT:
+    def get(self, block: bool = True, timeout: float | None = None) -> QueueDataT:
         return self._queue.get(block=block, timeout=timeout)
 
     def empty(self) -> bool:

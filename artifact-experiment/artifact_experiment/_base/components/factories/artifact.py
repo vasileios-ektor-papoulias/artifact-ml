@@ -1,5 +1,6 @@
 from abc import abstractmethod
-from typing import Any, Generic, Mapping, Optional, Type, TypeVar, Union
+from collections.abc import Mapping
+from typing import Any, Generic, TypeVar
 
 from artifact_core.spi.artifact import ArtifactHyperparams
 from artifact_core.spi.orchestration import ArtifactRegistry, ArtifactType
@@ -25,7 +26,6 @@ from artifact_experiment._base.tracking.background.writer import TrackingQueueWr
 
 ArtifactResourcesT = TypeVar("ArtifactResourcesT", bound=ArtifactResources)
 ResourceSpecProtocolT = TypeVar("ResourceSpecProtocolT", bound=ResourceSpecProtocol)
-ArtifactTypeT = TypeVar("ArtifactTypeT", bound=ArtifactType)
 ScoreTypeT = TypeVar("ScoreTypeT", bound=ArtifactType)
 ArrayTypeT = TypeVar("ArrayTypeT", bound=ArtifactType)
 PlotTypeT = TypeVar("PlotTypeT", bound=ArtifactType)
@@ -48,25 +48,25 @@ class ArtifactCallbackFactory(
 ):
     @staticmethod
     @abstractmethod
-    def _get_score_registry() -> Type[
+    def _get_score_registry() -> type[
         ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ScoreTypeT, Score]
     ]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_array_registry() -> Type[
+    def _get_array_registry() -> type[
         ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, ArrayTypeT, Array]
     ]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_plot_registry() -> Type[
+    def _get_plot_registry() -> type[
         ArtifactRegistry[ArtifactResourcesT, ResourceSpecProtocolT, PlotTypeT, Plot]
     ]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_score_collection_registry() -> Type[
+    def _get_score_collection_registry() -> type[
         ArtifactRegistry[
             ArtifactResourcesT, ResourceSpecProtocolT, ScoreCollectionTypeT, ScoreCollection
         ]
@@ -74,7 +74,7 @@ class ArtifactCallbackFactory(
 
     @staticmethod
     @abstractmethod
-    def _get_array_collection_registry() -> Type[
+    def _get_array_collection_registry() -> type[
         ArtifactRegistry[
             ArtifactResourcesT, ResourceSpecProtocolT, ArrayCollectionTypeT, ArrayCollection
         ]
@@ -82,7 +82,7 @@ class ArtifactCallbackFactory(
 
     @staticmethod
     @abstractmethod
-    def _get_plot_collection_registry() -> Type[
+    def _get_plot_collection_registry() -> type[
         ArtifactRegistry[
             ArtifactResourcesT, ResourceSpecProtocolT, PlotCollectionTypeT, PlotCollection
         ]
@@ -91,11 +91,11 @@ class ArtifactCallbackFactory(
     @classmethod
     def build_score_callback(
         cls,
-        score_type: Union[ScoreTypeT, str],
+        score_type: ScoreTypeT | str,
         resource_spec: ResourceSpecProtocolT,
-        writer: Optional[TrackingQueueWriter[Score]] = None,
+        writer: TrackingQueueWriter[Score] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArtifactScoreCallback[ArtifactResourcesT, ResourceSpecProtocolT]:
         registry = cls._get_score_registry()
         artifact = registry.get(
@@ -110,11 +110,11 @@ class ArtifactCallbackFactory(
     @classmethod
     def build_array_callback(
         cls,
-        array_type: Union[ArrayTypeT, str],
+        array_type: ArrayTypeT | str,
         resource_spec: ResourceSpecProtocolT,
-        writer: Optional[TrackingQueueWriter[Array]] = None,
+        writer: TrackingQueueWriter[Array] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArtifactArrayCallback[ArtifactResourcesT, ResourceSpecProtocolT]:
         registry = cls._get_array_registry()
         artifact = registry.get(
@@ -129,11 +129,11 @@ class ArtifactCallbackFactory(
     @classmethod
     def build_plot_callback(
         cls,
-        plot_type: Union[PlotTypeT, str],
+        plot_type: PlotTypeT | str,
         resource_spec: ResourceSpecProtocolT,
-        writer: Optional[TrackingQueueWriter[Plot]] = None,
+        writer: TrackingQueueWriter[Plot] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArtifactPlotCallback[ArtifactResourcesT, ResourceSpecProtocolT]:
         registry = cls._get_plot_registry()
         artifact = registry.get(
@@ -148,11 +148,11 @@ class ArtifactCallbackFactory(
     @classmethod
     def build_score_collection_callback(
         cls,
-        score_collection_type: Union[ScoreCollectionTypeT, str],
+        score_collection_type: ScoreCollectionTypeT | str,
         resource_spec: ResourceSpecProtocolT,
-        writer: Optional[TrackingQueueWriter[ScoreCollection]] = None,
+        writer: TrackingQueueWriter[ScoreCollection] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArtifactScoreCollectionCallback[ArtifactResourcesT, ResourceSpecProtocolT]:
         registry = cls._get_score_collection_registry()
         artifact = registry.get(
@@ -169,11 +169,11 @@ class ArtifactCallbackFactory(
     @classmethod
     def build_array_collection_callback(
         cls,
-        array_collection_type: Union[ArrayCollectionTypeT, str],
+        array_collection_type: ArrayCollectionTypeT | str,
         resource_spec: ResourceSpecProtocolT,
-        writer: Optional[TrackingQueueWriter[ArrayCollection]] = None,
+        writer: TrackingQueueWriter[ArrayCollection] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArtifactArrayCollectionCallback[ArtifactResourcesT, ResourceSpecProtocolT]:
         registry = cls._get_array_collection_registry()
         artifact = registry.get(
@@ -190,11 +190,11 @@ class ArtifactCallbackFactory(
     @classmethod
     def build_plot_collection_callback(
         cls,
-        plot_collection_type: Union[PlotCollectionTypeT, str],
+        plot_collection_type: PlotCollectionTypeT | str,
         resource_spec: ResourceSpecProtocolT,
-        writer: Optional[TrackingQueueWriter[PlotCollection]] = None,
+        writer: TrackingQueueWriter[PlotCollection] | None = None,
         *,
-        hyperparams: Optional[Union[ArtifactHyperparams, Mapping[str, Any]]] = None,
+        hyperparams: ArtifactHyperparams | Mapping[str, Any] | None = None,
     ) -> ArtifactPlotCollectionCallback[ArtifactResourcesT, ResourceSpecProtocolT]:
         registry = cls._get_plot_collection_registry()
         artifact = registry.get(
@@ -207,7 +207,7 @@ class ArtifactCallbackFactory(
         return callback
 
     @staticmethod
-    def _get_base_key(artifact_type: Union[ArtifactTypeT, str]) -> str:
+    def _get_base_key(artifact_type: ArtifactType | str) -> str:
         if isinstance(artifact_type, str):
             name = artifact_type
         else:
