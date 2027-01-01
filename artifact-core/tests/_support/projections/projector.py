@@ -51,3 +51,13 @@ class DummyProjector(ProjectorBase[DummyProjectorHyperparams]):
             return np.random.rand(n_samples, n_cols)
         else:
             raise ValueError(f"Unknown projection type: {self._hyperparams.projection_type}")
+
+    def _project_comparison(
+        self,
+        dataset_real_preprocessed: pd.DataFrame,
+        dataset_synthetic_preprocessed: pd.DataFrame,
+    ) -> tuple[Array | None, Array | None]:
+        return (
+            dataset_real_preprocessed.to_numpy(dtype=float),
+            dataset_synthetic_preprocessed.to_numpy(dtype=float),
+        )
