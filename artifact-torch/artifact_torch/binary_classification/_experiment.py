@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Any, Generic, Optional, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.binary_classification.spi import BinaryClassSpecProtocol
 
@@ -47,7 +47,7 @@ class BinaryClassificationExperiment(
     @abstractmethod
     def _get_trainer(
         cls,
-    ) -> Type[
+    ) -> type[
         Trainer[
             BinaryClassifierTContr,
             ModelInputTContr,
@@ -61,22 +61,24 @@ class BinaryClassificationExperiment(
     @abstractmethod
     def _get_train_diagnostics_routine(
         cls,
-    ) -> Optional[
-        Type[TrainDiagnosticsRoutine[BinaryClassifierTContr, ModelInputTContr, ModelOutputTContr]]
-    ]: ...
+    ) -> (
+        type[TrainDiagnosticsRoutine[BinaryClassifierTContr, ModelInputTContr, ModelOutputTContr]]
+        | None
+    ): ...
 
     @classmethod
     @abstractmethod
     def _get_loader_routine(
         cls,
-    ) -> Optional[
-        Type[DataLoaderRoutine[BinaryClassifierTContr, ModelInputTContr, ModelOutputTContr]]
-    ]: ...
+    ) -> (
+        type[DataLoaderRoutine[BinaryClassifierTContr, ModelInputTContr, ModelOutputTContr]] | None
+    ): ...
 
     @classmethod
     @abstractmethod
     def _get_artifact_routine(
         cls,
-    ) -> Optional[
-        Type[BinaryClassificationRoutine[ClassificationParamsTContr, ClassificationDataTContr]]
-    ]: ...
+    ) -> (
+        type[BinaryClassificationRoutine[ClassificationParamsTContr, ClassificationDataTContr]]
+        | None
+    ): ...

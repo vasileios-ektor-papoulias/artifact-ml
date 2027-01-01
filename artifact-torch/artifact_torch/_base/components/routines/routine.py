@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Generic, Mapping, Sequence, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -32,42 +33,42 @@ class PlanExecutionRoutine(ABC, Generic[ModelTContr]):
 
     @property
     def scores(self) -> Mapping[str, Score]:
-        scores = {}
+        scores: dict[str, Score] = {}
         for plan in self._plans:
             scores.update(plan.scores)
         return scores
 
     @property
     def arrays(self) -> Mapping[str, Array]:
-        arrays = {}
+        arrays: dict[str, Array] = {}
         for plan in self._plans:
             arrays.update(plan.arrays)
         return arrays
 
     @property
     def plots(self) -> Mapping[str, Plot]:
-        plots = {}
+        plots: dict[str, Plot] = {}
         for plan in self._plans:
             plots.update(plan.plots)
         return plots
 
     @property
     def score_collections(self) -> Mapping[str, ScoreCollection]:
-        score_collections = {}
+        score_collections: dict[str, ScoreCollection] = {}
         for plan in self._plans:
             score_collections.update(plan.score_collections)
         return score_collections
 
     @property
     def array_collections(self) -> Mapping[str, ArrayCollection]:
-        array_collections = {}
+        array_collections: dict[str, ArrayCollection] = {}
         for plan in self._plans:
             array_collections.update(plan.array_collections)
         return array_collections
 
     @property
     def plot_collections(self) -> Mapping[str, PlotCollection]:
-        plot_collections = {}
+        plot_collections: dict[str, PlotCollection] = {}
         for plan in self._plans:
             plot_collections.update(plan.plot_collections)
         return plot_collections

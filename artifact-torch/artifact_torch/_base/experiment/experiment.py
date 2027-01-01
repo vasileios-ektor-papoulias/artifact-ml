@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any, Generic, Mapping, Optional, Type, TypeVar
+from collections.abc import Mapping
+from typing import Any, Generic, Self, TypeVar
 
 import pandas as pd
 from artifact_core.spi.resources import ResourceSpecProtocol
@@ -23,7 +24,6 @@ ArtifactRoutineDataTContr = TypeVar(
 ResourceSpecProtocolTContr = TypeVar(
     "ResourceSpecProtocolTContr", bound=ResourceSpecProtocol, contravariant=True
 )
-ExperimentT = TypeVar("ExperimentT", bound="Experiment")
 
 
 class Experiment(
@@ -43,13 +43,13 @@ class Experiment(
 
     @classmethod
     def build(
-        cls: Type[ExperimentT],
+        cls,
         model: ModelTContr,
         data_loaders: Mapping[DataSplit, DataLoader[ModelInputTContr]],
         artifact_routine_data: Mapping[DataSplit, ArtifactRoutineDataTContr],
-        artifact_routine_data_spec: Optional[ResourceSpecProtocolTContr] = None,
-        tracking_client: Optional[TrackingClient[Any]] = None,
-    ) -> ExperimentT:
+        artifact_routine_data_spec: ResourceSpecProtocolTContr | None = None,
+        tracking_client: TrackingClient[Any] | None = None,
+    ) -> Self:
         assert DataSplit.TRAIN in data_loaders, "Training data not provided."
         tracking_queue = cls._get_tracking_queue(tracking_client=tracking_client)
         file_writer = cls._get_file_writer(tracking_client=tracking_client)
@@ -83,33 +83,32 @@ class Experiment(
     @abstractmethod
     def _get_trainer(
         cls,
-    ) -> Type[Trainer[ModelTContr, ModelInputTContr, ModelOutputTContr, Any, Any]]: ...
+    ) -> type[Trainer[ModelTContr, ModelInputTContr, ModelOutputTContr, Any, Any]]: ...
 
     @classmethod
     @abstractmethod
     def _get_train_diagnostics_routine(
         cls,
-    ) -> Optional[
-        Type[TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]]
-    ]: ...
+    ) -> type[TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]] | None: ...
 
     @classmethod
     @abstractmethod
     def _get_loader_routine(
         cls,
-    ) -> Optional[Type[DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]]]: ...
+    ) -> type[DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]] | None: ...
 
     @classmethod
     @abstractmethod
     def _get_artifact_routine(
         cls,
-    ) -> Optional[
-        Type[
+    ) -> (
+        type[
             ArtifactRoutine[
                 ModelTContr, ArtifactRoutineDataTContr, Any, Any, ResourceSpecProtocolTContr
             ]
         ]
-    ]: ...
+        | None
+    ): ...
 
     def run(self):
         self._trainer.train()
@@ -119,18 +118,16 @@ class Experiment(
         cls,
         model: ModelTContr,
         train_loader: DataLoader[ModelInputTContr],
-        train_diagnostics_routine: Optional[
-            TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ],
-        loader_routine: Optional[
-            DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ],
-        artifact_routine: Optional[
-            ArtifactRoutine[
-                ModelTContr, ArtifactRoutineDataTContr, Any, Any, ResourceSpecProtocolTContr
-            ]
-        ],
-        file_writer: Optional[FileWriter],
+        train_diagnostics_routine: TrainDiagnosticsRoutine[
+            ModelTContr, ModelInputTContr, ModelOutputTContr
+        ]
+        | None,
+        loader_routine: DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr] | None,
+        artifact_routine: ArtifactRoutine[
+            ModelTContr, ArtifactRoutineDataTContr, Any, Any, ResourceSpecProtocolTContr
+        ]
+        | None,
+        file_writer: FileWriter | None,
     ) -> Trainer[ModelTContr, ModelInputTContr, ModelOutputTContr, Any, Any]:
         trainer_class = cls._get_trainer()
         trainer = trainer_class.build(
@@ -145,8 +142,8 @@ class Experiment(
 
     @classmethod
     def _build_train_diagnostics_routine(
-        cls, tracking_queue: Optional[TrackingQueue]
-    ) -> Optional[TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]]:
+        cls, tracking_queue: TrackingQueue | None
+    ) -> TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr] | None:
         routine = None
         routine_class = cls._get_train_diagnostics_routine()
         if routine_class is not None:
@@ -157,8 +154,8 @@ class Experiment(
     def _build_loader_routine(
         cls,
         data_loaders: Mapping[DataSplit, DataLoader[ModelInputTContr]],
-        tracking_queue: Optional[TrackingQueue],
-    ) -> Optional[DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]]:
+        tracking_queue: TrackingQueue | None,
+    ) -> DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr] | None:
         routine = None
         routine_class = cls._get_loader_routine()
         if routine_class is not None:
@@ -169,13 +166,14 @@ class Experiment(
     def _build_artifact_routine(
         cls,
         data: Mapping[DataSplit, ArtifactRoutineDataTContr],
-        data_spec: Optional[ResourceSpecProtocolTContr],
-        tracking_queue: Optional[TrackingQueue],
-    ) -> Optional[
+        data_spec: ResourceSpecProtocolTContr | None,
+        tracking_queue: TrackingQueue | None,
+    ) -> (
         ArtifactRoutine[
             ModelTContr, ArtifactRoutineDataTContr, Any, Any, ResourceSpecProtocolTContr
         ]
-    ]:
+        | None
+    ):
         routine = None
         routine_class = cls._get_artifact_routine()
         if routine_class is not None and data_spec is not None:
@@ -185,9 +183,9 @@ class Experiment(
         return routine
 
     @staticmethod
-    def _get_tracking_queue(tracking_client: Optional[TrackingClient]) -> Optional[TrackingQueue]:
+    def _get_tracking_queue(tracking_client: TrackingClient | None) -> TrackingQueue | None:
         return tracking_client.queue if tracking_client is not None else None
 
     @staticmethod
-    def _get_file_writer(tracking_client: Optional[TrackingClient]) -> Optional[FileWriter]:
+    def _get_file_writer(tracking_client: TrackingClient | None) -> FileWriter | None:
         return tracking_client.file_writer if tracking_client is not None else None

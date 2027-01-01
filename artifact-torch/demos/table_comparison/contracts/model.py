@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import List, Optional
 
 import torch
 from artifact_torch.nn import ModelInput, ModelOutput
@@ -11,10 +10,10 @@ class TabularVAEInput(ModelInput):
 
 
 class TabularVAEOutput(ModelOutput):
-    ls_t_logits: List[torch.Tensor]
+    ls_t_logits: list[torch.Tensor]
     t_latent_mean: torch.Tensor
     t_latent_log_var: torch.Tensor
-    t_loss: Optional[torch.Tensor]
+    t_loss: torch.Tensor | None
 
 
 @dataclass

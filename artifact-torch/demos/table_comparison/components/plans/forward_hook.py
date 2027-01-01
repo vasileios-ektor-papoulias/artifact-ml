@@ -1,4 +1,5 @@
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from artifact_torch.nn import Model
 from artifact_torch.nn.callbacks.forward_hook import (

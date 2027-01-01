@@ -1,6 +1,7 @@
 from abc import abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Generic, Sequence, Type, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.typing import ArtifactResult
 from artifact_experiment.spi.plans import CallbackExecutionPlan, PlanBuildContext
@@ -80,5 +81,5 @@ class ModelIOPlan(
     @classmethod
     def _get_handler_suite(
         cls,
-    ) -> Type[ModelIOCallbackHandlerSuite[ModelInputTContr, ModelOutputTContr]]:
+    ) -> type[ModelIOCallbackHandlerSuite[ModelInputTContr, ModelOutputTContr]]:
         return ModelIOCallbackHandlerSuite

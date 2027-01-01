@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any, Generic, Type, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 from artifact_experiment.spi.handler_suites import TrackingCallbackHandlerSuite
 
@@ -18,9 +18,6 @@ from artifact_torch._base.model.io import ModelInput, ModelOutput
 
 ModelInputTContr = TypeVar("ModelInputTContr", bound=ModelInput, contravariant=True)
 ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravariant=True)
-ModelIOCallbackHandlerSuiteT = TypeVar(
-    "ModelIOCallbackHandlerSuiteT", bound="ModelIOCallbackHandlerSuite[Any, Any]"
-)
 
 
 class ModelIOCallbackHandlerSuite(
@@ -33,7 +30,7 @@ class ModelIOCallbackHandlerSuite(
 ):
     @classmethod
     def build(
-        cls: Type[ModelIOCallbackHandlerSuiteT],
+        cls,
         score_callbacks: Sequence[ModelIOScoreCallback[ModelInputTContr, ModelOutputTContr]],
         array_callbacks: Sequence[ModelIOArrayCallback[ModelInputTContr, ModelOutputTContr]],
         plot_callbacks: Sequence[ModelIOPlotCallback[ModelInputTContr, ModelOutputTContr]],
@@ -46,7 +43,7 @@ class ModelIOCallbackHandlerSuite(
         plot_collection_callbacks: Sequence[
             ModelIOPlotCollectionCallback[ModelInputTContr, ModelOutputTContr]
         ],
-    ) -> ModelIOCallbackHandlerSuiteT:
+    ) -> Self:
         handler_suite = cls(
             score_handler=ModelIOCallbackHandler(callbacks=score_callbacks),
             array_handler=ModelIOCallbackHandler(callbacks=array_callbacks),

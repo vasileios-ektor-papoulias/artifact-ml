@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 
@@ -16,9 +15,9 @@ class TrainingProgressLogger:
     @staticmethod
     def get_progress_update(
         n_epochs_elapsed: int,
-        train_loss: Optional[float] = None,
-        val_loss: Optional[float] = None,
-        tracking_score_info: Optional[TrackingScoreInfo] = None,
+        train_loss: float | None = None,
+        val_loss: float | None = None,
+        tracking_score_info: TrackingScoreInfo | None = None,
     ) -> str:
         desc = f"(Epoch {n_epochs_elapsed})"
         if train_loss is not None:

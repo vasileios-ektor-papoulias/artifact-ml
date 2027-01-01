@@ -1,6 +1,6 @@
 from collections import defaultdict
 from enum import Enum
-from typing import Dict, Generic, List, Optional, TypeVar
+from typing import Generic, TypeVar
 
 
 class CacheMode(Enum):
@@ -14,10 +14,10 @@ CacheDataT = TypeVar("CacheDataT")
 class Cache(Generic[CacheDataT]):
     def __init__(self, mode: CacheMode = CacheMode.STANDARD):
         self._mode = mode
-        self._cache: Dict[str, List[Optional[CacheDataT]]] = defaultdict(list)
+        self._cache: dict[str, list[CacheDataT | None]] = defaultdict(list)
 
     @property
-    def keys(self) -> List[str]:
+    def keys(self) -> list[str]:
         return list(self._cache.keys())
 
     @property
@@ -31,16 +31,16 @@ class Cache(Generic[CacheDataT]):
     def is_empty(self) -> bool:
         return self.n_entries == 0
 
-    def __getitem__(self, key: str) -> Optional[List[Optional[CacheDataT]]]:
+    def __getitem__(self, key: str) -> list[CacheDataT | None] | None:
         return self._cache.get(key)
 
     def __repr__(self) -> str:
         return f"Cache({list(self._cache.keys())})"
 
-    def get_full_history(self, key: str) -> Optional[List[Optional[CacheDataT]]]:
+    def get_full_history(self, key: str) -> list[CacheDataT | None] | None:
         return self._cache[key]
 
-    def get_latest(self, key: str, default: Optional[CacheDataT] = None) -> Optional[CacheDataT]:
+    def get_latest(self, key: str, default: CacheDataT | None = None) -> CacheDataT | None:
         history = self._cache.get(key)
         if history is None:
             latest = default
@@ -51,7 +51,7 @@ class Cache(Generic[CacheDataT]):
     def clear(self) -> None:
         self._cache.clear()
 
-    def append(self, items: Dict[str, CacheDataT]):
+    def append(self, items: dict[str, CacheDataT]):
         if self._mode == CacheMode.STANDARD:
             self._append_standard(items=items)
         elif self._mode == CacheMode.ALIGNED:
@@ -59,24 +59,22 @@ class Cache(Generic[CacheDataT]):
         else:
             raise ValueError(f"Invalid cache mode: {self._mode}")
 
-    def append_standard(self, items: Dict[str, CacheDataT]):
+    def append_standard(self, items: dict[str, CacheDataT]):
         for key, value in items.items():
             self._cache[key].append(value)
 
-    def _append_standard(self, items: Dict[str, CacheDataT]):
+    def _append_standard(self, items: dict[str, CacheDataT]):
         for key, value in items.items():
             self._cache[key].append(value)
 
-    def _append_aligned(self, items: Dict[str, CacheDataT]):
+    def _append_aligned(self, items: dict[str, CacheDataT]):
         ls_new_keys = [key for key in items.keys() if key not in self._cache.keys()]
         for key in ls_new_keys:
             self._add_empty_history(cache=self._cache, key=key, n_entries=self.n_entries)
         self._add_items_aligned(cache=self._cache, items=items)
 
     @staticmethod
-    def _add_items_aligned(
-        cache: Dict[str, List[Optional[CacheDataT]]], items: Dict[str, CacheDataT]
-    ):
+    def _add_items_aligned(cache: dict[str, list[CacheDataT | None]], items: dict[str, CacheDataT]):
         for key, col_list in cache.items():
             if key in items:
                 col_list.append(items[key])
@@ -84,7 +82,7 @@ class Cache(Generic[CacheDataT]):
                 col_list.append(None)
 
     @staticmethod
-    def _add_empty_history(cache: Dict[str, List[Optional[CacheDataT]]], key: str, n_entries: int):
+    def _add_empty_history(cache: dict[str, list[CacheDataT | None]], key: str, n_entries: int):
         cache[key] = [None] * n_entries
 
 

@@ -1,4 +1,4 @@
-from typing import Any, Dict, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -24,21 +24,21 @@ ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravarian
 class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
     def __init__(
         self,
-        train_diagnostics_routine: Optional[
-            TrainDiagnosticsRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ] = None,
-        loader_routine: Optional[
-            DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
-        ] = None,
-        artifact_routine: Optional[ArtifactRoutine[ModelTContr, Any, Any, Any, Any]] = None,
+        train_diagnostics_routine: TrainDiagnosticsRoutine[
+            ModelTContr, ModelInputTContr, ModelOutputTContr
+        ]
+        | None = None,
+        loader_routine: DataLoaderRoutine[ModelTContr, ModelInputTContr, ModelOutputTContr]
+        | None = None,
+        artifact_routine: ArtifactRoutine[ModelTContr, Any, Any, Any, Any] | None = None,
     ):
         self._train_diagnostics_routine = train_diagnostics_routine
         self._loader_routine = loader_routine
         self._artifact_routine = artifact_routine
 
     @property
-    def scores(self) -> Dict[str, Score]:
-        scores = {}
+    def scores(self) -> dict[str, Score]:
+        scores: dict[str, Score] = {}
         if self._train_diagnostics_routine is not None:
             scores.update(self._train_diagnostics_routine.scores)
         if self._loader_routine is not None:
@@ -48,8 +48,8 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return scores
 
     @property
-    def arrays(self) -> Dict[str, Array]:
-        arrays = {}
+    def arrays(self) -> dict[str, Array]:
+        arrays: dict[str, Array] = {}
         if self._train_diagnostics_routine is not None:
             arrays.update(self._train_diagnostics_routine.arrays)
         if self._loader_routine is not None:
@@ -59,8 +59,8 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return arrays
 
     @property
-    def plots(self) -> Dict[str, Plot]:
-        plots = {}
+    def plots(self) -> dict[str, Plot]:
+        plots: dict[str, Plot] = {}
         if self._train_diagnostics_routine is not None:
             plots.update(self._train_diagnostics_routine.plots)
         if self._loader_routine is not None:
@@ -70,8 +70,8 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return plots
 
     @property
-    def score_collections(self) -> Dict[str, ScoreCollection]:
-        score_collections = {}
+    def score_collections(self) -> dict[str, ScoreCollection]:
+        score_collections: dict[str, ScoreCollection] = {}
         if self._train_diagnostics_routine is not None:
             score_collections.update(self._train_diagnostics_routine.score_collections)
         if self._loader_routine is not None:
@@ -81,8 +81,8 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return score_collections
 
     @property
-    def array_collections(self) -> Dict[str, ArrayCollection]:
-        array_collections = {}
+    def array_collections(self) -> dict[str, ArrayCollection]:
+        array_collections: dict[str, ArrayCollection] = {}
         if self._train_diagnostics_routine is not None:
             array_collections.update(self._train_diagnostics_routine.array_collections)
         if self._loader_routine is not None:
@@ -92,8 +92,8 @@ class RoutineSuite(Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
         return array_collections
 
     @property
-    def plot_collections(self) -> Dict[str, PlotCollection]:
-        plot_collections = {}
+    def plot_collections(self) -> dict[str, PlotCollection]:
+        plot_collections: dict[str, PlotCollection] = {}
         if self._train_diagnostics_routine is not None:
             plot_collections.update(self._train_diagnostics_routine.plot_collections)
         if self._loader_routine is not None:

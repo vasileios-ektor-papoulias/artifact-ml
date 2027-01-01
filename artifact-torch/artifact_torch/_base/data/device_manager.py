@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Tuple, overload
+from typing import Any, overload
 
 import torch
 
@@ -12,15 +12,15 @@ class DeviceManager:
 
     @classmethod
     @overload
-    def move_to_device(cls, data: Dict[str, Any], device: torch.device) -> Dict[str, Any]: ...
+    def move_to_device(cls, data: dict[str, Any], device: torch.device) -> dict[str, Any]: ...
 
     @classmethod
     @overload
-    def move_to_device(cls, data: List[Any], device: torch.device) -> List[Any]: ...
+    def move_to_device(cls, data: list[Any], device: torch.device) -> list[Any]: ...
 
     @classmethod
     @overload
-    def move_to_device(cls, data: Tuple[Any, ...], device: torch.device) -> Tuple[Any, ...]: ...
+    def move_to_device(cls, data: tuple[Any, ...], device: torch.device) -> tuple[Any, ...]: ...
 
     @classmethod
     @overload

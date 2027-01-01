@@ -1,26 +1,24 @@
-from typing import List, Type
-
 import torch
 import torch.nn as nn
 from demos.table_comparison.libs.layers.lin_bn_drop import LinBnDrop
 
 
 class MLP(nn.Module):
-    def __init__(self, ls_layers: List[LinBnDrop]):
+    def __init__(self, ls_layers: list[LinBnDrop]):
         super().__init__()
         self._ls_layers = ls_layers
         self._mlp = nn.Sequential(*self._ls_layers)
 
     @classmethod
     def build(
-        cls: Type["MLP"],
-        ls_layer_sizes: List[int],
+        cls: type["MLP"],
+        ls_layer_sizes: list[int],
         leaky_relu_slope: float,
         bn_momentum: float,
         bn_epsilon: float,
         dropout_rate: float,
     ) -> "MLP":
-        ls_layers: List[LinBnDrop] = []
+        ls_layers: list[LinBnDrop] = []
         for i in range(len(ls_layer_sizes) - 1):
             in_dim = ls_layer_sizes[i]
             out_dim = ls_layer_sizes[i + 1]
@@ -37,7 +35,7 @@ class MLP(nn.Module):
         return cls(ls_layers=ls_layers)
 
     @property
-    def ls_layer_sizes(self) -> List[int]:
+    def ls_layer_sizes(self) -> list[int]:
         return [layer.out_dim for layer in self._ls_layers]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

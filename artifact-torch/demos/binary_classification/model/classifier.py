@@ -1,4 +1,5 @@
-from typing import Dict, Hashable, List, Tuple, Type, TypeVar
+from collections.abc import Hashable
+from typing import Self
 
 import pandas as pd
 import torch
@@ -16,8 +17,6 @@ from demos.binary_classification.contracts.model import (
 from demos.binary_classification.model.mlp_encoder import MLPEncoderConfig
 from demos.binary_classification.model.mlp_predictor import MLPPredictor
 
-MLPClassifierT = TypeVar("MLPClassifierT", bound="MLPClassifier")
-
 
 class MLPClassifier(
     BinaryClassifier[MLPClassifierInput, MLPClassifierOutput, MLPClassificationParams, pd.DataFrame]
@@ -27,7 +26,7 @@ class MLPClassifier(
     def __init__(
         self,
         class_spec: BinaryClassSpec,
-        ls_features: List[str],
+        ls_features: list[str],
         mlp: MLPPredictor,
     ):
         super().__init__()
@@ -37,11 +36,11 @@ class MLPClassifier(
 
     @classmethod
     def build(
-        cls: Type[MLPClassifierT],
+        cls,
         class_spec: BinaryClassSpec,
-        ls_features: List[str],
+        ls_features: list[str],
         architecture_config: MLPEncoderConfig = MLPEncoderConfig(),
-    ) -> MLPClassifierT:
+    ) -> Self:
         if not ls_features:
             raise ValueError(f"ls_features must be a nonempty list, got: {ls_features}.")
         mlp = MLPPredictor.build(
@@ -103,10 +102,10 @@ class MLPClassifier(
 
     def _build_classification_result_maps(
         self,
-        data_index: List[Hashable],
+        data_index: list[Hashable],
         t_preds_bin: torch.Tensor,
         t_prob_pos: torch.Tensor,
-    ) -> Tuple[Dict[Hashable, str], Dict[Hashable, float]]:
+    ) -> tuple[dict[Hashable, str], dict[Hashable, float]]:
         pos = self._class_spec.positive_class
         neg = self._class_spec.negative_class
         pred_labels = [pos if b.item() else neg for b in t_preds_bin]
@@ -116,8 +115,8 @@ class MLPClassifier(
 
     def _build_classification_results(
         self,
-        id_to_class: Dict,
-        id_to_prob_pos: Dict,
+        id_to_class: dict,
+        id_to_prob_pos: dict,
     ) -> BinaryClassificationResults:
         pos = self._class_spec.positive_class
         class_names = self._class_spec.class_names

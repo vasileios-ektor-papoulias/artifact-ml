@@ -1,4 +1,4 @@
-from typing import List
+from abc import abstractmethod
 
 from artifact_torch.nn.callbacks import (
     LossCallback,
@@ -18,87 +18,60 @@ from demos.binary_classification.config.constants import (
 from demos.binary_classification.contracts.workflow import WorkflowInput, WorkflowOutput
 
 
-class DataLoaderModelIOPlan(ModelIOPlan[WorkflowInput, WorkflowOutput]):
+class LossModelIOPlan(ModelIOPlan[WorkflowInput, WorkflowOutput]):
+    @classmethod
+    @abstractmethod
+    def _get_loss_period(cls) -> int: ...
+
     @classmethod
     def _get_score_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCallback[WorkflowInput, WorkflowOutput]]:
-        return [LossCallback(period=LOADER_VALIDATION_PERIOD, writer=context.score_writer)]
+    ) -> list[ModelIOScoreCallback[WorkflowInput, WorkflowOutput]]:
+        return [LossCallback(period=cls._get_loss_period(), writer=context.score_writer)]
 
     @classmethod
     def _get_array_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOArrayCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOPlotCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_score_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOScoreCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_array_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOArrayCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
     @classmethod
     def _get_plot_collection_callbacks(
         cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCollectionCallback[WorkflowInput, WorkflowOutput]]:
+    ) -> list[ModelIOPlotCollectionCallback[WorkflowInput, WorkflowOutput]]:
         _ = context
         return []
 
 
-class TrainDiagnosticsModelIOPlan(ModelIOPlan[WorkflowInput, WorkflowOutput]):
+class DataLoaderModelIOPlan(LossModelIOPlan):
     @classmethod
-    def _get_score_callbacks(
-        cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCallback[WorkflowInput, WorkflowOutput]]:
-        return [LossCallback(period=TRAIN_DIAGNOSTICS_PERIOD, writer=context.score_writer)]
+    def _get_loss_period(cls) -> int:
+        return LOADER_VALIDATION_PERIOD
 
-    @classmethod
-    def _get_array_callbacks(
-        cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCallback[WorkflowInput, WorkflowOutput]]:
-        _ = context
-        return []
 
+class TrainDiagnosticsModelIOPlan(LossModelIOPlan):
     @classmethod
-    def _get_plot_callbacks(
-        cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCallback[WorkflowInput, WorkflowOutput]]:
-        _ = context
-        return []
-
-    @classmethod
-    def _get_score_collection_callbacks(
-        cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOScoreCollectionCallback[WorkflowInput, WorkflowOutput]]:
-        _ = context
-        return []
-
-    @classmethod
-    def _get_array_collection_callbacks(
-        cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOArrayCollectionCallback[WorkflowInput, WorkflowOutput]]:
-        _ = context
-        return []
-
-    @classmethod
-    def _get_plot_collection_callbacks(
-        cls, context: ModelIOPlanBuildContext
-    ) -> List[ModelIOPlotCollectionCallback[WorkflowInput, WorkflowOutput]]:
-        _ = context
-        return []
+    def _get_loss_period(cls) -> int:
+        return TRAIN_DIAGNOSTICS_PERIOD

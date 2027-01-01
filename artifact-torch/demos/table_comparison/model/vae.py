@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import List, Mapping, Tuple, Type, TypeVar
+from typing import Self
 
 import torch
 import torch.nn as nn
@@ -27,16 +28,13 @@ from demos.table_comparison.libs.utils.sampler import LogitSampler, SamplingStra
 @dataclass(frozen=True)
 class VAEArchitectureConfig:
     n_embd: int = N_EMBD
-    ls_encoder_layer_sizes: List[int] = field(default_factory=lambda: LS_ENCODER_LAYER_SIZES.copy())
+    ls_encoder_layer_sizes: list[int] = field(default_factory=lambda: LS_ENCODER_LAYER_SIZES.copy())
     latent_dim: int = LATENT_DIM
     loss_beta: float = LOSS_BETA
     leaky_relu_slope: float = LEAKY_RELU_SLOPE
     bn_momentum: float = BN_MOMENTUM
     bn_epsilon: float = BN_EPSILON
     dropout_rate: float = DROPOUT_RATE
-
-
-VariationalAutoencoderT = TypeVar("VariationalAutoencoderT", bound="VariationalAutoencoder")
 
 
 class VariationalAutoencoder(nn.Module):
@@ -63,10 +61,10 @@ class VariationalAutoencoder(nn.Module):
 
     @classmethod
     def build(
-        cls: Type[VariationalAutoencoderT],
+        cls,
         data_spec: TabularDataSpec,
         config: VAEArchitectureConfig = VAEArchitectureConfig(),
-    ) -> VariationalAutoencoderT:
+    ) -> Self:
         ls_n_cat_n_embd = cls._get_ls_n_cat_n_embd(
             dict_unique_counts=data_spec.cat_unique_count_map, n_embd=config.n_embd
         )
@@ -100,7 +98,7 @@ class VariationalAutoencoder(nn.Module):
 
     def forward(
         self, t_features: torch.Tensor
-    ) -> Tuple[List[torch.Tensor], torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple[list[torch.Tensor], torch.Tensor, torch.Tensor, torch.Tensor]:
         t_embedded = self._embedder(t_features)
         t_input = self._embedding_bridge(t_embedded)
         t_hidden = self._encoder(t_input)
@@ -142,22 +140,22 @@ class VariationalAutoencoder(nn.Module):
     def _get_ls_n_cat_n_embd(
         dict_unique_counts: Mapping[str, int],
         n_embd: int,
-    ) -> List[Tuple[int, int]]:
+    ) -> list[tuple[int, int]]:
         ls_n_cat_n_embd = [(n_cat, n_embd) for n_cat in dict_unique_counts.values()]
         return ls_n_cat_n_embd
 
     @classmethod
     def _build(
-        cls: Type[VariationalAutoencoderT],
-        ls_n_cat_n_embd: List[Tuple[int, int]],
-        ls_encoder_layer_sizes: List[int],
+        cls,
+        ls_n_cat_n_embd: list[tuple[int, int]],
+        ls_encoder_layer_sizes: list[int],
         latent_dim: int,
         loss_beta: float,
         leaky_relu_slope: float,
         bn_momentum: float,
         bn_epsilon: float,
         dropout_rate: float,
-    ) -> VariationalAutoencoderT:
+    ) -> Self:
         if len(ls_encoder_layer_sizes) < 1:
             raise ValueError("ls_encoder_layer_sizes must contain at least one hidden layer.")
         input_dim = ls_encoder_layer_sizes[0]
