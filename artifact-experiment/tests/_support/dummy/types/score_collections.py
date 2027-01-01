@@ -1,7 +1,19 @@
-from artifact_core.spi.artifact import NoArtifactHyperparams
-from artifact_core.spi.orchestration import ArtifactKey, ArtifactType
+from typing import TypeVar
+
+from artifact_core.spi.artifact import ArtifactHyperparams, NoArtifactHyperparams
+from artifact_core.spi.orchestration import ArtifactCatalog, ArtifactType
+from artifact_core.typing import ScoreCollection
+
+from tests._support.dummy.resources import DummyArtifactResources
+
+ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
 
-class DummyScoreCollectionType(ArtifactType):
-    FIRST_SCORE_COLLECTION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
-    SECOND_SCORE_COLLECTION = ArtifactKey(hyperparams_class=NoArtifactHyperparams)
+class DummyScoreCollectionType(
+    ArtifactType[DummyArtifactResources, ScoreCollection, ArtifactHyperparamsT]
+): ...
+
+
+class DummyScoreCollections(ArtifactCatalog):
+    FIRST_SCORE_COLLECTION = DummyScoreCollectionType(hyperparams_class=NoArtifactHyperparams)
+    SECOND_SCORE_COLLECTION = DummyScoreCollectionType(hyperparams_class=NoArtifactHyperparams)

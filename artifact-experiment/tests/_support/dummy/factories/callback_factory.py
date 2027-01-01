@@ -8,26 +8,9 @@ from tests._support.dummy.registries.score_collections import DummyScoreCollecti
 from tests._support.dummy.registries.scores import DummyScoreRegistry
 from tests._support.dummy.resource_spec import DummyResourceSpec
 from tests._support.dummy.resources import DummyArtifactResources
-from tests._support.dummy.types.array_collections import DummyArrayCollectionType
-from tests._support.dummy.types.arrays import DummyArrayType
-from tests._support.dummy.types.plot_collections import DummyPlotCollectionType
-from tests._support.dummy.types.plots import DummyPlotType
-from tests._support.dummy.types.score_collections import DummyScoreCollectionType
-from tests._support.dummy.types.scores import DummyScoreType
 
 
-class DummyCallbackFactory(
-    ArtifactCallbackFactory[
-        DummyArtifactResources,
-        DummyResourceSpec,
-        DummyScoreType,
-        DummyArrayType,
-        DummyPlotType,
-        DummyScoreCollectionType,
-        DummyArrayCollectionType,
-        DummyPlotCollectionType,
-    ]
-):
+class DummyCallbackFactory(ArtifactCallbackFactory[DummyArtifactResources, DummyResourceSpec]):
     @staticmethod
     def _get_score_registry() -> type[DummyScoreRegistry]:
         return DummyScoreRegistry

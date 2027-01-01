@@ -1,57 +1,42 @@
 from tests._support.dummy.plans.base import DummyPlanBase
-from tests._support.dummy.types.array_collections import DummyArrayCollectionType
-from tests._support.dummy.types.arrays import DummyArrayType
-from tests._support.dummy.types.plot_collections import DummyPlotCollectionType
-from tests._support.dummy.types.plots import DummyPlotType
-from tests._support.dummy.types.score_collections import DummyScoreCollectionType
-from tests._support.dummy.types.scores import DummyScoreType
+from tests._support.dummy.types.array_collections import (
+    DummyArrayCollections,
+    DummyArrayCollectionType,
+)
+from tests._support.dummy.types.arrays import DummyArrays, DummyArrayType
+from tests._support.dummy.types.plot_collections import (
+    DummyPlotCollections,
+    DummyPlotCollectionType,
+)
+from tests._support.dummy.types.plots import DummyPlots, DummyPlotType
+from tests._support.dummy.types.score_collections import (
+    DummyScoreCollections,
+    DummyScoreCollectionType,
+)
+from tests._support.dummy.types.scores import DummyScores, DummyScoreType
 
 
 class AllModalitiesPlan(DummyPlanBase):
     @staticmethod
     def _get_score_types() -> list[DummyScoreType]:
-        return [DummyScoreType.OFFSET_SCORE]
+        return [DummyScores.OFFSET_SCORE]
 
     @staticmethod
     def _get_array_types() -> list[DummyArrayType]:
-        return [DummyArrayType.FIRST_ARRAY]
+        return [DummyArrays.FIRST_ARRAY]
 
     @staticmethod
     def _get_plot_types() -> list[DummyPlotType]:
-        return [DummyPlotType.FIRST_PLOT]
+        return [DummyPlots.FIRST_PLOT]
 
     @staticmethod
     def _get_score_collection_types() -> list[DummyScoreCollectionType]:
-        return [DummyScoreCollectionType.FIRST_SCORE_COLLECTION]
+        return [DummyScoreCollections.FIRST_SCORE_COLLECTION]
 
     @staticmethod
     def _get_array_collection_types() -> list[DummyArrayCollectionType]:
-        return [DummyArrayCollectionType.FIRST_ARRAY_COLLECTION]
+        return [DummyArrayCollections.FIRST_ARRAY_COLLECTION]
 
     @staticmethod
     def _get_plot_collection_types() -> list[DummyPlotCollectionType]:
-        return [DummyPlotCollectionType.FIRST_PLOT_COLLECTION]
-
-    @staticmethod
-    def _get_custom_score_types() -> list[str]:
-        return ["CUSTOM_SCORE"]
-
-    @staticmethod
-    def _get_custom_array_types() -> list[str]:
-        return ["CUSTOM_ARRAY"]
-
-    @staticmethod
-    def _get_custom_plot_types() -> list[str]:
-        return ["CUSTOM_PLOT"]
-
-    @staticmethod
-    def _get_custom_score_collection_types() -> list[str]:
-        return ["CUSTOM_SCORE_COLLECTION"]
-
-    @staticmethod
-    def _get_custom_array_collection_types() -> list[str]:
-        return ["CUSTOM_ARRAY_COLLECTION"]
-
-    @staticmethod
-    def _get_custom_plot_collection_types() -> list[str]:
-        return ["CUSTOM_PLOT_COLLECTION"]
+        return [DummyPlotCollections.FIRST_PLOT_COLLECTION]
