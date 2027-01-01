@@ -11,12 +11,14 @@ from artifact_torch.multiclass_classification import (
 from artifact_torch.nn import Model
 from artifact_torch.nn.plans import BackwardHookPlan, ForwardHookPlan, ModelIOPlan
 from artifact_torch.nn.routines import DataLoaderRoutine, TrainDiagnosticsRoutine
+from artifact_torch.regression import RegressionParams, RegressionRoutine
 from artifact_torch.table_comparison import TableComparisonRoutine, TableSynthesizer
 
 from tests._support.artifact_plans import (
     AccuracyPlan,
     MeanJuxtapositionPlan,
     MulticlassAccuracyPlan,
+    RegressionErrorPlan,
 )
 from tests._support.classifier import Threshold
 from tests._support.models import LinearModel, PairInput, PairOutput
@@ -166,3 +168,17 @@ class MulticlassAccuracyRoutine(
     @classmethod
     def _get_classification_params(cls) -> ClassificationParams:
         return ClassificationParams()
+
+
+class RegressionErrorRoutine(RegressionRoutine[RegressionParams, list[float]]):
+    @classmethod
+    def _get_period(cls, data_split: DataSplit) -> int | None:
+        return 2 if data_split is DataSplit.VALIDATION else 1
+
+    @classmethod
+    def _get_artifact_plan(cls, data_split: DataSplit) -> type[RegressionErrorPlan] | None:
+        return RegressionErrorPlan
+
+    @classmethod
+    def _get_regression_params(cls) -> RegressionParams:
+        return RegressionParams()

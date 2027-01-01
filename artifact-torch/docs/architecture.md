@@ -14,7 +14,7 @@ The interface through which researchers design and implement custom model archit
 
 The interface through which users define and manage reusable experiment workflows through declarative configuration:
 
-- **Experiment**: the top-level orchestrator. Users subclass a domain experiment (e.g. `TabularSynthesisExperiment`, `BinaryClassificationExperiment`, `MulticlassClassificationExperiment`) and declare which trainer and routines to use; the framework builds and wires everything.
+- **Experiment**: the top-level orchestrator. Users subclass a domain experiment (e.g. `TabularSynthesisExperiment`, `BinaryClassificationExperiment`, `MulticlassClassificationExperiment`, `RegressionExperiment`) and declare which trainer and routines to use; the framework builds and wires everything.
 - **Trainer**: training-loop configuration via hook methods (optimizer, scheduler, device, early stopping, model tracking, checkpoint period).
 - **Routines**: validation workflow executors injected into the training loop (`TrainDiagnosticsRoutine`, `DataLoaderRoutine`, `ArtifactRoutine`).
 - **Plans**: declarative groupings of callbacks (`ModelIOPlan`, `ForwardHookPlan`, `BackwardHookPlan`) returned as classes from routine hooks.
