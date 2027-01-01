@@ -23,6 +23,7 @@ class TSNEHyperparams(ProjectorHyperparams):
     perplexity: float = 30.0
     learning_rate: float | Literal["auto"] = "auto"
     max_iter: int = 1000
+    random_state: int = 0
 
 
 class TSNEProjector(ProjectorBase[TSNEHyperparams]):
@@ -58,10 +59,27 @@ class TSNEProjector(ProjectorBase[TSNEHyperparams]):
                 # scikit-learn has no type hints, so Pyright reads the type off the default.
                 learning_rate=self._hyperparams.learning_rate,  # pyright: ignore[reportArgumentType]
                 max_iter=self._hyperparams.max_iter,
+                random_state=self._hyperparams.random_state,
             )
             return tsne_model.fit_transform(X=dataset_preprocessed)
         except (ValueError, LinAlgError, NotFittedError):
             return None
+
+    def _project_comparison(
+        self,
+        dataset_real_preprocessed: pd.DataFrame,
+        dataset_synthetic_preprocessed: pd.DataFrame,
+    ) -> tuple[Array | None, Array | None]:
+        # t-SNE cannot place further points on a finished map, so it maps both datasets at once.
+        projection = self._project(
+            dataset_preprocessed=pd.concat(
+                [dataset_real_preprocessed, dataset_synthetic_preprocessed]
+            )
+        )
+        if projection is None:
+            return None, None
+        n_real = len(dataset_real_preprocessed)
+        return projection[:n_real], projection[n_real:]
 
     @classmethod
     def _get_projection_name(cls) -> str:

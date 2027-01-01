@@ -5,7 +5,9 @@ from artifact_core._libs.artifacts.table_comparison.projections.base.plotter imp
     ProjectionPlotter,
     ProjectionPlotterConfig,
 )
+from artifact_core._libs.tools.plotters.plot_combiner import PlotCombiner
 from matplotlib.figure import Figure
+from pytest_mock import MockerFixture
 
 
 @pytest.mark.parametrize(
@@ -197,3 +199,21 @@ def test_produce_projection_plot_raises_on_wrong_shape() -> None:
         plotter.produce_projection_plot(
             dataset_projection_2d=np.zeros((5, 3)), projection_name="Dummy"
         )
+
+
+def test_produce_projection_comparison_plot_shares_axis_limits(
+    mocker: MockerFixture, set_agg_backend, close_all_figs_after_test
+) -> None:
+    spy_combine = mocker.spy(obj=PlotCombiner, name="combine")
+    projection_real = np.array([[0.0, 0.0], [1.0, 1.0]])
+    projection_synthetic = projection_real + 50.0
+    ProjectionPlotter().produce_projection_comparison_plot(
+        dataset_projection_2d_real=projection_real,
+        dataset_projection_2d_synthetic=projection_synthetic,
+        projection_name="PCA",
+    )
+    ax_real, ax_synthetic = (fig.axes[0] for fig in spy_combine.call_args.kwargs["plots"].values())
+    assert ax_real.get_xlim() == ax_synthetic.get_xlim()
+    assert ax_real.get_ylim() == ax_synthetic.get_ylim()
+    assert ax_real.get_xlim()[0] <= 0.0
+    assert ax_real.get_xlim()[1] >= 51.0

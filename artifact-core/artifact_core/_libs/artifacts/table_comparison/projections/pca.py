@@ -54,6 +54,20 @@ class PCAProjector(ProjectorBase[PCAHyperparams]):
         except (ValueError, np.linalg.LinAlgError, NotFittedError):
             return None
 
+    def _project_comparison(
+        self,
+        dataset_real_preprocessed: pd.DataFrame,
+        dataset_synthetic_preprocessed: pd.DataFrame,
+    ) -> tuple[Array | None, Array | None]:
+        try:
+            pca_model = PCA(n_components=self._n_components)
+            pca_model.fit(X=dataset_real_preprocessed)
+            projection_real = pca_model.transform(X=dataset_real_preprocessed)
+            projection_synthetic = pca_model.transform(X=dataset_synthetic_preprocessed)
+            return projection_real, projection_synthetic
+        except (ValueError, np.linalg.LinAlgError, NotFittedError):
+            return None, None
+
     @classmethod
     def _get_projection_name(cls) -> str:
         return "PCA"
