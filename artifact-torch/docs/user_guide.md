@@ -206,6 +206,8 @@ loader = DataLoader(
 
 **What you need to do**: Select the artifact collection you'd like to track as training progresses. Your customized plan will configure the artifact routine injected into the training loop---see step 6.
 
+A catalog, e.g. `TableComparisonScores`, lists the available artifacts by name. Its entries are of one type, here `TableComparisonScoreType`.
+
 Suggested directory: `components/plans/artifact.py`
 
 ```python

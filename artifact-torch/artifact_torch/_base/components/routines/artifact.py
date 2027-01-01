@@ -24,7 +24,9 @@ ArtifactResourcesTCov = TypeVar("ArtifactResourcesTCov", bound=ArtifactResources
 ResourceSpecProtocolTContr = TypeVar(
     "ResourceSpecProtocolTContr", bound=ResourceSpecProtocol, contravariant=True
 )
-ExportTContr = TypeVar("ExportTContr", contravariant=True)
+
+# A routine does not see the form in which its plans export resources, hence Any.
+RoutineArtifactPlan = ArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any]
 
 
 @dataclass
@@ -51,7 +53,7 @@ class ArtifactRoutine(
         periods: Mapping[DataSplit, int],
         artifact_plans: Mapping[
             DataSplit,
-            ArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any],
+            RoutineArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr],
         ],
         hyperparams: ArtifactRoutineHyperparamsTCov,
     ):
@@ -98,7 +100,7 @@ class ArtifactRoutine(
     @abstractmethod
     def _get_artifact_plan(
         cls, data_split: DataSplit
-    ) -> type[ArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any]] | None: ...
+    ) -> type[RoutineArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr]] | None: ...
 
     @classmethod
     @abstractmethod
@@ -139,7 +141,7 @@ class ArtifactRoutine(
     @classmethod
     def _build_artifact_plan(
         cls, data_split: DataSplit, context: ArtifactPlanBuildContext[ResourceSpecProtocolTContr]
-    ) -> ArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any] | None:
+    ) -> RoutineArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr] | None:
         plan_class = cls._get_artifact_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)
