@@ -55,6 +55,23 @@ teardown() {
   [[ "$combined" == *"Successfully bumped version to v1.2.3"* ]]
 }
 
+@test "stages the lock file beside the version file" {
+  export FAKE_BIN_DIR
+  mkdir -p component
+  touch component/pyproject.toml component/uv.lock
+  run ".github/scripts/version_bump/push_version_update.sh" "core-v1.2.3" "component/pyproject.toml"
+  [ "$status" -eq 0 ]
+  grep -qx "git add component/pyproject.toml" git_commands.log
+  grep -qx "git add component/uv.lock" git_commands.log
+}
+
+@test "stages the version file alone when there is no lock file" {
+  export FAKE_BIN_DIR
+  run ".github/scripts/version_bump/push_version_update.sh" "v1.2.3" "test-file.txt"
+  [ "$status" -eq 0 ]
+  [ "$(grep -c "^git add" git_commands.log)" -eq 1 ]
+}
+
 @test "exits with error when no tag name is provided" {
   run ".github/scripts/version_bump/push_version_update.sh"
   [ "$status" -ne 0 ]

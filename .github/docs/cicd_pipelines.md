@@ -346,9 +346,9 @@ This approach aligns with GitHub Actions' standard execution context, where work
 
 - `update_pyproject.sh`:
   - **Given:** `<pyproject_path>` and `<bump_type>` (`patch|minor|major`).
-  - **Does:** uses **Poetry's `version` command** to bump the version in the given `pyproject.toml`. Poetry handles reading the current version, calculating the new version according to semantic versioning rules, and updating the file in place.
-  - **Outcome:** prints the **new version** to stdout (e.g., `1.3.0`) and exits `0`; exits `1` if the file is missing, bump type is invalid, or Poetry encounters an error.
-  - **Note:** Requires Poetry to be installed and available in PATH.
+  - **Does:** uses **`uv version`** to bump the version in the given `pyproject.toml` and in the `uv.lock` beside it. uv handles reading the current version, calculating the new version according to semantic versioning rules, and updating the files in place.
+  - **Outcome:** prints the **new version** to stdout (e.g., `1.3.0`) and exits `0`; exits `1` if the file is missing, bump type is invalid, or uv encounters an error.
+  - **Note:** Requires uv to be installed and available in PATH.
 
 - `get_component_tag.sh`:
   - **Given:** `<version>` and optional `<component_name>` (e.g., `1.3.0` and `core`).
@@ -357,12 +357,12 @@ This approach aligns with GitHub Actions' standard execution context, where work
 
 - `push_version_update.sh`:
   - **Given:** the modified repo state, `<tag_name>`, and commit message context.
-  - **Does:** stages changes (e.g., `pyproject.toml`), creates a commit, creates/updates the Git tag, and pushes commit + tag to the remote (typically `origin`). Can be gated by CI permissions on forks.
+  - **Does:** stages the changes (`pyproject.toml` and the `uv.lock` beside it), creates a commit, creates/updates the Git tag, and pushes commit + tag to the remote (typically `origin`). Can be gated by CI permissions on forks.
   - **Outcome:** prints a short summary (commit and tag) to stderr/stdout and exits `0`; exits `1` on any git error (e.g., auth, non-fast-forward, missing remote).
 
 - `bump_component_version.sh`:
   - **Given:** `<bump_type>`, `<component_name>`, and optionally an explicit `<pyproject_path>`.
-  - **Does:** resolves the `pyproject.toml` (via `get_pyproject_path.sh` if needed), uses Poetry to bump the version (`update_pyproject.sh`), computes the **tag** (`get_component_tag.sh`), and pushes the changes with the tag (`push_version_update.sh`).
+  - **Does:** resolves the `pyproject.toml` (via `get_pyproject_path.sh` if needed), uses uv to bump the version (`update_pyproject.sh`), computes the **tag** (`get_component_tag.sh`), and pushes the changes with the tag (`push_version_update.sh`).
   - **Outcome:** prints the **new version** and **tag** to stdout (or logs), exits `0` on success; exits `1` if any step fails (resolve, update, tag, or push).
 
 - `job.sh`:

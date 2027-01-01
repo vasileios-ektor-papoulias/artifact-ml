@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Purpose:
-#   Bump version in pyproject.toml using Poetry's built-in version command.
+#   Bump the version in pyproject.toml, and in uv.lock beside it, with uv's version command.
 #
 # Usage:
 #   .github/scripts/version_bump/update_pyproject.sh <pyproject_path> <bump_type>
@@ -21,17 +21,18 @@ set -euo pipefail
 #
 # Exit codes:
 #   0 — success (file updated and new version printed)
-#   1 — validation failure (bad/missing args; file missing; invalid bump type; Poetry error)
+#   1 — validation failure (bad/missing args; file missing; invalid bump type; uv error)
 #
 # Behaviour:
 #   - Validates input arguments and file existence.
 #   - Navigates to the directory containing pyproject.toml.
-#   - Uses Poetry's `version` command to bump the version in place.
+#   - Uses `uv version` to bump the version in place.
 #   - Prints only the new version to STDOUT.
 #
 # Notes:
-#   - Requires Poetry to be installed and available in PATH.
-#   - Poetry's version command handles reading, calculating, and updating the version.
+#   - Requires uv to be installed and available in PATH.
+#   - uv handles reading, calculating, and updating the version.
+#   - uv.lock holds the version of the package as well, so uv updates both files.
 #   - The --short flag returns just the version number without extra output.
 #   - Works with PEP 621-style pyproject.toml files.
 #
@@ -71,9 +72,9 @@ ORIGINAL_DIR=$(pwd)
 
 cd "$PYPROJECT_DIR"
 
-# Use Poetry to bump the version
+# --no-sync leaves the environment alone: a bump needs no installed packages
 # --short flag returns just the version number without extra output
-NEW_VERSION=$(poetry version "$BUMP_TYPE" --short)
+NEW_VERSION=$(uv version --bump "$BUMP_TYPE" --short --no-sync)
 
 cd "$ORIGINAL_DIR"
 

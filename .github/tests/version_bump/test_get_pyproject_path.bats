@@ -27,17 +27,17 @@ setup() {
   cp "$SCRIPT" "$FAKE_BIN_DIR/.github/scripts/version_bump/"
   chmod +x "$FAKE_BIN_DIR/.github/scripts/version_bump/get_pyproject_path.sh"
   
-  echo '[tool.poetry]
+  echo '[project]
 name = "root-project"
 version = "1.0.0"
 description = "Root project"' > "$FAKE_BIN_DIR/pyproject.toml"
 
-  echo '[tool.poetry]
+  echo '[project]
 name = "artifact-core"
 version = "0.1.0"
 description = "Artifact Core project"' > "$FAKE_BIN_DIR/artifact-core/pyproject.toml"
 
-  echo '[tool.poetry]
+  echo '[project]
 name = "artifact-experiment"
 version = "0.1.0"
 description = "Artifact Experiment project"' > "$FAKE_BIN_DIR/artifact-experiment/pyproject.toml"
