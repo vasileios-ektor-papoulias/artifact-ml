@@ -42,6 +42,12 @@ class LossDiagnosticsRoutine(TrainDiagnosticsRoutine[Model[Any, Any], PairInput,
         return None
 
 
+class EverySecondEpochDiagnosticsRoutine(LossDiagnosticsRoutine):
+    @classmethod
+    def _get_model_io_plan(cls) -> type[ModelIOPlan[PairInput, PairOutput]] | None:
+        return EverySecondEpochLossPlan
+
+
 class EmptyTrainDiagnosticsRoutine(LossDiagnosticsRoutine):
     @classmethod
     def _get_model_io_plan(cls) -> type[ModelIOPlan[PairInput, PairOutput]] | None:

@@ -4,6 +4,7 @@ from artifact_core.table_comparison import TabularDataSpec
 from artifact_experiment.tracking import DataSplit
 from artifact_torch._base.components.routines.routine import RoutineResources
 from artifact_torch.table_comparison import TableComparisonRoutineData
+from pytest_mock import MockerFixture
 
 from tests._support.artifact_plans import MeanJuxtapositionPlan
 from tests._support.routines import JuxtapositionRoutine
@@ -14,6 +15,12 @@ class TrainOnlyRoutine(JuxtapositionRoutine):
     @classmethod
     def _get_artifact_plan(cls, data_split: DataSplit) -> type[MeanJuxtapositionPlan] | None:
         return MeanJuxtapositionPlan if data_split is DataSplit.TRAIN else None
+
+
+class TrainPeriodOnlyRoutine(JuxtapositionRoutine):
+    @classmethod
+    def _get_period(cls, data_split: DataSplit) -> int | None:
+        return 1 if data_split is DataSplit.TRAIN else None
 
 
 @pytest.fixture
@@ -57,4 +64,28 @@ def test_clear_cache_valid(df_real: pd.DataFrame) -> None:
     routine.execute(resources=RoutineResources(model=ConstantSynthesizer(), n_epochs_elapsed=1))
     assert set(routine.scores) == {"MEAN_JS_DISTANCE_TEST"}
     routine.clear_cache()
+    assert routine.scores == {}
+
+
+@pytest.mark.parametrize("routine_class", [TrainOnlyRoutine, TrainPeriodOnlyRoutine])
+def test_execute_valid_with_inactive_split(
+    df_real: pd.DataFrame, routine_class: type[JuxtapositionRoutine]
+) -> None:
+    routine = routine_class.build(
+        data={
+            split: TableComparisonRoutineData(df_real=df_real)
+            for split in [DataSplit.TRAIN, DataSplit.TEST]
+        },
+        data_spec=TabularDataSpec.from_df(df=df_real),
+    )
+    routine.execute(resources=RoutineResources(model=ConstantSynthesizer(), n_epochs_elapsed=1))
+    assert set(routine.scores) == {"MEAN_JS_DISTANCE_TRAIN"}
+
+
+def test_execute_valid_when_no_split_is_due(mocker: MockerFixture, df_real: pd.DataFrame) -> None:
+    model = ConstantSynthesizer()
+    generate = mocker.spy(model, "generate")
+    routine = build_routine(df_real=df_real, data_splits=[DataSplit.VALIDATION])
+    routine.execute(resources=RoutineResources(model=model, n_epochs_elapsed=1))
+    generate.assert_not_called()
     assert routine.scores == {}

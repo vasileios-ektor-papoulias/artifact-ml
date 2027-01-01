@@ -17,6 +17,8 @@ ModelOutputTContr = TypeVar("ModelOutputTContr", bound=ModelOutput, contravarian
 
 
 class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]):
+    _n_epochs_elapsed_checkpoint_key: str = "n_epochs_elapsed"
+
     def __init__(
         self,
         training_state: TrainingState[ModelTContr],
@@ -78,7 +80,11 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
             self._execute_epoch_postprocessing()
 
     def load_checkpoint(self, path: Path):
-        self._training_state.load(path=path, map_location=self.device)
+        checkpoint: dict[str, Any] = torch.load(path, weights_only=True, map_location=self.device)
+        self._training_state.load_checkpoint(checkpoint=checkpoint)
+        self._n_epochs_elapsed = checkpoint.get(
+            self._n_epochs_elapsed_checkpoint_key, self._n_epochs_elapsed
+        )
 
     def _train_one_epoch(self):
         self._training_state.model.train()
@@ -117,4 +123,6 @@ class TrainerBase(ABC, Generic[ModelTContr, ModelInputTContr, ModelOutputTContr]
         return loss
 
     def _get_checkpoint(self) -> dict[str, Any]:
-        return self._training_state.serialize()
+        checkpoint = self._training_state.serialize()
+        checkpoint[self._n_epochs_elapsed_checkpoint_key] = self._n_epochs_elapsed
+        return checkpoint

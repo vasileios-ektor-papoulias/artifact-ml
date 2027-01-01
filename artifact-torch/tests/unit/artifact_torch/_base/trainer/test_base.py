@@ -56,3 +56,4 @@ def test_load_checkpoint_valid(tmp_path: Path) -> None:
     trainer = TwoEpochTrainer.build(model=model, train_loader=build_loader())
     trainer.load_checkpoint(path=path)
     assert model.get_weight() == 3.0
+    assert trainer.n_epochs_elapsed == 0

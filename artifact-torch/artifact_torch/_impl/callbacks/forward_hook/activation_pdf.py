@@ -4,11 +4,12 @@ import pandas as pd
 import torch
 from artifact_core.shared.plotters import PDFConfig, PDFPlotter
 from artifact_core.typing import Plot
+from torch import Tensor
+from torch.nn import Module
+
 from artifact_torch._base.components.callbacks.forward_hook import ForwardHookPlotCallback
 from artifact_torch._base.model.base import Model
 from artifact_torch._utils.collections.tensor_flattener import TensorFlattener
-from torch import Tensor
-from torch.nn import Module
 
 
 class AllActivationsPDF(ForwardHookPlotCallback[Model[Any, Any]]):

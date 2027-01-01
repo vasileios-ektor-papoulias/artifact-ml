@@ -47,7 +47,6 @@ with _config_file.open() as f:
     SHUFFLE: bool = _training_config["shuffle"]
 
     # Validation Config
-    BATCH_ROUTINE_PERIOD: int = _validation_config["batch_routine_period"]
     TRAIN_LOADER_ROUTINE_PERIOD: int = _validation_config["train_loader_routine_period"]
     ARTIFACT_ROUTINE_PERIOD: int = _validation_config["artifact_routine_period"]
     GENERATION_N_RECORDS: int = _validation_config["generation_n_records"]

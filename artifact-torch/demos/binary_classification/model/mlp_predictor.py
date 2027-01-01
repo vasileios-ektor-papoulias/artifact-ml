@@ -48,6 +48,3 @@ class MLPPredictor(nn.Module):
 
     def predict_proba(self, t_features: torch.Tensor) -> torch.Tensor:
         return torch.softmax(self.forward(t_features), dim=-1)
-
-    def predict(self, t_features: torch.Tensor) -> torch.Tensor:
-        return torch.argmax(self.predict_proba(t_features), dim=-1)

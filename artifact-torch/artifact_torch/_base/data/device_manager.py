@@ -37,7 +37,9 @@ class DeviceManager:
         elif isinstance(data, list):
             return [cls.move_to_device(data=item, device=device) for item in data]
         elif isinstance(data, tuple):
-            return tuple(cls.move_to_device(data=item, device=device) for item in data)
+            items = [cls.move_to_device(data=item, device=device) for item in data]
+            is_named_tuple = hasattr(data, "_fields")
+            return type(data)(*items) if is_named_tuple else tuple(items)
         elif isinstance(data, torch.Tensor):
             return data.to(device)
         else:

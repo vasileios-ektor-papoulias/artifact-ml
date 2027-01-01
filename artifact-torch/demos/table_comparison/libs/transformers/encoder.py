@@ -14,10 +14,6 @@ class Encoder:
         self._mappings: dict[str, dict[str, int]] = {}
         self._is_fitted: bool = False
 
-    def get_mappings(self) -> Mapping[str, Mapping[str, int]]:
-        self._raise_if_not_fitted()
-        return self._mappings
-
     def fit(self, df: pd.DataFrame, ls_cat_features: list[str] | None = None) -> Self:
         self._raise_if_fitted()
         if ls_cat_features is not None:

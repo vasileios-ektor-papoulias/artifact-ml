@@ -5,6 +5,7 @@ import numpy as np
 import torch
 from artifact_torch.nn.callbacks import (
     BackwardHookScoreCallback,
+    BackwardHookScoreCollectionCallback,
     ForwardHookArrayCallback,
     ForwardHookArrayCollectionCallback,
     ForwardHookPlotCallback,
@@ -21,7 +22,7 @@ from artifact_torch.nn.callbacks import (
 from matplotlib.figure import Figure
 from torch import nn
 
-from tests._support.models import LinearModel, PairInput, PairOutput
+from tests._support.models import LinearModel, PairInput, PairOutput, TwoLayerModel
 
 HookResults = dict[str, list[dict[str, torch.Tensor]]]
 
@@ -157,6 +158,55 @@ class SilentBackwardHook(GradientNorm):
     @classmethod
     def _aggregate(cls, hook_results: HookResults) -> float:
         return float(len(hook_results))
+
+
+class LayerMeans(ForwardHookScoreCollectionCallback[TwoLayerModel]):
+    @classmethod
+    def _get_base_key(cls) -> str:
+        return "LAYER_MEANS"
+
+    @classmethod
+    def _get_layers(cls, model: TwoLayerModel) -> Sequence[nn.Module]:
+        return [model.first, model.second]
+
+    @classmethod
+    def _hook(
+        cls, module: nn.Module, inputs: tuple[Any, ...], output: Any
+    ) -> dict[str, torch.Tensor] | None:
+        return {"t_out": output.detach()}
+
+    @classmethod
+    def _aggregate(cls, hook_results: HookResults) -> dict[str, float]:
+        return {
+            layer_name: concatenate_batches(batches=batches).mean().item()
+            for layer_name, batches in hook_results.items()
+        }
+
+
+class LayerGradientMeans(BackwardHookScoreCollectionCallback[TwoLayerModel]):
+    @classmethod
+    def _get_base_key(cls) -> str:
+        return "LAYER_GRADIENT_MEANS"
+
+    @classmethod
+    def _get_layers(cls, model: TwoLayerModel) -> Sequence[nn.Module]:
+        return [model.first, model.second]
+
+    @classmethod
+    def _hook(
+        cls,
+        module: nn.Module,
+        grad_input: tuple[torch.Tensor | None, ...],
+        grad_output: tuple[torch.Tensor | None, ...],
+    ) -> dict[str, torch.Tensor] | None:
+        return {"t_out": t_grad.detach() for t_grad in grad_output if t_grad is not None}
+
+    @classmethod
+    def _aggregate(cls, hook_results: HookResults) -> dict[str, float]:
+        return {
+            layer_name: concatenate_batches(batches=batches).mean().item()
+            for layer_name, batches in hook_results.items()
+        }
 
 
 class _PredictionOnBatch:
