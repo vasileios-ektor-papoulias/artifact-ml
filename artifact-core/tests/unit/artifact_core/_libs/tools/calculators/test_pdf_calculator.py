@@ -52,7 +52,10 @@ def test_compute_curves(sample: list[float]) -> None:
     np.testing.assert_allclose(result[:, 2], _kde_a.evaluate(points=points))
 
 
-@pytest.mark.parametrize("sample, expected_n_rows", [([2.0, 2.0], 200), ([], 0), ([np.inf], 0)])
+@pytest.mark.parametrize(
+    "sample, expected_n_rows",
+    [([2.0, 2.0], 200), ([1e-200, 2e-200], 200), ([], 0), ([np.inf], 0)],
+)
 def test_compute_curves_without_spread(sample: list[float], expected_n_rows: int) -> None:
     result = PDFCalculator.compute_curves(seq_samples=[pd.Series(sample, dtype=float)])
     assert result.shape == (expected_n_rows, 3)
