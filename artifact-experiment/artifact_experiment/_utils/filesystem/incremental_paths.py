@@ -54,8 +54,8 @@ class IncrementalPathGenerator:
             (fmt is None and ext == "") or (fmt is not None and ext == fmt)
         )
         if filename_is_valid:
-            index = int(name)
-            return index
+            return int(name)
+        return None
 
     @staticmethod
     def _ensure_directory(dir_path: str):

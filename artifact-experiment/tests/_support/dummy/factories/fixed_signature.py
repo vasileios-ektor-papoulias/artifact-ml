@@ -10,7 +10,7 @@ from tests._support.dummy.types.scores import DummyScoreType
 
 class FixedSignatureCallbackFactory(DummyCallbackFactory):
     @classmethod
-    def build_score_callback(
+    def build_score_callback(  # type: ignore[override]
         cls,
         score_type: DummyScoreType | str,
         resource_spec: DummyResourceSpec,

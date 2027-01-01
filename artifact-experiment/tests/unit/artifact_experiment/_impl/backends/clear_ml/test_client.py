@@ -15,6 +15,6 @@ def test_build_valid(mocker: MockerFixture, task: MockType, from_native_run: boo
     else:
         client = ClearMLTrackingClient.build(experiment_id="experiment", run_id="run")
         build_run.assert_called_once_with(experiment_id="experiment", run_id="run")
-    assert client.run is run
     client.stop()
     run.stop.assert_called_once_with()
+    assert client.run is run

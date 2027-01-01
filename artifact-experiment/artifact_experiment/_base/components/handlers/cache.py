@@ -71,7 +71,9 @@ class CacheCallbackHandler(
     def _get_active_cache(
         cache: dict[str, CacheDataTCov | None],
     ) -> dict[str, CacheDataTCov]:
-        active_cache = {key: value for key, value in cache.items() if value is not None}
+        active_cache: dict[str, CacheDataTCov] = {
+            key: value for key, value in cache.items() if value is not None
+        }
         return active_cache
 
 

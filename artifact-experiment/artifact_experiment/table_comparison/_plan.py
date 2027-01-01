@@ -96,6 +96,7 @@ class TableComparisonPlan(
     ) -> ExportCallback[ExportCallbackResources[pd.DataFrame]] | None:
         if context.file_writer is not None:
             return TableExportCallback(writer=context.file_writer)
+        return None
 
     @classmethod
     def _get_export_resources(
