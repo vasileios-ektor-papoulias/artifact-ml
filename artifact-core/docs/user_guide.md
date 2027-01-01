@@ -125,7 +125,7 @@ js_distance = engine.produce_dataset_comparison_score(
 
 They apply to this call only. The configuration is not read for it, so provide all hyperparameters of the artifact.
 
-Hyperparameters of another artifact raise a `TypeError`. Type checkers, Pylance among them, report the mismatch in your editor.
+Hyperparameters of another artifact raise a `TypeError`. Type checkers report the mismatch in your editor.
 
 The toolkit pages list the hyperparameters of each artifact: [table comparison](domain_toolkits/table_comparison.md#hyperparameters), [binary classification](domain_toolkits/binary_classification.md#hyperparameters).
 

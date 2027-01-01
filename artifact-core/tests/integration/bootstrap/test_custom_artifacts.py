@@ -1,9 +1,8 @@
-import os
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+
+from tests._support.projects import run_project
 
 CONFIGURATION = """
 {
@@ -99,7 +98,7 @@ for hyperparams in [None, CustomScoreHyperparams(threshold=0.9), None]:
 """
 
 
-TOOLKITS = pytest.mark.parametrize(
+parametrize_toolkits = pytest.mark.parametrize(
     "toolkit, artifact, script",
     [
         ("table_comparison", TABLE_COMPARISON_ARTIFACT, TABLE_COMPARISON_SCRIPT),
@@ -109,28 +108,7 @@ TOOLKITS = pytest.mark.parametrize(
 )
 
 
-def _run_project(
-    project_dir: Path, toolkit: str, artifact: str, script: str, imports: list[str]
-) -> subprocess.CompletedProcess[str]:
-    config_dir = project_dir / ".artifact-ml"
-    config_dir.mkdir(parents=True)
-    (config_dir / f"{toolkit}.json").write_text(CONFIGURATION, encoding="utf-8")
-    custom_artifacts_dir = project_dir / "custom_artifacts"
-    custom_artifacts_dir.mkdir()
-    (custom_artifacts_dir / "__init__.py").touch()
-    (custom_artifacts_dir / "custom_score.py").write_text(artifact, encoding="utf-8")
-    script_filepath = project_dir / "script.py"
-    script_filepath.write_text("\n".join(imports) + script, encoding="utf-8")
-    return subprocess.run(
-        [sys.executable, str(script_filepath)],
-        cwd=project_dir,
-        env={**os.environ, "PYTHONPATH": str(project_dir.parent)},
-        capture_output=True,
-        text=True,
-    )
-
-
-@TOOLKITS
+@parametrize_toolkits
 @pytest.mark.parametrize("is_imported_before_the_toolkit", [True, False])
 def test_custom_artifact(
     tmp_path: Path, toolkit: str, artifact: str, script: str, is_imported_before_the_toolkit: bool
@@ -139,10 +117,11 @@ def test_custom_artifact(
         f"import artifact_core.{toolkit}",
         "from my_project.custom_artifacts.custom_score import CustomScoreHyperparams, CustomScores",
     ]
-    process = _run_project(
+    process = run_project(
         project_dir=tmp_path / "my_project",
         toolkit=toolkit,
-        artifact=artifact,
+        configuration=CONFIGURATION,
+        custom_artifact=artifact,
         script=script,
         imports=imports[::-1] if is_imported_before_the_toolkit else imports,
     )
@@ -151,14 +130,15 @@ def test_custom_artifact(
     assert "Two artifact types are named" not in process.stderr
 
 
-@TOOLKITS
+@parametrize_toolkits
 def test_custom_artifact_imported_under_another_module_name(
     tmp_path: Path, toolkit: str, artifact: str, script: str
 ) -> None:
-    process = _run_project(
+    process = run_project(
         project_dir=tmp_path / "my_project",
         toolkit=toolkit,
-        artifact=artifact,
+        configuration=CONFIGURATION,
+        custom_artifact=artifact,
         script=script,
         imports=["from custom_artifacts.custom_score import CustomScoreHyperparams, CustomScores"],
     )

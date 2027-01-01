@@ -1,6 +1,9 @@
+from typing import Any
+
 import pytest
 from artifact_core._utils.collections.entity_store import IdentifierType
 
+from tests._support.classification.artifacts.scores.dummy import DummyClassificationScore
 from tests._support.classification.engine.engine import DummyClassificationEngine
 from tests._support.classification.resource_spec import DummyClassSpec
 from tests._support.classification.stores import (
@@ -12,16 +15,7 @@ from tests._support.classification.types.scores import (
     DummyClassificationScoreType,
 )
 
-
-@pytest.fixture
-def ensure_artifact_registration():
-    from tests._support.classification.artifacts.scores.dummy import (
-        DummyClassificationScore,
-        DummyClassificationScoreHyperparams,
-    )
-
-    _ = DummyClassificationScore, DummyClassificationScoreHyperparams
-    yield
+REGISTERED_ARTIFACTS = (DummyClassificationScore,)
 
 
 @pytest.mark.parametrize(
@@ -58,8 +52,7 @@ def ensure_artifact_registration():
     ],
 )
 def test_produce_classification_score(
-    ensure_artifact_registration,
-    score_type: DummyClassificationScoreType,
+    score_type: DummyClassificationScoreType[Any],
     resource_spec: DummyClassSpec,
     id_to_class_idx: dict[IdentifierType, int],
     id_to_predicted_class_idx: dict[IdentifierType, int],

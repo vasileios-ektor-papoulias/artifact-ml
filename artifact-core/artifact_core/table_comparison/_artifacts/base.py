@@ -13,18 +13,12 @@ from artifact_core._base.typing.artifact_result import (
     Score,
     ScoreCollection,
 )
-from artifact_core._domains.dataset_comparison.artifact import (
-    DatasetComparisonArtifact,
-    DatasetComparisonArtifactResources,
-)
+from artifact_core._domains.dataset_comparison.artifact import DatasetComparisonArtifact
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core._libs.validation.table_comparison.table_validator import TableValidator
 
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 ArtifactResultT = TypeVar("ArtifactResultT", bound=ArtifactResult)
-
-
-TableComparisonArtifactResources = DatasetComparisonArtifactResources[pd.DataFrame]
 
 
 class TableComparisonArtifact(

@@ -117,6 +117,7 @@ def test_hyperparams_of_another_artifact(
     resource_spec: TabularDataSpecProtocol, df_real: pd.DataFrame, df_synthetic: pd.DataFrame
 ) -> None:
     engine = TableComparisonEngine.build(resource_spec=resource_spec)
+    # The annotation lets hyperparameters of another class past the checkers.
     hyperparams: Any = MeanJSDistanceScoreHyperparams(
         n_bins_cts_histogram=2, categorical_only=False
     )

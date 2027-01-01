@@ -66,7 +66,7 @@ class CustomScores(ArtifactCatalog):
 - `CustomScores` is the catalog of these scores. Each artifact type holds the hyperparameters class of its artifact, and takes its name from the attribute, e.g. `SCALED_MEAN`.
 - For an artifact without hyperparameters, use `NoArtifactHyperparams`.
 
-An artifact type belongs to one catalog, and a name is used once in a catalog and the catalogs that it inherits from. Anything else raises a `ValueError` when the class is defined.
+An artifact type belongs to one catalog, and a catalog cannot give an artifact type a name that a catalog it inherits from already uses. Either mistake raises a `ValueError` when the class is defined.
 
 ## 4. Create Registries
 
@@ -194,4 +194,4 @@ score = engine.produce_score(
 - If provided, the hyperparameters are used for this call, and the configuration is not read.
 - If left out, they are read from the configuration of the registry.
 
-Hyperparameters of another artifact raise a `TypeError`. Type checkers, Pylance among them, report the mismatch in your editor.
+Hyperparameters of another artifact raise a `TypeError`. Type checkers report the mismatch in your editor.

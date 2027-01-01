@@ -23,6 +23,8 @@ from tests._support.base.resource_spec import DummyResourceSpec
 from tests._support.base.resources import DummyArtifactResources
 from tests._support.base.types.scores import DummyScores, DummyScoreType
 
+Repository = ArtifactRepository[DummyArtifactResources, Score, DummyResourceSpec]
+
 
 @dataclass(frozen=True)
 class ExtendedDummyScoreHyperparams(DummyScoreHyperparams):
@@ -34,7 +36,7 @@ class NamesakeScores(ArtifactCatalog):
 
 
 @pytest.fixture
-def artifact_repository() -> ArtifactRepository[DummyArtifactResources, Score, DummyResourceSpec]:
+def artifact_repository() -> Repository:
     return {
         DummyScores.DUMMY_SCORE_ARTIFACT: DummyScoreArtifact,
         DummyScores.NO_HYPERPARAMS_ARTIFACT: NoHyperparamsArtifact,
@@ -86,7 +88,7 @@ def artifact_repository() -> ArtifactRepository[DummyArtifactResources, Score, D
     ],
 )
 def test_get(
-    artifact_repository: ArtifactRepository[DummyArtifactResources, Score, DummyResourceSpec],
+    artifact_repository: Repository,
     artifact_type: DummyScoreType[Any],
     scale: float,
     artifact_configurations: Mapping[str, Mapping[str, Any]],
@@ -126,7 +128,7 @@ def test_get(
     ],
 )
 def test_get_with_hyperparams(
-    artifact_repository: ArtifactRepository[DummyArtifactResources, Score, DummyResourceSpec],
+    artifact_repository: Repository,
     artifact_type: DummyScoreType[Any],
     hyperparams: ArtifactHyperparams,
     artifact_configurations: Mapping[str, Mapping[str, Any]],
@@ -167,9 +169,9 @@ def test_get_with_hyperparams(
     ],
 )
 def test_get_with_hyperparams_of_another_artifact(
-    artifact_repository: ArtifactRepository[DummyArtifactResources, Score, DummyResourceSpec],
+    artifact_repository: Repository,
     artifact_type: DummyScoreType[Any],
-    hyperparams: Any,
+    hyperparams: Any,  # of another class than the artifact type names
     expected_class: type[Any],
     received_class: type[Any],
 ) -> None:
@@ -192,7 +194,7 @@ def test_get_with_hyperparams_of_another_artifact(
     "artifact_type", [DummyScores.NOT_REGISTERED, NamesakeScores.DUMMY_SCORE_ARTIFACT]
 )
 def test_get_unregistered_artifact(
-    artifact_repository: ArtifactRepository[DummyArtifactResources, Score, DummyResourceSpec],
+    artifact_repository: Repository,
     artifact_type: DummyScoreType[Any],
 ) -> None:
     with pytest.raises(ValueError, match=f"^Artifact {artifact_type.name} not registered$"):
@@ -228,7 +230,7 @@ def test_get_unregistered_artifact(
     ],
 )
 def test_get_with_invalid_config(
-    artifact_repository: ArtifactRepository[DummyArtifactResources, Score, DummyResourceSpec],
+    artifact_repository: Repository,
     artifact_configurations: Mapping[str, Mapping[str, Any]],
     expected_error_message: str,
 ) -> None:
@@ -238,4 +240,16 @@ def test_get_with_invalid_config(
             resource_spec=DummyResourceSpec(scale=1.0),
             artifact_repository=artifact_repository,
             artifact_configurations=artifact_configurations,
+        )
+
+
+def test_get_artifact_type_in_no_catalog() -> None:
+    artifact_type = DummyScoreType(hyperparams_class=NoArtifactHyperparams)
+    with pytest.raises(ValueError, match="^Artifact type in no catalog: DummyScoreType"):
+        ArtifactRepositoryReader.get(
+            artifact_type=artifact_type,
+            resource_spec=DummyResourceSpec(scale=1.0),
+            artifact_repository={artifact_type: NoHyperparamsArtifact},
+            artifact_configurations={},
+            hyperparams=NO_ARTIFACT_HYPERPARAMS,
         )

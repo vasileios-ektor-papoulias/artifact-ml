@@ -76,6 +76,7 @@ def test_hyperparams_for_artifact_without_hyperparams(
     resource_spec: BinaryClassSpecProtocol,
 ) -> None:
     engine = BinaryClassificationEngine.build(resource_spec=resource_spec)
+    # The annotation lets hyperparameters of another class past the checkers.
     hyperparams: Any = ScoreStatsBySplitHyperparams(split_types=[BinarySampleSplit.POSITIVE])
     with pytest.raises(TypeError, match="Artifact F1 takes hyperparams of type .*NoArtifact"):
         engine.produce_binary_classification_score(

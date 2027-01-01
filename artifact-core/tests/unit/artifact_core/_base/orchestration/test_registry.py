@@ -178,8 +178,8 @@ def test_register_artifact() -> None:
     class OtherRegistry(Registry): ...
 
     registration = Registry.register_artifact(artifact_type=NewScores.FIRST)
-    assert registration(UnregisteredArtifact) is UnregisteredArtifact
-    Registry.register_artifact(artifact_type=NewScores.SECOND)(NoHyperparamsArtifact)
+    assert registration(artifact_class=UnregisteredArtifact) is UnregisteredArtifact
+    Registry.register_artifact(artifact_type=NewScores.SECOND)(artifact_class=NoHyperparamsArtifact)
 
     resource_spec = DummyResourceSpec(scale=5)
     first = Registry.get(artifact_type=NewScores.FIRST, resource_spec=resource_spec)

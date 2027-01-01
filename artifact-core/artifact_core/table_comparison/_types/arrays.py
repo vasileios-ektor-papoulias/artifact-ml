@@ -13,5 +13,4 @@ class TableComparisonArrayType(
 ): ...
 
 
-class TableComparisonArrays(ArtifactCatalog):
-    pass
+class TableComparisonArrays(ArtifactCatalog): ...

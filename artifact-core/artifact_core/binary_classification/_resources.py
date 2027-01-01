@@ -22,6 +22,10 @@ BinaryClassificationArtifactResourcesBase = ClassificationArtifactResources[
 ]
 
 
+class BinaryClassificationRecord(ClassificationRecord):
+    prob_pos: float | None
+
+
 class BinaryClassificationArtifactResources(BinaryClassificationArtifactResourcesBase):
     @classmethod
     def build(
@@ -68,10 +72,10 @@ class BinaryClassificationArtifactResources(BinaryClassificationArtifactResource
         )
         return artifact_resources
 
-    def serialize(self) -> Mapping[str, ClassificationRecord]:
-        dict_artifact_resources = super().serialize()
+    def serialize(self) -> Mapping[str, BinaryClassificationRecord]:
         probs = self.classification_results.id_to_prob_pos
         probs = {str(identifier): prob for identifier, prob in probs.items()}
-        for identifier in dict_artifact_resources:
-            dict_artifact_resources[identifier]["prob_pos"] = probs.get(identifier)
-        return dict_artifact_resources
+        return {
+            identifier: BinaryClassificationRecord(**record, prob_pos=probs.get(identifier))
+            for identifier, record in super().serialize().items()
+        }

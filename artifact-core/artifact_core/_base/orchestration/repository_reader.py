@@ -27,13 +27,14 @@ class ArtifactRepositoryReader(Generic[ArtifactResourcesT, ResourceSpecProtocolT
         artifact_configurations: Mapping[str, Mapping[str, Any]],
         hyperparams: ArtifactHyperparamsT | None = None,
     ) -> Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparamsT, ArtifactResultT]:
+        artifact_name = artifact_type.name
         artifact_class = cls._get_artifact_class(
             artifact_type=artifact_type, artifact_repository=artifact_repository
         )
         if hyperparams is None:
             hyperparams = cls._build_hyperparams(
                 hyperparams_class=artifact_type.hyperparams_class,
-                artifact_config=artifact_configurations.get(artifact_type.name),
+                artifact_config=artifact_configurations.get(artifact_name),
             )
         else:
             cls._require_hyperparams_class(artifact_type=artifact_type, hyperparams=hyperparams)
@@ -86,5 +87,5 @@ class ArtifactRepositoryReader(Generic[ArtifactResourcesT, ResourceSpecProtocolT
             )
 
     @staticmethod
-    def _get_full_class_name(hyperparams_class: type[Any]) -> str:
+    def _get_full_class_name(hyperparams_class: type[ArtifactHyperparams]) -> str:
         return f"{hyperparams_class.__module__}.{hyperparams_class.__qualname__}"

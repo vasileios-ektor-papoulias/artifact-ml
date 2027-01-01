@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Generic, NotRequired, TypedDict, TypeVar
+from typing import Generic, TypedDict, TypeVar
 
 from artifact_core._base.core.resources import ArtifactResources
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
@@ -18,7 +18,6 @@ ClassificationResultsTCov = TypeVar(
 class ClassificationRecord(TypedDict):
     true: str | None
     predicted: str | None
-    prob_pos: NotRequired[float | None]
 
 
 @dataclass(frozen=True)

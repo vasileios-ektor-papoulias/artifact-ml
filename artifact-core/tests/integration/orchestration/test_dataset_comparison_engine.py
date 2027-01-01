@@ -1,5 +1,8 @@
+from typing import Any
+
 import pytest
 
+from tests._support.dataset_comparison.artifacts.scores.dummy import DummyDatasetComparisonScore
 from tests._support.dataset_comparison.engine.engine import DummyDatasetComparisonEngine
 from tests._support.dataset_comparison.resource_spec import DummyDatasetSpec
 from tests._support.dataset_comparison.resources import DummyDataset
@@ -8,16 +11,7 @@ from tests._support.dataset_comparison.types.scores import (
     DummyDatasetComparisonScoreType,
 )
 
-
-@pytest.fixture
-def ensure_artifact_registration():
-    from tests._support.dataset_comparison.artifacts.scores.dummy import (
-        DummyDatasetComparisonScore,
-        DummyDatasetComparisonScoreHyperparams,
-    )
-
-    _ = DummyDatasetComparisonScore, DummyDatasetComparisonScoreHyperparams
-    yield
+REGISTERED_ARTIFACTS = (DummyDatasetComparisonScore,)
 
 
 @pytest.mark.parametrize(
@@ -54,8 +48,7 @@ def ensure_artifact_registration():
     ],
 )
 def test_produce_dataset_comparison_score(
-    ensure_artifact_registration,
-    score_type: DummyDatasetComparisonScoreType,
+    score_type: DummyDatasetComparisonScoreType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
@@ -92,8 +85,7 @@ def test_produce_dataset_comparison_score(
     ],
 )
 def test_produce_dataset_comparison_score_invalid_datasets(
-    ensure_artifact_registration,
-    score_type: DummyDatasetComparisonScoreType,
+    score_type: DummyDatasetComparisonScoreType[Any],
     resource_spec: DummyDatasetSpec,
     dataset_real: DummyDataset,
     dataset_synthetic: DummyDataset,
