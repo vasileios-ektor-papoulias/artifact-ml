@@ -1,5 +1,5 @@
+from collections.abc import Callable
 from threading import Event
-from typing import Callable
 from unittest.mock import MagicMock
 
 import pytest

@@ -1,6 +1,5 @@
 import os
 import tempfile
-from typing import List
 
 from artifact_core.typing import PlotCollection
 from mlflow.entities import FileInfo
@@ -37,12 +36,12 @@ class MlflowPlotCollectionLogger(MlflowArtifactLogger[PlotCollection]):
     @staticmethod
     def _get_plot_collection_history(
         run: MlflowRunAdapter, backend_artifact_path: str
-    ) -> List[FileInfo]:
+    ) -> list[FileInfo]:
         ls_history = run.get_ls_artifact_info(backend_path=backend_artifact_path)
         return ls_history
 
     @staticmethod
-    def _get_next_step_from_history(ls_history: List[FileInfo]) -> int:
+    def _get_next_step_from_history(ls_history: list[FileInfo]) -> int:
         return 1 + len(ls_history)
 
     @staticmethod

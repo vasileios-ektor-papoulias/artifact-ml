@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from artifact_core.typing import Array
 
@@ -8,5 +8,5 @@ from tests._base.dummy.types.arrays import DummyArrayType
 
 class DummyArrayRegistry(DummyArtifactRegistry[DummyArrayType, Array]):
     @classmethod
-    def _get_artifact_configurations(cls) -> Dict[str, Dict[str, Any]]:
+    def _get_artifact_configurations(cls) -> dict[str, dict[str, Any]]:
         return {}

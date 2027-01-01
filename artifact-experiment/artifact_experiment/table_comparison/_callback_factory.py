@@ -1,5 +1,3 @@
-from typing import Type
-
 from artifact_core.table_comparison import (
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
@@ -35,25 +33,25 @@ class TableComparisonCallbackFactory(
     ]
 ):
     @staticmethod
-    def _get_score_registry() -> Type[TableComparisonScoreRegistry]:
+    def _get_score_registry() -> type[TableComparisonScoreRegistry]:
         return TableComparisonScoreRegistry
 
     @staticmethod
-    def _get_array_registry() -> Type[TableComparisonArrayRegistry]:
+    def _get_array_registry() -> type[TableComparisonArrayRegistry]:
         return TableComparisonArrayRegistry
 
     @staticmethod
-    def _get_plot_registry() -> Type[TableComparisonPlotRegistry]:
+    def _get_plot_registry() -> type[TableComparisonPlotRegistry]:
         return TableComparisonPlotRegistry
 
     @staticmethod
-    def _get_score_collection_registry() -> Type[TableComparisonScoreCollectionRegistry]:
+    def _get_score_collection_registry() -> type[TableComparisonScoreCollectionRegistry]:
         return TableComparisonScoreCollectionRegistry
 
     @staticmethod
-    def _get_array_collection_registry() -> Type[TableComparisonArrayCollectionRegistry]:
+    def _get_array_collection_registry() -> type[TableComparisonArrayCollectionRegistry]:
         return TableComparisonArrayCollectionRegistry
 
     @staticmethod
-    def _get_plot_collection_registry() -> Type[TableComparisonPlotCollectionRegistry]:
+    def _get_plot_collection_registry() -> type[TableComparisonPlotCollectionRegistry]:
         return TableComparisonPlotCollectionRegistry

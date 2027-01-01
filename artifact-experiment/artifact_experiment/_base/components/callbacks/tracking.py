@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 
 from artifact_core.typing import (
     Array,
@@ -28,7 +28,7 @@ class TrackingCallback(
     def __init__(
         self,
         base_key: str,
-        writer: Optional[TrackingQueueWriter[CacheDataTCov]] = None,
+        writer: TrackingQueueWriter[CacheDataTCov] | None = None,
     ):
         super().__init__(base_key=base_key)
         self._writer = writer

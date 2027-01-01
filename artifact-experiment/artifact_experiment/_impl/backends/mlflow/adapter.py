@@ -1,7 +1,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional, Type, TypeVar
+from typing import Self
 
 from mlflow.entities import Experiment, FileInfo, Metric, Run, RunStatus
 from mlflow.tracking import MlflowClient
@@ -9,8 +9,6 @@ from mlflow.tracking import MlflowClient
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._base.tracking.backend.adapter import InactiveRunError, RunAdapter
 from artifact_experiment._utils.system.env_var_reader import EnvVarReader
-
-MlflowRunAdapterT = TypeVar("MlflowRunAdapterT", bound="MlflowRunAdapter")
 
 
 class InactiveMlflowRunError(InactiveRunError):
@@ -27,12 +25,10 @@ class MlflowNativeRun:
 class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
     _root_dir = "artifact_ml"
     _tracking_uri_env_var_name = "MLFLOW_TRACKING_URI"
-    _tracking_uri: Optional[str] = None
+    _tracking_uri: str | None = None
 
     @classmethod
-    def from_run_uuid(
-        cls: Type[MlflowRunAdapterT], client: MlflowClient, run_uuid: str
-    ) -> MlflowRunAdapterT:
+    def from_run_uuid(cls, client: MlflowClient, run_uuid: str) -> Self:
         native_run = cls._get_native_run(native_client=client, run_uuid=run_uuid)
         run_adapter = cls.from_native_run(native_run=native_run)
         return run_adapter
@@ -88,7 +84,7 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
             artifact_path=key,
         )
 
-    def get_ls_score_history(self, backend_path: str) -> List[Metric]:
+    def get_ls_score_history(self, backend_path: str) -> list[Metric]:
         backend_path = self._prepend_root_dir(path=backend_path)
         key = self._get_store_key(path=backend_path)
         ls_metric_history = self._native_run.client.get_metric_history(
@@ -96,7 +92,7 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
         )
         return ls_metric_history
 
-    def get_ls_artifact_info(self, backend_path: str) -> List[FileInfo]:
+    def get_ls_artifact_info(self, backend_path: str) -> list[FileInfo]:
         backend_path = self._prepend_root_dir(path=backend_path)
         key = self._get_store_key(path=backend_path)
         ls_artifact_infos = self._native_run.client.list_artifacts(run_id=self.run_uuid, path=key)
@@ -164,7 +160,7 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
     @staticmethod
     def _get_run_from_id(
         native_client: MlflowClient, experiment: Experiment, run_id: str
-    ) -> Optional[Run]:
+    ) -> Run | None:
         ls_runs = native_client.search_runs(
             experiment_ids=[experiment.experiment_id],
             filter_string=f"tags.mlflow.runName = '{run_id}'",
@@ -177,7 +173,7 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
     @staticmethod
     def _get_experiment_from_id(
         native_client: MlflowClient, experiment_id: str
-    ) -> Optional[Experiment]:
+    ) -> Experiment | None:
         experiment = native_client.get_experiment_by_name(name=experiment_id)
         if experiment is not None:
             return experiment
@@ -185,7 +181,7 @@ class MlflowRunAdapter(RunAdapter[MlflowNativeRun]):
     @staticmethod
     def _get_experiment_from_uuid(
         native_client: MlflowClient, experiment_uuid: str
-    ) -> Optional[Experiment]:
+    ) -> Experiment | None:
         experiment = native_client.get_experiment(experiment_id=experiment_uuid)
         if experiment is not None:
             return experiment

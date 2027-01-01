@@ -1,5 +1,6 @@
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, List, Mapping, Sequence
+from typing import Any
 
 from artifact_core.typing import (
     Array,
@@ -45,7 +46,7 @@ class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
         return self._native_run.arrays
 
     @property
-    def ls_arrays(self) -> List[Array]:
+    def ls_arrays(self) -> list[Array]:
         return list(self.arrays.values())
 
     @property

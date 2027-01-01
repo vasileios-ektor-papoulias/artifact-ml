@@ -1,5 +1,4 @@
 import os
-from typing import List
 
 from artifact_core.typing import ScoreCollection
 from mlflow.entities import Metric
@@ -15,7 +14,7 @@ class MlflowScoreCollectionLogger(MlflowArtifactLogger[ScoreCollection]):
             backend_path = self._get_score_path(collection_path=item_path, score_name=score_name)
             self._run.log_score(backend_path=backend_path, value=score_value, step=next_step)
 
-    def _get_next_step(self, collection_path: str, ls_score_names: List[str]) -> int:
+    def _get_next_step(self, collection_path: str, ls_score_names: list[str]) -> int:
         ls_score_paths = [
             self._get_score_path(collection_path=collection_path, score_name=score_name)
             for score_name in ls_score_names
@@ -30,8 +29,8 @@ class MlflowScoreCollectionLogger(MlflowArtifactLogger[ScoreCollection]):
 
     @staticmethod
     def _get_ls_collection_histories(
-        run: MlflowRunAdapter, ls_paths: List[str]
-    ) -> List[List[Metric]]:
+        run: MlflowRunAdapter, ls_paths: list[str]
+    ) -> list[list[Metric]]:
         ls_collection_histories = []
         for path in ls_paths:
             ls_history = run.get_ls_score_history(backend_path=path)
@@ -40,7 +39,7 @@ class MlflowScoreCollectionLogger(MlflowArtifactLogger[ScoreCollection]):
 
     @staticmethod
     def _get_next_step_from_collection_histories(
-        ls_collection_histories: List[List[Metric]],
+        ls_collection_histories: list[list[Metric]],
     ) -> int:
         return 1 + max([len(ls_history) for ls_history in ls_collection_histories])
 

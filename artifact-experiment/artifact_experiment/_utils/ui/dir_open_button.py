@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 from artifact_experiment._utils.system.dir_opener import DirectoryOpener
 from IPython.display import display
@@ -24,7 +23,7 @@ class DirectoryOpenButton:
     def __init__(
         self,
         path: str,
-        description: Optional[str] = None,
+        description: str | None = None,
         config: DirectoryOpenButtonConfig = DirectoryOpenButtonConfig(),
     ):
         if description is None:

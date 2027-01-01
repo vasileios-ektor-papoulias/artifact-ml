@@ -1,13 +1,12 @@
 import os
 from getpass import getpass
-from typing import Optional
 
 from artifact_experiment._utils.system.env_detector import EnvironmentDetector
 
 
 class EnvVarReader:
     @classmethod
-    def get(cls, env_var_name: str, prompt: Optional[str] = None, set_env: bool = False) -> str:
+    def get(cls, env_var_name: str, prompt: str | None = None, set_env: bool = False) -> str:
         env_var = os.getenv(key=env_var_name)
         if env_var is not None:
             return env_var

@@ -1,5 +1,4 @@
 import os
-from typing import List
 
 from artifact_core.typing import Score
 from mlflow.entities import Metric
@@ -14,7 +13,7 @@ class MlflowScoreLogger(MlflowArtifactLogger[Score]):
         self._run.log_score(backend_path=item_path, value=item, step=next_step)
 
     @staticmethod
-    def _get_next_step_from_history(ls_history: List[Metric]) -> int:
+    def _get_next_step_from_history(ls_history: list[Metric]) -> int:
         return 1 + len(ls_history)
 
     @classmethod
