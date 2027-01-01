@@ -12,9 +12,16 @@ DATASET_REAL = pd.DataFrame({"age": [30.0, 40.0]})
 DATASET_SYNTHETIC = pd.DataFrame({"age": [35.0, 45.0]})
 
 
-@pytest.mark.parametrize("data_split", [None, DataSplit.ALL])
+@pytest.mark.parametrize(
+    "data_split, expected_name",
+    [
+        (None, "TABULAR_DATA_SYNTHETIC"),
+        (DataSplit.ALL, "TABULAR_DATA_SYNTHETIC"),
+        (DataSplit.TEST, "TABULAR_DATA_SYNTHETIC_TEST"),
+    ],
+)
 def test_execute_table_comparison_valid(
-    mocker: MockerFixture, data_split: DataSplit | None
+    mocker: MockerFixture, data_split: DataSplit | None, expected_name: str
 ) -> None:
     client = mocker.Mock(spec_set=TrackingClient)
     client.queue.file_writer = RecordingFileWriter()
@@ -25,7 +32,7 @@ def test_execute_table_comparison_valid(
         dataset_real=DATASET_REAL, dataset_synthetic=DATASET_SYNTHETIC, data_split=data_split
     )
     assert client.queue.file_writer.records == [
-        ("TABULAR_DATA_SYNTHETIC", "TABULAR_DATA_SYNTHETIC.csv", "age\n35.0\n45.0\n")
+        (expected_name, f"{expected_name}.csv", "age\n35.0\n45.0\n")
     ]
 
 
