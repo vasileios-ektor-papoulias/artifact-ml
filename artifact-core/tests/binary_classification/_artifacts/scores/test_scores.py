@@ -28,6 +28,10 @@ from artifact_core.binary_classification._artifacts.scores.prediction_metrics im
     RecallScore,
     TNRScore,
 )
+from artifact_core.binary_classification._artifacts.scores.threshold_variation import (
+    PRAUCScore,
+    ROCAUCScore,
+)
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources
 
 
@@ -53,6 +57,8 @@ from artifact_core.binary_classification._resources import BinaryClassificationA
         (GroundTruthProbThirdQuartile, 0.9),
         (GroundTruthProbMin, 0.4),
         (GroundTruthProbMax, 0.9),
+        (ROCAUCScore, 1.0),
+        (PRAUCScore, 1.0),
     ],
 )
 def test_compute(
