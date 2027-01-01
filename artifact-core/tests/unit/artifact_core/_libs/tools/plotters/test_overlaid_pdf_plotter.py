@@ -1,3 +1,5 @@
+from io import BytesIO
+
 import numpy as np
 import pytest
 from artifact_core._base.typing.artifact_result import Array
@@ -75,3 +77,13 @@ def test_plot_overlaid_pdf_title(
         arr_pdf=arr_pdf, arr_curves=arr_curves, feature_name=feature_name
     )
     assert [text.get_text() for text in result.texts] == [expected_title]
+
+
+def test_plot_overlaid_pdf_title_with_dollar_signs(
+    set_agg_backend: None, close_all_figs_after_test: None, arr_pdf: Array, arr_curves: Array
+) -> None:
+    result = OverlaidPDFPlotter.plot_overlaid_pdf(
+        arr_pdf=arr_pdf, arr_curves=arr_curves, feature_name=r"$\price$"
+    )
+    result.savefig(fname=BytesIO())  # raises if the name is read as a formula
+    assert [text.get_text() for text in result.texts] == [r"PDF Comparison: $\price$"]
