@@ -1,0 +1,5 @@
+{
+  // The tests belong to the packages, each with its own environment. Without this, repo-root would
+  // look for all of them through pytest.ini, with an interpreter that has none of the packages.
+  "python.testing.pytestEnabled": false
+}

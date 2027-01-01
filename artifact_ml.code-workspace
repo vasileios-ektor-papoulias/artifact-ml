@@ -1,93 +1,60 @@
 {
-    "folders": [
-      { 
-        "path": "artifact-core",
-        "settings": {
-          "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
-          "ruff.path": ["${workspaceFolder}/.venv/Scripts/ruff"],
-          "python.testing.pytestPath": "${workspaceFolder}/.venv/Scripts/pytest",
-        }
-       },
-      { 
-        "path": "artifact-experiment",
-        "settings": {
-          "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
-          "ruff.path": ["${workspaceFolder}/.venv/Scripts/ruff"],
-          "python.testing.pytestPath": "${workspaceFolder}/.venv/Scripts/pytest",
-        }
-      },
-      { 
-        "path": "artifact-torch" ,
-        "settings": {
-          "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
-          "ruff.path": ["${workspaceFolder}/.venv/Scripts/ruff"],
-          "python.testing.pytestPath": "${workspaceFolder}/.venv/Scripts/pytest",
-        }
-      },
-    ],
-    "settings": {
+  // One root for each package, so that each opens with its own environment (.venv), and one for the
+  // rest of the repository. repo-root stays first: the GitHub Actions extension looks for the
+  // pinned workflows below in the first folder.
+  "folders": [
+    { "name": "repo-root", "path": "." },
+    { "name": "artifact-core", "path": "artifact-core" },
+    { "name": "artifact-experiment", "path": "artifact-experiment" },
+    { "name": "artifact-torch", "path": "artifact-torch" }
+  ],
+  "settings": {
+    // Hides in repo-root what has a root of its own, so that it is not shown twice.
+    "files.exclude": {
+      "artifact-core": true,
+      "artifact-experiment": true,
+      "artifact-torch": true
+    },
 
-      "python.terminal.activateEnvironment": false,
+    // The Python extension reads ${workspaceFolder} as the folder of the open file, so each package
+    // uses its own .venv, and the ruff and pytest in it. It applies only to a folder with no
+    // interpreter already chosen: run "Python: Clear Workspace Interpreter Setting" to drop one.
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+    "python.terminal.activateEnvironment": false,
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
 
-      "python.languageServer": "Pylance",
-      
-      "python.analysis.typeCheckingMode": "standard",
-      "python.analysis.diagnosticSeverityOverrides": {
-        "reportInvalidTypeVarUse": "error"
-      },
-      "python.formatting.provider": "none",
-      "python.linting.enabled": false,
-      
-      "ruff.lint.extendSelect": ["I"],
+    // The rules of Pylance and ruff are in pyproject.toml, where CI reads them too.
+    "python.languageServer": "Pylance",
+    "[python]": {
       "editor.defaultFormatter": "charliermarsh.ruff",
       "editor.formatOnSave": true,
       "editor.codeActionsOnSave": {
         "source.fixAll": "explicit",
         "source.organizeImports": "explicit"
-      },
-      "notebook.formatOnSave.enabled": true,
-      "notebook.codeActionsOnSave": {
-        "notebook.source.fixAll": "explicit",
-        "notebook.source.organizeImports": "explicit"
-      },
-      "python.testing.unittestEnabled": false,
-      "python.testing.pytestEnabled": true,
-      "github-actions.workflows.pinned.workflows": [
-        "CI_PUSH[CORE]",
-        "CI_PUSH[DEV_CORE]",
-        "CI_PUSH[EXPERIMENT]",
-        "CI_PUSH[DEV_EXPERIMENT]",
-        "CI_PUSH[TORCH]",
-        "CI_PUSH[DEV_TORCH]",
-        "CI_PUSH[MAIN]",
-        "LINT_MESSAGE_PUSH[MAIN]",
-        "LINT_DESCRIPTION_PUSH[MAIN]",
-        "BUMP_COMPONENT_PUSH[MAIN]",
-
-        "ENFORCE_SOURCE_BRANCH_NAMING_PR[DEV_CORE]",
-        "ENFORCE_CHANGE_DIRS_PR[DEV_CORE]",
-        "SONAR_PR_CORE",
-
-        "ENFORCE_SOURCE_BRANCH_NAMING_PR[DEV_EXPERIMENT]",
-        "ENFORCE_CHANGE_DIRS_PR[DEV_EXPERIMENT]",
-        "SONAR_PR_EXPERIMENT",
-
-        "ENFORCE_SOURCE_BRANCH_NAMING_PR[DEV_TORCH]",
-        "ENFORCE_CHANGE_DIRS_PR[DEV_TORCH]",
-        "SONAR_PR_TORCH",
-
-        "LINT_TITLE_PR[MAIN]",
-        "ENFORCE_SOURCE_BRANCH_NAMING",
-        "ENFORCE_CHANGE_DIRS_PR[MAIN]",
-        "SONAR_PR_MAIN"
-      ]
+      }
     },
-    "extensions": {
-      "recommendations": [
-        "ms-python.python",
-        "ms-python.vscode-pylance",
-        "charliermarsh.ruff",
-        "github.vscode-github-actions"
-      ]
-    }
+    "notebook.formatOnSave.enabled": true,
+    "notebook.codeActionsOnSave": {
+      "notebook.source.fixAll": "explicit",
+      "notebook.source.organizeImports": "explicit"
+    },
+
+    "github-actions.workflows.pinned.workflows": [
+      ".github/workflows/ci_push_core.yml",
+      ".github/workflows/ci_push_experiment.yml",
+      ".github/workflows/ci_push_torch.yml",
+      ".github/workflows/ci_push_main.yml",
+      ".github/workflows/sync_dev_branches.yml",
+      ".github/workflows/publish.yml"
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-python.python",
+      "ms-python.vscode-pylance",
+      "charliermarsh.ruff",
+      "github.vscode-github-actions"
+    ]
   }
+}
