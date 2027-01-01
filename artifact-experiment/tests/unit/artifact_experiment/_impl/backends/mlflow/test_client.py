@@ -58,5 +58,6 @@ def test_from_run_uuid_valid(
 def test_from_run_uuid_raises(
     mock_client_factory: Callable[[int], MockType], run_uuid: str, status: int
 ) -> None:
+    client = mock_client_factory(status)
     with pytest.raises(InactiveMlflowRunError):
-        MlflowTrackingClient.from_run_uuid(client=mock_client_factory(status), run_uuid=run_uuid)
+        MlflowTrackingClient.from_run_uuid(client=client, run_uuid=run_uuid)

@@ -17,8 +17,9 @@ def test_get_valid() -> None:
 
 @pytest.mark.parametrize("block, timeout", [(False, None), (True, 0.01)])
 def test_get_raises(block: bool, timeout: float | None) -> None:
+    queue = TypedQueue[int]()
     with pytest.raises(Empty):
-        TypedQueue[int]().get(block=block, timeout=timeout)
+        queue.get(block=block, timeout=timeout)
 
 
 def test_join_valid() -> None:
@@ -30,5 +31,6 @@ def test_join_valid() -> None:
 
 
 def test_task_done_raises() -> None:
+    queue = TypedQueue[int]()
     with pytest.raises(ValueError):
-        TypedQueue[int]().task_done()
+        queue.task_done()

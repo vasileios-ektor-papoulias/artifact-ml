@@ -26,8 +26,9 @@ def test_score_valid() -> None:
 
 
 def test_score_raises() -> None:
+    score = ClearMLScore.build(raw_score_data=RAW_SCORE)
     with pytest.raises(KeyError, match="series: third not found in score"):
-        ClearMLScore.build(raw_score_data=RAW_SCORE).get_series(series_name="third")
+        score.get_series(series_name="third")
 
 
 @pytest.mark.parametrize(

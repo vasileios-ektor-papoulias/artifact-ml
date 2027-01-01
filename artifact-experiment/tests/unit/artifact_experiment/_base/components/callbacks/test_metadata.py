@@ -21,8 +21,8 @@ def test_execute_valid() -> None:
 
 def test_execute_raises() -> None:
     writer = RecordingFileWriter()
+    callback = SettingsExportCallback(writer=writer)
+    resources = ExportCallbackResources(export_data={"value": object()})
     with pytest.raises(TypeError, match="not JSON serializable"):
-        SettingsExportCallback(writer=writer).execute(
-            resources=ExportCallbackResources(export_data={"value": object()})
-        )
+        callback.execute(resources=resources)
     assert writer.records == []

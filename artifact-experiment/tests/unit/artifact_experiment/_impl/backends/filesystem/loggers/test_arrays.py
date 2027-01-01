@@ -25,6 +25,7 @@ def test_log_valid(mocker: MockerFixture, tmp_path: Path) -> None:
 
 def test_log_raises(mocker: MockerFixture, tmp_path: Path) -> None:
     run = mocker.Mock(spec_set=FilesystemRunAdapter, run_dir=str(tmp_path), is_active=False)
+    logger = FilesystemArrayLogger(run=run)
     with pytest.raises(InactiveFilesystemRunError, match="Run is inactive"):
-        FilesystemArrayLogger(run=run).log(item_name="RESULT", item=ARRAY)
+        logger.log(item_name="RESULT", item=ARRAY)
     assert list(tmp_path.iterdir()) == []
