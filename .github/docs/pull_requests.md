@@ -6,7 +6,7 @@
 
 A pull request is ready for review when its branch, its title and its description follow this page. Workflows check the branch and the title. Reviewers read the description.
 
-If you work with Claude Code, the [Open a Pull Request](skills/open-pull-request.md) skill does all of it for you: type `/open-pull-request`.
+If you work with Claude Code, type `/open-pull-request`: the [skill](https://github.com/vasileios-ektor-papoulias/artifact-ml/blob/main/docs/skills/open-pull-request.md) follows this page for you.
 
 ## Branches
 
@@ -42,54 +42,45 @@ The scope in parentheses is optional. Setup branches, and all branches of `root`
 
 ## Description
 
-GitHub fills a pull request with the [template](https://github.com/vasileios-ektor-papoulias/artifact-ml/blob/main/.github/PULL_REQUEST_TEMPLATE.md). Keep its sections in their order, and fill in all of them except the last two, which you remove when they are empty.
+GitHub fills a pull request with the [template](https://github.com/vasileios-ektor-papoulias/artifact-ml/blob/main/.github/PULL_REQUEST_TEMPLATE.md). Keep its sections in their order. Remove only the last three, and only when they are empty.
 
-| Section | The question it answers |
+Write for a reader who knows the package but not your change. They should understand from the description alone what changes, why, how it works and what could go wrong, and then read the diff to check it.
+
+| Section | What belongs there |
 | --- | --- |
-| **Description** | What does this pull request deliver, in one or two sentences? |
-| **Changes** | What would a user or a maintainer notice? One bullet for each change. |
-| **Reason** | Which problem does it solve, or which use does it allow? |
-| **Solution** | What is the idea, and which decisions need an explanation? |
-| **Affected areas** | Which component changes, and which parts of it? |
-| **Risks** | What breaks or behaves differently? What deserves a closer look? |
-| **Tests** | What was checked, and why was the rest left out? |
-| **Linked issues** | Which issues does it close or belong to? |
-| **Screenshots** | What does the result look like? |
+| **Description** | What the pull request delivers, in one short paragraph. |
+| **Changes** | One bullet for each change, with the class, method or page that it concerns. For bug fixes, a table with what a user sees, the cause, and the behaviour after the fix. |
+| **Reason** | The problem that it solves or the use that it allows, with an example or a number. |
+| **Solution** | The idea, the classes that carry it, and the decisions with the alternatives that you turned down. |
+| **Affected areas** | The component, the parts that change, and what stays as it is. |
+| **Risks** | Each change in behaviour that a user can notice, as before and after. What deserves a closer look. |
+| **Test report** | What you ran, what came out, and what you did not test. |
+| **Linked issues** | `Closes #12` or `Part of #12`. |
+| **Supporting documentation** | Pages that change, and sources that the work rests on. |
+| **Screenshots** | Plots or output that show the change, each with a line of description. |
 
-### Example
+The [examples](pull_request_examples.md) show the level of detail.
 
-```markdown
-## Description
+### Diagram
 
-The precision-threshold plot shows the precision of each threshold at that threshold.
+**Solution** contains a [Mermaid](https://mermaid.js.org/) diagram, which GitHub draws. Show how the parts work together, how the data flows, or what happens in which order. Use the names from the code, and keep it to what this pull request is about.
 
-## Changes
+Some changes have nothing to draw, such as a corrected sentence or a raised version. Write that in one line in place of the diagram.
 
-- Each point of the plot pairs a threshold with its own precision. The curve was shifted by one threshold.
+### Test report
 
-## Reason
+CI shows that the checks pass, so a list of them tells a reader nothing. Report what only you know:
 
-A user who picks a threshold from the plot gets a different precision from the one that they read.
+- **What ran**, with numbers: "`artifact-core` on Python 3.13: 2250 tests passed".
+- **What the added tests prove.** For a bug fix, run them on the code without the fix. Say which of them fail there, and with what result.
+- **What you tried by hand**, with the input and the result.
+- **What you did not test**, and why. A reader can only judge a gap that they know about.
 
-## Solution
+Report only what you ran. If a check failed, say so and why it doesn't matter for this change.
 
-`precision_recall_curve` returns one precision more than there are thresholds. The extra value is the last one,
-so the plot leaves out the last value instead of the first.
+### A Release of a Component
 
-## Affected areas
-
-`core`: `PRECISION_THRESHOLD_CURVE` of the binary classification toolkit.
-
-## Risks
-
-The plot differs from the one of the previous version for the same data.
-
-## Tests
-
-- [x] Unit tests added or updated, and passing
-- [x] `ruff`, `pyright` and `mypy` pass
-- [x] Documentation and demos follow the change
-```
+The pull request from `dev-<component>` into `main` is read on its own, often months later. Describe everything that it brings, with the changes in behaviour for users. Links to the pull requests that it gathers come in addition.
 
 ## Checks Before You Open It
 
