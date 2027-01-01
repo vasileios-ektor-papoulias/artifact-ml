@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
     NormalizedConfusionCalculator,
@@ -102,9 +103,15 @@ def test_plot_with_custom_config(
 
 
 @pytest.mark.unit
-def test_plot_without_samples():
-    fig = ConfusionMatrixPlotter.plot(
-        true={}, predicted={}, normalization=ConfusionMatrixNormalizationStrategy.NONE
+def test_plot_empty_matrix(mocker: MockerFixture):
+    mocker.patch.object(
+        target=NormalizedConfusionCalculator,
+        attribute="compute_normalized_confusion_matrix",
+        return_value=np.zeros((2, 2)),
     )
-    cell_labels = [text.get_text() for text in fig.axes[0].texts]
-    assert cell_labels == ["0", "0", "0", "0"]
+    fig = ConfusionMatrixPlotter.plot(
+        true={0: True},
+        predicted={0: True},
+        normalization=ConfusionMatrixNormalizationStrategy.NONE,
+    )
+    assert fig.axes[0].images[0].get_clim() == (-1.0, 1.0)
