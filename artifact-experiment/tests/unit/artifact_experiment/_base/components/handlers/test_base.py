@@ -11,7 +11,9 @@ def test_execute_valid(mocker: MockerFixture, n_callbacks: int) -> None:
     callbacks = [mocker.Mock(spec_set=Callback) for _ in range(n_callbacks)]
     for idx, callback in enumerate(callbacks):
         calls.attach_mock(callback.execute, f"execute_{idx}")
-    handler = CallbackHandler(callbacks=callbacks)
+    handler: CallbackHandler[Callback[CallbackResources], CallbackResources] = CallbackHandler(
+        callbacks=callbacks
+    )
     assert handler.n_callbacks == n_callbacks
     assert handler.has_callbacks is (n_callbacks > 0)
     resources = CallbackResources()
@@ -22,6 +24,6 @@ def test_execute_valid(mocker: MockerFixture, n_callbacks: int) -> None:
 
 
 def test_execute_valid_without_callbacks() -> None:
-    handler = CallbackHandler()
+    handler: CallbackHandler[Callback[CallbackResources], CallbackResources] = CallbackHandler()
     assert not handler.has_callbacks
     handler.execute(resources=CallbackResources())

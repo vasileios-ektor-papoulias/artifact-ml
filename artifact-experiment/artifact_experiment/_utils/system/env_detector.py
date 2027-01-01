@@ -78,4 +78,4 @@ class EnvironmentDetector:
 
             return get_ipython()
         except ImportError:
-            pass
+            return None
