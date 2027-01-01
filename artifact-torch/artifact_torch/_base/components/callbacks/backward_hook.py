@@ -52,6 +52,8 @@ class BackwardHookCallback(
     def _attach(
         cls, model: ModelTContr, sink: dict[str, list[HookResultT]], handles: list[RemovableHandle]
     ):
+        layer_names = cls._get_layer_names(model)
+
         def _wrapped_hook(
             module: nn.Module,
             grad_input: tuple[torch.Tensor | None, ...],
@@ -59,12 +61,9 @@ class BackwardHookCallback(
         ):
             hook_return_value = cls._hook(module, grad_input, grad_output)
             if hook_return_value is not None:
-                module_name = f"{module.__class__.__name__}"
-                if module_name not in sink:
-                    sink[module_name] = []
-                sink[module_name].append(hook_return_value)
+                sink.setdefault(layer_names[module], []).append(hook_return_value)
 
-        for module in cls._get_layers(model):
+        for module in layer_names:
             handle = module.register_full_backward_hook(_wrapped_hook)  # type: ignore[arg-type]
             handles.append(handle)
 

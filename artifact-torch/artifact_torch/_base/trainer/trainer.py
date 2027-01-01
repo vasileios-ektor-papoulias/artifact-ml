@@ -164,7 +164,7 @@ class Trainer(
 
     def _execute_epoch_preprocessing(self):
         self._routine_suite.attach_train_diagnostics_hooks(
-            model=self._training_state.model, n_epochs_elapsed=self._n_epochs_elapsed
+            model=self._training_state.model, n_epochs_elapsed=self._n_epochs_elapsed + 1
         )
 
     def _execute_epoch_postprocessing(self):

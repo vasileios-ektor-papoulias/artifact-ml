@@ -1,4 +1,5 @@
 import torch
+
 from artifact_torch._base.components.callbacks.model_io import ModelIOScoreCallback
 from artifact_torch._base.model.io import ModelInput, ModelOutput
 

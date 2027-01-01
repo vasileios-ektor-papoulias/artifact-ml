@@ -49,15 +49,14 @@ class ForwardHookCallback(
     def _attach(
         cls, model: ModelTContr, sink: dict[str, list[HookResultT]], handles: list[RemovableHandle]
     ):
+        layer_names = cls._get_layer_names(model)
+
         def _wrapped_hook(module: nn.Module, inputs: tuple[Any, ...], output: Any) -> None:
             hook_return_value = cls._hook(module, inputs, output)
             if hook_return_value is not None:
-                module_name = f"{module.__class__.__name__}"
-                if module_name not in sink:
-                    sink[module_name] = []
-                sink[module_name].append(hook_return_value)
+                sink.setdefault(layer_names[module], []).append(hook_return_value)
 
-        for module in cls._get_layers(model):
+        for module in layer_names:
             handles.append(module.register_forward_hook(_wrapped_hook))
 
 

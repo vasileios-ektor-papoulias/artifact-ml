@@ -33,11 +33,17 @@ def test_append_raises() -> None:
         cache.append(items={"a": 1})
 
 
-def test_append_standard_valid() -> None:
+def test_get_full_history_valid() -> None:
     cache = Cache[int]()
-    cache.append_standard(items={"a": 1})
-    cache.append_standard(items={"a": 2})
+    cache.append(items={"a": 1})
+    cache.append(items={"a": 2})
     assert cache.get_full_history(key="a") == [1, 2]
+
+
+def test_get_full_history_valid_with_unknown_key() -> None:
+    cache = Cache[int]()
+    assert cache.get_full_history(key="a") is None
+    assert cache.keys == []
 
 
 @pytest.mark.parametrize("mode", list(CacheMode))
@@ -69,3 +75,12 @@ def test_repr_valid() -> None:
     cache = StandardCache[int]()
     cache.append(items={"a": 1, "b": 2})
     assert repr(cache) == "Cache(['a', 'b'])"
+
+
+def test_append_valid_in_aligned_mode_without_items() -> None:
+    cache = AlignedCache[int]()
+    cache.append(items={})
+    cache.append(items={})
+    cache.append(items={"a": 1})
+    assert cache["a"] == [None, None, 1]
+    assert cache.n_entries == 3
