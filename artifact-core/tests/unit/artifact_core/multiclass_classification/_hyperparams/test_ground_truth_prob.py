@@ -1,0 +1,11 @@
+from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic
+from artifact_core.multiclass_classification._hyperparams.ground_truth_prob import (
+    GroundTruthProbStatsHyperparams,
+)
+
+
+def test_build() -> None:
+    hyperparams = GroundTruthProbStatsHyperparams.build(
+        stat_types=["MEAN", DescriptiveStatistic.Q1]
+    )
+    assert hyperparams.stat_types == [DescriptiveStatistic.MEAN, DescriptiveStatistic.Q1]

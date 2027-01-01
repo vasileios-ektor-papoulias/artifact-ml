@@ -1,0 +1,67 @@
+{
+  "custom_artifacts_dir": null,
+  "scores": {
+    "TOP_K_ACCURACY": {
+      "k": 2
+    },
+    "PRECISION": {
+      "average": "MACRO"
+    },
+    "RECALL": {
+      "average": "MACRO"
+    },
+    "F1": {
+      "average": "MACRO"
+    },
+    "ROC_AUC": {
+      "average": "MACRO"
+    },
+    "PR_AUC": {
+      "average": "MACRO"
+    }
+  },
+  "arrays": {
+    "CONFUSION_MATRIX": {
+      "normalization": "NONE"
+    }
+  },
+  "plots": {
+    "CONFUSION_MATRIX_PLOT": {
+      "normalization": "NONE"
+    }
+  },
+  "score_collections": {
+    "GROUND_TRUTH_PROB_STATS": {
+      "stat_types": [
+        "MEAN",
+        "STD",
+        "VARIANCE",
+        "MEDIAN",
+        "Q1",
+        "Q3",
+        "MIN",
+        "MAX"
+      ]
+    }
+  },
+  "array_collections": {
+    "CONFUSION_MATRICES": {
+      "normalization_types": [
+        "NONE",
+        "TRUE",
+        "PRED",
+        "ALL"
+      ]
+    }
+  },
+  "plot_collections": {
+    "CONFUSION_MATRIX_PLOTS": {
+      "normalization_types": [
+        "NONE",
+        "TRUE",
+        "PRED",
+        "ALL"
+      ]
+    }
+  }
+}

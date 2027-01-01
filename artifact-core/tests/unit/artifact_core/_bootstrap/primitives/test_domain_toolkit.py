@@ -15,6 +15,11 @@ from artifact_core._bootstrap.primitives.domain_toolkit import DomainToolkit
             "binary_classification",
             "binary_classification.json",
         ),
+        (
+            DomainToolkit.MULTICLASS_CLASSIFICATION,
+            "multiclass_classification",
+            "multiclass_classification.json",
+        ),
     ],
 )
 def test_domain_toolkit_properties(

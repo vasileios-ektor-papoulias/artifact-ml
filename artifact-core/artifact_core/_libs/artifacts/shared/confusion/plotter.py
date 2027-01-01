@@ -35,7 +35,6 @@ class ConfusionMatrixPlotter:
         config: ConfusionMatrixPlotConfig = ConfusionMatrixPlotConfig(),
     ) -> Figure:
         fig, ax = plt.subplots(figsize=cls._get_figsize(n_classes=len(class_names)), dpi=config.dpi)
-        plt.close(fig)
         image = cls._draw_matrix(ax=ax, arr_cm=arr_cm)
         cls._decorate_axes(ax=ax, title=config.title, class_names=class_names)
         fig.colorbar(mappable=image, ax=ax, fraction=0.046, pad=0.04)
@@ -47,6 +46,7 @@ class ConfusionMatrixPlotter:
                 value_fmt=config.value_fmt,
             )
         fig.tight_layout()
+        plt.close(fig)
         return fig
 
     @classmethod
