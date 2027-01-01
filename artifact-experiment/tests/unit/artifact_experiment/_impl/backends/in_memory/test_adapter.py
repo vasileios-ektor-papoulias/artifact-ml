@@ -2,7 +2,10 @@ import os
 
 import pytest
 from artifact_experiment._base.primitives.file import File
-from artifact_experiment._impl.backends.in_memory.adapter import InMemoryRunAdapter
+from artifact_experiment._impl.backends.in_memory.adapter import (
+    InactiveInMemoryRunError,
+    InMemoryRunAdapter,
+)
 from artifact_experiment._impl.backends.in_memory.native_run import InMemoryRun
 
 from tests._support.tracking.results import RESULTS
@@ -53,3 +56,20 @@ def test_search_store_valid_names_with_one_beginning() -> None:
     run.log_score(path="scores/LOSS/1", score=0.5)
     run.log_score(path="scores/LOSS_TRAIN/1", score=0.25)
     assert run.search_score_store(store_path="scores/LOSS") == ["scores/LOSS/1"]
+
+
+@pytest.mark.parametrize("result", RESULTS)
+def test_log_raises_on_stopped_run(result: str) -> None:
+    run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
+    run.stop()
+    with pytest.raises(InactiveInMemoryRunError, match="Run is inactive"):
+        getattr(run, f"log_{result}")(**{"path": "results/LOSS/1", result: RESULTS[result]})
+    assert getattr(run, f"n_{result}s") == 0
+
+
+def test_log_file_raises_on_stopped_run() -> None:
+    run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
+    run.stop()
+    with pytest.raises(InactiveInMemoryRunError, match="Run is inactive"):
+        run.log_file(key="files/MODEL/1", file=File(path_source="model.pt"))
+    assert run.n_files == 0

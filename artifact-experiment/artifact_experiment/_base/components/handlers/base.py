@@ -40,7 +40,7 @@ class CallbackHandler(Generic[CallbackTCov, CallbackResourcesTContr]):
         for callback in tqdm(
             self._ls_callbacks,
             desc=self._progressbar_message,
-            disable=self._verbose,
+            disable=not self._verbose or not self._has_callbacks,
             leave=False,
         ):
             callback.execute(resources=resources)
