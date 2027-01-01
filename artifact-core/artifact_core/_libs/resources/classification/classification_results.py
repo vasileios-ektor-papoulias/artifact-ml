@@ -33,7 +33,7 @@ class ClassificationResults(Generic[ClassSpecProtocolT, ClassStoreT, ClassDistri
         self._distn_store = distn_store
 
     @classmethod
-    def build_empty(
+    def build_empty(  # noqa: PYI019 (cls takes the stores created here)
         cls: type[ClassificationResultsT], class_spec: ClassSpecProtocolT
     ) -> ClassificationResultsT:
         pred_store = ClassStore.build_empty(class_spec=class_spec)
