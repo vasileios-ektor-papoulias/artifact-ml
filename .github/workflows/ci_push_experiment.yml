@@ -77,7 +77,7 @@ jobs:
         if: steps.pr_check.outputs.has_pr != 'true'
         run: |
           cd ${{ env.COMPONENT }}
-          poetry run ruff check .
+          poetry run ruff check --no-fix .
 
       - name: Run Unit Tests with Pytest
         if: steps.pr_check.outputs.has_pr != 'true'

@@ -110,7 +110,7 @@ jobs:
       - name: Run Linting with Ruff
         run: |
           cd ${{ matrix.component }}
-          poetry run ruff check .
+          poetry run ruff check --no-fix .
 
       - name: Run Unit Tests with Pytest
         run: |

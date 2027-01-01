@@ -81,7 +81,7 @@ jobs:
         if: steps.changes.outputs.has_changes == 'true'
         run: |
           cd ${{ env.COMPONENT }}
-          poetry run ruff check .
+          poetry run ruff check --no-fix .
 
       - name: Run Unit Tests with Coverage
         if: steps.changes.outputs.has_changes == 'true'
