@@ -48,3 +48,4 @@ class ToolkitConfig:
         custom_path = config.get(cls._custom_artifacts_dir_key)
         if custom_path is not None:
             return Path(custom_path)
+        return None

@@ -70,18 +70,20 @@ class ThresholdVariationCurvePlotter:
     ) -> Figure:
         _, y_true, y_probs = MapAligner.align(left=true, right=probs)
         y_true_bin = np.asarray(y_true, dtype=int)
-        y_probs = np.asarray(y_probs, dtype=float)
+        y_probs_arr = np.asarray(y_probs, dtype=float)
         if curve_type is ThresholdVariationCurveType.ROC:
-            fig = cls._plot_roc(y_true_bin=y_true_bin, y_probs=y_probs, config=config)
+            fig = cls._plot_roc(y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config)
         elif curve_type is ThresholdVariationCurveType.PR:
-            fig = cls._plot_pr(y_true_bin=y_true_bin, y_probs=y_probs, config=config)
+            fig = cls._plot_pr(y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config)
         elif curve_type is ThresholdVariationCurveType.DET:
-            fig = cls._plot_det(y_true_bin=y_true_bin, y_probs=y_probs, config=config)
+            fig = cls._plot_det(y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config)
         elif curve_type is ThresholdVariationCurveType.RECALL_THRESHOLD:
-            fig = cls._plot_recall_threshold(y_true_bin=y_true_bin, y_probs=y_probs, config=config)
+            fig = cls._plot_recall_threshold(
+                y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config
+            )
         elif curve_type is ThresholdVariationCurveType.PRECISION_THRESHOLD:
             fig = cls._plot_precision_threshold(
-                y_true_bin=y_true_bin, y_probs=y_probs, config=config
+                y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config
             )
         else:
             raise ValueError(f"Unsupported curve type: {curve_type}")

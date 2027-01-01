@@ -29,12 +29,5 @@ class ToolkitInitializer:
         )
 
     @staticmethod
-    def _resolve_custom_artifacts_dir(
-        user_override_dir: Path | None, relative_path: Path | None
-    ) -> Path | None:
-        if relative_path and user_override_dir:
-            return (user_override_dir.parent / relative_path).resolve()
-
-    @staticmethod
     def _locate_config_override() -> Path | None:
         return ConfigOverrideLocator.find()

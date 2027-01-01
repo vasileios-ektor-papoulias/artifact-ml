@@ -22,7 +22,7 @@ class ROCAUCScore(BinaryClassificationScore[NoArtifactHyperparams]):
         result = ThresholdVariationMetricCalculator.compute(
             metric_type=ThresholdVariationMetric.ROC_AUC,
             true=true_class_store.id_to_is_positive,
-            probs=classification_results.id_to_predicted_positive,
+            probs=classification_results.id_to_prob_pos,
         )
         return result
 
@@ -37,6 +37,6 @@ class PRAUCScore(BinaryClassificationScore[NoArtifactHyperparams]):
         result = ThresholdVariationMetricCalculator.compute(
             metric_type=ThresholdVariationMetric.PR_AUC,
             true=true_class_store.id_to_is_positive,
-            probs=classification_results.id_to_predicted_positive,
+            probs=classification_results.id_to_prob_pos,
         )
         return result

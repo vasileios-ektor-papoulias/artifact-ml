@@ -28,7 +28,7 @@ class PDFPlotter:
         fig, ax = plt.subplots()
         plt.close(fig)
         sns.histplot(
-            data=sr_data.dropna(),  # type: ignore
+            data=sr_data.dropna(),  # pyright: ignore[reportArgumentType]
             bins=config.cts_density_n_bins,
             stat="density",
             color=config.plot_color,
