@@ -219,3 +219,13 @@ def test_produce_projection_comparison_plot(
     assert kwargs["projection_name"] == projector.projection_name
     assert "dataset_projection_2d_real" in kwargs
     assert "dataset_projection_2d_synthetic" in kwargs
+
+
+def test_project_comparison_encodes_a_category_of_one_dataset_in_both() -> None:
+    projector = DummyProjector.build(ls_cat_features=["cat_1"], ls_cts_features=["cts_1"])
+    projection_real, projection_synthetic = projector.project_comparison(
+        dataset_real=pd.DataFrame({"cts_1": [1.0, 2.0], "cat_1": ["A", "B"]}),
+        dataset_synthetic=pd.DataFrame({"cts_1": [3.0], "cat_1": ["A"]}),
+    )
+    np.testing.assert_array_equal(projection_real, [[1.0, 1.0, 0.0], [2.0, 0.0, 1.0]])
+    np.testing.assert_array_equal(projection_synthetic, [[3.0, 1.0, 0.0]])

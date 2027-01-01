@@ -2,6 +2,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import pytest
+from artifact_core._libs.resource_specs.binary_classification.spec import BinaryClassSpec
 from artifact_core._libs.resource_specs.classification.spec import ClassSpec
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
@@ -98,7 +99,22 @@ def test_validate_spec_mismatch_raises(
         class_spec=pred_spec
     )
     results.set_single(identifier=0, predicted_class=pred_class_names[0])
-    with pytest.raises(ValueError, match="category mismatch"):
+    with pytest.raises(ValueError, match="specification mismatch"):
+        ClassificationResourceValidator.validate(
+            true_class_store=true_store, classification_results=results
+        )
+
+
+def test_validate_positive_class_mismatch_raises() -> None:
+    true_spec = BinaryClassSpec(class_names=["A", "B"], positive_class="A", label_name="target")
+    pred_spec = BinaryClassSpec(class_names=["A", "B"], positive_class="B", label_name="target")
+    true_store = ClassStore.build_empty(class_spec=true_spec)
+    true_store.set_class(identifier=0, class_name="A")
+    results: ClassificationResults[Any, Any, Any] = ClassificationResults.build_empty(
+        class_spec=pred_spec
+    )
+    results.set_single(identifier=0, predicted_class="A")
+    with pytest.raises(ValueError, match="specification mismatch"):
         ClassificationResourceValidator.validate(
             true_class_store=true_store, classification_results=results
         )

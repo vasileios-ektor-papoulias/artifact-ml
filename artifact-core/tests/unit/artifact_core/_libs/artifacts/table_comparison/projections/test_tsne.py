@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.projections.tsne import (
@@ -52,3 +53,46 @@ def test_project_returns_none_on_missing_values() -> None:
     projector = TSNEProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
     dataset = pd.DataFrame({"cts_1": [1.0, None, 3.0], "cts_2": [3.0, 2.0, 1.0]})
     assert projector.project(dataset=dataset) is None
+
+
+def test_project_comparison_separates_distant_datasets() -> None:
+    projector = TSNEProjector.build(
+        cat_features=[],
+        cts_features=["cts_1", "cts_2"],
+        projector_config=TSNEHyperparams(perplexity=5.0),
+    )
+    dataset_real = pd.DataFrame(
+        np.random.default_rng(seed=0).normal(size=(20, 2)), columns=["cts_1", "cts_2"]
+    )
+    projection_real, projection_synthetic = projector.project_comparison(
+        dataset_real=dataset_real, dataset_synthetic=dataset_real + 1000.0
+    )
+    assert projection_real is not None
+    assert projection_synthetic is not None
+    assert projection_real.shape == projection_synthetic.shape == (20, 2)
+    distance = np.linalg.norm(projection_real.mean(axis=0) - projection_synthetic.mean(axis=0))
+    assert distance > projection_real.std() + projection_synthetic.std()
+
+
+def test_project_comparison_is_repeatable() -> None:
+    projector = TSNEProjector.build(
+        cat_features=[],
+        cts_features=["cts_1", "cts_2"],
+        projector_config=TSNEHyperparams(perplexity=5.0),
+    )
+    dataset = pd.DataFrame(
+        np.random.default_rng(seed=0).normal(size=(20, 2)), columns=["cts_1", "cts_2"]
+    )
+    first = projector.project_comparison(dataset_real=dataset, dataset_synthetic=dataset * 2.0)
+    second = projector.project_comparison(dataset_real=dataset, dataset_synthetic=dataset * 2.0)
+    for projection_first, projection_second in zip(first, second):
+        assert projection_first is not None
+        assert projection_second is not None
+        np.testing.assert_array_equal(projection_first, projection_second)
+
+
+def test_project_comparison_returns_none_on_missing_values() -> None:
+    projector = TSNEProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
+    dataset = pd.DataFrame({"cts_1": [1.0, None, 3.0], "cts_2": [3.0, 2.0, 1.0]})
+    projections = projector.project_comparison(dataset_real=dataset, dataset_synthetic=dataset)
+    assert projections == (None, None)
