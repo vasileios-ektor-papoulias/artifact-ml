@@ -48,4 +48,4 @@ types-seaborn = "^0.13.2"
 
 [tool.pyright]
 extends = "../pyproject.toml"
-exclude = ["tests/type_checking/uses.py"]
+exclude = ["tests/_support/type_checking/uses.py"]
