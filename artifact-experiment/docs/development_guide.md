@@ -7,7 +7,7 @@
 
 ## Creating Artifact Plans for New Domains
 
-Each artifact engine in `artifact-core` should have a corresponding plan in `artifact-experiment`. Plans derive from the generic `ArtifactPlan` base class, exposed via `artifact_experiment.spi.plans`; the shipped domain plans (`TableComparisonPlan` in `artifact_experiment.table_comparison` and `BinaryClassificationPlan` in `artifact_experiment.binary_classification`) are the reference implementations to study.
+Each artifact engine in `artifact-core` should have a corresponding plan in `artifact-experiment`. Plans derive from the generic `ArtifactPlan` base class, exposed via `artifact_experiment.spi.plans`; the shipped domain plans (`TableComparisonPlan` in `artifact_experiment.table_comparison`, `BinaryClassificationPlan` in `artifact_experiment.binary_classification` and `MulticlassClassificationPlan` in `artifact_experiment.multiclass_classification`) are the reference implementations to study.
 
 When contributing new artifact types to `artifact-core`, extend `artifact-experiment` with the corresponding plan:
 

@@ -2,10 +2,12 @@ import numpy as np
 import pandas as pd
 import pytest
 from artifact_core.binary_classification import BinaryClassSpec
+from artifact_core.multiclass_classification import ClassSpec
 from artifact_core.table_comparison import TabularDataSpec
 from artifact_experiment.tracking import DataSplit, InMemoryTrackingClient
 
 from tests._support.plans.binary_classification import FilledBinaryClassificationPlan
+from tests._support.plans.multiclass_classification import FilledMulticlassClassificationPlan
 from tests._support.plans.table_comparison import FilledTableComparisonPlan
 
 
@@ -35,7 +37,7 @@ def test_execute_table_comparison() -> None:
     assert client.run.n_files == 1
 
 
-def test_execute_classifier_evaluation() -> None:
+def test_execute_binary_classifier_evaluation() -> None:
     client = InMemoryTrackingClient.build(experiment_id="experiment", run_id="run")
     plan = FilledBinaryClassificationPlan.create(
         resource_spec=BinaryClassSpec(
@@ -57,3 +59,19 @@ def test_execute_classifier_evaluation() -> None:
     assert client.run.n_arrays == 1
     plan.clear_cache()
     assert plan.scores == {}
+
+
+def test_execute_multiclass_classifier_evaluation() -> None:
+    client = InMemoryTrackingClient.build(experiment_id="experiment", run_id="run")
+    plan = FilledMulticlassClassificationPlan.create(
+        resource_spec=ClassSpec(class_names=["a", "b", "c"]), tracking_client=client
+    )
+    plan.execute_classifier_evaluation(
+        true={0: "a", 1: "a", 2: "b", 3: "c"}, predicted={0: "a", 1: "b", 2: "b", 3: "c"}
+    )
+    client.stop()
+    assert plan.scores == {"ACCURACY": 0.75}
+    assert plan.score_collections == {"RECALL_BY_CLASS": {"a": 0.5, "b": 1, "c": 1}}
+    assert client.run.scores == {"experiment/run/scores/ACCURACY/1": 0.75}
+    assert client.run.n_score_collections == 1
+    assert client.run.n_files == 1
