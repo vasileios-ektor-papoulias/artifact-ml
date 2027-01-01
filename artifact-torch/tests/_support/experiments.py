@@ -1,12 +1,18 @@
 from artifact_torch.binary_classification import BinaryClassificationExperiment
+from artifact_torch.multiclass_classification import (
+    ClassificationParams,
+    MulticlassClassificationExperiment,
+)
 from artifact_torch.table_comparison import TabularSynthesisExperiment
 
 from tests._support.classifier import Threshold, ThresholdClassifier
 from tests._support.models import PairInput, PairOutput
+from tests._support.multiclass_classifier import ArgmaxClassifier
 from tests._support.routines import (
     AccuracyRoutine,
     JuxtapositionRoutine,
     LossDiagnosticsRoutine,
+    MulticlassAccuracyRoutine,
     ValidationLossRoutine,
 )
 from tests._support.synthesizer import ConstantSynthesizer, RowCount
@@ -71,3 +77,25 @@ class ClassificationExperiment(
     @classmethod
     def _get_artifact_routine(cls) -> type[AccuracyRoutine] | None:
         return AccuracyRoutine
+
+
+class MulticlassExperiment(
+    MulticlassClassificationExperiment[
+        ArgmaxClassifier, PairInput, PairOutput, ClassificationParams, list[list[float]]
+    ]
+):
+    @classmethod
+    def _get_trainer(cls) -> type[FullTrainer]:
+        return FullTrainer
+
+    @classmethod
+    def _get_train_diagnostics_routine(cls) -> type[LossDiagnosticsRoutine] | None:
+        return LossDiagnosticsRoutine
+
+    @classmethod
+    def _get_loader_routine(cls) -> type[ValidationLossRoutine] | None:
+        return ValidationLossRoutine
+
+    @classmethod
+    def _get_artifact_routine(cls) -> type[MulticlassAccuracyRoutine] | None:
+        return MulticlassAccuracyRoutine

@@ -13,11 +13,11 @@ The `artifact_torch` package separates private framework internals from the publ
 - `_domains/`: shared domain contracts reused across domain toolkits (e.g. `generation/` with `GenerativeModel`/`GenerationParams`, `classification/` with `Classifier`/`ClassificationParams`).
 - `nn/`: the public facade for domain-agnostic components (`Model`, `ModelInput`, `ModelOutput`, `Dataset`, `DataLoader`, `Trainer`, plus the `routines`, `plans`, `callbacks`, `early_stopping` and `model_tracking` submodules).
 - `spi/`: the service-provider interface for extension authors (`Experiment`, `ArtifactRoutine`, `ArtifactRoutineData`, `ArtifactRoutineHyperparams`).
-- `table_comparison/`, `binary_classification/`: domain toolkits exposing domain models, artifact routines and experiments.
+- `table_comparison/`, `binary_classification/`, `multiclass_classification/`: domain toolkits exposing domain models, artifact routines and experiments.
 
 ## Adding Domain Toolkits
 
-Domain toolkits are packages under `artifact_torch/` (see `table_comparison/` and `binary_classification/` for reference). To add one:
+Domain toolkits are packages under `artifact_torch/` (see `table_comparison/`, `binary_classification/` and `multiclass_classification/` for reference). To add one:
 
 1. **Domain Package**: Create `artifact_torch/domain_name/` with private modules (`_model.py`, `_routine.py`, `_experiment.py`) and a public `__init__.py` re-exporting the toolkit surface (including the `artifact-core` artifact types, e.g. `TableComparisonScoreType`, the catalogs that list them by name, e.g. `TableComparisonScores`, the `artifact-experiment` plan for the domain, and `HyperparamsOverride`, with which a plan gives an artifact other hyperparameters).
 2. **Shared Contracts**: If the domain introduces a reusable model capability (e.g. generation, classification), place the generic contract in `_domains/` and specialize it in the domain package (e.g. `TableSynthesizer` specializes `GenerativeModel` from `_domains/generation/`).

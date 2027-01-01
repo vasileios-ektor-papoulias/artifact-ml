@@ -9,6 +9,17 @@ from artifact_torch.binary_classification import (
     BinaryClassificationScores,
     BinaryClassificationScoreType,
 )
+from artifact_torch.multiclass_classification import (
+    MulticlassClassificationArrayCollectionType,
+    MulticlassClassificationArrays,
+    MulticlassClassificationArrayType,
+    MulticlassClassificationPlan,
+    MulticlassClassificationPlotCollectionType,
+    MulticlassClassificationPlotType,
+    MulticlassClassificationScoreCollectionType,
+    MulticlassClassificationScores,
+    MulticlassClassificationScoreType,
+)
 from artifact_torch.table_comparison import (
     TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
@@ -71,4 +82,30 @@ class AccuracyPlan(BinaryClassificationPlan):
 
     @staticmethod
     def _get_plot_collection_types() -> list[BinaryClassificationPlotCollectionType]:
+        return []
+
+
+class MulticlassAccuracyPlan(MulticlassClassificationPlan):
+    @staticmethod
+    def _get_score_types() -> list[MulticlassClassificationScoreType]:
+        return [MulticlassClassificationScores.ACCURACY]
+
+    @staticmethod
+    def _get_array_types() -> list[MulticlassClassificationArrayType]:
+        return [MulticlassClassificationArrays.CONFUSION_MATRIX]
+
+    @staticmethod
+    def _get_plot_types() -> list[MulticlassClassificationPlotType]:
+        return []
+
+    @staticmethod
+    def _get_score_collection_types() -> list[MulticlassClassificationScoreCollectionType]:
+        return []
+
+    @staticmethod
+    def _get_array_collection_types() -> list[MulticlassClassificationArrayCollectionType]:
+        return []
+
+    @staticmethod
+    def _get_plot_collection_types() -> list[MulticlassClassificationPlotCollectionType]:
         return []
