@@ -1,4 +1,5 @@
-from typing import Any, Generic, Optional, Sequence, TypeVar
+from collections.abc import Sequence
+from typing import Any, Generic, TypeVar
 
 from tqdm import tqdm
 
@@ -14,7 +15,7 @@ class CallbackHandler(Generic[CallbackTCov, CallbackResourcesTContr]):
     _verbose = True
     _progressbar_message = "Executing Callbacks"
 
-    def __init__(self, callbacks: Optional[Sequence[CallbackTCov]] = None):
+    def __init__(self, callbacks: Sequence[CallbackTCov] | None = None):
         if callbacks is None:
             callbacks = []
         self._ls_callbacks = list(callbacks)

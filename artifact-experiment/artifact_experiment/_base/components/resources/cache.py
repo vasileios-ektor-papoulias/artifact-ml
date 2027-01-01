@@ -1,5 +1,4 @@
 from dataclasses import KW_ONLY, dataclass
-from typing import Optional
 
 from artifact_experiment._base.components.resources.base import CallbackResources
 
@@ -7,4 +6,4 @@ from artifact_experiment._base.components.resources.base import CallbackResource
 @dataclass(frozen=True)
 class CacheCallbackResources(CallbackResources):
     _: KW_ONLY
-    trigger: Optional[str] = None
+    trigger: str | None = None

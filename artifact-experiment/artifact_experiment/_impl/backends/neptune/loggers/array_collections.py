@@ -1,5 +1,4 @@
 import os
-from typing import Dict
 
 from artifact_core.typing import ArrayCollection
 
@@ -13,7 +12,7 @@ class NeptuneArrayCollectionLogger(NeptuneArtifactLogger[ArrayCollection]):
         self._run.log(artifact_path=item_path, artifact=array_collection_stringified)
 
     @staticmethod
-    def _stringify(array_collection: ArrayCollection) -> Dict[str, str]:
+    def _stringify(array_collection: ArrayCollection) -> dict[str, str]:
         return {
             name: ArrayStringifer.stringify(array=array) for name, array in array_collection.items()
         }

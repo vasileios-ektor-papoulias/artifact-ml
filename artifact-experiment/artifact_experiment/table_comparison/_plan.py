@@ -1,5 +1,4 @@
 from abc import abstractmethod
-from typing import List, Optional, Type
 
 import pandas as pd
 from artifact_core.table_comparison import (
@@ -43,33 +42,33 @@ class TableComparisonPlan(
 ):
     @staticmethod
     @abstractmethod
-    def _get_score_types() -> List[TableComparisonScoreType]: ...
+    def _get_score_types() -> list[TableComparisonScoreType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_array_types() -> List[TableComparisonArrayType]: ...
+    def _get_array_types() -> list[TableComparisonArrayType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_plot_types() -> List[TableComparisonPlotType]: ...
+    def _get_plot_types() -> list[TableComparisonPlotType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_score_collection_types() -> List[TableComparisonScoreCollectionType]: ...
+    def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_array_collection_types() -> List[TableComparisonArrayCollectionType]: ...
+    def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]: ...
 
     @staticmethod
     @abstractmethod
-    def _get_plot_collection_types() -> List[TableComparisonPlotCollectionType]: ...
+    def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]: ...
 
     def execute_table_comparison(
         self,
         dataset_real: pd.DataFrame,
         dataset_synthetic: pd.DataFrame,
-        data_split: Optional[DataSplit] = None,
+        data_split: DataSplit | None = None,
     ):
         artifact_resources = TableComparisonArtifactResources(
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
@@ -77,7 +76,7 @@ class TableComparisonPlan(
         super().execute_artifacts(resources=artifact_resources, data_split=data_split)
 
     @staticmethod
-    def _get_callback_factory() -> Type[
+    def _get_callback_factory() -> type[
         ArtifactCallbackFactory[
             TableComparisonArtifactResources,
             TabularDataSpecProtocol,
@@ -94,7 +93,7 @@ class TableComparisonPlan(
     @classmethod
     def _get_export_callback(
         cls, context: ArtifactPlanBuildContext[TabularDataSpecProtocol]
-    ) -> Optional[ExportCallback[ExportCallbackResources[pd.DataFrame]]]:
+    ) -> ExportCallback[ExportCallbackResources[pd.DataFrame]] | None:
         if context.file_writer is not None:
             return TableExportCallback(writer=context.file_writer)
 
@@ -103,6 +102,8 @@ class TableComparisonPlan(
         cls, resources: ArtifactCallbackResources[TableComparisonArtifactResources]
     ) -> ExportCallbackResources[pd.DataFrame]:
         export_resources = ExportCallbackResources(
-            export_data=resources.artifact_resources.dataset_synthetic, trigger="SYNTHETIC"
+            export_data=resources.artifact_resources.dataset_synthetic,
+            trigger="SYNTHETIC",
+            data_split=resources.data_split,
         )
         return export_resources

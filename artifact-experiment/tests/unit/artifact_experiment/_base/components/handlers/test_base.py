@@ -1,0 +1,27 @@
+import pytest
+from artifact_experiment._base.components.callbacks.base import Callback
+from artifact_experiment._base.components.handlers.base import CallbackHandler
+from artifact_experiment._base.components.resources.base import CallbackResources
+from pytest_mock import MockerFixture
+
+
+@pytest.mark.parametrize("n_callbacks", [0, 1, 3])
+def test_execute_valid(mocker: MockerFixture, n_callbacks: int) -> None:
+    calls = mocker.Mock()
+    callbacks = [mocker.Mock(spec_set=Callback) for _ in range(n_callbacks)]
+    for idx, callback in enumerate(callbacks):
+        calls.attach_mock(callback.execute, f"execute_{idx}")
+    handler = CallbackHandler(callbacks=callbacks)
+    assert handler.n_callbacks == n_callbacks
+    assert handler.has_callbacks is (n_callbacks > 0)
+    resources = CallbackResources()
+    handler.execute(resources=resources)
+    assert calls.mock_calls == [
+        getattr(mocker.call, f"execute_{idx}")(resources=resources) for idx in range(n_callbacks)
+    ]
+
+
+def test_execute_valid_without_callbacks() -> None:
+    handler = CallbackHandler()
+    assert not handler.has_callbacks
+    handler.execute(resources=CallbackResources())

@@ -1,6 +1,5 @@
 import sys
 from enum import Enum
-from typing import Optional
 
 
 class Environment(Enum):
@@ -73,7 +72,7 @@ class EnvironmentDetector:
         )
 
     @staticmethod
-    def _get_ipython_shell() -> Optional[object]:
+    def _get_ipython_shell() -> object | None:
         try:
             from IPython.core.getipython import get_ipython
 

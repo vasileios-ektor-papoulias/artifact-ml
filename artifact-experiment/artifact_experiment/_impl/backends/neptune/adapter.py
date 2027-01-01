@@ -2,7 +2,7 @@ import os
 import time
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 import neptune
 from artifact_core.typing import ArtifactResult
@@ -12,7 +12,7 @@ from artifact_experiment._base.tracking.backend.adapter import InactiveRunError,
 from artifact_experiment._utils.collections.map_navigator import MapNavigator
 from artifact_experiment._utils.system.env_var_reader import EnvVarReader
 
-NeptuneLogType = Union[ArtifactResult, str, Dict[str, str]]
+NeptuneLogType = ArtifactResult | str | dict[str, str]
 
 
 class NeptuneRunStatus(Enum):
@@ -29,12 +29,12 @@ class NeptuneRunAdapter(RunAdapter[neptune.Run]):
     _time_to_wait_before_stopping_seconds: int = 1
     _active_run_status = NeptuneRunStatus.RUNNING
     _api_token_env_var_name = "NEPTUNE_API_TOKEN"
-    _api_token: Optional[str] = None
+    _api_token: str | None = None
 
     def __init__(self, native_run: neptune.Run):
         super().__init__(native_run=native_run)
-        self._experiment_id: Optional[str] = None
-        self._run_id: Optional[str] = None
+        self._experiment_id: str | None = None
+        self._run_id: str | None = None
 
     @property
     def experiment_id(self) -> str:
@@ -62,7 +62,7 @@ class NeptuneRunAdapter(RunAdapter[neptune.Run]):
         return self.run_status == self._active_run_status
 
     @property
-    def run_metadata(self) -> Dict[str, Any]:
+    def run_metadata(self) -> dict[str, Any]:
         run_metadata = self._native_run.fetch()
         return run_metadata
 
@@ -85,7 +85,7 @@ class NeptuneRunAdapter(RunAdapter[neptune.Run]):
         key = self._get_store_key(path=backend_dir)
         self._native_run[key].upload(file.path_source, wait=True)
 
-    def get_namespace_data(self, backend_path: str) -> Dict[str, Any]:
+    def get_namespace_data(self, backend_path: str) -> dict[str, Any]:
         backend_path = self._prepend_root_dir(path=backend_path)
         key = self._get_store_key(path=backend_path)
         run_metadata = self._native_run.fetch()

@@ -9,7 +9,6 @@
 ### Validation Plan Configuration
 
 ```python
-from typing import List
 from artifact_experiment.table_comparison import (
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
@@ -22,18 +21,18 @@ from artifact_experiment.table_comparison import (
 
 class MyArtifactPlan(TableComparisonPlan):
     @staticmethod
-    def _get_score_types() -> List[TableComparisonScoreType]:
+    def _get_score_types() -> list[TableComparisonScoreType]:
         return [
             TableComparisonScoreType.MEAN_JS_DISTANCE,
             TableComparisonScoreType.CORRELATION_DISTANCE,
         ]
 
     @staticmethod
-    def _get_array_types() -> List[TableComparisonArrayType]:
+    def _get_array_types() -> list[TableComparisonArrayType]:
         return []
 
     @staticmethod
-    def _get_plot_types() -> List[TableComparisonPlotType]:
+    def _get_plot_types() -> list[TableComparisonPlotType]:
         return [
             TableComparisonPlotType.PDF,
             TableComparisonPlotType.CDF,
@@ -41,20 +40,20 @@ class MyArtifactPlan(TableComparisonPlan):
         ]
 
     @staticmethod
-    def _get_score_collection_types() -> List[TableComparisonScoreCollectionType]:
+    def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
         return [
             TableComparisonScoreCollectionType.JS_DISTANCE
             ]
 
     @staticmethod
-    def _get_array_collection_types() -> List[TableComparisonArrayCollectionType]:
+    def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
         return [
             TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION,
             TableComparisonArrayCollectionType.STD_JUXTAPOSITION,
         ]
 
     @staticmethod
-    def _get_plot_collection_types() -> List[TableComparisonPlotCollectionType]:
+    def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]:
         return [
             TableComparisonPlotCollectionType.PDF
             ]
@@ -67,14 +66,12 @@ class MyArtifactPlan(TableComparisonPlan):
 Artifacts are computed with the hyperparameters in your [configuration](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#configuring-artifact-hyperparameters). To use others in a specific plan, implement the optional override hooks:
 
 ```python
-from typing import Dict
-
 from artifact_core.spi.artifact import ArtifactHyperparams
 from artifact_core.table_comparison.hyperparams import MeanJSDistanceScoreHyperparams
 
 class MyFineGrainedPlan(MyArtifactPlan):
     @staticmethod
-    def _get_score_hyperparams_overrides() -> Dict[TableComparisonScoreType, ArtifactHyperparams]:
+    def _get_score_hyperparams_overrides() -> dict[TableComparisonScoreType, ArtifactHyperparams]:
         return {
             TableComparisonScoreType.MEAN_JS_DISTANCE: MeanJSDistanceScoreHyperparams(
                 n_bins_cts_histogram=50,
@@ -92,15 +89,15 @@ The toolkit pages of `artifact-core` list the hyperparameters of each artifact: 
 [Custom artifacts](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#implementing-custom-artifacts) have hooks of their own. A plan lists them by name, and their hyperparameters are written as in the configuration file:
 
 ```python
-from typing import Any, Dict, List
+from typing import Any
 
 class MyCustomScorePlan(MyArtifactPlan):
     @staticmethod
-    def _get_custom_score_types() -> List[str]:
+    def _get_custom_score_types() -> list[str]:
         return ["CUSTOM_SCORE"]
 
     @staticmethod
-    def _get_custom_score_hyperparams_overrides() -> Dict[str, Dict[str, Any]]:
+    def _get_custom_score_hyperparams_overrides() -> dict[str, dict[str, Any]]:
         return {"CUSTOM_SCORE": {"threshold": 0.5, "use_weights": True}}
 ```
 

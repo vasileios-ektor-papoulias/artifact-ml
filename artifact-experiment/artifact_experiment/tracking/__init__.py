@@ -1,5 +1,5 @@
 from importlib import import_module
-from typing import TYPE_CHECKING, Any, Dict, List
+from typing import TYPE_CHECKING, Any
 
 from artifact_experiment._base.primitives.data_split import DataSplit
 from artifact_experiment._base.primitives.file import File
@@ -25,7 +25,7 @@ __all__ = [
 
 # Clients whose backend SDKs are slow to import (and warn on import) load on first access
 # (PEP 562), so that importing the other clients doesn't pay for them.
-_LAZY_IMPORTS: Dict[str, str] = {
+_LAZY_IMPORTS: dict[str, str] = {
     "ClearMLTrackingClient": "artifact_experiment._impl.backends.clear_ml.client",
     "NeptuneTrackingClient": "artifact_experiment._impl.backends.neptune.client",
 }
@@ -40,5 +40,5 @@ def __getattr__(name: str) -> Any:
     return value
 
 
-def __dir__() -> List[str]:
+def __dir__() -> list[str]:
     return sorted(set(globals()) | set(__all__))

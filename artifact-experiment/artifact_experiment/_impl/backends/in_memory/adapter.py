@@ -1,5 +1,6 @@
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, List, Mapping, Sequence
+from typing import Any
 
 from artifact_core.typing import (
     Array,
@@ -45,7 +46,7 @@ class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
         return self._native_run.arrays
 
     @property
-    def ls_arrays(self) -> List[Array]:
+    def ls_arrays(self) -> list[Array]:
         return list(self.arrays.values())
 
     @property
@@ -177,8 +178,8 @@ class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
 
     @staticmethod
     def _search_store(store_path: str, store: Mapping[str, Any]) -> Sequence[str]:
-        store_path = Path(store_path).as_posix()
-        return [key for key in store.keys() if key.startswith(store_path)]
+        store_dir = f"{Path(store_path).as_posix()}/"
+        return [key for key in store.keys() if key.startswith(store_dir)]
 
     @staticmethod
     def _get_store_key(path: str) -> str:

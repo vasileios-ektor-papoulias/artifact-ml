@@ -1,6 +1,5 @@
 import os
 import time
-from typing import Optional
 
 from artifact_core.typing import Plot
 from clearml import Task, TaskTypes
@@ -28,8 +27,8 @@ class ClearMLRunAdapter(RunAdapter[Task]):
 
     def __init__(self, native_run: Task):
         super().__init__(native_run=native_run)
-        self._experiment_id: Optional[str] = None
-        self._run_id: Optional[str] = None
+        self._experiment_id: str | None = None
+        self._run_id: str | None = None
 
     @property
     def experiment_id(self) -> str:
