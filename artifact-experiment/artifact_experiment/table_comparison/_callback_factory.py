@@ -1,11 +1,3 @@
-from artifact_core.table_comparison import (
-    TableComparisonArrayCollectionType,
-    TableComparisonArrayType,
-    TableComparisonPlotCollectionType,
-    TableComparisonPlotType,
-    TableComparisonScoreCollectionType,
-    TableComparisonScoreType,
-)
 from artifact_core.table_comparison.spi import (
     TableComparisonArrayCollectionRegistry,
     TableComparisonArrayRegistry,
@@ -21,16 +13,7 @@ from artifact_experiment._base.components.factories.artifact import ArtifactCall
 
 
 class TableComparisonCallbackFactory(
-    ArtifactCallbackFactory[
-        TableComparisonArtifactResources,
-        TabularDataSpecProtocol,
-        TableComparisonScoreType,
-        TableComparisonArrayType,
-        TableComparisonPlotType,
-        TableComparisonScoreCollectionType,
-        TableComparisonArrayCollectionType,
-        TableComparisonPlotCollectionType,
-    ]
+    ArtifactCallbackFactory[TableComparisonArtifactResources, TabularDataSpecProtocol]
 ):
     @staticmethod
     def _get_score_registry() -> type[TableComparisonScoreRegistry]:

@@ -10,12 +10,17 @@
 
 ```python
 from artifact_experiment.table_comparison import (
+    TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
     TableComparisonPlan,
+    TableComparisonPlotCollections,
     TableComparisonPlotCollectionType,
+    TableComparisonPlots,
     TableComparisonPlotType,
+    TableComparisonScoreCollections,
     TableComparisonScoreCollectionType,
+    TableComparisonScores,
     TableComparisonScoreType,
 )
 
@@ -23,8 +28,8 @@ class MyArtifactPlan(TableComparisonPlan):
     @staticmethod
     def _get_score_types() -> list[TableComparisonScoreType]:
         return [
-            TableComparisonScoreType.MEAN_JS_DISTANCE,
-            TableComparisonScoreType.CORRELATION_DISTANCE,
+            TableComparisonScores.MEAN_JS_DISTANCE,
+            TableComparisonScores.CORRELATION_DISTANCE,
         ]
 
     @staticmethod
@@ -34,74 +39,83 @@ class MyArtifactPlan(TableComparisonPlan):
     @staticmethod
     def _get_plot_types() -> list[TableComparisonPlotType]:
         return [
-            TableComparisonPlotType.PDF,
-            TableComparisonPlotType.CDF,
-            TableComparisonPlotType.PCA_JUXTAPOSITION,
+            TableComparisonPlots.PDF,
+            TableComparisonPlots.CDF,
+            TableComparisonPlots.PCA_JUXTAPOSITION,
         ]
 
     @staticmethod
     def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
-        return [
-            TableComparisonScoreCollectionType.JS_DISTANCE
-            ]
+        return [TableComparisonScoreCollections.JS_DISTANCE]
 
     @staticmethod
     def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
         return [
-            TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION,
-            TableComparisonArrayCollectionType.STD_JUXTAPOSITION,
+            TableComparisonArrayCollections.MEAN_JUXTAPOSITION,
+            TableComparisonArrayCollections.STD_JUXTAPOSITION,
         ]
 
     @staticmethod
     def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]:
-        return [
-            TableComparisonPlotCollectionType.PDF
-            ]
+        return [TableComparisonPlotCollections.PDF]
 ```
+
+`TableComparisonScores` is a catalog: a class that lists the scores of the toolkit by name. `TableComparisonScoreType` is the type of its entries. Each kind of artifact has both.
 
 **Note**: all six type getters are required abstract hooks. Returning an empty list (as `_get_array_types` does above) declares that no artifacts of that kind should be computed.
 
-### Overriding Hyperparameters
+### Custom Artifacts
 
-Artifacts are computed with the hyperparameters in your [configuration](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#configuring-artifact-hyperparameters). To use others in a specific plan, implement the optional override hooks:
+A plan lists your [custom artifacts](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#implementing-custom-artifacts) among the built-in ones. Artifacts are computed in the order of the list:
 
 ```python
-from artifact_core.spi.artifact import ArtifactHyperparams
-from artifact_core.table_comparison.hyperparams import MeanJSDistanceScoreHyperparams
+from my_project.custom_artifacts.custom_score import CustomScores
 
-class MyFineGrainedPlan(MyArtifactPlan):
+class MyCustomScorePlan(MyArtifactPlan):
     @staticmethod
-    def _get_score_hyperparams_overrides() -> dict[TableComparisonScoreType, ArtifactHyperparams]:
-        return {
-            TableComparisonScoreType.MEAN_JS_DISTANCE: MeanJSDistanceScoreHyperparams(
-                n_bins_cts_histogram=50,
-                categorical_only=False,
-            ),
-        }
+    def _get_score_types() -> list[TableComparisonScoreType]:
+        return [TableComparisonScores.MEAN_JS_DISTANCE, CustomScores.CUSTOM_SCORE]
 ```
 
-There is one such hook for each kind of artifact: `_get_plot_hyperparams_overrides` for plots, `_get_score_collection_hyperparams_overrides` for score collections, and so on. Artifacts without an override keep their configured hyperparameters.
+### Overriding Hyperparameters
+
+Artifacts are computed with the hyperparameters in your [configuration](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#configuring-artifact-hyperparameters). To use others in a specific plan, implement the optional hook `_get_hyperparams_overrides`:
+
+```python
+from artifact_core.table_comparison.hyperparams import MeanJSDistanceScoreHyperparams
+from artifact_experiment.table_comparison import HyperparamsOverride
+from my_project.custom_artifacts.custom_score import CustomScoreHyperparams
+
+class MyFineGrainedPlan(MyCustomScorePlan):
+    @staticmethod
+    def _get_hyperparams_overrides() -> list[HyperparamsOverride]:
+        return [
+            HyperparamsOverride(
+                artifact_type=TableComparisonScores.MEAN_JS_DISTANCE,
+                hyperparams=MeanJSDistanceScoreHyperparams(
+                    n_bins_cts_histogram=50, categorical_only=False
+                ),
+            ),
+            HyperparamsOverride(
+                artifact_type=CustomScores.CUSTOM_SCORE,
+                hyperparams=CustomScoreHyperparams(threshold=0.5, use_weights=True),
+            ),
+        ]
+```
+
+The hook returns the overrides of scores, arrays, plots and their collections alike. Artifacts without an override keep their configured hyperparameters.
 
 **Note**: an override provides all hyperparameters of its artifact. Unlike a configuration file, it is not merged with the defaults.
 
 The toolkit pages of `artifact-core` list the hyperparameters of each artifact: [table comparison](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/#hyperparameters), [binary classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/#hyperparameters).
 
-[Custom artifacts](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#implementing-custom-artifacts) have hooks of their own. A plan lists them by name, and their hyperparameters are written as in the configuration file:
+A type checker in your editor reports an override with the hyperparameters of another artifact. The plan checks its overrides when it is created:
 
-```python
-from typing import Any
-
-class MyCustomScorePlan(MyArtifactPlan):
-    @staticmethod
-    def _get_custom_score_types() -> list[str]:
-        return ["CUSTOM_SCORE"]
-
-    @staticmethod
-    def _get_custom_score_hyperparams_overrides() -> dict[str, dict[str, Any]]:
-        return {"CUSTOM_SCORE": {"threshold": 0.5, "use_weights": True}}
-```
-
-Overrides are checked when the plan is created. An override for an artifact that the plan does not list raises a `ValueError`.
+| Mistake | Error |
+| --- | --- |
+| The artifact is not in the plan. | `ValueError` |
+| The artifact has two overrides. | `ValueError` |
+| The hyperparameters belong to another artifact. | `TypeError` |
 
 ### Validation Plan Execution
 
@@ -167,7 +181,7 @@ run = client.create_run(experiment_id=experiment.experiment_id, tags={"team": "r
 mlflow_client = MlflowTrackingClient.from_run_uuid(client=client, run_uuid=run.info.run_id)
 ```
 
-`artifact_experiment.tracking` loads `NeptuneTrackingClient` and `ClearMLTrackingClient` on first access, so importing the MLflow, filesystem or in-memory clients (or `DataSplit`, `File` and the abstract `TrackingClient`) doesn't import the Neptune and ClearML SDKs.
+`artifact_experiment.tracking` loads `ClearMLTrackingClient` on first access, so importing the MLflow, filesystem or in-memory clients (or `DataSplit`, `File` and the abstract `TrackingClient`) doesn't import the ClearML SDK.
 
 #### ClearML Integration
 ```python
@@ -181,20 +195,6 @@ clearml_client = ClearMLTrackingClient.build(experiment_id=CLEAR_ML_PROJECT_NAME
 plan = MyArtifactPlan.create(resource_spec=resource_spec, tracking_client=clearml_client)
 plan.execute_table_comparison(dataset_real=df_real, dataset_synthetic=df_synthetic)
 clearml_client.stop()
-```
-
-#### Neptune Integration
-```python
-from artifact_experiment.tracking import NeptuneTrackingClient
-
-# Create Neptune tracking client
-NEPTUNE_PROJECT_NAME = "artifact-experiment-demo"
-neptune_client = NeptuneTrackingClient.build(experiment_id=NEPTUNE_PROJECT_NAME)
-
-# Create and execute validation plan
-plan = MyArtifactPlan.create(resource_spec=resource_spec, tracking_client=neptune_client)
-plan.execute_table_comparison(dataset_real=df_real, dataset_synthetic=df_synthetic)
-neptune_client.stop()
 ```
 
 #### Local Filesystem Integration
@@ -215,7 +215,7 @@ filesystem_client.stop()
 
 ### Binary Classification Validation
 
-Alongside table comparison, the package ships a domain plan for classifier evaluation: `BinaryClassificationPlan`. It is used the same way — subclass it, implement the six artifact type getters (using the `BinaryClassification*` enums), and instantiate with `create`:
+Alongside table comparison, the package ships a domain plan for classifier evaluation: `BinaryClassificationPlan`. It is used the same way — subclass it, implement the six artifact type getters (with the catalogs `BinaryClassificationScores`, `BinaryClassificationPlots` and so on), and instantiate with `create`:
 
 ```python
 from artifact_experiment.binary_classification import BinaryClassificationPlan

@@ -11,24 +11,12 @@ from artifact_experiment._base.components.resources.export import ExportCallback
 from tests._support.dummy.factories.callback_factory import DummyCallbackFactory
 from tests._support.dummy.resource_spec import DummyResourceSpec
 from tests._support.dummy.resources import DummyArtifactResources
-from tests._support.dummy.types.array_collections import DummyArrayCollectionType
-from tests._support.dummy.types.arrays import DummyArrayType
-from tests._support.dummy.types.plot_collections import DummyPlotCollectionType
-from tests._support.dummy.types.plots import DummyPlotType
-from tests._support.dummy.types.score_collections import DummyScoreCollectionType
-from tests._support.dummy.types.scores import DummyScoreType
 
 
 class DummyPlanBase(
     ArtifactPlan[
         DummyArtifactResources,
         DummyResourceSpec,
-        DummyScoreType,
-        DummyArrayType,
-        DummyPlotType,
-        DummyScoreCollectionType,
-        DummyArrayCollectionType,
-        DummyPlotCollectionType,
         Any,
     ]
 ):

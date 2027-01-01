@@ -11,3 +11,8 @@ class OffsetScoreHyperparams(ArtifactHyperparams):
 @dataclass(frozen=True)
 class PowerScoreHyperparams(ArtifactHyperparams):
     exponent: int
+
+
+@dataclass(frozen=True)
+class CustomScoreHyperparams(ArtifactHyperparams):
+    factor: float

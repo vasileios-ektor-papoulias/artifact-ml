@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from typing import Self
+from typing import Self, TypeVar
 
 from artifact_core.binary_classification.collections import (
     BinaryClassificationResults,
@@ -15,6 +15,8 @@ from artifact_experiment._domains.classification.callback_resources import (
     ClassificationCallbackResources,
 )
 
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
+
 
 class BinaryClassificationCallbackResources(
     ClassificationCallbackResources[BinaryClassificationArtifactResources]
@@ -24,9 +26,9 @@ class BinaryClassificationCallbackResources(
         cls,
         class_names: list[str],
         positive_class: str,
-        true: Mapping[IdentifierType, str],
-        predicted: Mapping[IdentifierType, str],
-        probs_pos: Mapping[IdentifierType, float] | None = None,
+        true: Mapping[IdentifierT, str],
+        predicted: Mapping[IdentifierT, str],
+        probs_pos: Mapping[IdentifierT, float] | None = None,
     ) -> Self:
         artifact_resources = BinaryClassificationArtifactResources.build(
             class_names=class_names,
@@ -42,9 +44,9 @@ class BinaryClassificationCallbackResources(
     def from_spec(
         cls,
         class_spec: BinaryClassSpecProtocol,
-        true: Mapping[IdentifierType, str],
-        predicted: Mapping[IdentifierType, str],
-        probs_pos: Mapping[IdentifierType, float] | None = None,
+        true: Mapping[IdentifierT, str],
+        predicted: Mapping[IdentifierT, str],
+        probs_pos: Mapping[IdentifierT, float] | None = None,
     ) -> Self:
         artifact_resources = BinaryClassificationArtifactResources.from_spec(
             class_spec=class_spec, true=true, predicted=predicted, probs_pos=probs_pos

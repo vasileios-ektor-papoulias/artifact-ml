@@ -1,10 +1,12 @@
 from artifact_experiment.binary_classification import (
     BinaryClassificationArrayCollectionType,
+    BinaryClassificationArrays,
     BinaryClassificationArrayType,
     BinaryClassificationPlan,
     BinaryClassificationPlotCollectionType,
     BinaryClassificationPlotType,
     BinaryClassificationScoreCollectionType,
+    BinaryClassificationScores,
     BinaryClassificationScoreType,
 )
 
@@ -38,8 +40,8 @@ class EmptyBinaryClassificationPlan(BinaryClassificationPlan):
 class FilledBinaryClassificationPlan(EmptyBinaryClassificationPlan):
     @staticmethod
     def _get_score_types() -> list[BinaryClassificationScoreType]:
-        return [BinaryClassificationScoreType.ACCURACY, BinaryClassificationScoreType.RECALL]
+        return [BinaryClassificationScores.ACCURACY, BinaryClassificationScores.RECALL]
 
     @staticmethod
     def _get_array_types() -> list[BinaryClassificationArrayType]:
-        return [BinaryClassificationArrayType.CONFUSION_MATRIX]
+        return [BinaryClassificationArrays.CONFUSION_MATRIX]

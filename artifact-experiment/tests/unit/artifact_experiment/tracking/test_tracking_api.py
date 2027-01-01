@@ -5,7 +5,7 @@ import textwrap
 import pytest
 from artifact_experiment import tracking
 
-_HEAVY_BACKENDS = ("neptune", "clearml")
+_HEAVY_BACKENDS = ("clearml",)
 
 
 def test_public_api_exports() -> None:
@@ -19,7 +19,6 @@ def test_public_api_exports() -> None:
         "FilesystemTrackingClient",
         "InMemoryTrackingClient",
         "MlflowTrackingClient",
-        "NeptuneTrackingClient",
     ]
     assert hasattr(module, "__all__")
     assert set(module.__all__) == set(expected_all)
@@ -67,14 +66,12 @@ def test_eager_imports_skip_heavy_backends() -> None:
     assert result.returncode == 0, result.stderr
 
 
-def test_lazy_names_resolve_on_access() -> None:
+def test_lazy_name_resolves_on_access() -> None:
     script = """
         import sys
 
         import artifact_experiment.tracking as tracking
-        from artifact_experiment.tracking import NeptuneTrackingClient
 
-        assert "neptune" in sys.modules
         assert "clearml" not in sys.modules
         ClearMLTrackingClient = tracking.ClearMLTrackingClient
         assert "clearml" in sys.modules
@@ -82,13 +79,8 @@ def test_lazy_names_resolve_on_access() -> None:
         from artifact_experiment._impl.backends.clear_ml.client import (
             ClearMLTrackingClient as DefinedClearMLTrackingClient,
         )
-        from artifact_experiment._impl.backends.neptune.client import (
-            NeptuneTrackingClient as DefinedNeptuneTrackingClient,
-        )
 
-        assert NeptuneTrackingClient is DefinedNeptuneTrackingClient
         assert ClearMLTrackingClient is DefinedClearMLTrackingClient
-        assert "NeptuneTrackingClient" in dir(tracking)
         assert "ClearMLTrackingClient" in dir(tracking)
         try:
             tracking.UnknownTrackingClient

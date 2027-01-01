@@ -1,5 +1,6 @@
 from abc import abstractmethod
 from collections.abc import Mapping
+from typing import TypeVar
 
 from artifact_core.binary_classification import (
     BinaryClassificationArrayCollectionType,
@@ -11,6 +12,7 @@ from artifact_core.binary_classification import (
 )
 from artifact_core.binary_classification.spi import (
     BinaryClassificationArtifactResources,
+    BinaryClassificationArtifactResourcesBase,
     BinaryClassSpecProtocol,
 )
 from artifact_core.typing import IdentifierType
@@ -30,17 +32,13 @@ from artifact_experiment.binary_classification._callback_factory import (
     BinaryClassificationCallbackFactory,
 )
 
+IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
+
 
 class BinaryClassificationPlan(
     ArtifactPlan[
-        BinaryClassificationArtifactResources,
+        BinaryClassificationArtifactResourcesBase,
         BinaryClassSpecProtocol,
-        BinaryClassificationScoreType,
-        BinaryClassificationArrayType,
-        BinaryClassificationPlotType,
-        BinaryClassificationScoreCollectionType,
-        BinaryClassificationArrayCollectionType,
-        BinaryClassificationPlotCollectionType,
         Metadata,
     ]
 ):
@@ -70,9 +68,9 @@ class BinaryClassificationPlan(
 
     def execute_classifier_evaluation(
         self,
-        true: Mapping[IdentifierType, str],
-        predicted: Mapping[IdentifierType, str],
-        probs_pos: Mapping[IdentifierType, float] | None = None,
+        true: Mapping[IdentifierT, str],
+        predicted: Mapping[IdentifierT, str],
+        probs_pos: Mapping[IdentifierT, float] | None = None,
         data_split: DataSplit | None = None,
     ):
         artifact_resources = BinaryClassificationArtifactResources.from_spec(
@@ -85,16 +83,7 @@ class BinaryClassificationPlan(
 
     @staticmethod
     def _get_callback_factory() -> type[
-        ArtifactCallbackFactory[
-            BinaryClassificationArtifactResources,
-            BinaryClassSpecProtocol,
-            BinaryClassificationScoreType,
-            BinaryClassificationArrayType,
-            BinaryClassificationPlotType,
-            BinaryClassificationScoreCollectionType,
-            BinaryClassificationArrayCollectionType,
-            BinaryClassificationPlotCollectionType,
-        ]
+        ArtifactCallbackFactory[BinaryClassificationArtifactResourcesBase, BinaryClassSpecProtocol]
     ]:
         return BinaryClassificationCallbackFactory
 
@@ -108,7 +97,7 @@ class BinaryClassificationPlan(
 
     @classmethod
     def _get_export_resources(
-        cls, resources: ArtifactCallbackResources[BinaryClassificationArtifactResources]
+        cls, resources: ArtifactCallbackResources[BinaryClassificationArtifactResourcesBase]
     ) -> ExportCallbackResources[Metadata]:
         dict_artifact_resources = resources.artifact_resources.serialize()
         export_resources = ExportCallbackResources(

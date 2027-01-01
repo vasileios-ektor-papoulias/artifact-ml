@@ -1,5 +1,7 @@
+from typing import Any
+
 import pytest
-from artifact_core.spi.orchestration import ArtifactRegistry
+from artifact_core.spi.orchestration import ArtifactRegistry, ArtifactType
 from artifact_core.table_comparison.spi import (
     TableComparisonArrayCollectionRegistry,
     TableComparisonArrayRegistry,
@@ -24,13 +26,14 @@ from pytest_mock import MockerFixture
     ],
 )
 def test_build_callback_valid(
-    mocker: MockerFixture, modality: str, registry: type[ArtifactRegistry]
+    mocker: MockerFixture, modality: str, registry: type[ArtifactRegistry[Any, Any, Any]]
 ) -> None:
     get = mocker.patch.object(target=registry, attribute="get")
     resource_spec = mocker.sentinel.resource_spec
+    artifact_type = mocker.Mock(name="artifact_type", spec_set=ArtifactType[Any, Any, Any])
     build_callback = getattr(TableComparisonCallbackFactory, f"build_{modality}_callback")
-    callback = build_callback(**{f"{modality}_type": "CUSTOM"}, resource_spec=resource_spec)
-    assert callback.base_key == "CUSTOM"
+    callback = build_callback(**{f"{modality}_type": artifact_type}, resource_spec=resource_spec)
+    assert callback.base_key is artifact_type.name
     get.assert_called_once_with(
-        artifact_type="CUSTOM", resource_spec=resource_spec, hyperparams=None
+        artifact_type=artifact_type, resource_spec=resource_spec, hyperparams=None
     )

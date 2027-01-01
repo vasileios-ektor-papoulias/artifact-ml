@@ -6,6 +6,7 @@ def test_public_api_exports() -> None:
         "ArtifactPlan",
         "ArtifactPlanBuildContext",
         "CallbackExecutionPlan",
+        "HyperparamsOverride",
         "PlanBuildContext",
     ]
     assert sorted(module.__all__) == sorted(expected_all)

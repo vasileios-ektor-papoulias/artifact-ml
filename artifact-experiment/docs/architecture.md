@@ -47,7 +47,7 @@ graph TB
     
     subgraph "External Dependencies"
         AC["artifact-core<br/>Computation Engine"]
-        EB["Experiment Backends<br/>MLflow, ClearML, Neptune"]
+        EB["Experiment Backends<br/>MLflow, ClearML"]
     end
     
     AP --> ACF

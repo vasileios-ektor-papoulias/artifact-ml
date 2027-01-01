@@ -1,10 +1,14 @@
 from artifact_experiment.table_comparison import (
+    TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
     TableComparisonPlan,
     TableComparisonPlotCollectionType,
+    TableComparisonPlots,
     TableComparisonPlotType,
+    TableComparisonScoreCollections,
     TableComparisonScoreCollectionType,
+    TableComparisonScores,
     TableComparisonScoreType,
 )
 
@@ -38,16 +42,16 @@ class EmptyTableComparisonPlan(TableComparisonPlan):
 class FilledTableComparisonPlan(EmptyTableComparisonPlan):
     @staticmethod
     def _get_score_types() -> list[TableComparisonScoreType]:
-        return [TableComparisonScoreType.MEAN_JS_DISTANCE]
+        return [TableComparisonScores.MEAN_JS_DISTANCE]
 
     @staticmethod
     def _get_plot_types() -> list[TableComparisonPlotType]:
-        return [TableComparisonPlotType.MEAN_ALIGNMENT]
+        return [TableComparisonPlots.MEAN_ALIGNMENT]
 
     @staticmethod
     def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
-        return [TableComparisonScoreCollectionType.JS_DISTANCE]
+        return [TableComparisonScoreCollections.JS_DISTANCE]
 
     @staticmethod
     def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
-        return [TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION]
+        return [TableComparisonArrayCollections.MEAN_JUXTAPOSITION]
