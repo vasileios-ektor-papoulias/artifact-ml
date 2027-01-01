@@ -15,7 +15,9 @@ For instance, tabular synthesizers are evaluated by comparing the characteristic
 Currently, we provide toolkits for the following domains:
 
 - tabular data synthesis,
-- binary classification.
+- binary classification,
+- multiclass classification,
+- regression.
 
 ## Package Organization
 
@@ -64,3 +66,5 @@ score_pdf_plot = engine.produce_binary_classification_plot(
 - [Domain Toolkits: artifact-core ](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/)
     - [Table Comparison Toolkit](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/)
     - [Binary Classification Toolkit](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/)
+    - [Multiclass Classification Toolkit](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/multiclass_classification/)
+    - [Regression Toolkit](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/regression/)

@@ -10,8 +10,7 @@ We plan to continue expanding the framework by releasing engines tailored to oth
 
 - synthetic tabular time-series generation,
 - synthetic image generation,
-- text generation,
-- multiclass classification.
+- text generation.
 
 These extensions will maintain the same core philosophy of decoupling validation logic from model implementation, allowing researchers to focus on innovation while ensuring consistent evaluation practices.
 
