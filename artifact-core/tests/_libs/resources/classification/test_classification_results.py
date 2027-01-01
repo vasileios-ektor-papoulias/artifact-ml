@@ -7,6 +7,7 @@ from artifact_core._libs.resource_specs.classification.spec import ClassSpec
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
     ClassificationResults,
+    DistributionInferenceType,
 )
 from artifact_core._libs.resources.classification.distribution_store import ClassDistributionStore
 from artifact_core._utils.collections.entity_store import IdentifierType
@@ -299,3 +300,15 @@ def test_set_single_raises_on_unknown_distribution_inference(class_spec: ClassSp
     results = UnknownInferenceResults.build_empty(class_spec=class_spec)
     with pytest.raises(ValueError, match="Unrecognized distribution inference type"):
         results.set_single(identifier=0, predicted_class="A")
+
+
+class NaNInferenceResults(ClassificationResults[Any, Any, Any]):
+    _distn_inference_type = DistributionInferenceType.NAN
+
+
+@pytest.mark.unit
+def test_set_single_without_logits_nan_inference(class_spec: ClassSpec):
+    results = NaNInferenceResults.build_empty(class_spec=class_spec)
+    results.set_single(identifier=0, predicted_class="A")
+    assert results.id_to_predicted_class == {0: "A"}
+    assert np.isnan(results.id_to_logits[0]).all()

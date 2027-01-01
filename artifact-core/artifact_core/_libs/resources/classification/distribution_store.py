@@ -109,8 +109,8 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
         self.set_logits(identifier=identifier, logits=arr_logits)
 
     def set_nan(self, identifier: IdentifierType) -> None:
-        arr_probs = np.full(self._class_spec.n_classes, np.nan, dtype=float)
-        self.set_probs(identifier=identifier, probs=arr_probs)
+        arr_logits = np.full(self._class_spec.n_classes, np.nan, dtype=float)
+        self.set(identifier=identifier, value=arr_logits)
 
     def set_concentrated_idx(self, identifier: IdentifierType, class_idx: int) -> None:
         self._require_class_idx(class_idx=class_idx)

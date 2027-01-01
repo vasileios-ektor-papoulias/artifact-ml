@@ -352,3 +352,11 @@ def test_set_logits_raises_on_nan(distribution_store: ClassDistributionStore):
 def test_set_concentrated_idx_raises_on_wrong_type(distribution_store: ClassDistributionStore):
     with pytest.raises(TypeError, match="must be an integer"):
         distribution_store.set_concentrated_idx(identifier=0, class_idx="0")  # type: ignore
+
+
+@pytest.mark.unit
+def test_set_nan(distribution_store: ClassDistributionStore):
+    distribution_store.set_nan(identifier=0)
+    assert np.isnan(distribution_store.get_logits(identifier=0)).all()
+    assert np.isnan(distribution_store.get_probs(identifier=0)).all()
+    assert np.isnan(distribution_store.arr_probs).all()
