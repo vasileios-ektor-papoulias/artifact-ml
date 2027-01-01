@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
@@ -69,10 +69,11 @@ class TableComparisonRoutine(
     def _generate_artifact_resources(
         self,
         model: TableSynthesizer[Any, Any, GenerationParamsTCov],
+        data_splits: Sequence[DataSplit],
     ) -> Mapping[DataSplit, TableComparisonArtifactResources]:
         df_synthetic = model.generate(params=self._hyperparams.generation_params)
         resources_by_split = {}
-        for data_split in self._data.keys():
+        for data_split in data_splits:
             resources = TableComparisonArtifactResources(
                 dataset_real=self._data[data_split].df_real, dataset_synthetic=df_synthetic
             )

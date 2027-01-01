@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Generic, Self, TypeVar
 
@@ -51,17 +51,7 @@ class ArtifactRoutine(
         periods: Mapping[DataSplit, int],
         artifact_plans: Mapping[
             DataSplit,
-            ArtifactPlan[
-                ArtifactResourcesTCov,
-                ResourceSpecProtocolTContr,
-                Any,
-                Any,
-                Any,
-                Any,
-                Any,
-                Any,
-                Any,
-            ],
+            ArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any],
         ],
         hyperparams: ArtifactRoutineHyperparamsTCov,
     ):
@@ -108,14 +98,7 @@ class ArtifactRoutine(
     @abstractmethod
     def _get_artifact_plan(
         cls, data_split: DataSplit
-    ) -> (
-        type[
-            ArtifactPlan[
-                ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any, Any, Any, Any, Any, Any, Any
-            ]
-        ]
-        | None
-    ): ...
+    ) -> type[ArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any]] | None: ...
 
     @classmethod
     @abstractmethod
@@ -123,8 +106,7 @@ class ArtifactRoutine(
 
     @abstractmethod
     def _generate_artifact_resources(
-        self,
-        model: ModelTContr,
+        self, model: ModelTContr, data_splits: Sequence[DataSplit]
     ) -> Mapping[DataSplit, ArtifactResourcesTCov]: ...
 
     def clear_cache(self):
@@ -135,29 +117,29 @@ class ArtifactRoutine(
         data_splits = self._get_active_splits(n_epochs_elapsed=resources.n_epochs_elapsed)
         if not data_splits:
             return
-        artifact_resources_by_split = self._generate_artifact_resources(model=resources.model)
+        artifact_resources_by_split = self._generate_artifact_resources(
+            model=resources.model, data_splits=data_splits
+        )
         for data_split in data_splits:
             artifact_plan = self._artifact_plans[data_split]
             artifact_resources = artifact_resources_by_split[data_split]
             artifact_plan.execute_artifacts(resources=artifact_resources, data_split=data_split)
 
-    def _get_active_splits(self, n_epochs_elapsed: int) -> set[DataSplit]:
-        return {
+    def _get_active_splits(self, n_epochs_elapsed: int) -> list[DataSplit]:
+        return [
             split
-            for split, period in self._periods.items()
-            if split in self._artifact_plans
-            and PeriodicActionTrigger.should_trigger(step=n_epochs_elapsed, period=period)
-        }
+            for split in self._data
+            if split in self._periods
+            and split in self._artifact_plans
+            and PeriodicActionTrigger.should_trigger(
+                step=n_epochs_elapsed, period=self._periods[split]
+            )
+        ]
 
     @classmethod
     def _build_artifact_plan(
         cls, data_split: DataSplit, context: ArtifactPlanBuildContext[ResourceSpecProtocolTContr]
-    ) -> (
-        ArtifactPlan[
-            ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any, Any, Any, Any, Any, Any, Any
-        ]
-        | None
-    ):
+    ) -> ArtifactPlan[ArtifactResourcesTCov, ResourceSpecProtocolTContr, Any] | None:
         plan_class = cls._get_artifact_plan(data_split=data_split)
         if plan_class is not None:
             return plan_class.build(context=context)

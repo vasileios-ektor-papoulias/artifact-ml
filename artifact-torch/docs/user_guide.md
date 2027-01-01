@@ -209,23 +209,28 @@ loader = DataLoader(
 Suggested directory: `components/plans/artifact.py`
 
 ```python
-from artifact_core.table_comparison import (
+from artifact_torch.table_comparison import (
+    TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
     TableComparisonArrayType,
+    TableComparisonPlan,
+    TableComparisonPlotCollections,
     TableComparisonPlotCollectionType,
+    TableComparisonPlots,
     TableComparisonPlotType,
+    TableComparisonScoreCollections,
     TableComparisonScoreCollectionType,
+    TableComparisonScores,
     TableComparisonScoreType,
 )
-from artifact_experiment.table_comparison import TableComparisonPlan
 
 
 class TabularVAEComparisonPlan(TableComparisonPlan):
     @staticmethod
     def _get_score_types() -> list[TableComparisonScoreType]:
         return [
-            TableComparisonScoreType.MEAN_JS_DISTANCE,
-            TableComparisonScoreType.CORRELATION_DISTANCE,
+            TableComparisonScores.MEAN_JS_DISTANCE,
+            TableComparisonScores.CORRELATION_DISTANCE,
         ]
 
     @staticmethod
@@ -235,33 +240,33 @@ class TabularVAEComparisonPlan(TableComparisonPlan):
     @staticmethod
     def _get_plot_types() -> list[TableComparisonPlotType]:
         return [
-            TableComparisonPlotType.PDF,
-            TableComparisonPlotType.CDF,
-            TableComparisonPlotType.DESCRIPTIVE_STATS_ALIGNMENT,
-            TableComparisonPlotType.PCA_JUXTAPOSITION,
-            TableComparisonPlotType.CORRELATION_HEATMAP_JUXTAPOSITION,
+            TableComparisonPlots.PDF,
+            TableComparisonPlots.CDF,
+            TableComparisonPlots.DESCRIPTIVE_STATS_ALIGNMENT,
+            TableComparisonPlots.PCA_JUXTAPOSITION,
+            TableComparisonPlots.CORRELATION_HEATMAP_JUXTAPOSITION,
         ]
 
     @staticmethod
     def _get_score_collection_types() -> list[TableComparisonScoreCollectionType]:
         return [
-            TableComparisonScoreCollectionType.JS_DISTANCE,
+            TableComparisonScoreCollections.JS_DISTANCE,
         ]
 
     @staticmethod
     def _get_array_collection_types() -> list[TableComparisonArrayCollectionType]:
         return [
-            TableComparisonArrayCollectionType.MEAN_JUXTAPOSITION,
-            TableComparisonArrayCollectionType.STD_JUXTAPOSITION,
-            TableComparisonArrayCollectionType.MIN_JUXTAPOSITION,
-            TableComparisonArrayCollectionType.MAX_JUXTAPOSITION,
+            TableComparisonArrayCollections.MEAN_JUXTAPOSITION,
+            TableComparisonArrayCollections.STD_JUXTAPOSITION,
+            TableComparisonArrayCollections.MIN_JUXTAPOSITION,
+            TableComparisonArrayCollections.MAX_JUXTAPOSITION,
         ]
 
     @staticmethod
     def _get_plot_collection_types() -> list[TableComparisonPlotCollectionType]:
         return [
-            TableComparisonPlotCollectionType.PDF,
-            TableComparisonPlotCollectionType.CDF,
+            TableComparisonPlotCollections.PDF,
+            TableComparisonPlotCollections.CDF,
         ]
 ```
 

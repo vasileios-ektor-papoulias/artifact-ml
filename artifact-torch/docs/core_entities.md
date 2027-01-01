@@ -210,4 +210,4 @@ class TabularVAEModelIOPlan(ModelIOPlan[TabularVAEInput, TabularVAEOutput]):
 
 - **Integration with `artifact-core`**: Automatic validation artifact computation during training through artifact routines that coordinate with the appropriate Artifact-ML [domain toolkit](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/). Artifact plans (e.g. `TableComparisonPlan` subclasses) are declared as classes and built by the framework against the experiment's resource spec.
 
-- **Integration with `artifact-experiment`**: Experiment tracking using popular backend services (e.g. [MLflow](https://mlflow.org/), [ClearML](https://clear.ml/), [Neptune](https://neptune.ai/)) or simple filesystem/ in-memory caching. Results flow from callbacks and artifact plans through the tracking queue to the configured tracking client.
+- **Integration with `artifact-experiment`**: Experiment tracking using popular backend services (e.g. [MLflow](https://mlflow.org/), [ClearML](https://clear.ml/)) or simple filesystem/ in-memory caching. Results flow from callbacks and artifact plans through the tracking queue to the configured tracking client.
