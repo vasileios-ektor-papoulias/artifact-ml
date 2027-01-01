@@ -1,11 +1,13 @@
 from collections.abc import Callable
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 from artifact_core._base.typing.artifact_result import PlotCollection
 from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConfig, PlotCombiner
+from matplotlib.backend_bases import FigureCanvasBase
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.backends.backend_svg import FigureCanvasSVG
-from matplotlib.figure import Figure
 
 
 @pytest.fixture
@@ -59,8 +61,29 @@ def test_plot_combiner_factory(
         )
 
 
-def test_combine_raises_outside_agg() -> None:
-    fig = Figure()
-    fig.set_canvas(FigureCanvasSVG(figure=fig))
-    with pytest.raises(RuntimeError, match="only supports Agg"):
-        PlotCombiner.combine(plots={"plot": fig}, config=PlotCombinationConfig())
+@pytest.mark.parametrize("canvas_class", [FigureCanvasBase, FigureCanvasAgg, FigureCanvasSVG])
+def test_combine_draws_figures_of_any_canvas(
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
+    canvas_class: type[FigureCanvasBase],
+) -> None:
+    fig, ax = plt.subplots()
+    ax.plot([1, 2, 3], [3, 1, 2])
+    fig.tight_layout()
+    canvas_agg = FigureCanvasAgg(figure=fig)
+    canvas_agg.draw()
+    expected_image = np.array(canvas_agg.buffer_rgba())
+    canvas = canvas_class(figure=fig)
+    combined_fig = PlotCombiner.combine(plots={"plot": fig}, config=PlotCombinationConfig())
+    (image,) = combined_fig.axes[0].get_images()
+    np.testing.assert_array_equal(np.asarray(image.get_array()), expected_image)
+    assert fig.canvas is canvas
+
+
+def test_combine_draws_closed_figures(
+    set_agg_backend: None, close_all_figs_after_test: None
+) -> None:
+    fig, _ = plt.subplots()
+    plt.close(fig=fig)
+    combined_fig = PlotCombiner.combine(plots={"plot": fig}, config=PlotCombinationConfig())
+    assert len(combined_fig.axes[0].get_images()) == 1
