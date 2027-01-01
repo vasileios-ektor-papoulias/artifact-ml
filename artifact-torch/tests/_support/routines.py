@@ -1,11 +1,13 @@
+from collections.abc import Mapping, Sequence
 from typing import Any
 
+from artifact_core.table_comparison.spi import TableComparisonArtifactResources
 from artifact_experiment.tracking import DataSplit
 from artifact_torch.binary_classification import BinaryClassificationRoutine
 from artifact_torch.nn import Model
 from artifact_torch.nn.plans import BackwardHookPlan, ForwardHookPlan, ModelIOPlan
 from artifact_torch.nn.routines import DataLoaderRoutine, TrainDiagnosticsRoutine
-from artifact_torch.table_comparison import TableComparisonRoutine
+from artifact_torch.table_comparison import TableComparisonRoutine, TableSynthesizer
 
 from tests._support.artifact_plans import AccuracyPlan, MeanJuxtapositionPlan
 from tests._support.classifier import Threshold
@@ -102,6 +104,30 @@ class JuxtapositionRoutine(TableComparisonRoutine[RowCount]):
     @classmethod
     def _get_generation_params(cls) -> RowCount:
         return RowCount(n_rows=3)
+
+
+class RecordingJuxtapositionRoutine(JuxtapositionRoutine):
+    _due_splits: Sequence[DataSplit] = ()
+    _generated_splits: Sequence[DataSplit] = ()
+
+    @property
+    def due_splits(self) -> Sequence[DataSplit]:
+        return self._due_splits
+
+    @property
+    def generated_splits(self) -> Sequence[DataSplit]:
+        return self._generated_splits
+
+    def _generate_artifact_resources(
+        self,
+        # The routine takes a synthesizer of any input and output.
+        model: TableSynthesizer[Any, Any, RowCount],
+        data_splits: Sequence[DataSplit],
+    ) -> Mapping[DataSplit, TableComparisonArtifactResources]:
+        resources = super()._generate_artifact_resources(model=model, data_splits=data_splits)
+        self._due_splits = data_splits
+        self._generated_splits = list(resources)
+        return resources
 
 
 class AccuracyRoutine(BinaryClassificationRoutine[Threshold, list[float]]):

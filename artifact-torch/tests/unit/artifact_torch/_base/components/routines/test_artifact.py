@@ -7,7 +7,7 @@ from artifact_torch.table_comparison import TableComparisonRoutineData
 from pytest_mock import MockerFixture
 
 from tests._support.artifact_plans import MeanJuxtapositionPlan
-from tests._support.routines import JuxtapositionRoutine
+from tests._support.routines import JuxtapositionRoutine, RecordingJuxtapositionRoutine
 from tests._support.synthesizer import ConstantSynthesizer
 
 
@@ -89,3 +89,27 @@ def test_execute_valid_when_no_split_is_due(mocker: MockerFixture, df_real: pd.D
     routine.execute(resources=RoutineResources(model=model, n_epochs_elapsed=1))
     generate.assert_not_called()
     assert routine.scores == {}
+
+
+@pytest.mark.parametrize(
+    "n_epochs_elapsed, expected",
+    [
+        (1, [DataSplit.TEST, DataSplit.TRAIN]),
+        (2, [DataSplit.TEST, DataSplit.VALIDATION, DataSplit.TRAIN]),
+    ],
+)
+def test_execute_valid_generates_resources_of_due_splits_in_order_of_data(
+    df_real: pd.DataFrame, n_epochs_elapsed: int, expected: list[DataSplit]
+) -> None:
+    routine = RecordingJuxtapositionRoutine.build(
+        data={
+            split: TableComparisonRoutineData(df_real=df_real)
+            for split in [DataSplit.TEST, DataSplit.VALIDATION, DataSplit.TRAIN]
+        },
+        data_spec=TabularDataSpec.from_df(df=df_real),
+    )
+    routine.execute(
+        resources=RoutineResources(model=ConstantSynthesizer(), n_epochs_elapsed=n_epochs_elapsed)
+    )
+    assert routine.due_splits == expected
+    assert routine.generated_splits == expected

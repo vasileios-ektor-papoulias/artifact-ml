@@ -89,7 +89,7 @@ Post-epoch monitoring over prescribed data loaders: re-runs the model in evaluat
 The domain-specific validation hook: delegates artifact computation to an `artifact-experiment` plan powered by `artifact-core`. Domain toolkits provide concrete bases---e.g. `TableComparisonRoutine`, which generates synthetic data via the model's `generate(params)` and compares it against the real dataset.
 
 - **Contains**: one **artifact plan** (e.g. a `TableComparisonPlan` subclass) *per data split* (hook: `_get_artifact_plan(data_split)`), plus routine-level hyperparameters (e.g. `_get_generation_params()` for tabular synthesis).
-- **When it runs**: at epoch end, but only for splits whose period matches---`_get_period(data_split)` sets a per-split cadence (return `None` to disable a split).
+- **When it runs**: at epoch end, but only for splits whose period matches---`_get_period(data_split)` sets a per-split cadence (return `None` to disable a split). The routine prepares data only for the splits that are due: a classifier classifies the data of each, and a synthesizer generates one dataset that is compared with the real data of each.
 
 ## The Plans
 
@@ -98,7 +98,7 @@ A *plan* in `artifact-torch` is a declarative grouping of callbacks, sitting bet
 - **`ModelIOPlan[ModelInputT, ModelOutputT]`**: callbacks observing forward-pass inputs and outputs---e.g. the framework's `LossCallback`, or custom callbacks computing metrics from your model's output fields.
 - **`ForwardHookPlan[ModelT]`**: callbacks observing intermediate activations via forward hooks---e.g. `AllActivationsPDF`.
 - **`BackwardHookPlan[ModelT]`**: callbacks observing gradients via backward hooks (train diagnostics only).
-- **Artifact plans** (`ArtifactPlan` from `artifact-experiment`, e.g. `TableComparisonPlan`): declare *which validation artifacts* to compute by artifact type---no callbacks involved; computation is delegated to `artifact-core`.
+- **Artifact plans** (`ArtifactPlan` from `artifact-experiment`, e.g. `TableComparisonPlan`): declare *which validation artifacts* to compute, as lists of artifact types---no callbacks involved; computation is delegated to `artifact-core`.
 
 Custom callbacks tailored to your model's I/O profile extend the base classes in `artifact_torch.nn.callbacks` and are returned from plan hooks alongside framework-provided ones.
 
@@ -119,7 +119,7 @@ The model tracker and early stopper update every epoch.
 Every result reaches two destinations:
 
 1. **In-memory**: routine scores are merged into the trainer's `ScoreCache`, available after (and during) training as the `epoch_scores` dataframe.
-2. **Tracking backend**: callbacks and artifact plans write results through the tracking queue, which the `artifact-experiment` tracking client exports to the configured backend (MLflow, ClearML, Neptune, filesystem, or in-memory).
+2. **Tracking backend**: callbacks and artifact plans write results through the tracking queue, which the `artifact-experiment` tracking client exports to the configured backend (MLflow, ClearML, filesystem, or in-memory).
 
 ## Configuration Summary
 

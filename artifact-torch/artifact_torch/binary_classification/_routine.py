@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
@@ -80,10 +80,12 @@ class BinaryClassificationRoutine(
         return hyperparams
 
     def _generate_artifact_resources(
-        self, model: BinaryClassifier[Any, Any, ClassificationParamsTCov, Any]
+        self,
+        model: BinaryClassifier[Any, Any, ClassificationParamsTCov, Any],
+        data_splits: Sequence[DataSplit],
     ) -> Mapping[DataSplit, BinaryClassificationArtifactResources]:
         resources_by_split = {}
-        for data_split in self._data.keys():
+        for data_split in data_splits:
             classification_results = model.classify(
                 data=self._data[data_split].classification_data,
                 params=self._hyperparams.classification_params,
