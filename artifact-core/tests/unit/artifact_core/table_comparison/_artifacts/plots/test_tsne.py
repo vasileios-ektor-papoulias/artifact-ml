@@ -17,7 +17,7 @@ from pytest_mock import MockerFixture
 @pytest.fixture
 def hyperparams() -> TSNEJuxtapositionPlotHyperparams:
     hyperparams = TSNEJuxtapositionPlotHyperparams(
-        use_categorical=True, perplexity=30.0, learning_rate="auto", max_iter=1000
+        use_categorical=False, perplexity=5.0, learning_rate=50.0, max_iter=300, random_state=7
     )
     return hyperparams
 
@@ -57,6 +57,7 @@ def test_compute(
     assert build_kwargs["projector_config"].perplexity == hyperparams.perplexity
     assert build_kwargs["projector_config"].learning_rate == hyperparams.learning_rate
     assert build_kwargs["projector_config"].max_iter == hyperparams.max_iter
+    assert build_kwargs["projector_config"].random_state == hyperparams.random_state
     mock_proj.produce_projection_comparison_plot.assert_called_once()
     _, plot_kwargs = mock_proj.produce_projection_comparison_plot.call_args
     pd.testing.assert_frame_equal(plot_kwargs["dataset_real"], df_real)

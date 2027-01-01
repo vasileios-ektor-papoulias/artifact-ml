@@ -49,11 +49,11 @@ class ClassificationResourceValidator:
     def _require_compatible_specs(
         true_class_store: ClassStore, classification_results: ClassificationResults
     ) -> None:
-        spec_true = true_class_store.class_names
-        spec_pred = classification_results.class_names
+        spec_true = true_class_store.class_spec
+        spec_pred = classification_results.class_spec
         if spec_true != spec_pred:
             raise ValueError(
-                "Feature-spec category mismatch between ground truth and predictions.\n"
-                f"- true  categories: {spec_true}\n"
-                f"- pred  categories: {spec_pred}"
+                "Class specification mismatch between ground truth and predictions.\n"
+                f"- true: {spec_true}\n"
+                f"- predicted: {spec_pred}"
             )

@@ -25,6 +25,7 @@ class TruncatedSVDHyperparams(ProjectorHyperparams):
 
 class TruncatedSVDProjector(ProjectorBase[TruncatedSVDHyperparams]):
     _n_components = 2
+    _random_state = 0
 
     @classmethod
     def build(
@@ -49,10 +50,27 @@ class TruncatedSVDProjector(ProjectorBase[TruncatedSVDHyperparams]):
 
     def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None:
         try:
-            tsvd_model = TruncatedSVD(n_components=self._n_components)
+            tsvd_model = self._build_model()
             return tsvd_model.fit_transform(X=dataset_preprocessed)
         except (ValueError, LinAlgError, NotFittedError):
             return None
+
+    def _project_comparison(
+        self,
+        dataset_real_preprocessed: pd.DataFrame,
+        dataset_synthetic_preprocessed: pd.DataFrame,
+    ) -> tuple[Array | None, Array | None]:
+        try:
+            tsvd_model = self._build_model()
+            tsvd_model.fit(X=dataset_real_preprocessed)
+            projection_real = tsvd_model.transform(X=dataset_real_preprocessed)
+            projection_synthetic = tsvd_model.transform(X=dataset_synthetic_preprocessed)
+            return projection_real, projection_synthetic
+        except (ValueError, LinAlgError, NotFittedError):
+            return None, None
+
+    def _build_model(self) -> TruncatedSVD:
+        return TruncatedSVD(n_components=self._n_components, random_state=self._random_state)
 
     @classmethod
     def _get_projection_name(cls) -> str:

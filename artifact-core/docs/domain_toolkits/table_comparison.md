@@ -93,9 +93,9 @@ pdf_plot
 - `MIN_ALIGNMENT`: Alignment of minimum values between real and synthetic data.
 - `MAX_ALIGNMENT`: Alignment of maximum values between real and synthetic data.
 - `CORRELATION_HEATMAP_JUXTAPOSITION`: Juxtaposed correlation matrix heatmaps for real and synthetic data.
-- `PCA_JUXTAPOSITION`: Visual PCA projection comparison between real and synthetic data.
-- `TRUNCATED_SVD_JUXTAPOSITION`: Visual truncated SVD projection comparison between real and synthetic data.
-- `TSNE_JUXTAPOSITION`: Visual t-SNE projection comparison between real and synthetic data.
+- `PCA_JUXTAPOSITION`: Real and synthetic data side by side, on the two principal axes of the real data.
+- `TRUNCATED_SVD_JUXTAPOSITION`: Real and synthetic data side by side, on the two leading singular directions of the real data.
+- `TSNE_JUXTAPOSITION`: Real and synthetic data side by side, on one t-SNE map of both.
 
 ### Score Collections
 - `JS_DISTANCE`: Collection of Jensen-Shannon distances for all features.
@@ -126,7 +126,7 @@ The following artifacts take hyperparameters. You can set them [in a configurati
 | `CORRELATION_HEATMAP_JUXTAPOSITION` | `CorrelationHeatmapJuxtapositionPlotHyperparams` | `categorical_association_type`: `CategoricalAssociationType`<br>`continuous_association_type`: `ContinuousAssociationType` |
 | `PCA_JUXTAPOSITION` | `PCAJuxtapositionPlotHyperparams` | `use_categorical`: `bool` |
 | `TRUNCATED_SVD_JUXTAPOSITION` | `TruncatedSVDJuxtapositionPlotHyperparams` | `use_categorical`: `bool` |
-| `TSNE_JUXTAPOSITION` | `TSNEJuxtapositionPlotHyperparams` | `use_categorical`: `bool`<br>`perplexity`: `float`<br>`learning_rate`: `float` or `"auto"`<br>`max_iter`: `int` |
+| `TSNE_JUXTAPOSITION` | `TSNEJuxtapositionPlotHyperparams` | `use_categorical`: `bool`<br>`perplexity`: `float`<br>`learning_rate`: `float` or `"auto"`<br>`max_iter`: `int`<br>`random_state`: `int` |
 | `JS_DISTANCE` | `JSDistanceScoresHyperparams` | `n_bins_cts_histogram`: `int`<br>`categorical_only`: `bool` |
 | `CORRELATION_HEATMAPS` | `CorrelationHeatmapsHyperparams` | `categorical_association_type`: `CategoricalAssociationType`<br>`continuous_association_type`: `ContinuousAssociationType` |
 

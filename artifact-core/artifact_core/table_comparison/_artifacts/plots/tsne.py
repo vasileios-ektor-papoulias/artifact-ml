@@ -16,7 +16,13 @@ class TSNEJuxtapositionPlot(TableComparisonPlot[TSNEJuxtapositionPlotHyperparams
     def _compare_datasets(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
     ) -> Plot:
-        projector_config = TSNEHyperparams(use_categorical=self._hyperparams.use_categorical)
+        projector_config = TSNEHyperparams(
+            use_categorical=self._hyperparams.use_categorical,
+            perplexity=self._hyperparams.perplexity,
+            learning_rate=self._hyperparams.learning_rate,
+            max_iter=self._hyperparams.max_iter,
+            random_state=self._hyperparams.random_state,
+        )
         projector = TSNEProjector.build(
             cat_features=self._resource_spec.cat_features,
             cts_features=self._resource_spec.cts_features,

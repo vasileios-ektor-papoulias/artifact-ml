@@ -43,12 +43,17 @@ class ProjectorBase(ABC, Generic[ProjectorHyperparamsT]):
         projection = self._project(dataset_preprocessed=dataset_preprocessed)
         return projection
 
-    @classmethod
-    @abstractmethod
-    def _get_projection_name(cls) -> str: ...
-
-    @abstractmethod
-    def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None: ...
+    def project_comparison(
+        self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
+    ) -> tuple[Array | None, Array | None]:
+        """Project both datasets onto the same two axes, so that they can be compared."""
+        dataset_real_preprocessed, dataset_synthetic_preprocessed = self._preprocess_jointly(
+            dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
+        )
+        return self._project_comparison(
+            dataset_real_preprocessed=dataset_real_preprocessed,
+            dataset_synthetic_preprocessed=dataset_synthetic_preprocessed,
+        )
 
     def produce_projection_plot(self, dataset: pd.DataFrame) -> Figure:
         dataset_projection = self.project(dataset=dataset)
@@ -61,14 +66,38 @@ class ProjectorBase(ABC, Generic[ProjectorHyperparamsT]):
     def produce_projection_comparison_plot(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
     ) -> Figure:
-        dataset_projection_real = self.project(dataset=dataset_real)
-        dataset_projection_synthetic = self.project(dataset=dataset_synthetic)
+        dataset_projection_real, dataset_projection_synthetic = self.project_comparison(
+            dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
+        )
         fig_projection_comparison = self._plotter.produce_projection_comparison_plot(
             dataset_projection_2d_real=dataset_projection_real,
             dataset_projection_2d_synthetic=dataset_projection_synthetic,
             projection_name=self.projection_name,
         )
         return fig_projection_comparison
+
+    @classmethod
+    @abstractmethod
+    def _get_projection_name(cls) -> str: ...
+
+    @abstractmethod
+    def _project(self, dataset_preprocessed: pd.DataFrame) -> Array | None: ...
+
+    @abstractmethod
+    def _project_comparison(
+        self,
+        dataset_real_preprocessed: pd.DataFrame,
+        dataset_synthetic_preprocessed: pd.DataFrame,
+    ) -> tuple[Array | None, Array | None]: ...
+
+    def _preprocess_jointly(
+        self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
+    ) -> tuple[pd.DataFrame, pd.DataFrame]:
+        # A category found in one dataset alone has to become a column of both.
+        dataset_joint = pd.concat([dataset_real, dataset_synthetic], ignore_index=True)
+        dataset_preprocessed = self._preprocess(dataset=dataset_joint)
+        n_real = len(dataset_real)
+        return dataset_preprocessed.iloc[:n_real], dataset_preprocessed.iloc[n_real:]
 
     def _preprocess(self, dataset: pd.DataFrame) -> pd.DataFrame:
         cts_data = dataset[self._ls_cts_features]
