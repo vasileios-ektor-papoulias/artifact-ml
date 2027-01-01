@@ -29,3 +29,16 @@ def test_log_valid(mocker: MockerFixture, n_logged: dict[str, int], expected_ste
         mocker.call(backend_path=os.path.join(path, "first"), value=0.5, step=expected_step),
         mocker.call(backend_path=os.path.join(path, "second"), value=0.25, step=expected_step),
     ]
+
+
+def test_log_names_mlflow_refuses(mocker: MockerFixture) -> None:
+    run = mocker.Mock(spec_set=MlflowRunAdapter)
+    run.get_ls_score_history.return_value = []
+    MlflowScoreCollectionLogger(run=run).log(
+        item_name="LOSSES", item={"cat (wild)": 1, "R&D": 2, "n/a": 3, "two words": 4}
+    )
+    logged = {
+        os.path.basename(call.kwargs["backend_path"]): call.kwargs["value"]
+        for call in run.log_score.call_args_list
+    }
+    assert logged == {"cat _wild_": 1, "R_D": 2, "n_a": 3, "two words": 4}

@@ -1,6 +1,6 @@
 [project]
 name = "artifact-experiment"
-version = "1.0.0"
+version = "1.1.0"
 description = "Artifact-ML experiment orchestration: declarative builder toolkit for reusable validation workflows with integrated tracking."
 authors = [
     {name = "Vasileios Ektor Papoulias",email = "hector.papoulias@gmail.com"}
@@ -20,7 +20,7 @@ dependencies = [
     "mlflow>=2.22.0,<3.0.0",
     "clearml>=2.0.0,<3.0.0",
     "ipywidgets>=8.1.7,<9.0.0",
-    "artifact-core>=1.0.0,<2.0.0",
+    "artifact-core>=1.2.0,<2.0.0",
 ]
 
 [project.urls]
