@@ -10,7 +10,7 @@
 
 ### User Specification Layer
 
-- **ArtifactPlan**: Provides declarative validation specification through subclass hooks. Users subclass a domain plan such as `TableComparisonPlan` or `BinaryClassificationPlan` and instantiate it with `create(resource_spec=..., tracking_client=...)`.
+- **ArtifactPlan**: Provides declarative validation specification through subclass hooks. Users subclass a domain plan such as `TableComparisonPlan` or `BinaryClassificationPlan` and instantiate it with `create(resource_spec=..., tracking_client=...)`. Optional hooks override the hyperparameters of individual artifacts.
 
 ```python
 class MyArtifactPlan(TableComparisonPlan):

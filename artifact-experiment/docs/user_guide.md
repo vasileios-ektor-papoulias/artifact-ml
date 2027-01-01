@@ -62,6 +62,50 @@ class MyArtifactPlan(TableComparisonPlan):
 
 **Note**: all six type getters are required abstract hooks. Returning an empty list (as `_get_array_types` does above) declares that no artifacts of that kind should be computed.
 
+### Overriding Hyperparameters
+
+Artifacts are computed with the hyperparameters in your [configuration](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#configuring-artifact-hyperparameters). To use others in a specific plan, implement the optional override hooks:
+
+```python
+from typing import Dict
+
+from artifact_core.spi.artifact import ArtifactHyperparams
+from artifact_core.table_comparison.hyperparams import MeanJSDistanceScoreHyperparams
+
+class MyFineGrainedPlan(MyArtifactPlan):
+    @staticmethod
+    def _get_score_hyperparams_overrides() -> Dict[TableComparisonScoreType, ArtifactHyperparams]:
+        return {
+            TableComparisonScoreType.MEAN_JS_DISTANCE: MeanJSDistanceScoreHyperparams(
+                n_bins_cts_histogram=50,
+                categorical_only=False,
+            ),
+        }
+```
+
+There is one such hook for each kind of artifact: `_get_plot_hyperparams_overrides` for plots, `_get_score_collection_hyperparams_overrides` for score collections, and so on. Artifacts without an override keep their configured hyperparameters.
+
+**Note**: an override provides all hyperparameters of its artifact. Unlike a configuration file, it is not merged with the defaults.
+
+The toolkit pages of `artifact-core` list the hyperparameters of each artifact: [table comparison](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/#hyperparameters), [binary classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/#hyperparameters).
+
+[Custom artifacts](https://artifact-ml.readthedocs.io/en/latest/artifact-core/user_guide/#implementing-custom-artifacts) have hooks of their own. A plan lists them by name, and their hyperparameters are written as in the configuration file:
+
+```python
+from typing import Any, Dict, List
+
+class MyCustomScorePlan(MyArtifactPlan):
+    @staticmethod
+    def _get_custom_score_types() -> List[str]:
+        return ["CUSTOM_SCORE"]
+
+    @staticmethod
+    def _get_custom_score_hyperparams_overrides() -> Dict[str, Dict[str, Any]]:
+        return {"CUSTOM_SCORE": {"threshold": 0.5, "use_weights": True}}
+```
+
+Overrides are checked when the plan is created. An override for an artifact that the plan does not list raises a `ValueError`.
+
 ### Validation Plan Execution
 
 ```python
