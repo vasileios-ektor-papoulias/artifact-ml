@@ -15,7 +15,7 @@ mlflow.db-*
 *mlruns
 
 
-# Poetry virtual environments (per subpackage)
+# Virtual environments (per subpackage)
 **/.venv/
 
 # VS Code and other IDEs
