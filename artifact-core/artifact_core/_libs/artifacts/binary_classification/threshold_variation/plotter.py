@@ -1,34 +1,20 @@
 from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
-from enum import Enum
-from typing import Literal
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from sklearn.metrics import (
-    average_precision_score,
-    det_curve,
-    precision_recall_curve,
-    roc_auc_score,
-    roc_curve,
-)
 
 from artifact_core._base.typing.artifact_result import Array
-from artifact_core._utils.collections.map_aligner import MapAligner
-
-ThresholdVariationCurveTypeLiteral = Literal[
-    "ROC", "PR", "DET", "TPR_THRESHOLD", "PRECISION_THRESHOLD"
-]
-
-
-class ThresholdVariationCurveType(Enum):
-    ROC = "roc"  # Receiver Operator Characteristic/ Recall vs FPR
-    PR = "pr"  # Precision vs Recall
-    DET = "det"  # Decision Error Tradeoff/ FNR vs FPR
-    RECALL_THRESHOLD = "recall_threshold"  # Recall vs Decision Threshold
-    PRECISION_THRESHOLD = "precision_threshold"  # Precision vs Decision Threshold
+from artifact_core._libs.artifacts.binary_classification.threshold_variation.calculator import (
+    ThresholdVariationMetric,
+    ThresholdVariationMetricCalculator,
+)
+from artifact_core._libs.artifacts.binary_classification.threshold_variation.curves import (
+    ThresholdVariationCurveCalculator,
+    ThresholdVariationCurveType,
+)
 
 
 @dataclass(frozen=True)
@@ -68,43 +54,52 @@ class ThresholdVariationCurvePlotter:
         probs: Mapping[Hashable, float],
         config: ThresholdVariationCurvePlotterConfig = ThresholdVariationCurvePlotterConfig(),
     ) -> Figure:
-        _, y_true, y_probs = MapAligner.align(left=true, right=probs)
-        y_true_bin = np.asarray(y_true, dtype=int)
-        y_probs_arr = np.asarray(y_probs, dtype=float)
+        arr_curve = ThresholdVariationCurveCalculator.compute(
+            curve_type=curve_type, true=true, probs=probs
+        )
         if curve_type is ThresholdVariationCurveType.ROC:
-            fig = cls._plot_roc(y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config)
-        elif curve_type is ThresholdVariationCurveType.PR:
-            fig = cls._plot_pr(y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config)
-        elif curve_type is ThresholdVariationCurveType.DET:
-            fig = cls._plot_det(y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config)
-        elif curve_type is ThresholdVariationCurveType.RECALL_THRESHOLD:
-            fig = cls._plot_recall_threshold(
-                y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config
+            roc_auc = ThresholdVariationMetricCalculator.compute(
+                metric_type=ThresholdVariationMetric.ROC_AUC, true=true, probs=probs
             )
+            fig = cls._plot_roc(arr_curve=arr_curve, roc_auc=roc_auc, config=config)
+        elif curve_type is ThresholdVariationCurveType.PR:
+            pr_auc = ThresholdVariationMetricCalculator.compute(
+                metric_type=ThresholdVariationMetric.PR_AUC, true=true, probs=probs
+            )
+            fig = cls._plot_pr(
+                arr_curve=arr_curve,
+                pr_auc=pr_auc,
+                prevalence=cls._compute_prevalence(true=true),
+                config=config,
+            )
+        elif curve_type is ThresholdVariationCurveType.DET:
+            fig = cls._plot_det(arr_curve=arr_curve, config=config)
+        elif curve_type is ThresholdVariationCurveType.RECALL_THRESHOLD:
+            fig = cls._plot_recall_threshold(arr_curve=arr_curve, config=config)
         elif curve_type is ThresholdVariationCurveType.PRECISION_THRESHOLD:
             fig = cls._plot_precision_threshold(
-                y_true_bin=y_true_bin, y_probs=y_probs_arr, config=config
+                arr_curve=arr_curve,
+                prevalence=cls._compute_prevalence(true=true),
+                config=config,
             )
         else:
             raise ValueError(f"Unsupported curve type: {curve_type}")
-
         plt.close(fig)
         return fig
 
     @classmethod
     def _plot_roc(
         cls,
-        y_true_bin: Array,
-        y_probs: Array,
+        arr_curve: Array,
+        roc_auc: float,
         config: ThresholdVariationCurvePlotterConfig,
     ) -> Figure:
-        if not cls._has_both_classes(y_true_bin=y_true_bin):
+        if len(arr_curve) == 0:
             return cls._empty_fig(
                 config=config,
                 note="Receiver Operator Characteristic (ROC) Curve (needs both classes)",
             )
-        fpr, tpr, _ = roc_curve(y_true=y_true_bin, y_score=y_probs)
-        auc = float(roc_auc_score(y_true=y_true_bin, y_score=y_probs))
+        fpr, tpr, _ = arr_curve.T
         fig, ax = plt.subplots(figsize=config.figsize, dpi=config.dpi)
         ax.plot(
             fpr,
@@ -112,7 +107,7 @@ class ThresholdVariationCurvePlotter:
             lw=config.linewidth,
             color=config.color,
             alpha=config.alpha,
-            label=f"ROC (AUC={auc:.3f})",
+            label=f"ROC (AUC={roc_auc:.3f})",
         )
         if config.show_baseline:
             ax.plot(
@@ -139,12 +134,12 @@ class ThresholdVariationCurvePlotter:
     @classmethod
     def _plot_pr(
         cls,
-        y_true_bin: Array,
-        y_probs: Array,
+        arr_curve: Array,
+        pr_auc: float,
+        prevalence: float,
         config: ThresholdVariationCurvePlotterConfig,
     ) -> Figure:
-        precision, recall, _ = precision_recall_curve(y_true_bin, y_probs)
-        pr_auc = float(average_precision_score(y_true=y_true_bin, y_score=y_probs))
+        recall, precision, _ = arr_curve.T
         fig, ax = plt.subplots(figsize=config.figsize, dpi=config.dpi)
         ax.plot(
             recall,
@@ -155,7 +150,6 @@ class ThresholdVariationCurvePlotter:
             label=f"PR (PR-AUC (AP)={pr_auc:.3f})",
         )
         if config.show_baseline:
-            prevalence = y_true_bin.mean()
             ax.hlines(
                 prevalence,
                 xmin=0,
@@ -176,15 +170,14 @@ class ThresholdVariationCurvePlotter:
     @classmethod
     def _plot_det(
         cls,
-        y_true_bin: Array,
-        y_probs: Array,
+        arr_curve: Array,
         config: ThresholdVariationCurvePlotterConfig,
     ) -> Figure:
-        if not cls._has_both_classes(y_true_bin=y_true_bin):
+        if len(arr_curve) == 0:
             return cls._empty_fig(
                 config=config, note="Decision Error Tradeoff (DET) Curve (needs both classes)"
             )
-        fpr, fnr, _ = det_curve(y_true=y_true_bin, y_score=y_probs)
+        fpr, fnr, _ = arr_curve.T
         fig, ax = plt.subplots(figsize=config.figsize, dpi=config.dpi)
         ax.plot(fpr, fnr, lw=config.linewidth, color=config.color, alpha=config.alpha, label="DET")
         if config.show_baseline:
@@ -212,19 +205,16 @@ class ThresholdVariationCurvePlotter:
     @classmethod
     def _plot_recall_threshold(
         cls,
-        y_true_bin: Array,
-        y_probs: Array,
+        arr_curve: Array,
         config: ThresholdVariationCurvePlotterConfig,
     ) -> Figure:
-        if not cls._has_both_classes(y_true_bin=y_true_bin):
+        if len(arr_curve) == 0:
             return cls._empty_fig(config=config, note="Recall-Threshold Curve (needs both classes)")
-        _, tpr, thr = roc_curve(y_true=y_true_bin, y_score=y_probs)
-        thr = thr[1:]
-        tpr = tpr[1:]
+        thresholds, recall = arr_curve.T
         fig, ax = plt.subplots(figsize=config.figsize, dpi=config.dpi)
         ax.plot(
-            thr,
-            tpr,
+            thresholds,
+            recall,
             lw=config.linewidth,
             color=config.color,
             alpha=config.alpha,
@@ -255,22 +245,21 @@ class ThresholdVariationCurvePlotter:
     @classmethod
     def _plot_precision_threshold(
         cls,
-        y_true_bin: Array,
-        y_probs: Array,
+        arr_curve: Array,
+        prevalence: float,
         config: ThresholdVariationCurvePlotterConfig,
     ) -> Figure:
-        precision, _, thr = precision_recall_curve(y_true_bin, y_probs)
+        thresholds, precision = arr_curve.T
         fig, ax = plt.subplots(figsize=config.figsize, dpi=config.dpi)
         ax.plot(
-            thr,
-            precision[:-1],
+            thresholds,
+            precision,
             lw=config.linewidth,
             color=config.color,
             alpha=config.alpha,
             label="Precision-Threshold",
         )
         if config.show_baseline:
-            prevalence = y_true_bin.mean()
             ax.hlines(
                 prevalence,
                 xmin=0,
@@ -301,11 +290,8 @@ class ThresholdVariationCurvePlotter:
         ax.grid(True, linestyle="--", linewidth=0.7, alpha=0.6)
 
     @staticmethod
-    def _has_both_classes(y_true_bin: Array) -> bool:
-        has_true = np.any(y_true_bin == 1)
-        has_false = np.any(y_true_bin == 0)
-        has_both = bool(has_true and has_false)
-        return has_both
+    def _compute_prevalence(true: Mapping[Hashable, bool]) -> float:
+        return float(np.mean([bool(is_pos) for is_pos in true.values()]))
 
     @staticmethod
     def _empty_fig(config: ThresholdVariationCurvePlotterConfig, note: str) -> Figure:

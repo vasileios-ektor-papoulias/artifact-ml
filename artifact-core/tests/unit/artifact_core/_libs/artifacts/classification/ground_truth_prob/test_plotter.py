@@ -3,6 +3,9 @@ import pytest
 from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (  # noqa: E501
     GroundTruthProbCalculator,
 )
+from artifact_core._libs.artifacts.classification.ground_truth_prob.pdf_calculator import (
+    GroundTruthProbPDFCalculator,
+)
 from artifact_core._libs.artifacts.classification.ground_truth_prob.plotter import (  # noqa: E501
     GroundTruthProbPDFPlotter,
 )
@@ -54,7 +57,8 @@ def test_plot(
     spy_calculator = mocker.spy(  # noqa: E501
         obj=GroundTruthProbCalculator, name="compute_id_to_prob_ground_truth"
     )
-    spy_plotter = mocker.spy(obj=PDFPlotter, name="plot_pdf")
+    spy_pdf_calculator = mocker.spy(obj=GroundTruthProbPDFCalculator, name="compute")
+    spy_plotter = mocker.spy(obj=PDFPlotter, name="plot_arr_pdf")
     result = GroundTruthProbPDFPlotter.plot(
         classification_results=classification_results,
         true_class_store=true_class_store,
@@ -63,6 +67,7 @@ def test_plot(
     assert result.get_axes()
     spy_calculator.assert_called_once()
     spy_plotter.assert_called_once()
+    assert spy_plotter.call_args.kwargs["arr_pdf"] is spy_pdf_calculator.spy_return
     assert spy_plotter.call_args.kwargs["feature_name"] == "P(y=ground_truth)"
 
 

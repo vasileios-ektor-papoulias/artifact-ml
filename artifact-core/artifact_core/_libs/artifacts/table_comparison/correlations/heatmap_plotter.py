@@ -52,9 +52,26 @@ class CorrelationHeatmapPlotter:
         combined_title="Pairwise Correlation Heatmaps",
         combined_title_vertical_position=1.1,
     )
-    _combined_plot_real_key = "Real"
-    _combined_plot_synthetic_key = "Synthetic"
-    _combined_plor_difference_key = "Absolute Difference"
+
+    @classmethod
+    def get_combined_correlation_heatmaps(
+        cls,
+        categorical_correlation_type: CategoricalAssociationType,
+        continuous_correlation_type: ContinuousAssociationType,
+        dataset_real: pd.DataFrame,
+        dataset_synthetic: pd.DataFrame,
+        cat_features: Sequence[str],
+        plot_combiner_config: PlotCombinationConfig = _plot_combiner_config,
+    ) -> Figure:
+        plots = cls.get_correlation_heatmap_collection(
+            categorical_correlation_type=categorical_correlation_type,
+            continuous_correlation_type=continuous_correlation_type,
+            dataset_real=dataset_real,
+            dataset_synthetic=dataset_synthetic,
+            cat_features=cat_features,
+        )
+        combined_plot = PlotCombiner.combine(plots=plots, config=plot_combiner_config)
+        return combined_plot
 
     @classmethod
     def get_correlation_heatmap_collection(
@@ -65,97 +82,7 @@ class CorrelationHeatmapPlotter:
         dataset_synthetic: pd.DataFrame,
         cat_features: Sequence[str],
     ) -> Mapping[str, Figure]:
-        dict_plots = {}
-        dict_plots[cls._combined_plot_real_key] = cls.get_correlation_heatmap(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset=dataset_real,
-            cat_features=cat_features,
-        )
-        dict_plots[cls._combined_plot_synthetic_key] = cls.get_correlation_heatmap(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset=dataset_synthetic,
-            cat_features=cat_features,
-        )
-        dict_plots[cls._combined_plor_difference_key] = cls.get_correlation_difference_heatmap(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset_real=dataset_real,
-            dataset_synthetic=dataset_synthetic,
-            cat_features=cat_features,
-        )
-        return dict_plots
-
-    @classmethod
-    def get_combined_correlation_heatmaps(
-        cls,
-        categorical_correlation_type: CategoricalAssociationType,
-        continuous_correlation_type: ContinuousAssociationType,
-        dataset_real: pd.DataFrame,
-        dataset_synthetic: pd.DataFrame,
-        cat_features: Sequence[str],
-        plot_combiner_config=_plot_combiner_config,
-    ) -> Figure:
-        dict_plots = {}
-        dict_plots[cls._combined_plot_real_key] = cls.get_correlation_heatmap(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset=dataset_real,
-            cat_features=cat_features,
-        )
-        dict_plots[cls._combined_plot_synthetic_key] = cls.get_correlation_heatmap(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset=dataset_synthetic,
-            cat_features=cat_features,
-        )
-        dict_plots[cls._combined_plor_difference_key] = cls.get_correlation_difference_heatmap(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset_real=dataset_real,
-            dataset_synthetic=dataset_synthetic,
-            cat_features=cat_features,
-        )
-        combined_plot = PlotCombiner.combine(plots=dict_plots, config=plot_combiner_config)
-        return combined_plot
-
-    @classmethod
-    def get_correlation_heatmap(
-        cls,
-        categorical_correlation_type: CategoricalAssociationType,
-        continuous_correlation_type: ContinuousAssociationType,
-        dataset: pd.DataFrame,
-        cat_features: Sequence[str],
-    ) -> Figure:
-        df_correlations = CorrelationCalculator.compute_df_correlations(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset=dataset,
-            cat_features=cat_features,
-        )
-        subtitle = cls._get_heatmap_subtitle(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-        )
-        fig_correlation_heatmap = cls._format_fig_heatmap(
-            df_heatmap=df_correlations,
-            subtitle=subtitle,
-            config=cls._correlation_heatmap_config,
-        )
-        assert isinstance(fig_correlation_heatmap, Figure)
-        return fig_correlation_heatmap
-
-    @classmethod
-    def get_correlation_difference_heatmap(
-        cls,
-        categorical_correlation_type: CategoricalAssociationType,
-        continuous_correlation_type: ContinuousAssociationType,
-        dataset_real: pd.DataFrame,
-        dataset_synthetic: pd.DataFrame,
-        cat_features: Sequence[str],
-    ) -> Figure:
-        df_correlation_difference = CorrelationCalculator.compute_df_correlation_difference(
+        panel_to_df = CorrelationCalculator.compute_df_collection(
             categorical_correlation_type=categorical_correlation_type,
             continuous_correlation_type=continuous_correlation_type,
             dataset_real=dataset_real,
@@ -166,13 +93,16 @@ class CorrelationHeatmapPlotter:
             categorical_correlation_type=categorical_correlation_type,
             continuous_correlation_type=continuous_correlation_type,
         )
-        fig_correlation_difference_heatmap = cls._format_fig_heatmap(
-            df_heatmap=df_correlation_difference,
-            subtitle=subtitle,
-            config=cls._correlation_difference_heatmap_config,
-        )
-        assert isinstance(fig_correlation_difference_heatmap, Figure)
-        return fig_correlation_difference_heatmap
+        return {
+            panel: cls._format_fig_heatmap(
+                df_heatmap=df_heatmap,
+                subtitle=subtitle,
+                config=cls._correlation_difference_heatmap_config
+                if panel == CorrelationCalculator.difference_key
+                else cls._correlation_heatmap_config,
+            )
+            for panel, df_heatmap in panel_to_df.items()
+        }
 
     @classmethod
     def _format_fig_heatmap(
@@ -180,7 +110,7 @@ class CorrelationHeatmapPlotter:
         df_heatmap: pd.DataFrame,
         subtitle: str,
         config: CorrelationHeatmapConfig,
-    ):
+    ) -> Figure:
         ax = sns.heatmap(
             df_heatmap,
             cmap=config.colormap,

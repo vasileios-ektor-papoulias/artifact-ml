@@ -93,13 +93,11 @@ def test_produce_projection_plot(
 
 
 @pytest.mark.parametrize(
-    "projection_2d_real_dispatcher, projection_2d_synthetic_dispatcher, "
-    + "projection_plotter_dispatcher, projection_name, "
+    "arr_juxtaposition, projection_plotter_dispatcher, projection_name, "
     + "expected_title, expected_axes_count, expected_dpi",
     [
         (
-            "projection_2d_real",
-            "projection_2d_synthetic",
+            np.array([[1.0, 2.0, 0.0], [3.0, 4.0, 0.0], [1.5, 2.5, 1.0]]),
             "default_projection_plotter",
             "PCA",
             "2D Projection Comparison: PCA",
@@ -107,8 +105,7 @@ def test_produce_projection_plot(
             None,
         ),
         (
-            "projection_2d_real",
-            "null",
+            np.empty(shape=(0, 3)),
             "default_projection_plotter",
             "PCA",
             "2D Projection Comparison: PCA",
@@ -116,8 +113,7 @@ def test_produce_projection_plot(
             None,
         ),
         (
-            "projection_2d_real",
-            "projection_2d_synthetic",
+            np.array([[1.0, 2.0, 0.0], [3.0, 4.0, 0.0], [1.5, 2.5, 1.0]]),
             "custom_projection_plotter",
             "PCA",
             "Custom Combined Title: PCA",
@@ -125,29 +121,21 @@ def test_produce_projection_plot(
             100,
         ),
     ],
-    indirect=[
-        "projection_2d_real_dispatcher",
-        "projection_2d_synthetic_dispatcher",
-        "projection_plotter_dispatcher",
-    ],
+    indirect=["projection_plotter_dispatcher"],
 )
 def test_produce_projection_comparison_plot(
     set_agg_backend,
     close_all_figs_after_test,
-    projection_2d_real_dispatcher: Array | None,
-    projection_2d_synthetic_dispatcher: Array | None,
+    arr_juxtaposition: Array,
     projection_plotter_dispatcher: ProjectionPlotter,
     projection_name: str,
     expected_title: str,
     expected_axes_count: int,
     expected_dpi: float | None,
 ) -> None:
-    real_projection_data = projection_2d_real_dispatcher
-    synthetic_projection_data = projection_2d_synthetic_dispatcher
     plotter = projection_plotter_dispatcher
     result = plotter.produce_projection_comparison_plot(
-        dataset_projection_2d_real=real_projection_data,
-        dataset_projection_2d_synthetic=synthetic_projection_data,
+        arr_juxtaposition=arr_juxtaposition,
         projection_name=projection_name,
     )
     assert isinstance(result, Figure), "Result should be a Figure"
@@ -184,10 +172,9 @@ def test_produce_projection_comparison_plot_labels(
     config: ProjectionPlotterConfig,
     expected_labels: list[str],
 ) -> None:
-    projection = np.array([[1.0, 2.0], [3.0, 4.0]])
+    arr_juxtaposition = np.array([[1.0, 2.0, 0.0], [3.0, 4.0, 1.0]])
     result = ProjectionPlotter(config=config).produce_projection_comparison_plot(
-        dataset_projection_2d_real=projection,
-        dataset_projection_2d_synthetic=projection,
+        arr_juxtaposition=arr_juxtaposition,
         projection_name="PCA",
     )
     assert [ax.get_title() for ax in result.axes] == expected_labels
@@ -205,11 +192,9 @@ def test_produce_projection_comparison_plot_shares_axis_limits(
     mocker: MockerFixture, set_agg_backend, close_all_figs_after_test
 ) -> None:
     spy_combine = mocker.spy(obj=PlotCombiner, name="combine")
-    projection_real = np.array([[0.0, 0.0], [1.0, 1.0]])
-    projection_synthetic = projection_real + 50.0
+    arr_juxtaposition = np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 0.0], [51.0, 51.0, 1.0]])
     ProjectionPlotter().produce_projection_comparison_plot(
-        dataset_projection_2d_real=projection_real,
-        dataset_projection_2d_synthetic=projection_synthetic,
+        arr_juxtaposition=arr_juxtaposition,
         projection_name="PCA",
     )
     ax_real, ax_synthetic = (fig.axes[0] for fig in spy_combine.call_args.kwargs["plots"].values())

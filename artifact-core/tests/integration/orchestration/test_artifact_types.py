@@ -1,3 +1,5 @@
+import re
+from dataclasses import asdict
 from enum import Enum
 from types import ModuleType
 from typing import Any, get_args, get_type_hints
@@ -76,6 +78,33 @@ ARTIFACT_TYPES = [
     for artifact_type in catalog.get_artifact_types()
 ]
 
+PLOTS_AND_ARRAYS: list[tuple[CatalogAndRegistry, CatalogAndRegistry]] = [
+    (
+        (TableComparisonPlots, TableComparisonPlotRegistry),
+        (TableComparisonArrays, TableComparisonArrayRegistry),
+    ),
+    (
+        (TableComparisonPlotCollections, TableComparisonPlotCollectionRegistry),
+        (TableComparisonArrayCollections, TableComparisonArrayCollectionRegistry),
+    ),
+    (
+        (BinaryClassificationPlots, BinaryClassificationPlotRegistry),
+        (BinaryClassificationArrays, BinaryClassificationArrayRegistry),
+    ),
+    (
+        (BinaryClassificationPlotCollections, BinaryClassificationPlotCollectionRegistry),
+        (BinaryClassificationArrayCollections, BinaryClassificationArrayCollectionRegistry),
+    ),
+]
+
+PLOT_TYPES = [
+    pytest.param(plot_type, plot_registry, array_catalog, array_registry, id=repr(plot_type))
+    for (plot_catalog, plot_registry), (array_catalog, array_registry) in PLOTS_AND_ARRAYS
+    for plot_type in plot_catalog.get_artifact_types()
+]
+
+IRREGULAR_ARRAY_NAMES = {"CONFUSION_MATRIX_PLOTS": "CONFUSION_MATRICES"}
+
 
 def _find_enums(annotation: Any) -> list[type[Enum]]:
     if isinstance(annotation, type) and issubclass(annotation, Enum):
@@ -98,6 +127,23 @@ def test_hyperparams_class_is_exported(
         for enum in _find_enums(annotation=annotation):
             assert enum.__name__ in module.__all__
             assert getattr(module, enum.__name__) is enum
+
+
+@pytest.mark.parametrize("plot_type, plot_registry, array_catalog, array_registry", PLOT_TYPES)
+def test_plot_has_an_array(
+    mocker: MockerFixture,
+    plot_type: ArtifactType[Any, Any, Any],
+    plot_registry: type[ArtifactRegistry[Any, Any, Any]],
+    array_catalog: type[ArtifactCatalog],
+    array_registry: type[ArtifactRegistry[Any, Any, Any]],
+) -> None:
+    array_name = IRREGULAR_ARRAY_NAMES.get(
+        plot_type.name, re.sub(pattern="_PLOT(S?)$", repl=r"\1", string=plot_type.name)
+    )
+    array_type = getattr(array_catalog, array_name)
+    plot = plot_registry.get(artifact_type=plot_type, resource_spec=mocker.Mock())
+    array = array_registry.get(artifact_type=array_type, resource_spec=mocker.Mock())
+    assert asdict(array.hyperparams) == asdict(plot.hyperparams)
 
 
 @pytest.mark.parametrize("artifact_type, module, registry", ARTIFACT_TYPES)

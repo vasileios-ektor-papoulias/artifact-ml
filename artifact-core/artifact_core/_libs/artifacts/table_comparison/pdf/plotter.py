@@ -3,6 +3,7 @@ from collections.abc import Mapping, Sequence
 import pandas as pd
 from matplotlib.figure import Figure
 
+from artifact_core._libs.artifacts.table_comparison.pdf.calculator import TabularPDFCalculator
 from artifact_core._libs.tools.plotters.pdf_plotter import PDFConfig, PDFPlotter
 from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConfig, PlotCombiner
 from artifact_core._libs.tools.plotters.pmf_plotter import PMFConfig, PMFPlotter
@@ -17,7 +18,6 @@ class TabularPDFPlotter:
         axis_font_size="14",
         minor_ax_grid_linewidth=0.1,
         major_ax_grid_linewidth=1.0,
-        cts_density_n_bins=50,
         cts_density_enable_kde=True,
         cts_densitiy_alpha=0.7,
     )
@@ -64,20 +64,23 @@ class TabularPDFPlotter:
         cat_features: Sequence[str],
         cat_unique_map: Mapping[str, Sequence[str]],
     ) -> Mapping[str, Figure]:
-        dict_plots = {}
-        for feature in features_order:
-            if feature in cat_features:
-                fig = PMFPlotter.plot_pmf(
-                    sr_data=dataset[feature],
-                    feature_name=feature,
-                    unique_categories=cat_unique_map.get(feature, []),
-                    config=cls._pmf_config,
-                )
-            elif feature in cts_features:
-                fig = PDFPlotter.plot_pdf(
-                    sr_data=dataset[feature], feature_name=feature, config=cls._pdf_config
-                )
-            else:
-                continue
-            dict_plots[feature] = fig
-        return dict_plots
+        feature_to_array = TabularPDFCalculator.compute_collection(
+            ls_datasets=[dataset],
+            features_order=features_order,
+            cts_features=cts_features,
+            cat_features=cat_features,
+            cat_unique_map=cat_unique_map,
+        )
+        return {
+            feature: PMFPlotter.plot_pmf(
+                arr_pmf=array,
+                unique_categories=cat_unique_map.get(feature, []),
+                feature_name=feature,
+                config=cls._pmf_config,
+            )
+            if feature in cat_features
+            else PDFPlotter.plot_arr_pdf(
+                arr_pdf=array, feature_name=feature, config=cls._pdf_config
+            )
+            for feature, array in feature_to_array.items()
+        }

@@ -2,8 +2,12 @@ from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
 import pandas as pd
-import seaborn as sns
 from matplotlib.figure import Figure
+
+from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
+from artifact_core._libs.tools.calculators.pdf_calculator import PDFCalculator
+from artifact_core._libs.tools.plotters.density_drawer import DensityDrawer
 
 
 @dataclass(frozen=True)
@@ -20,21 +24,43 @@ class PDFConfig:
 
 
 class PDFPlotter:
+    _min_curve_bins = 200
+
     @classmethod
     def plot_pdf(
         cls, sr_data: pd.Series, feature_name: str | None = None, config: PDFConfig = PDFConfig()
     ) -> Figure:
+        arr_pdf = PDFCalculator.compute(ls_samples=[sr_data], n_bins=config.cts_density_n_bins)
+        # A few wide bins are too coarse for the smoothed density.
+        arr_curve = PDFCalculator.compute(
+            ls_samples=[sr_data], n_bins=max(config.cts_density_n_bins, cls._min_curve_bins)
+        )
+        return cls._plot(
+            arr_pdf=arr_pdf, arr_curve=arr_curve, feature_name=feature_name, config=config
+        )
+
+    @classmethod
+    def plot_arr_pdf(
+        cls, arr_pdf: Array, feature_name: str | None = None, config: PDFConfig = PDFConfig()
+    ) -> Figure:
+        return cls._plot(
+            arr_pdf=arr_pdf, arr_curve=arr_pdf, feature_name=feature_name, config=config
+        )
+
+    @classmethod
+    def _plot(
+        cls, arr_pdf: Array, arr_curve: Array, feature_name: str | None, config: PDFConfig
+    ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
         fig, ax = plt.subplots()
         plt.close(fig)
-        sns.histplot(
-            data=sr_data.dropna(),  # pyright: ignore[reportArgumentType]
-            bins=config.cts_density_n_bins,
-            stat="density",
+        DensityDrawer.draw(
+            ax=ax,
+            arr_bins=ArrayStacker.select(arr_stacked=arr_pdf, number=0),
+            arr_curve=ArrayStacker.select(arr_stacked=arr_curve, number=0),
             color=config.plot_color,
             alpha=config.cts_densitiy_alpha,
-            kde=config.cts_density_enable_kde,
-            ax=ax,
+            enable_kde=config.cts_density_enable_kde,
         )
         ax.grid(
             visible=True,

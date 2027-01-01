@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+from artifact_core._libs.tools.calculators.pdf_calculator import PDFCalculator
 from artifact_core._libs.tools.plotters.overlaid_pdf_plotter import (
     OverlaidPDFConfig,
     OverlaidPDFPlotter,
@@ -22,11 +23,8 @@ def test_plot_overlaid_pdf_returns_figure(
     data_b: list[float],
     feature_name: str | None,
 ) -> None:
-    sr_data_a = pd.Series(data_a)
-    sr_data_b = pd.Series(data_b)
-    result = OverlaidPDFPlotter.plot_overlaid_pdf(
-        sr_data_a=sr_data_a, sr_data_b=sr_data_b, feature_name=feature_name
-    )
+    arr_pdf = PDFCalculator.compute(ls_samples=[pd.Series(data_a), pd.Series(data_b)], n_bins=10)
+    result = OverlaidPDFPlotter.plot_overlaid_pdf(arr_pdf=arr_pdf, feature_name=feature_name)
     assert isinstance(result, Figure)
 
 
@@ -44,11 +42,11 @@ def test_plot_overlaid_pdf_title(
     feature_name: str | None,
     expected_title: str,
 ) -> None:
-    sr_data_a = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
-    sr_data_b = pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])
-    result = OverlaidPDFPlotter.plot_overlaid_pdf(
-        sr_data_a=sr_data_a, sr_data_b=sr_data_b, feature_name=feature_name
+    arr_pdf = PDFCalculator.compute(
+        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
+        n_bins=10,
     )
+    result = OverlaidPDFPlotter.plot_overlaid_pdf(arr_pdf=arr_pdf, feature_name=feature_name)
     title_texts = [t.get_text() for t in result.texts]
     assert expected_title in title_texts
 
@@ -56,26 +54,28 @@ def test_plot_overlaid_pdf_title(
 def test_plot_overlaid_pdf_with_custom_config(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
-    sr_data_a = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
-    sr_data_b = pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])
+    arr_pdf = PDFCalculator.compute(
+        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
+        n_bins=10,
+    )
     config = OverlaidPDFConfig(
         plot_color_a="blue",
         plot_color_b="orange",
         label_a="Dataset A",
         label_b="Dataset B",
     )
-    result = OverlaidPDFPlotter.plot_overlaid_pdf(
-        sr_data_a=sr_data_a, sr_data_b=sr_data_b, config=config
-    )
+    result = OverlaidPDFPlotter.plot_overlaid_pdf(arr_pdf=arr_pdf, config=config)
     assert isinstance(result, Figure)
 
 
 def test_plot_overlaid_pdf_has_legend(
     set_agg_backend: None, close_all_figs_after_test: None
 ) -> None:
-    sr_data_a = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
-    sr_data_b = pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])
-    result = OverlaidPDFPlotter.plot_overlaid_pdf(sr_data_a=sr_data_a, sr_data_b=sr_data_b)
+    arr_pdf = PDFCalculator.compute(
+        ls_samples=[pd.Series([1.0, 2.0, 3.0, 4.0, 5.0]), pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])],
+        n_bins=10,
+    )
+    result = OverlaidPDFPlotter.plot_overlaid_pdf(arr_pdf=arr_pdf)
     ax = result.axes[0]
     legend = ax.get_legend()
     assert legend is not None

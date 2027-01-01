@@ -149,6 +149,22 @@
         "PRED",
         "ALL"
       ]
+    },
+    "THRESHOLD_VARIATION_CURVES":{
+      "curve_types": [
+        "ROC",
+        "PR",
+        "DET",
+        "RECALL_THRESHOLD",
+        "PRECISION_THRESHOLD"
+      ]
+    },
+    "SCORE_PDFS":{
+      "split_types": [
+        "ALL",
+        "POSITIVE",
+        "NEGATIVE"
+      ]
     }
   },
   "plot_collections": {

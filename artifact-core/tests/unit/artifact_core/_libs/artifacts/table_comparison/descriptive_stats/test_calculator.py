@@ -210,3 +210,42 @@ def test_compute_juxtaposition_raises_on_unsupported_stat(mocker: MockerFixture)
             cts_features=["a"],
             stat="Unsupported",  # type: ignore
         )
+
+
+@pytest.mark.parametrize(
+    "cts_features, expected",
+    [
+        (["a", "b"], np.array([[2.0, 5.0], [8.0, 11.0]])),
+        (["b"], np.array([[8.0, 11.0]])),
+        ([], np.empty(shape=(0, 2))),
+    ],
+)
+def test_compute_alignment(cts_features: list[str], expected: Array) -> None:
+    result = TableStatsCalculator.compute_alignment(
+        df_real=pd.DataFrame({"a": [1, 2, 3], "b": [7, 8, 9]}),
+        df_synthetic=pd.DataFrame({"a": [4, 5, 6], "b": [10, 11, 12]}),
+        cts_features=cts_features,
+        stat=DescriptiveStatistic.MEAN,
+    )
+    np.testing.assert_allclose(result, expected)
+
+
+def test_compute_combined_alignment() -> None:
+    result = TableStatsCalculator.compute_combined_alignment(
+        df_real=pd.DataFrame({"a": [1, 2, 3, 4, 5]}),
+        df_synthetic=pd.DataFrame({"a": [10, 20, 30, 40, 50]}),
+        cts_features=["a"],
+    )
+    expected = np.array(
+        [
+            [0, 3, 30],
+            [1, 2.5**0.5, 250**0.5],
+            [2, 2.5, 250],
+            [3, 3, 30],
+            [4, 2, 20],
+            [5, 4, 40],
+            [6, 1, 10],
+            [7, 5, 50],
+        ]
+    )
+    np.testing.assert_allclose(result, expected)

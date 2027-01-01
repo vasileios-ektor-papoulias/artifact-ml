@@ -2,6 +2,9 @@ import pytest
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySampleSplit,
 )
+from artifact_core._libs.artifacts.binary_classification.score_distribution.pdf_calculator import (
+    ScorePDFCalculator,
+)
 from artifact_core._libs.artifacts.binary_classification.score_distribution.plotter import (
     ScoreDistributionPlotterConfig,
     ScorePDFPlotter,
@@ -36,13 +39,15 @@ def test_plot(
 ) -> None:
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_sampler = mocker.spy(obj=ScoreDistributionSampler, name="get_sample")
-    spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_pdf")
+    spy_calculator = mocker.spy(obj=ScorePDFCalculator, name="compute")
+    spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_arr_pdf")
     result = ScorePDFPlotter.plot(
         id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, split=split
     )
     assert isinstance(result, Figure)
     spy_sampler.assert_called_once()
     spy_pdf.assert_called_once()
+    assert spy_pdf.call_args.kwargs["arr_pdf"] is spy_calculator.spy_return
 
 
 @pytest.mark.parametrize(
@@ -62,7 +67,7 @@ def test_plot_multiple(
     splits: list[BinarySampleSplit],
 ) -> None:
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
-    spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_pdf")
+    spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_arr_pdf")
     result = ScorePDFPlotter.plot_multiple(
         id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos, splits=splits
     )
@@ -83,11 +88,13 @@ def test_plot_overlaid(
 ) -> None:
     id_to_is_pos, _, id_to_prob_pos = binary_data_dispatcher
     spy_sampler = mocker.spy(obj=ScoreDistributionSampler, name="get_sample")
+    spy_calculator = mocker.spy(obj=ScorePDFCalculator, name="compute_overlaid")
     spy_overlaid = mocker.spy(obj=OverlaidPDFPlotter, name="plot_overlaid_pdf")
     result = ScorePDFPlotter.plot_overlaid(id_to_is_pos=id_to_is_pos, id_to_prob_pos=id_to_prob_pos)
     assert isinstance(result, Figure)
     assert spy_sampler.call_count == 2
     spy_overlaid.assert_called_once()
+    assert spy_overlaid.call_args.kwargs["arr_pdf"] is spy_calculator.spy_return
 
 
 @pytest.mark.parametrize("binary_data_dispatcher", ["binary_data_balanced"], indirect=True)

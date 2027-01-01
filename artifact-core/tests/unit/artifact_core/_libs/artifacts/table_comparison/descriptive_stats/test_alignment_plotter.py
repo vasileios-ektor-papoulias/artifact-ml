@@ -1,10 +1,15 @@
+import numpy as np
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.descriptive_stats.alignment_plotter import (
-    DescriptiveStatistic,
     DescriptiveStatsAlignmentPlotter,
 )
+from artifact_core._libs.artifacts.table_comparison.descriptive_stats.calculator import (
+    DescriptiveStatistic,
+    TableStatsCalculator,
+)
 from matplotlib.figure import Figure
+from pytest_mock import MockerFixture
 
 
 @pytest.mark.parametrize(
@@ -232,3 +237,21 @@ def test_get_stat_alignment_plot_without_features(
         stat=DescriptiveStatistic.MEAN,
     )
     assert fig.axes == []
+
+
+def test_get_stat_alignment_plot_draws_the_array(
+    mocker: MockerFixture, df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame
+) -> None:
+    arr_alignment = np.array([[1.0, 2.0], [-3.0, 4.0]])
+    mocker.patch.object(
+        target=TableStatsCalculator, attribute="compute_alignment", return_value=arr_alignment
+    )
+    fig = DescriptiveStatsAlignmentPlotter.get_stat_alignment_plot(
+        dataset_real=df_small_real,
+        dataset_synthetic=df_small_synthetic,
+        cts_features=["cts_1", "cts_2"],
+        stat=DescriptiveStatistic.MEAN,
+    )
+    np.testing.assert_allclose(
+        np.asarray(fig.axes[0].collections[-1].get_offsets()), np.log(abs(arr_alignment) + 1e-5)
+    )

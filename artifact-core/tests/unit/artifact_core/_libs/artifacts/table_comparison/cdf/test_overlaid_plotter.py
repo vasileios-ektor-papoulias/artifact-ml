@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+from artifact_core._libs.artifacts.table_comparison.cdf.calculator import TabularCDFCalculator
 from artifact_core._libs.artifacts.table_comparison.cdf.overlaid_plotter import (
     TabularOverlaidCDFPlotter,
 )
@@ -26,6 +27,7 @@ def test_get_overlaid_cdf_plot_collection(
     cts_features: list[str],
     expected_plot_count: int,
 ) -> None:
+    spy_calculator = mocker.spy(obj=TabularCDFCalculator, name="compute_collection")
     spy = mocker.spy(obj=OverlaidCDFPlotter, name="plot_overlaid_cdf")
     df_real, df_synthetic = df_pair_dispatcher
 
@@ -45,6 +47,7 @@ def test_get_overlaid_cdf_plot_collection(
         title_text = fig.texts[0].get_text() if fig.texts else ""
         assert title_text == f"CDF Comparison: {feature}"
         assert spy.call_args_list[i].kwargs["feature_name"] == feature
+        assert spy.call_args_list[i].kwargs["arr_cdf"] is spy_calculator.spy_return[feature]
 
 
 @pytest.mark.parametrize(

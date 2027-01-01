@@ -13,7 +13,7 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.part
     BinarySampleSplit,
     BinarySampleSplitLiteral,
 )
-from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
+from artifact_core._libs.artifacts.binary_classification.threshold_variation.curves import (
     ThresholdVariationCurveType,
     ThresholdVariationCurveTypeLiteral,
 )

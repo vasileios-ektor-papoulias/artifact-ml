@@ -3,6 +3,7 @@ from collections.abc import Sequence
 import pandas as pd
 from matplotlib.figure import Figure
 
+from artifact_core._libs.artifacts.table_comparison.cdf.calculator import TabularCDFCalculator
 from artifact_core._libs.tools.plotters.cdf_plotter import CDFConfig, CDFPlotter
 from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConfig, PlotCombiner
 
@@ -56,10 +57,12 @@ class TabularCDFPlotter:
         dataset: pd.DataFrame,
         cts_features: Sequence[str],
     ) -> dict[str, Figure]:
-        plots = {}
-        for feature in cts_features:
-            cdf_plot = CDFPlotter.plot_cdf(
-                sr_data=dataset[feature], feature_name=feature, config=cls._cdf_config
+        feature_to_arr_cdf = TabularCDFCalculator.compute_collection(
+            ls_datasets=[dataset], cts_features=cts_features
+        )
+        return {
+            feature: CDFPlotter.plot_cdf(
+                arr_cdf=arr_cdf, feature_name=feature, config=cls._cdf_config
             )
-            plots[feature] = cdf_plot
-        return plots
+            for feature, arr_cdf in feature_to_arr_cdf.items()
+        }

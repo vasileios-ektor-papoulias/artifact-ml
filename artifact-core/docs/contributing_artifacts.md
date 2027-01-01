@@ -16,6 +16,23 @@ To contribute new artifacts to the `artifact-core` project:
 4. Create and register your artifact class (inheriting from `Artifact` with the appropriate generics matching the engine of interest)
 5. Export your hyperparameters class (e.g. in `artifact_core/table_comparison/hyperparams/__init__.py`)
 
+A plot comes with an array of the same name and hyperparameters class, and a collection of plots with a collection of arrays. Users can then work with the numbers of a plot without working them out again:
+
+- A calculator in `artifact_core/_libs` computes the array.
+- The array artifact returns it.
+- The plotter draws it and computes nothing of its own.
+
+State the rows and columns in the docstring below the array type, e.g. in `artifact_core/table_comparison/_types/arrays.py`:
+
+```python
+class TableComparisonArrays(ArtifactCatalog):
+    MEAN_ALIGNMENT = TableComparisonArrayType(hyperparams_class=NoArtifactHyperparams)
+    """One row for each continuous feature, in the order of the resource specification.
+
+    Columns: mean in the real data, mean in the synthetic data.
+    """
+```
+
 ## Example: Contributing a New Score Artifact to the TableComparisonEngine
 
 First, implement your artifact's hyperparameters in `artifact_core/table_comparison/_hyperparams/scores.py`:

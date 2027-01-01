@@ -1,8 +1,5 @@
-from collections.abc import Hashable, Mapping
-
-import pandas as pd
-from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (
-    GroundTruthProbCalculator,
+from artifact_core._libs.artifacts.classification.ground_truth_prob.pdf_calculator import (
+    GroundTruthProbPDFCalculator,
 )
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.resources.classification.class_store import ClassStore
@@ -24,7 +21,6 @@ class GroundTruthProbPDFPlotter:
         major_ax_grid_linewidth=0.8,
         cts_density_enable_kde=True,
         cts_densitiy_alpha=0.6,
-        cts_density_n_bins=70,
     )
 
     @classmethod
@@ -33,17 +29,9 @@ class GroundTruthProbPDFPlotter:
         classification_results: ClassificationResults[ClassSpecProtocol],
         true_class_store: ClassStore[ClassSpecProtocol],
     ) -> Figure:
-        id_to_prob_ground_truth = GroundTruthProbCalculator.compute_id_to_prob_ground_truth(
+        arr_pdf = GroundTruthProbPDFCalculator.compute(
             classification_results=classification_results, true_class_store=true_class_store
         )
-        fig = cls._plot(id_to_prob_ground_truth=id_to_prob_ground_truth)
-        return fig
-
-    @classmethod
-    def _plot(cls, id_to_prob_ground_truth: Mapping[Hashable, float]) -> Figure:
-        ls_probs = [float(v) for v in id_to_prob_ground_truth.values()]
-        sr_probs = pd.Series(data=ls_probs)
-        fig = PDFPlotter.plot_pdf(
-            sr_data=sr_probs, feature_name=cls._prob_col_name, config=cls._pdf_config
+        return PDFPlotter.plot_arr_pdf(
+            arr_pdf=arr_pdf, feature_name=cls._prob_col_name, config=cls._pdf_config
         )
-        return fig

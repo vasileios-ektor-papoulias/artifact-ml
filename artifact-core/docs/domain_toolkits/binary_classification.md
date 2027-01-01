@@ -94,7 +94,42 @@ roc_plot
 
 ### Arrays
 
-- `CONFUSION_MATRIX` — Single confusion matrix array of TP, TN, FP, and FN counts.
+Each plot has an array of the same name, which holds the numbers that the plot draws. `CONFUSION_MATRIX_PLOT` has the array `CONFUSION_MATRIX`.
+
+| Array | One row for each | Columns |
+| --- | --- | --- |
+| `CONFUSION_MATRIX` | true class, positive first | predicted class, positive first |
+| `ROC_CURVE` | decision threshold | false positive rate, true positive rate, threshold |
+| `PR_CURVE` | decision threshold | recall, precision, threshold |
+| `DET_CURVE` | decision threshold | false positive rate, false negative rate, threshold |
+| `RECALL_THRESHOLD_CURVE` | decision threshold | threshold, recall |
+| `PRECISION_THRESHOLD_CURVE` | decision threshold | threshold, precision |
+| `SCORE_PDF` | series and bin | series (0 positive class, 1 negative class), left edge of the bin, right edge, density, smoothed density at the centre of the bin |
+| `GROUND_TRUTH_PROB_PDF` | bin | series (always 0), left edge of the bin, right edge, density, smoothed density at the centre of the bin |
+
+- The ROC and PR curves have one row where no sample is predicted positive. Its threshold is infinite.
+- The ROC, DET and recall curves need samples of both classes. Without them, the array has its columns and no rows.
+- The smoothed density is NaN for a series whose values are all equal.
+
+```python
+from artifact_core.binary_classification import (
+    BinaryClassificationArrays,
+    BinaryClassificationEngine,
+    BinaryClassSpec,
+)
+
+spec = BinaryClassSpec(class_names=["no", "yes"], positive_class="yes")
+engine = BinaryClassificationEngine.build(resource_spec=spec)
+
+roc_curve = engine.produce_binary_classification_array(
+    array_type=BinaryClassificationArrays.ROC_CURVE,
+    true={0: "yes", 1: "yes", 2: "no", 3: "no"},
+    predicted={0: "yes", 1: "no", 2: "yes", 3: "no"},
+    probs_pos={0: 0.9, 1: 0.3, 2: 0.7, 3: 0.1},
+)
+
+false_positive_rate, true_positive_rate, threshold = roc_curve.T
+```
 
 ### Plots
 
@@ -127,7 +162,11 @@ roc_plot
 
 ### Array Collections
 
-- `CONFUSION_MATRICES` — Collection of confusion matrices across normalization modes (`none`, `true`, `predicted`, `all`).
+Each collection of plots has a collection of arrays with the same keys. `CONFUSION_MATRIX_PLOTS` has the arrays `CONFUSION_MATRICES`, and `SCORE_PDF_PLOTS` has `SCORE_PDFS`.
+
+- `CONFUSION_MATRICES` — Collection of confusion matrices across normalization modes (`none`, `true`, `predicted`, `all`).  
+- `THRESHOLD_VARIATION_CURVES` — One array for each curve, with the columns of the array of that curve alone (e.g. `ROC_CURVE`).  
+- `SCORE_PDFS` — One array for each split (all, positive, negative), with the columns of `SCORE_PDF` and one series, number 0.
 
 ### Plot Collections
 
@@ -151,8 +190,8 @@ The following artifacts take hyperparameters. You can set them [in a configurati
 | `GROUND_TRUTH_PROB_STATS` | `GroundTruthProbStatsHyperparams` | `stat_types`: list of `DescriptiveStatistic` |
 | `CONFUSION_MATRICES` | `ConfusionMatrixCollectionHyperparams` | `normalization_types`: list of `ConfusionMatrixNormalizationStrategy` |
 | `CONFUSION_MATRIX_PLOTS` | `ConfusionMatrixPlotCollectionHyperparams` | `normalization_types`: list of `ConfusionMatrixNormalizationStrategy` |
-| `THRESHOLD_VARIATION_CURVES` | `ThresholdVariationCurvesHyperparams` | `curve_types`: list of `ThresholdVariationCurveType` |
-| `SCORE_PDF_PLOTS` | `ScoreDistributionPlotsHyperparams` | `split_types`: list of `BinarySampleSplit` |
+| `THRESHOLD_VARIATION_CURVES`<br>(arrays and plots) | `ThresholdVariationCurvesHyperparams` | `curve_types`: list of `ThresholdVariationCurveType` |
+| `SCORE_PDFS`<br>`SCORE_PDF_PLOTS` | `ScoreDistributionPlotsHyperparams` | `split_types`: list of `BinarySampleSplit` |
 
 The classes are imported from `artifact_core.binary_classification.hyperparams`.
 
