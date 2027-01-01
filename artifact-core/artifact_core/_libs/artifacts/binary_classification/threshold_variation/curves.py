@@ -66,7 +66,8 @@ class ThresholdVariationCurveCalculator:
 
     @staticmethod
     def _compute_pr(y_pos: Array, y_prob: Array) -> Array:
-        precision, recall, thresholds = precision_recall_curve(y_true=y_pos, y_score=y_prob)
+        # Older versions of scikit-learn have another name for the second argument.
+        precision, recall, thresholds = precision_recall_curve(y_pos, y_prob)
         # The last point, where nothing is predicted positive, comes without a threshold.
         return np.column_stack([recall, precision, np.append(thresholds, np.inf)])
 
