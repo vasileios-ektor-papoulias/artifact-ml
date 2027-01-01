@@ -328,3 +328,27 @@ def test_repr(
     assert "ClassDistributionStore" in repr_str
     assert distribution_store.label_name in repr_str
     assert "n_items=1" in repr_str
+
+
+@pytest.mark.unit
+def test_set_logits_accepts_row_vector(distribution_store: ClassDistributionStore):
+    distribution_store.set_logits(identifier=0, logits=np.array([[1.0, 2.0, 3.0]]))
+    np.testing.assert_array_equal(distribution_store.get_logits(identifier=0), [1.0, 2.0, 3.0])
+
+
+@pytest.mark.unit
+def test_set_logits_raises_on_matrix(distribution_store: ClassDistributionStore):
+    with pytest.raises(ValueError, match="Input must be a 1D array or a row vector"):
+        distribution_store.set_logits(identifier=0, logits=np.zeros((2, 3)))
+
+
+@pytest.mark.unit
+def test_set_logits_raises_on_nan(distribution_store: ClassDistributionStore):
+    with pytest.raises(ValueError, match="must not contain NaN"):
+        distribution_store.set_logits(identifier=0, logits=np.array([1.0, np.nan, 2.0]))
+
+
+@pytest.mark.unit
+def test_set_concentrated_idx_raises_on_wrong_type(distribution_store: ClassDistributionStore):
+    with pytest.raises(TypeError, match="must be an integer"):
+        distribution_store.set_concentrated_idx(identifier=0, class_idx="0")  # type: ignore

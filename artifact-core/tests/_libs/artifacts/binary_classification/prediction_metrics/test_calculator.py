@@ -91,3 +91,13 @@ def test_compute_multiple(
     assert set(result.keys()) == set(metric_types)
     for metric, value in result.items():
         assert isinstance(value, float)
+
+
+@pytest.mark.unit
+def test_compute_raises_on_unknown_metric():
+    with pytest.raises(ValueError, match="Unsupported classification metric"):
+        BinaryPredictionMetricCalculator.compute(
+            metric_type="UNKNOWN",  # type: ignore
+            true={0: True},
+            predicted={0: True},
+        )

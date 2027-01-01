@@ -1,4 +1,5 @@
 from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 import pytest
@@ -22,7 +23,9 @@ from artifact_core._utils.collections.entity_store import IdentifierType
 )
 def test_build_empty(class_names: list[str], label_name: str):
     spec = ClassSpec(class_names=class_names, label_name=label_name)
-    results = ClassificationResults.build_empty(class_spec=spec)
+    results: ClassificationResults[Any, Any, Any] = ClassificationResults.build_empty(
+        class_spec=spec
+    )
     assert results.n_items == 0
     assert results.label_name == label_name
     assert list(results.class_names) == class_names
@@ -285,3 +288,14 @@ def test_repr(
     label = classification_results.label_name
     assert label in repr_str
     assert "n_items=1" in repr_str
+
+
+class UnknownInferenceResults(ClassificationResults[Any, Any, Any]):
+    _distn_inference_type: Any = "UNKNOWN"
+
+
+@pytest.mark.unit
+def test_set_single_raises_on_unknown_distribution_inference(class_spec: ClassSpec):
+    results = UnknownInferenceResults.build_empty(class_spec=class_spec)
+    with pytest.raises(ValueError, match="Unrecognized distribution inference type"):
+        results.set_single(identifier=0, predicted_class="A")

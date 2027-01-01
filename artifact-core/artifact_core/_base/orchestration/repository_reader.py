@@ -141,6 +141,7 @@ class ArtifactRepositoryReader(
         artifact_hyperparams_class: type[ArtifactHyperparams],
         artifact_config: Mapping[str, Any] | None,
     ) -> ArtifactHyperparams:
+        artifact_hyperparams: ArtifactHyperparams
         if artifact_hyperparams_class == NoArtifactHyperparams:
             artifact_hyperparams = NO_ARTIFACT_HYPERPARAMS
         elif artifact_config is None:

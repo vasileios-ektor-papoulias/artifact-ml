@@ -1,18 +1,15 @@
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
 from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (
     GroundTruthProbCalculator,
 )
-from artifact_core._libs.resource_specs.classification.protocol import (
-    ClassSpecProtocol,
-)
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.classification_results import (
     ClassificationResults,
 )
-from artifact_core._libs.resources.classification.distribution_store import ClassDistributionStore
 from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
     DescriptiveStatistic,
     DescriptiveStatsCalculator,
@@ -23,11 +20,7 @@ class GroundTruthProbStatsCalculator:
     @classmethod
     def compute(
         cls,
-        classification_results: ClassificationResults[
-            ClassSpecProtocol,
-            ClassStore,
-            ClassDistributionStore,
-        ],
+        classification_results: ClassificationResults[Any, Any, Any],
         true_class_store: ClassStore,
         stat: DescriptiveStatistic,
     ) -> float:
@@ -40,11 +33,7 @@ class GroundTruthProbStatsCalculator:
     @classmethod
     def compute_multiple(
         cls,
-        classification_results: ClassificationResults[
-            ClassSpecProtocol,
-            ClassStore,
-            ClassDistributionStore,
-        ],
+        classification_results: ClassificationResults[Any, Any, Any],
         true_class_store: ClassStore,
         stats: Sequence[DescriptiveStatistic],
     ) -> Mapping[DescriptiveStatistic, float]:
@@ -61,11 +50,7 @@ class GroundTruthProbStatsCalculator:
     @classmethod
     def _compute_sr_probs(
         cls,
-        classification_results: ClassificationResults[
-            ClassSpecProtocol,
-            ClassStore,
-            ClassDistributionStore,
-        ],
+        classification_results: ClassificationResults[Any, Any, Any],
         true_class_store: ClassStore,
     ) -> pd.Series:
         id_to_prob_ground_truth = GroundTruthProbCalculator.compute_id_to_prob_ground_truth(

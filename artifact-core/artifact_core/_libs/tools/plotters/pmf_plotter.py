@@ -68,4 +68,4 @@ class PMFPlotter:
 
     @staticmethod
     def _get_ls_unique_categories(sr_data: pd.Series) -> list[str]:
-        return sr_data.astype(str).unique().tolist()  # type: ignore
+        return sr_data.astype(str).unique().tolist()

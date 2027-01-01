@@ -296,7 +296,7 @@ def test_get_invalid_param(
 def test_register_artifact(
     artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: DummyScoreType,
-    artifact_class: type[DummyArtifact[Any, ArtifactResult]],
+    artifact_class: type[DummyArtifact[Any, Score]],
     resource_spec: DummyResourceSpec,
 ):
     decorator = artifact_registry.register_artifact(artifact_type=artifact_type)
@@ -395,7 +395,7 @@ def test_register_artifact_hyperparams_duplicate(
 def test_register_custom_artifact(
     artifact_registry: type[DummyArtifactRegistry[DummyScoreType, Score]],
     artifact_type: str,
-    artifact_class: type[DummyArtifact[Any, ArtifactResult]],
+    artifact_class: type[DummyArtifact[Any, Score]],
     resource_spec: DummyResourceSpec,
 ):
     decorator = artifact_registry.register_custom_artifact(artifact_type=artifact_type)

@@ -82,9 +82,7 @@ def test_produce_score(
 @pytest.mark.parametrize(
     "score_type", [DummyScoreType.DUMMY_SCORE_ARTIFACT, "DUMMY_SCORE_ARTIFACT"]
 )
-def test_produce_score_with_hyperparams(
-    ensure_artifact_registration, score_type: DummyScoreType | str
-):
+def test_produce_score_with_hyperparams(ensure_artifact_registration, score_type: Any):
     from tests._base.dummy.artifacts.scores.dummy import DummyScoreHyperparams
 
     engine = DummyArtifactEngine.build(resource_spec=DummyResourceSpec(scale=2))

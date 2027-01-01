@@ -8,12 +8,7 @@ class DomainToolkit(Enum):
 
     @property
     def toolkit_name(self) -> str:
-        if self is DomainToolkit.TABLE_COMPARISON:
-            return "table_comparison"
-        elif self is DomainToolkit.BINARY_CLASSIFICATION:
-            return "binary_classification"
-        else:
-            raise ValueError(f"Unrecognized domain toolkit: {self}")
+        return self.value.lower()
 
     @property
     def package_root(self) -> Path:

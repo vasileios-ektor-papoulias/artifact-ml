@@ -221,3 +221,18 @@ def test_get_combined_correlation_plot_with_custom_config(
         f"Expected title to contain '{custom_config.combined_title}', got '{title_text}'"
     )
     assert result.dpi == custom_config.dpi, f"Expected DPI {custom_config.dpi}, got {result.dpi}"
+
+
+@pytest.mark.unit
+def test_get_correlation_heatmap_collection(
+    df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame
+):
+    plots = CorrelationHeatmapPlotter.get_correlation_heatmap_collection(
+        categorical_correlation_type=CategoricalAssociationType.CRAMERS_V,
+        continuous_correlation_type=ContinuousAssociationType.PEARSON,
+        dataset_real=df_small_real,
+        dataset_synthetic=df_small_synthetic,
+        cat_features=["cat_1", "cat_2"],
+    )
+    assert list(plots) == ["Real", "Synthetic", "Absolute Difference"]
+    assert all(isinstance(plot, Figure) for plot in plots.values())

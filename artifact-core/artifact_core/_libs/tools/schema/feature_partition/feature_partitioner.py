@@ -27,7 +27,6 @@ class FeaturePartitioner:
         merged_feature_partition = cls._merge_feature_partitions(
             prescribed_feature_partition=prescribed_feature_partition,
             inferred_feature_partition=inferred_feature_partition,
-            prescribed_precedence=True,
             warn_on_missing=warn_on_missing,
         )
 
@@ -38,7 +37,6 @@ class FeaturePartitioner:
         cls,
         prescribed_feature_partition: FeaturePartition,
         inferred_feature_partition: FeaturePartition,
-        prescribed_precedence: bool = True,
         warn_on_missing: bool = True,
     ) -> FeaturePartition:
         set_all_features = set(inferred_feature_partition.ls_all_features)
@@ -55,7 +53,6 @@ class FeaturePartitioner:
             set_cat_prescribed=set(prescribed_feature_partition.ls_cat_features),
             set_cts_inferred=set(inferred_feature_partition.ls_cts_features),
             set_cat_inferred=set(inferred_feature_partition.ls_cat_features),
-            prescribed_precedence=prescribed_precedence,
         )
         set_cts_features = set_cts_features.intersection(set_all_features)
         set_cat_features = set_cat_features.intersection(set_all_features)
@@ -72,15 +69,9 @@ class FeaturePartitioner:
         set_cat_prescribed: set[str],
         set_cts_inferred: set[str],
         set_cat_inferred: set[str],
-        prescribed_precedence: bool = True,
     ) -> tuple[set[str], set[str]]:
-        if prescribed_precedence:
-            set_cts = (set_cts_inferred - set_cat_prescribed) | set_cts_prescribed
-            set_cat = (set_cat_inferred - set_cts_prescribed) | set_cat_prescribed
-        else:
-            set_cts = (set_cts_prescribed - set_cat_inferred) | set_cts_inferred
-            set_cat = (set_cat_prescribed - set_cts_inferred) | set_cat_inferred
-
+        set_cts = (set_cts_inferred - set_cat_prescribed) | set_cts_prescribed
+        set_cat = (set_cat_inferred - set_cts_prescribed) | set_cat_prescribed
         return set_cts, set_cat
 
     @staticmethod

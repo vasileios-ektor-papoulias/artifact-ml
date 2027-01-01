@@ -198,7 +198,8 @@ def fake_array() -> np.ndarray:
 
 @pytest.fixture
 def register_custom_array(mocker: MockerFixture):
-    mocker.patch.dict(in_dict=TableComparisonArrayRegistry._artifact_repository)
+    registry: Any = TableComparisonArrayRegistry
+    mocker.patch.dict(in_dict=registry._artifact_repository)
     TableComparisonArrayRegistry.register_custom_artifact(artifact_type="CUSTOM_ARRAY")(CustomArray)
 
 

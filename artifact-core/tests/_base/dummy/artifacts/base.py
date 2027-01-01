@@ -14,12 +14,6 @@ ArtifactResultT = TypeVar("ArtifactResultT", bound=ArtifactResult)
 class DummyArtifact(
     Artifact[DummyArtifactResources, DummyResourceSpec, ArtifactHyperparamsT, ArtifactResultT]
 ):
-    def __init__(
-        self, resource_spec: DummyResourceSpec, hyperparams: ArtifactHyperparamsT | None = None
-    ):
-        self._resource_spec = resource_spec
-        self._hyperparams = hyperparams
-
     def _validate(self, resources: DummyArtifactResources) -> DummyArtifactResources:
         if not resources.valid:
             raise ValueError("Invalid Resources")

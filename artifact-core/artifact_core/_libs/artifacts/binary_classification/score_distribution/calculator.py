@@ -56,10 +56,8 @@ class ScoreStatsCalculator:
         )
         dict_result: dict[DescriptiveStatistic, dict[BinarySampleSplit, float]] = {}
         for stat in stats:
-            sr_stats_by_split = df.loc[stat.name].astype(float)
-            dict_stat_by_split = {
-                split: float(sr_stats_by_split.at[split.name]) for split in splits
-            }
+            dict_stat_by_split_name = df.T[stat.name].astype(float).to_dict()
+            dict_stat_by_split = {split: dict_stat_by_split_name[split.name] for split in splits}
             dict_result[stat] = dict_stat_by_split
         return dict_result
 
@@ -79,8 +77,8 @@ class ScoreStatsCalculator:
             stats=stats,
             splits=[split],
         )
-        sr_stats = df[split.name].astype(float)
-        dict_stats = {stat: sr_stats.at[stat.name].item() for stat in stats}
+        dict_stats_by_name = df[split.name].astype(float).to_dict()
+        dict_stats = {stat: dict_stats_by_name[stat.name] for stat in stats}
         return dict_stats
 
     @classmethod
@@ -99,8 +97,8 @@ class ScoreStatsCalculator:
             stats=[stat],
             splits=splits,
         )
-        sr_stats = df.loc[stat.name].astype(float)
-        dict_stats = {split: sr_stats.at[split.name].item() for split in splits}
+        dict_stats_by_name = df.T[stat.name].astype(float).to_dict()
+        dict_stats = {split: dict_stats_by_name[split.name] for split in splits}
         return dict_stats
 
     @classmethod

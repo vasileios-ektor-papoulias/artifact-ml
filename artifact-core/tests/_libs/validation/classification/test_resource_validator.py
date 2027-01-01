@@ -1,4 +1,5 @@
 from collections.abc import Mapping
+from typing import Any
 
 import pytest
 from artifact_core._libs.resource_specs.classification.spec import ClassSpec
@@ -96,7 +97,9 @@ def test_validate_spec_mismatch_raises(true_class_names: list[str], pred_class_n
     pred_spec = ClassSpec(class_names=pred_class_names, label_name="target")
     true_store = ClassStore.build_empty(class_spec=true_spec)
     true_store.set_class(identifier=0, class_name=true_class_names[0])
-    results = ClassificationResults.build_empty(class_spec=pred_spec)
+    results: ClassificationResults[Any, Any, Any] = ClassificationResults.build_empty(
+        class_spec=pred_spec
+    )
     results.set_single(identifier=0, predicted_class=pred_class_names[0])
     with pytest.raises(ValueError, match="category mismatch"):
         ClassificationResourceValidator.validate(

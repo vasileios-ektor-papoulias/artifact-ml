@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
-from matplotlib.figure import Figure, SubFigure
+from matplotlib.figure import Figure
 
 from artifact_core._base.typing.artifact_result import Array
 
@@ -93,11 +93,6 @@ class OverlaidCDFPlotter:
         ax.set_xlabel(xlabel=cls._xlabel, size=config.axis_font_size)
         ax.set_ylabel(ylabel=cls._ylabel, size=config.axis_font_size)
         ax.legend()
-        fig = ax.get_figure()
-        if fig is None:
-            return Figure()
-        if isinstance(fig, SubFigure):
-            return Figure()
         fig.suptitle(t=title)
         return fig
 

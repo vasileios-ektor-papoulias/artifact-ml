@@ -26,7 +26,7 @@ class DescriptiveStatsCalculator:
         elif stat == DescriptiveStatistic.STD:
             return sr_cts_data.std()
         elif stat == DescriptiveStatistic.VARIANCE:
-            return sr_cts_data.var()  # type: ignore
+            return sr_cts_data.var()
         elif stat == DescriptiveStatistic.MEDIAN:
             return sr_cts_data.median()
         elif stat == DescriptiveStatistic.Q1:
@@ -44,7 +44,7 @@ class DescriptiveStatsCalculator:
     def compute_dict_stats(
         cls, sr_cts_data: pd.Series, stats: Sequence[DescriptiveStatistic]
     ) -> Mapping[DescriptiveStatistic, float]:
-        dict_stats: Mapping[DescriptiveStatistic, float] = {}
+        dict_stats: dict[DescriptiveStatistic, float] = {}
         for stat in stats:
             val = cls.compute_stat(sr_cts_data=sr_cts_data, stat=stat)
             dict_stats[stat] = float(val) if pd.notna(val) else float("nan")
