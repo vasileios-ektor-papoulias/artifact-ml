@@ -1,5 +1,5 @@
 import numpy as np
-from artifact_core._libs.artifacts.classification.ground_truth_prob.pdf_calculator import (
+from artifact_core._libs.artifacts.shared.ground_truth_prob.pdf_calculator import (
     GroundTruthProbPDFCalculator,
 )
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol

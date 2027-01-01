@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (
+from artifact_core._libs.artifacts.shared.ground_truth_prob.calculator import (
     GroundTruthProbCalculator,
 )
 from artifact_core._libs.resource_specs.classification.spec import ClassSpec

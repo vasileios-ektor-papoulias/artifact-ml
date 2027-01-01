@@ -6,9 +6,6 @@ from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.binary_classification.confusion.calculator import (
     ConfusionMatrixNormalizationStrategy,
 )
-from artifact_core._libs.artifacts.binary_classification.confusion.normalizer import (
-    ConfusionNormalizationStrategyLiteral,
-)
 from artifact_core._libs.artifacts.binary_classification.prediction_metrics.calculator import (
     BinaryPredictionMetric,
     BinaryPredictionMetricLiteral,
@@ -19,7 +16,10 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.calc
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
     BinarySampleSplitLiteral,
 )
-from artifact_core._libs.artifacts.binary_classification.threshold_variation.calculator import (
+from artifact_core._libs.artifacts.shared.confusion.normalizer import (
+    ConfusionNormalizationStrategyLiteral,
+)
+from artifact_core._libs.artifacts.shared.threshold_variation.calculator import (
     ThresholdVariationMetric,
     ThresholdVariationMetricLiteral,
 )

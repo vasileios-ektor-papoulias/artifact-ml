@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from artifact_core._libs.artifacts.binary_classification.confusion.normalizer import (
+from artifact_core._libs.artifacts.shared.confusion.normalizer import (
     ConfusionMatrixNormalizationStrategy,
     ConfusionMatrixNormalizer,
 )

@@ -1,5 +1,5 @@
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
-from artifact_core._libs.artifacts.classification.ground_truth_prob.stats_calculator import (
+from artifact_core._libs.artifacts.shared.ground_truth_prob.stats_calculator import (
     DescriptiveStatistic,
     GroundTruthProbStatsCalculator,
 )

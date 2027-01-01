@@ -1,7 +1,7 @@
 from matplotlib.figure import Figure
 
 from artifact_core._libs.artifacts.binary_classification.confusion.plotter import (
-    ConfusionMatrixPlotter,
+    BinaryConfusionMatrixPlotter,
 )
 from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore
 from artifact_core._libs.resources.binary_classification.classification_results import (
@@ -22,7 +22,7 @@ class ConfusionMatrixPlot(BinaryClassificationPlot[ConfusionMatrixPlotHyperparam
         true_class_store: BinaryClassStore,
         classification_results: BinaryClassificationResults,
     ) -> Figure:
-        plot_cm = ConfusionMatrixPlotter.plot(
+        plot_cm = BinaryConfusionMatrixPlotter.plot(
             true=true_class_store.id_to_is_positive,
             predicted=classification_results.id_to_predicted_positive,
             normalization=self._hyperparams.normalization,

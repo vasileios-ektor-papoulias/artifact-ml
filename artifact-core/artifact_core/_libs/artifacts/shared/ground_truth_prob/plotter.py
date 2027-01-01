@@ -1,4 +1,6 @@
-from artifact_core._libs.artifacts.classification.ground_truth_prob.pdf_calculator import (
+from matplotlib.figure import Figure
+
+from artifact_core._libs.artifacts.shared.ground_truth_prob.pdf_calculator import (
     GroundTruthProbPDFCalculator,
 )
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
@@ -7,7 +9,6 @@ from artifact_core._libs.resources.classification.classification_results import 
     ClassificationResults,
 )
 from artifact_core._libs.tools.plotters.pdf_plotter import PDFConfig, PDFPlotter
-from matplotlib.figure import Figure
 
 
 class GroundTruthProbPDFPlotter:

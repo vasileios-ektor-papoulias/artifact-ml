@@ -1,12 +1,12 @@
 import numpy as np
 import pytest
-from artifact_core._libs.artifacts.classification.ground_truth_prob.calculator import (  # noqa: E501
+from artifact_core._libs.artifacts.shared.ground_truth_prob.calculator import (  # noqa: E501
     GroundTruthProbCalculator,
 )
-from artifact_core._libs.artifacts.classification.ground_truth_prob.pdf_calculator import (
+from artifact_core._libs.artifacts.shared.ground_truth_prob.pdf_calculator import (
     GroundTruthProbPDFCalculator,
 )
-from artifact_core._libs.artifacts.classification.ground_truth_prob.plotter import (  # noqa: E501
+from artifact_core._libs.artifacts.shared.ground_truth_prob.plotter import (  # noqa: E501
     GroundTruthProbPDFPlotter,
 )
 from artifact_core._libs.resources.classification.class_store import (  # noqa: E501

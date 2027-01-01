@@ -1,5 +1,5 @@
 from artifact_core._base.core.hyperparams import NoArtifactHyperparams
-from artifact_core._libs.artifacts.binary_classification.threshold_variation.calculator import (
+from artifact_core._libs.artifacts.shared.threshold_variation.calculator import (
     ThresholdVariationMetric,
     ThresholdVariationMetricCalculator,
 )

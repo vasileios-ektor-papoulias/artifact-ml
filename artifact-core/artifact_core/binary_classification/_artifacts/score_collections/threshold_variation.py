@@ -1,4 +1,4 @@
-from artifact_core._libs.artifacts.binary_classification.threshold_variation.calculator import (
+from artifact_core._libs.artifacts.shared.threshold_variation.calculator import (
     ThresholdVariationMetricCalculator,
 )
 from artifact_core._libs.resources.binary_classification.class_store import BinaryClassStore
