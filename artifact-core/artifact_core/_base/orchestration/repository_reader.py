@@ -131,8 +131,8 @@ class ArtifactRepositoryReader(
         if not isinstance(hyperparams, artifact_hyperparams_class):
             raise TypeError(
                 f"Artifact {name} takes hyperparams of type "
-                f"{cls._get_full_class_name(artifact_hyperparams_class)}, "
-                f"got {cls._get_full_class_name(type(hyperparams))}"
+                f"{cls._get_full_class_name(hyperparams_class=artifact_hyperparams_class)}, "
+                f"got {cls._get_full_class_name(hyperparams_class=type(hyperparams))}"
             )
 
     @classmethod
