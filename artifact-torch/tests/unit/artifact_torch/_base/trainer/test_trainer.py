@@ -1,6 +1,8 @@
 from math import nan
+from pathlib import Path
 
 import pytest
+import torch
 from artifact_experiment.tracking import DataSplit
 
 from tests._support.data import build_loader
@@ -11,7 +13,12 @@ from tests._support.routines import (
     LossDiagnosticsRoutine,
     ValidationLossRoutine,
 )
-from tests._support.trainers import FullTrainer, TwoEpochTrainer, UntrackableTrainer
+from tests._support.trainers import (
+    EveryEpochCheckpointTrainer,
+    FullTrainer,
+    TwoEpochTrainer,
+    UntrackableTrainer,
+)
 
 
 def test_train_valid() -> None:
@@ -36,6 +43,28 @@ def test_train_valid() -> None:
     assert list(writer.checkpoints) == ["TRAINING_CHECKPOINTS/EPOCH_2.pth"]
     checkpoint = writer.checkpoints["TRAINING_CHECKPOINTS/EPOCH_2.pth"]
     assert checkpoint["model_state"]["linear.weight"].item() == pytest.approx(0.28)
+
+
+def test_load_checkpoint_valid_continues_the_count_of_epochs(tmp_path: Path) -> None:
+    writer = CheckpointRecorder()
+    source = EveryEpochCheckpointTrainer.build(
+        model=LinearModel(weight=0.0),
+        train_loader=build_loader(features=[1.0], targets=[1.0]),
+        file_writer=writer,
+    )
+    source.train()
+    path = tmp_path / "checkpoint.pth"
+    torch.save(writer.checkpoints["TRAINING_CHECKPOINTS/EPOCH_1.pth"], path)
+    model = LinearModel(weight=0.0)
+    trainer = EveryEpochCheckpointTrainer.build(
+        model=model, train_loader=build_loader(features=[1.0], targets=[1.0])
+    )
+    trainer.load_checkpoint(path=path)
+    assert trainer.n_epochs_elapsed == 1
+    trainer.train()
+    assert trainer.n_epochs_elapsed == 2
+    # one epoch before the checkpoint and one after it
+    assert model.get_weight() == pytest.approx(0.36)
 
 
 def test_train_valid_with_diagnostics_every_second_epoch() -> None:

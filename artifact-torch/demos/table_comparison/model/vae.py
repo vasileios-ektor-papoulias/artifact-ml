@@ -81,10 +81,6 @@ class VariationalAutoencoder(nn.Module):
         return model
 
     @property
-    def total_embedding_dim(self) -> int:
-        return self._embedder.total_dim
-
-    @property
     def input_dim(self) -> int:
         return self._encoder.ls_layer_sizes[0]
 

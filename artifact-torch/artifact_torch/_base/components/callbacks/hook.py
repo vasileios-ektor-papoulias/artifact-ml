@@ -67,6 +67,13 @@ class HookCallback(
         self._detach()
         return result
 
+    @classmethod
+    def _get_layer_names(cls, model: ModelTContr) -> dict[nn.Module, str]:
+        names = {module: name for name, module in model.named_modules()}
+        return {
+            layer: names.get(layer) or layer.__class__.__name__ for layer in cls._get_layers(model)
+        }
+
     def _detach(self):
         for h in self._handles:
             h.remove()

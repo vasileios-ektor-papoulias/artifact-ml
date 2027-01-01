@@ -41,7 +41,7 @@ class Cache(Generic[CacheDataT]):
         return f"Cache({list(self._cache.keys())})"
 
     def get_full_history(self, key: str) -> list[CacheDataT | None] | None:
-        return self._cache[key]
+        return self._cache.get(key)
 
     def get_latest(self, key: str, default: CacheDataT | None = None) -> CacheDataT | None:
         history = self._cache.get(key)
@@ -62,10 +62,6 @@ class Cache(Generic[CacheDataT]):
             self._append_aligned(items=items)
         else:
             raise ValueError(f"Invalid cache mode: {self._mode}")
-
-    def append_standard(self, items: dict[str, CacheDataT]):
-        for key, value in items.items():
-            self._cache[key].append(value)
 
     def _append_standard(self, items: dict[str, CacheDataT]):
         for key, value in items.items():

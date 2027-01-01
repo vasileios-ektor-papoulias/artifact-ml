@@ -61,6 +61,12 @@ class ScheduledTrainer(TwoEpochTrainer):
         return optim.lr_scheduler.StepLR(optimizer=optimizer, step_size=1, gamma=0.5)
 
 
+class EveryEpochCheckpointTrainer(TwoEpochTrainer):
+    @staticmethod
+    def _get_checkpoint_period() -> int | None:
+        return 1
+
+
 class FullTrainer(ScheduledTrainer):
     @staticmethod
     def _get_checkpoint_period() -> int | None:

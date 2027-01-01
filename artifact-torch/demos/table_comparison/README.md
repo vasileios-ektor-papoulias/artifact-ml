@@ -147,7 +147,6 @@ The demo is configurable through `demos/table_comparison/config/config.json`:
         "checkpoint_period": 5
     },
     "validation": {
-        "batch_routine_period": 1,
         "train_loader_routine_period": 5,
         "artifact_routine_period": 5,
         "generation_n_records": 1000,

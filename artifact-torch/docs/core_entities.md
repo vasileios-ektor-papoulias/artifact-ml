@@ -195,7 +195,7 @@ class TabularVAEModelIOPlan(ModelIOPlan[TabularVAEInput, TabularVAEOutput]):
 
 ### Framework Infrastructure Layer
 
-- **Callback System**: Type-aware execution hooks that inject custom behavior at specific training points (exposed via `artifact_torch.nn.callbacks`, with `model_io`, `forward_hook` and `backward_hook` submodules). Callbacks use variance-based type parameters to ensure compatibility with model I/O types through static analysis. Ready-made implementations include `LossCallback` (averages `t_loss` over batches) and `AllActivationsPDF` (plots activation distributions via forward hooks).
+- **Callback System**: Type-aware execution hooks that inject custom behavior at specific training points (exposed via `artifact_torch.nn.callbacks`, with `model_io`, `forward_hook` and `backward_hook` submodules). Callbacks use variance-based type parameters to ensure compatibility with model I/O types through static analysis. Ready-made implementations include `LossCallback` (averages `t_loss` over batches) and `AllActivationsPDF` (plots activation distributions via forward hooks). A hook callback receives its results in `_aggregate` as a dictionary keyed by the name of each layer in the model (as in `model.named_modules()`, e.g. `encoder.0`).
 
 - **RoutineSuite**: Internal grouping of the injected routines. The trainer executes the suite after each epoch and merges the resulting scores, arrays, plots and collections.
 
@@ -204,7 +204,7 @@ class TabularVAEModelIOPlan(ModelIOPlan[TabularVAEInput, TabularVAEOutput]):
   - **In-Memory Caching**: The `ScoreCache` (an `AlignedCache` specialization) accumulates per-epoch validation scores, exposed as a dataframe via `trainer.epoch_scores`/`experiment.epoch_scores`.
   - **Early Stopping**: Configurable training termination (`artifact_torch.nn.early_stopping`): the `EarlyStopper[StopperUpdateDataT]` base plus implementations such as `EpochBoundStopper(max_n_epochs=...)`, `ScoreMinimizationStopper` and `ScoreMaximizationStopper`.
   - **Model Tracking**: Best-model state management (`artifact_torch.nn.model_tracking`): the `ModelTracker[ModelTrackingCriterionT]` base with implementations such as `SingleScoreTracker`; best state is exposed via `trainer.best_model_state`.
-  - **Checkpointing**: Users only implement `_get_checkpoint_period() -> int | None` on the trainer; the framework builds the `CheckpointCallback` itself when a file writer is available (i.e. when a tracking client is passed to the experiment).
+  - **Checkpointing**: Users only implement `_get_checkpoint_period() -> int | None` on the trainer; the framework builds the `CheckpointCallback` itself when a file writer is available (i.e. when a tracking client is passed to the experiment). A checkpoint holds the state of the model, the optimizer and the scheduler, and the number of epochs trained; after `trainer.load_checkpoint(path)`, `trainer.train()` continues from that epoch.
 
 ### External Integration Layer
 
