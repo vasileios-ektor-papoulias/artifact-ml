@@ -50,7 +50,7 @@ All Github Actions workflows follow the naming convention:
 ##### Branch: main
 - `ci_push_main.yml` (workflow name: CI_PUSH[MAIN]): unified post-merge workflow with the following job chain:
   1. **`validate-and-extract`**: single job with 4 steps: (a) lints merge commit message, (b) lints merge commit description, (c) extracts component name via `get_component_name.sh`, (d) extracts bump type via `get_bump_type.sh`. Outputs `component` and `bump_type`.
-  2. **`ci-component`** (needs: validate-and-extract): runs CI checks (lint, test, Codecov, build) for **all components**.
+  2. **`ci-component`** (needs: validate-and-extract): runs CI checks (lint, test, Codecov, SonarCloud, build) for **all components**.
   3. **`bump-version`** (needs: ci-component, validate-and-extract): calls `job.sh` directly with the extracted component and bump type to update `pyproject.toml` and push version tag (format: `<component>-v<version>`, e.g., `core-v1.2.3`). Skipped if component is root or bump type is no-bump.
   4. **`publish`** (needs: bump-version, validate-and-extract): triggers `PUBLISH[PYPI]` via `gh workflow run` with the component name after bump completes successfully. The publish workflow reads the current version from the component's `pyproject.toml` and creates a GitHub Release for the version tag that was pushed by bump-version.
 
