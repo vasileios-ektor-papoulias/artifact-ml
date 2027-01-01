@@ -1,10 +1,16 @@
+from math import nan
+
 import pytest
 from artifact_experiment.tracking import DataSplit
 
 from tests._support.data import build_loader
 from tests._support.file_writer import CheckpointRecorder
 from tests._support.models import LinearModel
-from tests._support.routines import LossDiagnosticsRoutine, ValidationLossRoutine
+from tests._support.routines import (
+    EverySecondEpochDiagnosticsRoutine,
+    LossDiagnosticsRoutine,
+    ValidationLossRoutine,
+)
 from tests._support.trainers import FullTrainer, TwoEpochTrainer, UntrackableTrainer
 
 
@@ -30,6 +36,20 @@ def test_train_valid() -> None:
     assert list(writer.checkpoints) == ["TRAINING_CHECKPOINTS/EPOCH_2.pth"]
     checkpoint = writer.checkpoints["TRAINING_CHECKPOINTS/EPOCH_2.pth"]
     assert checkpoint["model_state"]["linear.weight"].item() == pytest.approx(0.28)
+
+
+def test_train_valid_with_diagnostics_every_second_epoch() -> None:
+    trainer = TwoEpochTrainer.build(
+        model=LinearModel(weight=0.0),
+        train_loader=build_loader(features=[1.0], targets=[1.0]),
+        train_diagnostics_routine=EverySecondEpochDiagnosticsRoutine.build(),
+        loader_routine=ValidationLossRoutine.build(
+            data_loaders={DataSplit.VALIDATION: build_loader(features=[1.0], targets=[10.0])}
+        ),
+    )
+    trainer.train()
+    # a step of 0.1 along 2(w - 1) takes w from 0 to 0.2 before the second epoch
+    assert trainer.epoch_scores["LOSS_EPOCH"].tolist() == pytest.approx([nan, 0.64], nan_ok=True)
 
 
 def test_train_valid_without_routines() -> None:

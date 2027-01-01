@@ -5,6 +5,7 @@ from artifact_torch._base.components.model_tracking.model_tracker import (
     ModelTrackingCriterion,
 )
 from artifact_torch._base.components.model_tracking.single_score import SingleScoreCriterion
+from torch import nn
 
 from tests._support.models import LinearModel
 from tests._support.trainers import LowestScoreTracker
@@ -56,3 +57,24 @@ def test_reset_valid() -> None:
     assert tracker.best_model_state == {}
     assert tracker.best_epoch == 0
     assert tracker.best_criterion == SingleScoreCriterion(score=float("inf"))
+
+
+def test_update_valid_after_best_epoch() -> None:
+    tracker = LowestScoreTracker()
+    for epoch, score in enumerate([0.5, 0.2, 0.4], start=1):
+        tracker.update(
+            model=LinearModel(weight=float(epoch)),
+            criterion=SingleScoreCriterion(score=score),
+            epoch=epoch,
+        )
+    assert tracker.best_epoch == 2
+    assert tracker.best_score == 0.2
+    assert tracker.best_model_state["linear.weight"].item() == 2.0
+
+
+def test_best_model_state_valid_after_further_training() -> None:
+    tracker = LowestScoreTracker()
+    model = LinearModel(weight=1.0)
+    tracker.update(model=model, criterion=SingleScoreCriterion(score=0.5), epoch=1)
+    nn.init.constant_(tensor=model.linear.weight, val=9.0)
+    assert tracker.best_model_state["linear.weight"].item() == 1.0
