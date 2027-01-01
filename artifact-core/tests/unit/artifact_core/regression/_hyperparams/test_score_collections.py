@@ -1,0 +1,7 @@
+from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic
+from artifact_core.regression._hyperparams.score_collections import ResidualStatsHyperparams
+
+
+def test_build() -> None:
+    hyperparams = ResidualStatsHyperparams.build(stat_types=["MEAN", DescriptiveStatistic.Q1])
+    assert hyperparams.stat_types == [DescriptiveStatistic.MEAN, DescriptiveStatistic.Q1]

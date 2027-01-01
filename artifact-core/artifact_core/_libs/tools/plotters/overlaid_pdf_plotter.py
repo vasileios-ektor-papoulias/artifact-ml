@@ -84,7 +84,8 @@ class OverlaidPDFPlotter:
         ax.tick_params(axis="both", which="major", labelsize=config.xtick_major_labelsize)
         ax.set_axisbelow(b=True)
         ax.legend()
-        fig.suptitle(t=title)
+        # The name of a feature can hold a "$", which would start a formula.
+        fig.suptitle(t=title, parse_math=False)
         return fig
 
     @staticmethod
