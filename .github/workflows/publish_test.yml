@@ -14,13 +14,15 @@ on:
 
 permissions:
   contents: read
-  id-token: write  # Required for trusted publishing
 
 jobs:
   publish:
     name: Publish artifact-${{ inputs.component }} to TestPyPI
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write  # Required for trusted publishing
     environment:
       name: testpypi
       url: https://test.pypi.org/project/artifact-${{ inputs.component }}/

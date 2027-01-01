@@ -1,0 +1,7 @@
+rules:
+  # Actions are referenced by release tag, which keeps them updated without a commit per release.
+  unpinned-uses:
+    disable: true
+  # No workflow uploads its checkout as an artifact, so the stored credentials do not leave the job.
+  artipacked:
+    disable: true

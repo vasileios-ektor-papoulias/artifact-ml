@@ -6,6 +6,9 @@ on:
     branches:
       - dev-torch
 
+permissions:
+  contents: read
+
 jobs:
 
   enforce-change-dirs:
@@ -17,10 +20,10 @@ jobs:
     steps:
       - name: Debug info
         run: |
-          echo "Base ref: ${{ github.base_ref }}"
-          echo "Head ref: ${{ github.head_ref }}"
+          echo "Base ref: $GITHUB_BASE_REF"
+          echo "Head ref: $GITHUB_HEAD_REF"
           echo "Event name: ${{ github.event_name }}"
-          echo "Repository: ${{ github.repository }}"
+          echo "Repository: $GITHUB_REPOSITORY"
           echo "This job should run for PRs targeting dev-torch"
       
       - name: Checkout code
@@ -35,5 +38,5 @@ jobs:
         run: |
           echo "Enforcing changes only in ${{ env.DIRECTORY }} directory for ${{ env.COMPONENT }} component"
           # Check if all changed files are within the component directory
-          .github/scripts/enforce_path/ensure_changed_files_in_dir.sh "${{ env.DIRECTORY }}" "${{ github.base_ref }}"
+          .github/scripts/enforce_path/ensure_changed_files_in_dir.sh "${{ env.DIRECTORY }}" "$GITHUB_BASE_REF"
 

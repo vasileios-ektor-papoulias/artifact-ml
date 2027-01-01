@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   enforce-change-dirs:
     runs-on: ubuntu-latest
@@ -20,4 +23,4 @@ jobs:
           chmod +x .github/scripts/enforce_path/*.sh
 
       - name: Enforce directory changes
-        run: .github/scripts/enforce_path/enforce_change_dirs_main.sh "${{ github.head_ref }}" "${{ github.base_ref }}"
+        run: .github/scripts/enforce_path/enforce_change_dirs_main.sh "$GITHUB_HEAD_REF" "$GITHUB_BASE_REF"

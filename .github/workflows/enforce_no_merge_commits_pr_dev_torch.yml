@@ -6,6 +6,9 @@ on:
     branches:
       - dev-torch
 
+permissions:
+  contents: read
+
 jobs:
   enforce-no-merge-commits:
     runs-on: ubuntu-latest
@@ -23,5 +26,5 @@ jobs:
       - name: Check branch contains no merge commits
         run: |
           .github/scripts/linting/enforce_no_merge_commits.sh \
-            "${{ github.head_ref }}" \
-            "${{ github.base_ref }}"
+            "$GITHUB_HEAD_REF" \
+            "$GITHUB_BASE_REF"
