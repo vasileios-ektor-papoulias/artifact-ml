@@ -1,6 +1,6 @@
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any, Self
 
 import pandas as pd
 
@@ -17,8 +17,6 @@ from artifact_core._libs.tools.schema.feature_partition.inference_engine import 
 from artifact_core._libs.tools.schema.feature_spec.categorical import CategoricalFeatureSpec
 from artifact_core._libs.tools.schema.feature_spec.continuous import ContinuousFeatureSpec
 from artifact_core._utils.collections.sequence_concatenator import SequenceConcatenator
-
-TabularDataSpecT = TypeVar("TabularDataSpecT", bound="TabularDataSpec")
 
 
 class TabularDataSpec(Serializable, TabularDataSpecProtocol):
@@ -39,11 +37,11 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
 
     @classmethod
     def from_df(
-        cls: type[TabularDataSpecT],
+        cls,
         df: pd.DataFrame,
         cts_features: Sequence[str] | None = None,
         cat_features: Sequence[str] | None = None,
-    ) -> TabularDataSpecT:
+    ) -> Self:
         spec = cls.build(
             cts_features=cts_features,
             cat_features=cat_features,
@@ -53,10 +51,10 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
 
     @classmethod
     def build(
-        cls: type[TabularDataSpecT],
+        cls,
         cts_features: Sequence[str] | None = None,
         cat_features: Sequence[str] | None = None,
-    ) -> TabularDataSpecT:
+    ) -> Self:
         if cts_features is None:
             cts_features = []
         if cat_features is None:
@@ -162,7 +160,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
             file.write(json_str)
 
     @classmethod
-    def load(cls: type[TabularDataSpecT], filepath: Path) -> TabularDataSpecT:
+    def load(cls, filepath: Path) -> Self:
         if filepath.suffix != ".json":
             filepath = filepath.with_suffix(".json")
         with open(filepath) as json_file:
@@ -170,7 +168,7 @@ class TabularDataSpec(Serializable, TabularDataSpecProtocol):
         return cls.deserialize(json_str=json_str)
 
     @classmethod
-    def from_dict(cls: type[TabularDataSpecT], data: dict[str, Any]) -> TabularDataSpecT:
+    def from_dict(cls, data: dict[str, Any]) -> Self:
         dict_cts_raw: dict[str, Any] = cls._get_from_data(key=cls._cts_specs_key, data=data)
         dict_cts_specs = {
             name: ContinuousFeatureSpec.from_dict(data=raw_spec)

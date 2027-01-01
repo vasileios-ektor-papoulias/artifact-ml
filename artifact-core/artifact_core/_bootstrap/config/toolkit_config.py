@@ -1,12 +1,10 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, ClassVar, TypeVar
+from typing import Any, ClassVar, Self
 
 from artifact_core._bootstrap.config.config_reader import ToolkitConfigReader
 from artifact_core._bootstrap.primitives.domain_toolkit import DomainToolkit
-
-ToolkitConfigT = TypeVar("ToolkitConfigT", bound="ToolkitConfig")
 
 
 @dataclass(frozen=True)
@@ -28,10 +26,10 @@ class ToolkitConfig:
 
     @classmethod
     def load(
-        cls: type[ToolkitConfigT],
+        cls,
         domain_toolkit: DomainToolkit,
         config_override_dir: Path | None = None,
-    ) -> ToolkitConfigT:
+    ) -> Self:
         config = ToolkitConfigReader.read(
             domain_toolkit=domain_toolkit, override_dir=config_override_dir
         )

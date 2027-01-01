@@ -1,11 +1,10 @@
 from collections.abc import Mapping, Sequence
-from typing import Generic, TypeVar
+from typing import Generic, Self, TypeVar
 
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._utils.collections.entity_store import EntityStore, IdentifierType
 
 ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
-ClassStoreT = TypeVar("ClassStoreT", bound="ClassStore")
 
 
 class ClassStore(EntityStore[int], Generic[ClassSpecProtocolT]):
@@ -20,7 +19,7 @@ class ClassStore(EntityStore[int], Generic[ClassSpecProtocolT]):
             self.set_multiple_idx(id_to_class_idx=id_to_class_idx)
 
     @classmethod
-    def build_empty(cls: type[ClassStoreT], class_spec: ClassSpecProtocolT) -> ClassStoreT:
+    def build_empty(cls, class_spec: ClassSpecProtocolT) -> Self:
         return cls(class_spec=class_spec)
 
     def __repr__(self) -> str:

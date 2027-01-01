@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import TypeVar
+from typing import Self
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.table_comparison.correlations.calculator import (
@@ -7,10 +7,6 @@ from artifact_core._libs.artifacts.table_comparison.correlations.calculator impo
     CategoricalAssociationTypeLiteral,
     ContinuousAssociationType,
     ContinuousAssociationTypeLiteral,
-)
-
-CorrelationHeatmapsHyperparamsT = TypeVar(
-    "CorrelationHeatmapsHyperparamsT", bound="CorrelationHeatmapsHyperparams"
 )
 
 
@@ -21,11 +17,11 @@ class CorrelationHeatmapsHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(
-        cls: type[CorrelationHeatmapsHyperparamsT],
+        cls,
         categorical_association_type: CategoricalAssociationType
         | CategoricalAssociationTypeLiteral,
         continuous_association_type: ContinuousAssociationType | ContinuousAssociationTypeLiteral,
-    ) -> CorrelationHeatmapsHyperparamsT:
+    ) -> Self:
         if isinstance(categorical_association_type, str):
             categorical_association_type = CategoricalAssociationType[categorical_association_type]
         if isinstance(continuous_association_type, str):

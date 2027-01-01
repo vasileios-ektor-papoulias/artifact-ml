@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import TypeVar
+from typing import Self
 
 import numpy as np
 import pandas as pd
@@ -13,8 +13,6 @@ from artifact_core._libs.artifacts.table_comparison.projections.base.projector i
     ProjectorHyperparams,
 )
 
-dummyProjectorT = TypeVar("dummyProjectorT", bound="DummyProjector")
-
 
 @dataclass(frozen=True)
 class DummyProjectorHyperparams(ProjectorHyperparams):
@@ -24,12 +22,12 @@ class DummyProjectorHyperparams(ProjectorHyperparams):
 class DummyProjector(ProjectorBase[DummyProjectorHyperparams]):
     @classmethod
     def build(
-        cls: type[dummyProjectorT],
+        cls,
         ls_cat_features: list[str],
         ls_cts_features: list[str],
         projector_config: DummyProjectorHyperparams | None = None,
         plotter_config: ProjectionPlotterConfig | None = None,
-    ) -> dummyProjectorT:
+    ) -> Self:
         if projector_config is None:
             projector_config = DummyProjectorHyperparams()
         if plotter_config is None:

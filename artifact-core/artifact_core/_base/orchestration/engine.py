@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from typing import Any, Generic, TypeVar, overload
+from typing import Any, Generic, Self, TypeVar, overload
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.core.resource_spec import ResourceSpecProtocol
@@ -26,7 +26,6 @@ PlotCollectionTypeT = TypeVar("PlotCollectionTypeT", bound=ArtifactType)
 ArtifactResourcesT = TypeVar("ArtifactResourcesT", bound=ArtifactResources)
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 ResourceSpecProtocolT = TypeVar("ResourceSpecProtocolT", bound=ResourceSpecProtocol)
-ArtifactEngineT = TypeVar("ArtifactEngineT", bound="ArtifactEngine")
 
 
 class ArtifactEngine(
@@ -79,7 +78,7 @@ class ArtifactEngine(
         self._plot_collection_registry = plot_collection_registry
 
     @classmethod
-    def build(cls: type[ArtifactEngineT], resource_spec: ResourceSpecProtocolT) -> ArtifactEngineT:
+    def build(cls, resource_spec: ResourceSpecProtocolT) -> Self:
         return cls(
             resource_spec=resource_spec,
             score_registry=cls._get_score_registry(),

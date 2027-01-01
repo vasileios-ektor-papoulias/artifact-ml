@@ -1,8 +1,6 @@
 import json
 from abc import ABC, abstractmethod
-from typing import Any, TypeVar
-
-SerializableT = TypeVar("SerializableT", bound="Serializable")
+from typing import Any, Self
 
 
 class Serializable(ABC):
@@ -11,13 +9,13 @@ class Serializable(ABC):
 
     @classmethod
     @abstractmethod
-    def from_dict(cls: type[SerializableT], data: dict[str, Any]) -> SerializableT: ...
+    def from_dict(cls, data: dict[str, Any]) -> Self: ...
 
     def serialize(self) -> str:
         return json.dumps(self.to_dict())
 
     @classmethod
-    def deserialize(cls: type[SerializableT], json_str: str) -> SerializableT:
+    def deserialize(cls, json_str: str) -> Self:
         try:
             data = json.loads(json_str)
         except json.JSONDecodeError as e:

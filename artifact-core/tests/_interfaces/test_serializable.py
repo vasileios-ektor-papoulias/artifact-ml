@@ -1,10 +1,8 @@
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, Self
 
 import pytest
 from artifact_core._interfaces.serializable import Serializable
-
-DummySerializableT = TypeVar("DummySerializableT", bound="DummySerializable")
 
 
 class DummySerializable(Serializable):
@@ -16,7 +14,7 @@ class DummySerializable(Serializable):
         return {"name": self.name, "value": self.value}
 
     @classmethod
-    def from_dict(cls: type[DummySerializableT], data: dict[str, Any]) -> DummySerializableT:
+    def from_dict(cls, data: dict[str, Any]) -> Self:
         name = cls._get_from_data("name", data)
         value = cls._get_from_data("value", data)
         return cls(name=name, value=value)

@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TypeVar
+from typing import Self
 
 import pandas as pd
 from numpy.linalg import LinAlgError
@@ -17,8 +17,6 @@ from artifact_core._libs.artifacts.table_comparison.projections.base.projector i
     ProjectorHyperparams,
 )
 
-TruncatedSVDProjectorT = TypeVar("TruncatedSVDProjectorT", bound="TruncatedSVDProjector")
-
 
 @dataclass(frozen=True)
 class TruncatedSVDHyperparams(ProjectorHyperparams):
@@ -30,12 +28,12 @@ class TruncatedSVDProjector(ProjectorBase[TruncatedSVDHyperparams]):
 
     @classmethod
     def build(
-        cls: type[TruncatedSVDProjectorT],
+        cls,
         cat_features: Sequence[str],
         cts_features: Sequence[str],
         projector_config: TruncatedSVDHyperparams | None = None,
         plotter_config: ProjectionPlotterConfig | None = None,
-    ) -> TruncatedSVDProjectorT:
+    ) -> Self:
         if projector_config is None:
             projector_config = TruncatedSVDHyperparams()
         if plotter_config is None:

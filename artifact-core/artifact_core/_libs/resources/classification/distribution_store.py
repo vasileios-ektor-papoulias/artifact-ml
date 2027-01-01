@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import Generic, TypeVar
+from typing import Generic, Self, TypeVar
 
 import numpy as np
 
@@ -12,7 +12,6 @@ ClassDistribution = Sequence[float] | Array
 
 
 ClassSpecProtocolT = TypeVar("ClassSpecProtocolT", bound=ClassSpecProtocol)
-ClassDistributionStoreT = TypeVar("ClassDistributionStoreT", bound="ClassDistributionStore")
 
 
 class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
@@ -27,9 +26,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolT]):
             self.set_logits_multiple(id_to_logits=id_to_logits)
 
     @classmethod
-    def build_empty(
-        cls: type[ClassDistributionStoreT], class_spec: ClassSpecProtocolT
-    ) -> ClassDistributionStoreT:
+    def build_empty(cls, class_spec: ClassSpecProtocolT) -> Self:
         return cls(class_spec=class_spec)
 
     def __repr__(self) -> str:

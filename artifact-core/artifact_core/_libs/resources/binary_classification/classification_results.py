@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import TypeVar
+from typing import Self
 
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,
@@ -16,10 +16,6 @@ from artifact_core._libs.resources.classification.classification_results import 
 from artifact_core._libs.tools.calculators.sigmoid_calculator import SigmoidCalculator
 from artifact_core._utils.collections.entity_store import IdentifierType
 
-BinaryClassificationResultsT = TypeVar(
-    "BinaryClassificationResultsT", bound="BinaryClassificationResults"
-)
-
 
 class BinaryClassificationResults(
     ClassificationResults[BinaryClassSpecProtocol, BinaryClassStore, BinaryDistributionStore]
@@ -28,21 +24,19 @@ class BinaryClassificationResults(
     _label_name = "label"
 
     @classmethod
-    def build_empty(
-        cls: type[BinaryClassificationResultsT], class_spec: BinaryClassSpecProtocol
-    ) -> BinaryClassificationResultsT:
+    def build_empty(cls, class_spec: BinaryClassSpecProtocol) -> Self:
         pred_store = BinaryClassStore.build_empty(class_spec=class_spec)
         distn_store = BinaryDistributionStore.build_empty(class_spec=class_spec)
         return cls(class_spec=class_spec, pred_store=pred_store, distn_store=distn_store)
 
     @classmethod
     def build(
-        cls: type[BinaryClassificationResultsT],
+        cls,
         class_names: Sequence[str],
         positive_class: str,
         id_to_class: Mapping[IdentifierType, str],
         id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
-    ) -> BinaryClassificationResultsT:
+    ) -> Self:
         class_spec = BinaryClassSpec(
             class_names=class_names, positive_class=positive_class, label_name=cls._label_name
         )
@@ -53,11 +47,11 @@ class BinaryClassificationResults(
 
     @classmethod
     def from_spec(
-        cls: type[BinaryClassificationResultsT],
+        cls,
         class_spec: BinaryClassSpecProtocol,
         id_to_class: Mapping[IdentifierType, str],
         id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
-    ) -> BinaryClassificationResultsT:
+    ) -> Self:
         pred_store = BinaryClassStore.from_class_names_and_spec(class_spec=class_spec)
         distn_store = BinaryDistributionStore.from_spec(class_spec=class_spec)
         classification_results = cls(

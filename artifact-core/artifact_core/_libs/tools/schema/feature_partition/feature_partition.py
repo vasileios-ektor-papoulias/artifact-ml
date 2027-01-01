@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from enum import Enum
-from typing import TypeVar
+from typing import Self
 
 from artifact_core._utils.collections.deduplicator import Deduplicator
 
@@ -11,9 +11,6 @@ class FeatureType(Enum):
     UNKNOWN = "UNKNOWN"
     CONTINUOUS = "CONTINUOUS"
     CATEGORICAL = "CATEGORICAL"
-
-
-FeaturePartitionT = TypeVar("FeaturePartitionT", bound="FeaturePartition")
 
 
 @dataclass(frozen=True)
@@ -26,11 +23,11 @@ class FeaturePartition:
 
     @classmethod
     def build(
-        cls: type[FeaturePartitionT],
+        cls,
         seq_all_features: Sequence[str],
         seq_cts_features: Sequence[str] | None = None,
         seq_cat_features: Sequence[str] | None = None,
-    ) -> FeaturePartitionT:
+    ) -> Self:
         if seq_cts_features is None:
             seq_cts_features = []
         if seq_cat_features is None:
@@ -50,9 +47,7 @@ class FeaturePartition:
         return cls(_dict_partition=dict_partition)
 
     @classmethod
-    def from_dict(
-        cls: type[FeaturePartitionT], dict_partition: dict[str, FeatureType]
-    ) -> FeaturePartitionT:
+    def from_dict(cls, dict_partition: dict[str, FeatureType]) -> Self:
         seq_all_features = cls._get_features_group_from_dict(dict_partition=dict_partition)
         seq_cts_features = cls._get_features_group_from_dict(
             dict_partition=dict_partition, feature_type=FeatureType.CONTINUOUS
@@ -68,14 +63,12 @@ class FeaturePartition:
 
     @classmethod
     def build_empty(
-        cls: type[FeaturePartitionT],
-    ) -> FeaturePartitionT:
+        cls,
+    ) -> Self:
         return cls.from_dict(dict_partition={})
 
     @classmethod
-    def build_all_cts(
-        cls: type[FeaturePartitionT], seq_all_features: Sequence[str]
-    ) -> FeaturePartitionT:
+    def build_all_cts(cls, seq_all_features: Sequence[str]) -> Self:
         return cls.build(
             seq_all_features=seq_all_features,
             seq_cts_features=seq_all_features,
@@ -83,9 +76,7 @@ class FeaturePartition:
         )
 
     @classmethod
-    def build_all_cat(
-        cls: type[FeaturePartitionT], seq_all_features: Sequence[str]
-    ) -> FeaturePartitionT:
+    def build_all_cat(cls, seq_all_features: Sequence[str]) -> Self:
         return cls.build(
             seq_all_features=seq_all_features,
             seq_cts_features=[],
@@ -93,9 +84,7 @@ class FeaturePartition:
         )
 
     @classmethod
-    def build_all_unknown(
-        cls: type[FeaturePartitionT], seq_all_features: Sequence[str]
-    ) -> FeaturePartitionT:
+    def build_all_unknown(cls, seq_all_features: Sequence[str]) -> Self:
         return cls.build(
             seq_all_features=seq_all_features, seq_cts_features=[], seq_cat_features=[]
         )

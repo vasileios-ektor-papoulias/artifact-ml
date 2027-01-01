@@ -1,11 +1,9 @@
 from collections.abc import Sequence
-from typing import Any, TypeVar
+from typing import Any, Self
 
 from artifact_core._interfaces.serializable import Serializable
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.tools.schema.feature_spec.categorical import CategoricalFeatureSpec
-
-ClassSpecT = TypeVar("ClassSpecT", bound="ClassSpec")
 
 
 class ClassSpec(Serializable, ClassSpecProtocol):
@@ -65,7 +63,7 @@ class ClassSpec(Serializable, ClassSpecProtocol):
         }
 
     @classmethod
-    def from_dict(cls: type[ClassSpecT], data: dict[str, Any]) -> ClassSpecT:
+    def from_dict(cls, data: dict[str, Any]) -> Self:
         label_name = cls._get_from_data(key=cls._label_name_key, data=data)
         categorical_spec_data = cls._get_from_data(key=cls._categorical_spec_key, data=data)
         categorical_spec = CategoricalFeatureSpec.from_dict(categorical_spec_data)

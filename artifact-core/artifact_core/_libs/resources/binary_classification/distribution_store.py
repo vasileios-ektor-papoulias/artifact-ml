@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import TypeVar
+from typing import Self
 
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
@@ -12,10 +12,6 @@ from artifact_core._libs.tools.calculators.binary_distribution_calculator import
 )
 from artifact_core._libs.tools.calculators.sigmoid_calculator import SigmoidCalculator
 from artifact_core._utils.collections.entity_store import IdentifierType
-
-BinaryClassDistributionStoreT = TypeVar(
-    "BinaryClassDistributionStoreT", bound="BinaryDistributionStore"
-)
 
 
 class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
@@ -30,12 +26,12 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
 
     @classmethod
     def build(
-        cls: type[BinaryClassDistributionStoreT],
+        cls,
         class_names: Sequence[str],
         positive_class: str,
         label_name: str | None = None,
         id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
-    ) -> BinaryClassDistributionStoreT:
+    ) -> Self:
         class_spec = BinaryClassSpec(
             class_names=class_names,
             positive_class=positive_class,
@@ -46,10 +42,10 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
 
     @classmethod
     def from_spec(
-        cls: type[BinaryClassDistributionStoreT],
+        cls,
         class_spec: BinaryClassSpecProtocol,
         id_to_prob_pos: Mapping[IdentifierType, float] | None = None,
-    ) -> BinaryClassDistributionStoreT:
+    ) -> Self:
         store = cls(class_spec=class_spec)
         if id_to_prob_pos is not None:
             store.set_prob_pos_multiple(id_to_prob_pos=id_to_prob_pos)
