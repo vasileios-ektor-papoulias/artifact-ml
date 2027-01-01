@@ -1,0 +1,59 @@
+import numpy as np
+import pandas as pd
+import pytest
+from artifact_core.binary_classification import BinaryClassSpec
+from artifact_core.table_comparison import TabularDataSpec
+from artifact_experiment.tracking import DataSplit, InMemoryTrackingClient
+
+from tests._support.plans.binary_classification import FilledBinaryClassificationPlan
+from tests._support.plans.table_comparison import FilledTableComparisonPlan
+
+
+def test_execute_table_comparison() -> None:
+    dataset = pd.DataFrame({"age": [30.0, 40.0, 50.0], "height": [1.5, 1.75, 2.0]})
+    client = InMemoryTrackingClient.build(experiment_id="experiment", run_id="run")
+    plan = FilledTableComparisonPlan.create(
+        resource_spec=TabularDataSpec.from_df(df=dataset), tracking_client=client
+    )
+    plan.execute_table_comparison(
+        dataset_real=dataset, dataset_synthetic=dataset, data_split=DataSplit.TEST
+    )
+    client.stop()
+    assert plan.scores == {"MEAN_JS_DISTANCE_TEST": pytest.approx(0.0, abs=1e-6)}
+    assert set(plan.score_collections["JS_DISTANCE_TEST"]) == {"age", "height"}
+    assert list(plan.plots) == ["MEAN_ALIGNMENT_TEST"]
+    means = plan.array_collections["MEAN_JUXTAPOSITION_TEST"]
+    np.testing.assert_allclose(means["age"], [40.0, 40.0])
+    np.testing.assert_allclose(means["height"], [1.75, 1.75])
+    root = "experiment/run"
+    assert list(client.run.scores) == [f"{root}/scores/MEAN_JS_DISTANCE_TEST/1"]
+    assert list(client.run.plots) == [f"{root}/plots/MEAN_ALIGNMENT_TEST/1"]
+    assert list(client.run.score_collections) == [f"{root}/score_collections/JS_DISTANCE_TEST/1"]
+    assert list(client.run.array_collections) == [
+        f"{root}/array_collections/MEAN_JUXTAPOSITION_TEST/1"
+    ]
+    assert client.run.n_files == 1
+
+
+def test_execute_classifier_evaluation() -> None:
+    client = InMemoryTrackingClient.build(experiment_id="experiment", run_id="run")
+    plan = FilledBinaryClassificationPlan.create(
+        resource_spec=BinaryClassSpec(
+            class_names=["no", "yes"], positive_class="yes", label_name="label"
+        ),
+        tracking_client=client,
+    )
+    plan.execute_classifier_evaluation(
+        true={0: "yes", 1: "yes", 2: "no", 3: "no"},
+        predicted={0: "yes", 1: "no", 2: "no", 3: "no"},
+    )
+    client.stop()
+    assert plan.scores == {"ACCURACY": 0.75, "RECALL": 0.5}
+    assert plan.arrays["CONFUSION_MATRIX"].sum() == 4
+    assert client.run.scores == {
+        "experiment/run/scores/ACCURACY/1": 0.75,
+        "experiment/run/scores/RECALL/1": 0.5,
+    }
+    assert client.run.n_arrays == 1
+    plan.clear_cache()
+    assert plan.scores == {}

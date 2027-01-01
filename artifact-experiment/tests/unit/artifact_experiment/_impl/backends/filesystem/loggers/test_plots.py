@@ -1,0 +1,32 @@
+from pathlib import Path
+
+import pytest
+from artifact_experiment._impl.backends.filesystem.adapter import (
+    FilesystemRunAdapter,
+    InactiveFilesystemRunError,
+)
+from artifact_experiment._impl.backends.filesystem.loggers.plots import FilesystemPlotLogger
+from matplotlib.figure import Figure
+from pytest_mock import MockerFixture
+
+from tests._support.tracking.results import PLOT
+
+PNG_SIGNATURE = b"\x89PNG"
+
+
+def test_log_valid(mocker: MockerFixture, tmp_path: Path) -> None:
+    run = mocker.Mock(spec_set=FilesystemRunAdapter, run_dir=str(tmp_path), is_active=True)
+    logger = FilesystemPlotLogger(run=run)
+    for _ in range(2):
+        logger.log(item_name="RESULT", item=Figure(figsize=(1, 1)))
+    directory = tmp_path / "artifacts" / "plots" / "RESULT"
+    assert sorted(path.name for path in directory.iterdir()) == ["0.png", "1.png"]
+    for path in directory.iterdir():
+        assert path.read_bytes().startswith(PNG_SIGNATURE)
+
+
+def test_log_raises(mocker: MockerFixture, tmp_path: Path) -> None:
+    run = mocker.Mock(spec_set=FilesystemRunAdapter, run_dir=str(tmp_path), is_active=False)
+    with pytest.raises(InactiveFilesystemRunError, match="Run is inactive"):
+        FilesystemPlotLogger(run=run).log(item_name="RESULT", item=PLOT)
+    assert list(tmp_path.iterdir()) == []

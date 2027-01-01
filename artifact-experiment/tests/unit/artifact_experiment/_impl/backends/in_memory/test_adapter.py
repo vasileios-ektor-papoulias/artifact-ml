@@ -1,0 +1,48 @@
+import os
+
+import pytest
+from artifact_experiment._base.primitives.file import File
+from artifact_experiment._impl.backends.in_memory.adapter import InMemoryRunAdapter
+from artifact_experiment._impl.backends.in_memory.native_run import InMemoryRun
+
+from tests._support.tracking.results import RESULTS
+
+
+def test_build_valid() -> None:
+    run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
+    assert run.experiment_id == "experiment"
+    assert run.run_id == "run"
+    assert run.is_active
+    with run.native() as native_run:
+        assert isinstance(native_run, InMemoryRun)
+
+
+def test_stop_valid() -> None:
+    run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
+    run.stop()
+    assert not run.is_active
+
+
+@pytest.mark.parametrize("result", RESULTS)
+def test_log_valid(result: str) -> None:
+    run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
+    log = getattr(run, f"log_{result}")
+    log(**{"path": os.path.join("results", "LOSS", "1"), result: RESULTS[result]})
+    log(**{"path": "results/ERROR/1", result: RESULTS[result]})
+    assert list(getattr(run, f"{result}s")) == ["results/LOSS/1", "results/ERROR/1"]
+    assert len(getattr(run, f"ls_{result}s")) == 2
+    assert getattr(run, f"n_{result}s") == 2
+    search = getattr(run, f"search_{result}_store")
+    assert search(store_path="results") == ["results/LOSS/1", "results/ERROR/1"]
+    assert search(store_path=os.path.join("results", "LOSS")) == ["results/LOSS/1"]
+    assert search(store_path="results/OTHER") == []
+
+
+def test_log_file_valid() -> None:
+    run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
+    file = File(path_source="model.pt")
+    run.log_file(key="files/MODEL/1", file=file)
+    assert run.files == {"files/MODEL/1": file}
+    assert run.ls_files == [file]
+    assert run.n_files == 1
+    assert run.search_file_store(store_path="files/MODEL") == ["files/MODEL/1"]
