@@ -107,7 +107,7 @@ The hook returns the overrides of scores, arrays, plots and their collections al
 
 **Note**: an override provides all hyperparameters of its artifact. Unlike a configuration file, it is not merged with the defaults.
 
-The toolkit pages of `artifact-core` list the hyperparameters of each artifact: [table comparison](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/#hyperparameters), [binary classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/#hyperparameters).
+The toolkit pages of `artifact-core` list the hyperparameters of each artifact: [table comparison](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/#hyperparameters), [binary classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/#hyperparameters), [multiclass classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/multiclass_classification/#hyperparameters).
 
 A type checker in your editor reports an override with the hyperparameters of another artifact. The plan checks its overrides when it is created:
 
@@ -229,3 +229,70 @@ class MyClassificationPlan(BinaryClassificationPlan):
 plan = MyClassificationPlan.create(resource_spec=class_spec, tracking_client=mlflow_client)
 plan.execute_classifier_evaluation(true=y_true, predicted=y_pred, probs_pos=y_probs)
 ```
+
+### Multiclass Classification Validation
+
+`MulticlassClassificationPlan` evaluates models that assign one of several classes to each item. Binary classification singles out one class as the positive one, the class to detect. Here all classes are treated alike, so the plan takes the probability of every class. The probabilities are optional.
+
+This example computes the accuracy, and the recall of each class (the share of its items that the model recognises):
+
+```python
+from artifact_experiment.multiclass_classification import (
+    ClassSpec,
+    MulticlassClassificationArrayCollectionType,
+    MulticlassClassificationArrayType,
+    MulticlassClassificationPlan,
+    MulticlassClassificationPlotCollectionType,
+    MulticlassClassificationPlotType,
+    MulticlassClassificationScoreCollections,
+    MulticlassClassificationScoreCollectionType,
+    MulticlassClassificationScores,
+    MulticlassClassificationScoreType,
+)
+
+
+class AnimalPlan(MulticlassClassificationPlan):
+    @staticmethod
+    def _get_score_types() -> list[MulticlassClassificationScoreType]:
+        return [MulticlassClassificationScores.ACCURACY]
+
+    @staticmethod
+    def _get_array_types() -> list[MulticlassClassificationArrayType]:
+        return []
+
+    @staticmethod
+    def _get_plot_types() -> list[MulticlassClassificationPlotType]:
+        return []
+
+    @staticmethod
+    def _get_score_collection_types() -> list[MulticlassClassificationScoreCollectionType]:
+        return [MulticlassClassificationScoreCollections.RECALL_BY_CLASS]
+
+    @staticmethod
+    def _get_array_collection_types() -> list[MulticlassClassificationArrayCollectionType]:
+        return []
+
+    @staticmethod
+    def _get_plot_collection_types() -> list[MulticlassClassificationPlotCollectionType]:
+        return []
+
+
+class_spec = ClassSpec(class_names=["bird", "cat", "dog"])
+plan = AnimalPlan.create(resource_spec=class_spec)
+
+plan.execute_classifier_evaluation(
+    true={0: "bird", 1: "cat", 2: "dog", 3: "dog"},
+    predicted={0: "bird", 1: "cat", 2: "cat", 3: "dog"},
+    probs={
+        0: [0.8, 0.1, 0.1],
+        1: [0.2, 0.5, 0.3],
+        2: [0.1, 0.6, 0.3],
+        3: [0.1, 0.2, 0.7],
+    },
+)
+
+plan.scores  # {"ACCURACY": 0.75}
+plan.score_collections  # {"RECALL_BY_CLASS": {"bird": 1.0, "cat": 1.0, "dog": 0.5}}
+```
+
+Each list in `probs` has the probabilities of one item, in the order of `class_names`. To send the results to an experiment tracker, give `create` a `tracking_client` as above.

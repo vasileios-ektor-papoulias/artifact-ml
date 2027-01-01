@@ -1,4 +1,5 @@
 from artifact_core.binary_classification.hyperparams import ConfusionMatrixHyperparams
+from artifact_core.multiclass_classification.hyperparams import ClassAverageHyperparams
 from artifact_core.spi.artifact import NO_ARTIFACT_HYPERPARAMS
 from artifact_core.table_comparison.hyperparams import (
     MeanJSDistanceScoreHyperparams,
@@ -8,6 +9,7 @@ from artifact_experiment.binary_classification import (
     BinaryClassificationArrays,
     BinaryClassificationScores,
 )
+from artifact_experiment.multiclass_classification import MulticlassClassificationScores
 from artifact_experiment.table_comparison import (
     HyperparamsOverride,
     TableComparisonPlan,
@@ -32,6 +34,7 @@ def accepted_overrides(
     js_distance: MeanJSDistanceScoreHyperparams,
     tsne: TSNEJuxtapositionPlotHyperparams,
     confusion_matrix: ConfusionMatrixHyperparams,
+    average: ClassAverageHyperparams,
 ) -> None:
     HyperparamsOverride(
         artifact_type=TableComparisonScores.MEAN_JS_DISTANCE, hyperparams=js_distance
@@ -40,6 +43,7 @@ def accepted_overrides(
     HyperparamsOverride(
         artifact_type=BinaryClassificationArrays.CONFUSION_MATRIX, hyperparams=confusion_matrix
     )
+    HyperparamsOverride(artifact_type=MulticlassClassificationScores.F1, hyperparams=average)
     HyperparamsOverride(
         artifact_type=CustomScores.CUSTOM_SCORE, hyperparams=CustomScoreHyperparams(factor=2.0)
     )
