@@ -1,20 +1,3 @@
-[tool.poetry]
-name = "artifact-ml"
-version = "0.1.0"
-description = "Monorepo for the Artifact validation suite"
-authors = ["Vasileios Ektor Papoulias <hector.papoulias@gmail.com>"]
-
-[tool.poetry.workspace]
-packages = [
-    { include = "artifact-core" },
-    { include = "artifact-experiment" },
-    { include = "artifact-torch" }
-]
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
-
 [tool.ruff]
 fix=true
 line-length = 100

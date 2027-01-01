@@ -54,13 +54,7 @@ jobs:
         if: steps.pr_check.outputs.has_pr != 'true'
         run: |
           cd ${{ env.COMPONENT }}
-          if [ -f uv.lock ]; then
-            uv sync --locked
-          else
-            uvx poetry@2.1.1 install --with dev
-          fi
-        env:
-          POETRY_VIRTUALENVS_IN_PROJECT: true
+          uv sync --locked
 
       - name: Run Linting with Ruff
         if: steps.pr_check.outputs.has_pr != 'true'
