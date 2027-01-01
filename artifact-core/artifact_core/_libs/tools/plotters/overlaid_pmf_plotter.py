@@ -2,9 +2,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
 from matplotlib.figure import Figure
+
+from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 
 
 @dataclass(frozen=True)
@@ -26,27 +27,21 @@ class OverlaidPMFPlotter:
     @classmethod
     def plot_overlaid_pmf(
         cls,
-        sr_data_a: pd.Series,
-        sr_data_b: pd.Series,
+        arr_pmf: Array,
+        unique_categories: Sequence[str],
         feature_name: str | None = None,
-        unique_categories: Sequence[str] | None = None,
         config: OverlaidPMFConfig = OverlaidPMFConfig(),
     ) -> Figure:
-        if unique_categories is None:
-            unique_categories = cls._get_ls_unique_categories(
-                sr_data_a=sr_data_a, sr_data_b=sr_data_b
-            )
         title = cls._get_title(feature_name=feature_name)
         xlabel = cls._get_xlabel(feature_name=feature_name)
-        bar_centerpoints = np.arange(len(unique_categories))
         bar_width = config.cat_pmf_bar_width
-        sr_freq_a = cls._get_sr_freq(sr_data=sr_data_a, unique_categories=unique_categories)
-        sr_freq_b = cls._get_sr_freq(sr_data=sr_data_b, unique_categories=unique_categories)
+        bar_centerpoints, shares_a = ArrayStacker.select(arr_stacked=arr_pmf, number=0).T
+        _, shares_b = ArrayStacker.select(arr_stacked=arr_pmf, number=1).T
         fig, ax = plt.subplots()
         plt.close(fig)
         ax.bar(
             x=bar_centerpoints - bar_width / 2,
-            height=sr_freq_a.values,  # type: ignore
+            height=shares_a,
             width=bar_width,
             color=config.plot_color_a,
             alpha=config.cat_density_alpha_a,
@@ -54,7 +49,7 @@ class OverlaidPMFPlotter:
         )
         ax.bar(
             x=bar_centerpoints + bar_width / 2,
-            height=sr_freq_b.values,  # type: ignore
+            height=shares_b,
             width=bar_width,
             color=config.plot_color_b,
             alpha=config.cat_density_alpha_b,
@@ -69,13 +64,6 @@ class OverlaidPMFPlotter:
         return fig
 
     @staticmethod
-    def _get_sr_freq(sr_data: pd.Series, unique_categories: Sequence[str]) -> pd.Series:
-        sr_freq = sr_data.value_counts(normalize=True).reindex(
-            index=list(unique_categories), fill_value=0
-        )
-        return sr_freq
-
-    @staticmethod
     def _get_title(feature_name: str | None = None) -> str:
         if feature_name is not None:
             return f"PMF Comparison: {feature_name}"
@@ -86,10 +74,3 @@ class OverlaidPMFPlotter:
         if feature_name is not None:
             return feature_name
         return "Categories"
-
-    @staticmethod
-    def _get_ls_unique_categories(sr_data_a: pd.Series, sr_data_b: pd.Series) -> list[str]:
-        ls_unique_a = sr_data_a.astype(str).unique().tolist()
-        ls_unique_b = sr_data_b.astype(str).unique().tolist()
-        ls_unique_categories = list(set(ls_unique_a).union(ls_unique_b))
-        return ls_unique_categories

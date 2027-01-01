@@ -10,7 +10,7 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.part
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.calculator import (
     ThresholdVariationMetric,
 )
-from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
+from artifact_core._libs.artifacts.binary_classification.threshold_variation.curves import (
     ThresholdVariationCurveType,
 )
 from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic

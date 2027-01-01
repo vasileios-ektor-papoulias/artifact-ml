@@ -2,8 +2,12 @@ from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
 import pandas as pd
-import seaborn as sns
 from matplotlib.figure import Figure
+
+from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
+from artifact_core._libs.tools.calculators.pdf_calculator import PDFCalculator
+from artifact_core._libs.tools.plotters.density_drawer import DensityDrawer
 
 
 @dataclass(frozen=True)
@@ -24,18 +28,39 @@ class PDFPlotter:
     def plot_pdf(
         cls, sr_data: pd.Series, feature_name: str | None = None, config: PDFConfig = PDFConfig()
     ) -> Figure:
+        arr_bins = PDFCalculator.compute_bins(
+            seq_samples=[sr_data], n_bins=config.cts_density_n_bins
+        )
+        arr_curves = PDFCalculator.compute_curves(
+            seq_samples=[sr_data] if config.cts_density_enable_kde else []
+        )
+        return cls.plot_arr_pdf(
+            arr_pdf=arr_bins, arr_curves=arr_curves, feature_name=feature_name, config=config
+        )
+
+    @classmethod
+    def plot_arr_pdf(
+        cls,
+        arr_pdf: Array,
+        arr_curves: Array,
+        feature_name: str | None = None,
+        config: PDFConfig = PDFConfig(),
+    ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
         fig, ax = plt.subplots()
         plt.close(fig)
-        sns.histplot(
-            data=sr_data.dropna(),  # pyright: ignore[reportArgumentType]
-            bins=config.cts_density_n_bins,
-            stat="density",
+        DensityDrawer.draw_bins(
+            ax=ax,
+            arr_bins=ArrayStacker.select(arr_stacked=arr_pdf, number=0),
             color=config.plot_color,
             alpha=config.cts_densitiy_alpha,
-            kde=config.cts_density_enable_kde,
-            ax=ax,
         )
+        if config.cts_density_enable_kde:
+            DensityDrawer.draw_curve(
+                ax=ax,
+                arr_curve=ArrayStacker.select(arr_stacked=arr_curves, number=0),
+                color=config.plot_color,
+            )
         ax.grid(
             visible=True,
             which="minor",

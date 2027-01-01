@@ -1,11 +1,10 @@
 from dataclasses import dataclass
 
-import numpy as np
-import pandas as pd
 from matplotlib import pyplot as plt
 from matplotlib.figure import Figure
 
 from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 
 
 @dataclass(frozen=True)
@@ -38,14 +37,13 @@ class OverlaidCDFPlotter:
     @classmethod
     def plot_overlaid_cdf(
         cls,
-        sr_data_a: pd.Series,
-        sr_data_b: pd.Series,
+        arr_cdf: Array,
         feature_name: str | None = None,
         config: OverlaidCDFConfig = OverlaidCDFConfig(),
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
-        x1, y1 = cls._get_data(sr_data=sr_data_a)
-        x2, y2 = cls._get_data(sr_data=sr_data_b)
+        x1, y1 = ArrayStacker.select(arr_stacked=arr_cdf, number=0).T
+        x2, y2 = ArrayStacker.select(arr_stacked=arr_cdf, number=1).T
         fig, ax = plt.subplots()
         plt.close(fig)
         ax.plot(
@@ -95,12 +93,6 @@ class OverlaidCDFPlotter:
         ax.legend()
         fig.suptitle(t=title)
         return fig
-
-    @staticmethod
-    def _get_data(sr_data: pd.Series) -> tuple[Array, Array]:
-        x = sr_data.sort_values()
-        y = np.arange(1, len(sr_data) + 1) / len(sr_data)
-        return (x, y)  # type: ignore
 
     @staticmethod
     def _get_title(feature_name: str | None = None) -> str:

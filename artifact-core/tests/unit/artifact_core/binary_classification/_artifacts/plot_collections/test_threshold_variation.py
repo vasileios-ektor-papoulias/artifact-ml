@@ -1,7 +1,9 @@
 import pytest
+from artifact_core._libs.artifacts.binary_classification.threshold_variation.curves import (
+    ThresholdVariationCurveType,
+)
 from artifact_core._libs.artifacts.binary_classification.threshold_variation.plotter import (
     ThresholdVariationCurvePlotter,
-    ThresholdVariationCurveType,
 )
 from artifact_core._libs.resource_specs.binary_classification.protocol import (
     BinaryClassSpecProtocol,

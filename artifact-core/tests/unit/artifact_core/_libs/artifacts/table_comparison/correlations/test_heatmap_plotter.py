@@ -1,119 +1,17 @@
+import numpy as np
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.correlations.calculator import (
     CategoricalAssociationType,
     ContinuousAssociationType,
+    CorrelationCalculator,
 )
 from artifact_core._libs.artifacts.table_comparison.correlations.heatmap_plotter import (
     CorrelationHeatmapPlotter,
 )
 from artifact_core._libs.tools.plotters.plot_combiner import PlotCombinationConfig
 from matplotlib.figure import Figure
-
-
-@pytest.mark.parametrize(
-    "df_dispatcher, cat_features, cat_corr_type, cont_corr_type",
-    [
-        (
-            "df_simple",
-            ["cat_1", "cat_2"],
-            CategoricalAssociationType.CRAMERS_V,
-            ContinuousAssociationType.PEARSON,
-        ),
-        (
-            "df_simple",
-            ["cat_1", "cat_2"],
-            CategoricalAssociationType.THEILS_U,
-            ContinuousAssociationType.SPEARMAN,
-        ),
-    ],
-    indirect=["df_dispatcher"],
-)
-def test_get_correlation_heatmap(
-    set_agg_backend,
-    close_all_figs_after_test,
-    df_dispatcher: pd.DataFrame,
-    cat_features: list[str],
-    cat_corr_type: CategoricalAssociationType,
-    cont_corr_type: ContinuousAssociationType,
-) -> None:
-    df = df_dispatcher
-    result = CorrelationHeatmapPlotter.get_correlation_heatmap(
-        categorical_correlation_type=cat_corr_type,
-        continuous_correlation_type=cont_corr_type,
-        dataset=df,
-        cat_features=cat_features,
-    )
-    assert isinstance(result, Figure), "Result should be a Figure"
-    assert result.get_axes(), "Figure should have at least one axis"
-    assert len(result.texts) >= 1, "Figure should have at least one text element (title)"
-    title_text = result.texts[0].get_text() if result.texts else ""
-    assert "Pairwise Correlations" in title_text, (
-        f"Expected title to contain 'Pairwise Correlations', got '{title_text}'"
-    )
-    if len(result.texts) >= 2:
-        subtitle = result.texts[1].get_text()
-        assert cat_corr_type.name in subtitle, f"Subtitle should contain {cat_corr_type.name}"
-        assert cont_corr_type.name in subtitle, f"Subtitle should contain {cont_corr_type.name}"
-    ax = result.axes[0]
-    assert ax.collections, "Axis should have collections (heatmap)"
-    assert ax.get_xticklabels(), "Axis should have x tick labels"
-    assert ax.get_yticklabels(), "Axis should have y tick labels"
-    width, height = result.get_size_inches()
-    assert width > 0 and height > 0, f"Figure size should be positive, got {width}x{height}"
-
-
-@pytest.mark.parametrize(
-    "df_pair_dispatcher, cat_features, cat_corr_type, cont_corr_type",
-    [
-        (
-            ("df_small_real", "df_small_synthetic"),
-            ["cat_1", "cat_2"],
-            CategoricalAssociationType.CRAMERS_V,
-            ContinuousAssociationType.PEARSON,
-        ),
-        (
-            ("df_small_real", "df_small_synthetic"),
-            ["cat_1", "cat_2"],
-            CategoricalAssociationType.THEILS_U,
-            ContinuousAssociationType.SPEARMAN,
-        ),
-    ],
-    indirect=["df_pair_dispatcher"],
-)
-def test_get_correlation_difference_heatmap(
-    set_agg_backend,
-    close_all_figs_after_test,
-    df_pair_dispatcher: tuple[pd.DataFrame, pd.DataFrame],
-    cat_features: list[str],
-    cat_corr_type: CategoricalAssociationType,
-    cont_corr_type: ContinuousAssociationType,
-) -> None:
-    df_real, df_synthetic = df_pair_dispatcher
-    result = CorrelationHeatmapPlotter.get_correlation_difference_heatmap(
-        categorical_correlation_type=cat_corr_type,
-        continuous_correlation_type=cont_corr_type,
-        dataset_real=df_real,
-        dataset_synthetic=df_synthetic,
-        cat_features=cat_features,
-    )
-    assert isinstance(result, Figure), "Result should be a Figure"
-    assert result.get_axes(), "Figure should have at least one axis"
-    assert len(result.texts) >= 1, "Figure should have at least one text element (title)"
-    title_text = result.texts[0].get_text() if result.texts else ""
-    assert "Pairwise Correlation Absolute Differences" in title_text, (
-        f"Expected title to contain 'Pairwise Correlation Absolute Differences', got '{title_text}'"
-    )
-    if len(result.texts) >= 2:
-        subtitle = result.texts[1].get_text()
-        assert cat_corr_type.name in subtitle, f"Subtitle should contain {cat_corr_type.name}"
-        assert cont_corr_type.name in subtitle, f"Subtitle should contain {cont_corr_type.name}"
-    ax = result.axes[0]
-    assert ax.collections, "Axis should have collections (heatmap)"
-    assert ax.get_xticklabels(), "Axis should have x tick labels"
-    assert ax.get_yticklabels(), "Axis should have y tick labels"
-    width, height = result.get_size_inches()
-    assert width > 0 and height > 0, f"Figure size should be positive, got {width}x{height}"
+from pytest_mock import MockerFixture
 
 
 @pytest.mark.parametrize(
@@ -220,8 +118,9 @@ def test_get_combined_correlation_plot_with_custom_config(
 
 
 def test_get_correlation_heatmap_collection(
-    df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame
+    mocker: MockerFixture, df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame
 ) -> None:
+    spy_calculator = mocker.spy(obj=CorrelationCalculator, name="compute_df_collection")
     plots = CorrelationHeatmapPlotter.get_correlation_heatmap_collection(
         categorical_correlation_type=CategoricalAssociationType.CRAMERS_V,
         continuous_correlation_type=ContinuousAssociationType.PEARSON,
@@ -230,4 +129,14 @@ def test_get_correlation_heatmap_collection(
         cat_features=["cat_1", "cat_2"],
     )
     assert list(plots) == ["Real", "Synthetic", "Absolute Difference"]
-    assert all(isinstance(plot, Figure) for plot in plots.values())
+    assert [plot.texts[0].get_text() for plot in plots.values()] == [
+        "Pairwise Correlations",
+        "Pairwise Correlations",
+        "Pairwise Correlation Absolute Differences",
+    ]
+    assert {plot.axes[0].get_title() for plot in plots.values()} == {
+        "Categorical: CRAMERS_V|Continuous: PEARSON"
+    }
+    for panel, plot in plots.items():
+        drawn = np.asarray(plot.axes[0].collections[0].get_array())
+        np.testing.assert_allclose(drawn, spy_calculator.spy_return[panel])

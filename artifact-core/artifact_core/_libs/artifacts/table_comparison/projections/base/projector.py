@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
+import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 
@@ -55,6 +56,19 @@ class ProjectorBase(ABC, Generic[ProjectorHyperparamsT]):
             dataset_synthetic_preprocessed=dataset_synthetic_preprocessed,
         )
 
+    def compute_juxtaposition(
+        self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
+    ) -> Array:
+        projections = self.project_comparison(
+            dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
+        )
+        ls_numbered = [
+            np.column_stack([projection, np.full(shape=len(projection), fill_value=series)])
+            for series, projection in enumerate(projections)
+            if projection is not None
+        ]
+        return np.vstack([np.empty(shape=(0, 3)), *ls_numbered])
+
     def produce_projection_plot(self, dataset: pd.DataFrame) -> Figure:
         dataset_projection = self.project(dataset=dataset)
         fig_projection = self._plotter.produce_projection_plot(
@@ -66,12 +80,11 @@ class ProjectorBase(ABC, Generic[ProjectorHyperparamsT]):
     def produce_projection_comparison_plot(
         self, dataset_real: pd.DataFrame, dataset_synthetic: pd.DataFrame
     ) -> Figure:
-        dataset_projection_real, dataset_projection_synthetic = self.project_comparison(
+        arr_juxtaposition = self.compute_juxtaposition(
             dataset_real=dataset_real, dataset_synthetic=dataset_synthetic
         )
         fig_projection_comparison = self._plotter.produce_projection_comparison_plot(
-            dataset_projection_2d_real=dataset_projection_real,
-            dataset_projection_2d_synthetic=dataset_projection_synthetic,
+            arr_juxtaposition=arr_juxtaposition,
             projection_name=self.projection_name,
         )
         return fig_projection_comparison

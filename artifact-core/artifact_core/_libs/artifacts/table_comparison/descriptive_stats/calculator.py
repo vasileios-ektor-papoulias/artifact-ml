@@ -3,6 +3,8 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 import pandas as pd
 
+from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
     DescriptiveStatistic,
     DescriptiveStatsCalculator,
@@ -13,6 +15,43 @@ from artifact_core._libs.tools.calculators.score_juxtaposition_calculator import
 
 
 class TableStatsCalculator:
+    _n_datasets = 2
+
+    @classmethod
+    def compute_combined_alignment(
+        cls,
+        df_real: pd.DataFrame,
+        df_synthetic: pd.DataFrame,
+        cts_features: Sequence[str],
+    ) -> Array:
+        return ArrayStacker.stack(
+            number_to_array={
+                number: cls.compute_alignment(
+                    df_real=df_real,
+                    df_synthetic=df_synthetic,
+                    cts_features=cts_features,
+                    stat=stat,
+                )
+                for number, stat in enumerate(DescriptiveStatistic)
+            },
+            n_columns=cls._n_datasets,
+        )
+
+    @classmethod
+    def compute_alignment(
+        cls,
+        df_real: pd.DataFrame,
+        df_synthetic: pd.DataFrame,
+        cts_features: Sequence[str],
+        stat: DescriptiveStatistic,
+    ) -> Array:
+        feature_to_juxtaposition = cls.compute_juxtaposition(
+            df_real=df_real, df_synthetic=df_synthetic, cts_features=cts_features, stat=stat
+        )
+        return np.array(list(feature_to_juxtaposition.values()), dtype=float).reshape(
+            len(cts_features), cls._n_datasets
+        )
+
     @classmethod
     def compute_juxtaposition(
         cls,

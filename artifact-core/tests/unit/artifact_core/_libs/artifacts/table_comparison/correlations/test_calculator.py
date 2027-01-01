@@ -1,11 +1,13 @@
 from math import isclose
 
+import numpy as np
 import pandas as pd
 import pytest
 from artifact_core._libs.artifacts.table_comparison.correlations.calculator import (
     CategoricalAssociationType,
     ContinuousAssociationType,
     CorrelationCalculator,
+    CorrelationPanel,
 )
 from artifact_core._libs.tools.calculators.vector_distance_calculator import (
     VectorDistanceCalculator,
@@ -72,7 +74,7 @@ def test_compute_df_correlations(
         ),
     ],
 )
-def test_compute_df_correlation_difference(
+def test_compute_collection(
     df_real: pd.DataFrame,
     df_synthetic: pd.DataFrame,
     cat_features: list[str],
@@ -80,7 +82,7 @@ def test_compute_df_correlation_difference(
     cont_corr: ContinuousAssociationType,
     expected_shape: tuple[int, int],
 ) -> None:
-    result = CorrelationCalculator.compute_df_correlation_difference(
+    result = CorrelationCalculator.compute_collection(
         categorical_correlation_type=cat_corr,
         continuous_correlation_type=cont_corr,
         dataset_real=df_real,
@@ -88,8 +90,27 @@ def test_compute_df_correlation_difference(
         cat_features=cat_features,
     )
 
-    assert result.shape == expected_shape
-    assert (result.values >= 0).all() and (result.values <= 1).all()
+    assert list(result) == list(CorrelationPanel)
+    assert all(array.shape == expected_shape for array in result.values())
+    np.testing.assert_allclose(
+        result[CorrelationPanel.DIFFERENCE],
+        abs(result[CorrelationPanel.REAL] - result[CorrelationPanel.SYNTHETIC]),
+    )
+
+
+def test_compute_juxtaposition() -> None:
+    result = CorrelationCalculator.compute_juxtaposition(
+        categorical_correlation_type=CategoricalAssociationType.CRAMERS_V,
+        continuous_correlation_type=ContinuousAssociationType.PEARSON,
+        dataset_real=pd.DataFrame({"x": [1, 2, 3], "y": [1, 2, 3]}),
+        dataset_synthetic=pd.DataFrame({"x": [1, 2, 3], "y": [3, 2, 1]}),
+        cat_features=[],
+    )
+    np.testing.assert_allclose(
+        result,
+        [[0, 1, 1], [0, 1, 1], [1, 1, -1], [1, -1, 1], [2, 0, 2], [2, 2, 0]],
+        atol=1e-12,
+    )
 
 
 @pytest.mark.parametrize(

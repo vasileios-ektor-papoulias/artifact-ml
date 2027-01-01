@@ -32,7 +32,7 @@ def test_project(
         cts_features=ls_cts_features,
         projector_config=projector_config,
     )
-    mock_projection = "mock_projection"
+    mock_projection = np.array([[1.0, 2.0]])
     patcher_pca = mocker.patch.object(
         target=TruncatedSVD, attribute="fit_transform", return_value=mock_projection
     )
@@ -46,7 +46,7 @@ def test_project(
         else df[ls_cts_features]
     )
     pd.testing.assert_frame_equal(passed_dataset, expected_passed_dataset)
-    assert result_projection == mock_projection
+    assert result_projection is mock_projection
 
 
 def test_project_returns_none_on_missing_values() -> None:
@@ -84,4 +84,15 @@ def test_project_comparison_returns_none_on_missing_values() -> None:
     projector = TruncatedSVDProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
     dataset = pd.DataFrame({"cts_1": [1.0, None, 3.0], "cts_2": [3.0, 2.0, 1.0]})
     projections = projector.project_comparison(dataset_real=dataset, dataset_synthetic=dataset)
+    assert projections == (None, None)
+
+
+def test_project_returns_none_on_one_row() -> None:
+    projector = TruncatedSVDProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
+    dataset_one_row = pd.DataFrame({"cts_1": [1.0], "cts_2": [3.0]})
+    dataset = pd.DataFrame({"cts_1": [1.0, 2.0, 4.0], "cts_2": [3.0, 2.0, 1.0]})
+    assert projector.project(dataset=dataset_one_row) is None
+    projections = projector.project_comparison(
+        dataset_real=dataset_one_row, dataset_synthetic=dataset
+    )
     assert projections == (None, None)

@@ -70,7 +70,7 @@ def test_get_pdf_plot_collection(
     expected_pdf_calls: int,
     expected_pmf_calls: int,
 ) -> None:
-    spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_pdf")
+    spy_pdf = mocker.spy(obj=PDFPlotter, name="plot_arr_pdf")
     spy_pmf = mocker.spy(obj=PMFPlotter, name="plot_pmf")
 
     result = TabularPDFPlotter.get_pdf_plot_collection(

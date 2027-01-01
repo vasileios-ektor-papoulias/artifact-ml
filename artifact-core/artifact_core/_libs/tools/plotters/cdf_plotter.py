@@ -1,11 +1,10 @@
 from dataclasses import dataclass
 
-import numpy as np
-import pandas as pd
 from matplotlib import pyplot as plt
 from matplotlib.figure import Figure
 
 from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 
 
 @dataclass(frozen=True)
@@ -29,10 +28,10 @@ class CDFPlotter:
 
     @classmethod
     def plot_cdf(
-        cls, sr_data: pd.Series, feature_name: str | None = None, config: CDFConfig = CDFConfig()
+        cls, arr_cdf: Array, feature_name: str | None = None, config: CDFConfig = CDFConfig()
     ) -> Figure:
         title = cls._get_title(feature_name=feature_name)
-        x, y = cls._get_data(sr_data=sr_data)
+        x, y = ArrayStacker.select(arr_stacked=arr_cdf, number=0).T
         fig, ax = plt.subplots()
         plt.close(fig)
         ax.plot(
@@ -67,12 +66,6 @@ class CDFPlotter:
         ax.set_axisbelow(b=True)
         fig.suptitle(t=title)
         return fig
-
-    @staticmethod
-    def _get_data(sr_data: pd.Series) -> tuple[Array, Array]:
-        x = sr_data.sort_values()
-        y = np.arange(1, len(sr_data) + 1) / len(sr_data)
-        return (x, y)  # type: ignore
 
     @staticmethod
     def _get_title(feature_name: str | None = None) -> str:

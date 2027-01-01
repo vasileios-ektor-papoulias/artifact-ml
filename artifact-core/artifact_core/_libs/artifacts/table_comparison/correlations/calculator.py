@@ -1,12 +1,14 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Literal
 
 import pandas as pd
 from dython.nominal import associations
 from matplotlib.axes import Axes
 
+from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 from artifact_core._libs.tools.calculators.vector_distance_calculator import (
     VectorDistanceCalculator,
     VectorDistanceMetric,
@@ -27,6 +29,12 @@ class ContinuousAssociationType(Enum):
     KENDALL = "kendall"
 
 
+class CorrelationPanel(StrEnum):
+    REAL = "Real"
+    SYNTHETIC = "Synthetic"
+    DIFFERENCE = "Absolute Difference"
+
+
 @dataclass
 class DythonAssociationConfig:
     categorical_continuous_correlation: (
@@ -40,6 +48,72 @@ class CorrelationCalculator:
     _dict_assoc_df_key: str = "corr"
     _dict_assoc_ax_key: str = "ax"
     _dython_association_config = DythonAssociationConfig()
+
+    @classmethod
+    def compute_juxtaposition(
+        cls,
+        categorical_correlation_type: CategoricalAssociationType,
+        continuous_correlation_type: ContinuousAssociationType,
+        dataset_real: pd.DataFrame,
+        dataset_synthetic: pd.DataFrame,
+        cat_features: Sequence[str],
+    ) -> Array:
+        panel_to_array = cls.compute_collection(
+            categorical_correlation_type=categorical_correlation_type,
+            continuous_correlation_type=continuous_correlation_type,
+            dataset_real=dataset_real,
+            dataset_synthetic=dataset_synthetic,
+            cat_features=cat_features,
+        )
+        return ArrayStacker.stack(
+            number_to_array=dict(enumerate(panel_to_array.values())),
+            n_columns=len(dataset_real.columns),
+        )
+
+    @classmethod
+    def compute_collection(
+        cls,
+        categorical_correlation_type: CategoricalAssociationType,
+        continuous_correlation_type: ContinuousAssociationType,
+        dataset_real: pd.DataFrame,
+        dataset_synthetic: pd.DataFrame,
+        cat_features: Sequence[str],
+    ) -> dict[CorrelationPanel, Array]:
+        panel_to_df = cls.compute_df_collection(
+            categorical_correlation_type=categorical_correlation_type,
+            continuous_correlation_type=continuous_correlation_type,
+            dataset_real=dataset_real,
+            dataset_synthetic=dataset_synthetic,
+            cat_features=cat_features,
+        )
+        return {
+            panel: df_correlations.to_numpy(dtype=float)
+            for panel, df_correlations in panel_to_df.items()
+        }
+
+    @classmethod
+    def compute_df_collection(
+        cls,
+        categorical_correlation_type: CategoricalAssociationType,
+        continuous_correlation_type: ContinuousAssociationType,
+        dataset_real: pd.DataFrame,
+        dataset_synthetic: pd.DataFrame,
+        cat_features: Sequence[str],
+    ) -> dict[CorrelationPanel, pd.DataFrame]:
+        df_real, df_synthetic = (
+            cls.compute_df_correlations(
+                categorical_correlation_type=categorical_correlation_type,
+                continuous_correlation_type=continuous_correlation_type,
+                dataset=dataset,
+                cat_features=cat_features,
+            )
+            for dataset in (dataset_real, dataset_synthetic)
+        )
+        return {
+            CorrelationPanel.REAL: df_real,
+            CorrelationPanel.SYNTHETIC: df_synthetic,
+            CorrelationPanel.DIFFERENCE: abs(df_real - df_synthetic),
+        }
 
     @classmethod
     def compute_df_correlations(
@@ -58,30 +132,6 @@ class CorrelationCalculator:
         df_correlations = dict_assoc[cls._dict_assoc_df_key]
         assert isinstance(df_correlations, pd.DataFrame)
         return df_correlations
-
-    @classmethod
-    def compute_df_correlation_difference(
-        cls,
-        categorical_correlation_type: CategoricalAssociationType,
-        continuous_correlation_type: ContinuousAssociationType,
-        dataset_real: pd.DataFrame,
-        dataset_synthetic: pd.DataFrame,
-        cat_features: Sequence[str],
-    ) -> pd.DataFrame:
-        df_correlations_real = cls.compute_df_correlations(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset=dataset_real,
-            cat_features=cat_features,
-        )
-        df_correlations_synthetic = cls.compute_df_correlations(
-            categorical_correlation_type=categorical_correlation_type,
-            continuous_correlation_type=continuous_correlation_type,
-            dataset=dataset_synthetic,
-            cat_features=cat_features,
-        )
-        df_correlation_difference = abs(df_correlations_real - df_correlations_synthetic)
-        return df_correlation_difference
 
     @classmethod
     def compute_correlation_distance(

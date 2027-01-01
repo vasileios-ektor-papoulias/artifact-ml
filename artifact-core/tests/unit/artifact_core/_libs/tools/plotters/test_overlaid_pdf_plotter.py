@@ -1,81 +1,77 @@
-import pandas as pd
+import numpy as np
 import pytest
+from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.tools.plotters.overlaid_pdf_plotter import (
     OverlaidPDFConfig,
     OverlaidPDFPlotter,
 )
-from matplotlib.figure import Figure
+from matplotlib.colors import to_hex
+from matplotlib.patches import Rectangle
 
 
-@pytest.mark.parametrize(
-    "data_a, data_b, feature_name",
-    [
-        ([1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 3.0, 4.0, 5.0, 6.0], None),
-        ([1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 3.0, 4.0, 5.0, 6.0], "my_feature"),
-        (list(range(50)), list(range(10, 60)), "comparison"),
-    ],
-)
-def test_plot_overlaid_pdf_returns_figure(
+@pytest.fixture
+def arr_pdf() -> Array:
+    return np.array(
+        [[0, 0, 1, 0.4, 0.3], [0, 1, 2, 0.6, 0.5], [1, 5, 7, 0.2, 0.2], [1, 7, 9, 0.3, 0.2]]
+    )
+
+
+@pytest.fixture
+def arr_curves() -> Array:
+    return np.array([[0, 0, 0.1], [0, 2, 0.2], [1, 5, 0.3], [1, 7, 0.5], [1, 9, 0.4]])
+
+
+@pytest.mark.parametrize("enable_kde, expected_series_of_lines", [(True, [0, 1]), (False, [])])
+def test_plot_overlaid_pdf(
     set_agg_backend: None,
     close_all_figs_after_test: None,
-    data_a: list[float],
-    data_b: list[float],
-    feature_name: str | None,
+    arr_pdf: Array,
+    arr_curves: Array,
+    enable_kde: bool,
+    expected_series_of_lines: list[int],
 ) -> None:
-    sr_data_a = pd.Series(data_a)
-    sr_data_b = pd.Series(data_b)
-    result = OverlaidPDFPlotter.plot_overlaid_pdf(
-        sr_data_a=sr_data_a, sr_data_b=sr_data_b, feature_name=feature_name
-    )
-    assert isinstance(result, Figure)
-
-
-@pytest.mark.parametrize(
-    "feature_name, expected_title",
-    [
-        (None, "PDF Comparison"),
-        ("my_feature", "PDF Comparison: my_feature"),
-        ("test", "PDF Comparison: test"),
-    ],
-)
-def test_plot_overlaid_pdf_title(
-    set_agg_backend: None,
-    close_all_figs_after_test: None,
-    feature_name: str | None,
-    expected_title: str,
-) -> None:
-    sr_data_a = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
-    sr_data_b = pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])
-    result = OverlaidPDFPlotter.plot_overlaid_pdf(
-        sr_data_a=sr_data_a, sr_data_b=sr_data_b, feature_name=feature_name
-    )
-    title_texts = [t.get_text() for t in result.texts]
-    assert expected_title in title_texts
-
-
-def test_plot_overlaid_pdf_with_custom_config(
-    set_agg_backend: None, close_all_figs_after_test: None
-) -> None:
-    sr_data_a = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
-    sr_data_b = pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])
     config = OverlaidPDFConfig(
         plot_color_a="blue",
         plot_color_b="orange",
         label_a="Dataset A",
         label_b="Dataset B",
+        cts_density_enable_kde=enable_kde,
     )
     result = OverlaidPDFPlotter.plot_overlaid_pdf(
-        sr_data_a=sr_data_a, sr_data_b=sr_data_b, config=config
+        arr_pdf=arr_pdf, arr_curves=arr_curves, config=config
     )
-    assert isinstance(result, Figure)
-
-
-def test_plot_overlaid_pdf_has_legend(
-    set_agg_backend: None, close_all_figs_after_test: None
-) -> None:
-    sr_data_a = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0])
-    sr_data_b = pd.Series([2.0, 3.0, 4.0, 5.0, 6.0])
-    result = OverlaidPDFPlotter.plot_overlaid_pdf(sr_data_a=sr_data_a, sr_data_b=sr_data_b)
     ax = result.axes[0]
+    bars = [patch for patch in ax.patches if isinstance(patch, Rectangle)]
+    np.testing.assert_allclose([bar.get_x() for bar in bars], arr_pdf[:, 1])
+    np.testing.assert_allclose([bar.get_height() for bar in bars], arr_pdf[:, 3])
+    assert [to_hex(c=bar.get_facecolor()) for bar in bars] == [
+        *2 * [to_hex(c="blue")],
+        *2 * [to_hex(c="orange")],
+    ]
+    assert len(ax.lines) == len(expected_series_of_lines)
+    for line, series in zip(ax.lines, expected_series_of_lines):
+        np.testing.assert_allclose(
+            np.asarray(line.get_xydata(), dtype=float),
+            arr_curves[arr_curves[:, 0] == series, 1:],
+        )
     legend = ax.get_legend()
     assert legend is not None
+    assert [text.get_text() for text in legend.get_texts()] == ["Dataset A", "Dataset B"]
+
+
+@pytest.mark.parametrize(
+    "feature_name, expected_title",
+    [(None, "PDF Comparison"), ("my_feature", "PDF Comparison: my_feature")],
+)
+def test_plot_overlaid_pdf_title(
+    set_agg_backend: None,
+    close_all_figs_after_test: None,
+    arr_pdf: Array,
+    arr_curves: Array,
+    feature_name: str | None,
+    expected_title: str,
+) -> None:
+    result = OverlaidPDFPlotter.plot_overlaid_pdf(
+        arr_pdf=arr_pdf, arr_curves=arr_curves, feature_name=feature_name
+    )
+    assert [text.get_text() for text in result.texts] == [expected_title]

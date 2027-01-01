@@ -73,18 +73,6 @@ def projection_2d_real_dispatcher(
 
 
 @pytest.fixture
-def projection_2d_synthetic_dispatcher(
-    request: pytest.FixtureRequest,
-) -> Array | None:
-    projection_type: Literal["projection_2d_real", "null"] = request.param
-    if projection_type == "null":
-        projection = None
-    else:
-        projection = np.array([[1.5, 2.5], [3.5, 4.5], [5.5, 6.5], [7.5, 8.5], [9.5, 10.5]])
-    return projection
-
-
-@pytest.fixture
 def mock_plotter(
     mocker: MockerFixture,
 ) -> MockType:
