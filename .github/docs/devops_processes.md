@@ -101,7 +101,7 @@ Examples of PR titles to main:
 - `no-bump: update documentation`
 
 You can also use scoped versions:
-- `patch(experiment/neptune): fix neptune client login bug`
+- `patch(experiment/clearml): fix clearml client login bug`
 - `no-bump(torch/docs): update artifact-torch README`
 
 Pull requests related to the `root` component (e.g. from `hotfix-root/*` or `setup-root/*`) **must** use the `no-bump` prefix (this is enforced by the relevant workflows).
