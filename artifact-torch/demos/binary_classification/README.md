@@ -26,7 +26,7 @@ Ensure you have the `artifact-ml` workspace properly set up:
 ```bash
 git clone https://github.com/vasileios-ektor-papoulias/artifact-ml.git
 cd artifact-ml/artifact-torch
-poetry install --with dev
+uv sync
 ```
 
 ### Execution: Script
