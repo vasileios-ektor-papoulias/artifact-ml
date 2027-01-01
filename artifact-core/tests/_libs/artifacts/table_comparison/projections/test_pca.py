@@ -47,3 +47,10 @@ def test_project(
     )
     pd.testing.assert_frame_equal(passed_dataset, expected_passed_dataset)
     assert result_projection == mock_projection
+
+
+@pytest.mark.unit
+def test_project_returns_none_on_missing_values():
+    projector = PCAProjector.build(cat_features=[], cts_features=["cts_1", "cts_2"])
+    dataset = pd.DataFrame({"cts_1": [1.0, None, 3.0], "cts_2": [3.0, 2.0, 1.0]})
+    assert projector.project(dataset=dataset) is None

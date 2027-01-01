@@ -222,3 +222,16 @@ def test_get_combined_stat_comparison_plot(
     )
     for i, ax in enumerate(result.axes[:expected_stats_count]):
         assert ax is not None, f"Subplot {i} should exist"
+
+
+@pytest.mark.unit
+def test_get_stat_alignment_plot_without_features(
+    df_small_real: pd.DataFrame, df_small_synthetic: pd.DataFrame
+):
+    fig = DescriptiveStatsAlignmentPlotter.get_stat_alignment_plot(
+        dataset_real=df_small_real,
+        dataset_synthetic=df_small_synthetic,
+        cts_features=[],
+        stat=DescriptiveStatistic.MEAN,
+    )
+    assert fig.axes == []

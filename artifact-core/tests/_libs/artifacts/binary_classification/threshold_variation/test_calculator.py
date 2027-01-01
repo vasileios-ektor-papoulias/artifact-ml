@@ -102,3 +102,13 @@ def test_compute_pr_auc_no_positive_returns_nan(binary_data_dispatcher: BinaryDa
         metric_type=ThresholdVariationMetric.PR_AUC, true=id_to_is_pos, probs=id_to_prob_pos
     )
     assert np.isnan(result)
+
+
+@pytest.mark.unit
+def test_compute_raises_on_unknown_metric():
+    with pytest.raises(ValueError, match="Unsupported AUC type"):
+        ThresholdVariationMetricCalculator.compute(
+            metric_type="UNKNOWN",  # type: ignore
+            true={0: True},
+            probs={0: 0.5},
+        )

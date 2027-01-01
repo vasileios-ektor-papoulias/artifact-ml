@@ -86,3 +86,13 @@ def test_compute_confusion_count(
         confusion_matrix_cell=cell, true=id_to_is_pos, predicted=id_to_pred_pos
     )
     assert result == expected
+
+
+@pytest.mark.unit
+def test_compute_confusion_count_raises_on_unknown_cell():
+    with pytest.raises(ValueError, match="Unsupported confusion matrix cell"):
+        RawConfusionCalculator.compute_confusion_count(
+            confusion_matrix_cell="UNKNOWN",  # type: ignore
+            true={0: True},
+            predicted={0: True},
+        )

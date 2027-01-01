@@ -162,3 +162,9 @@ def test_ls_all_features(seq_all: list[str], seq_cts: list[str], seq_cat: list[s
         seq_all_features=seq_all, seq_cts_features=seq_cts, seq_cat_features=seq_cat
     )
     assert sorted(partition.ls_all_features) == sorted(seq_all)
+
+
+@pytest.mark.unit
+def test_build_without_typed_features():
+    partition = FeaturePartition.build(seq_all_features=["a", "b"])
+    assert partition.dict_partition == {"a": FeatureType.UNKNOWN, "b": FeatureType.UNKNOWN}

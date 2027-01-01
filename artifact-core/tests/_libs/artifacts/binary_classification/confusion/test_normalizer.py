@@ -65,3 +65,10 @@ def test_normalize_cm_zero_handling(normalization: ConfusionMatrixNormalizationS
     result = ConfusionMatrixNormalizer.normalize_cm(arr_cm=arr_cm, normalization=normalization)
     assert not np.any(np.isnan(result))
     assert not np.any(np.isinf(result))
+
+
+@pytest.mark.unit
+def test_normalize_cm_raises_on_unknown_normalization():
+    arr_cm = np.array([[1, 0], [0, 1]])
+    with pytest.raises(ValueError, match="Unknown normalization mode"):
+        ConfusionMatrixNormalizer.normalize_cm(arr_cm=arr_cm, normalization="UNKNOWN")  # type: ignore

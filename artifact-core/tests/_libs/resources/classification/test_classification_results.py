@@ -288,3 +288,14 @@ def test_repr(
     label = classification_results.label_name
     assert label in repr_str
     assert "n_items=1" in repr_str
+
+
+class UnknownInferenceResults(ClassificationResults[Any, Any, Any]):
+    _distn_inference_type: Any = "UNKNOWN"
+
+
+@pytest.mark.unit
+def test_set_single_raises_on_unknown_distribution_inference(class_spec: ClassSpec):
+    results = UnknownInferenceResults.build_empty(class_spec=class_spec)
+    with pytest.raises(ValueError, match="Unrecognized distribution inference type"):
+        results.set_single(identifier=0, predicted_class="A")

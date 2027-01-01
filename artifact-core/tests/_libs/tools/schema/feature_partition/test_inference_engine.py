@@ -55,3 +55,10 @@ def test_infer(
     assert sorted(result.ls_cts_features) == sorted(expected_cts)
     assert sorted(result.ls_cat_features) == sorted(expected_cat)
     assert result.unknown_features == []
+
+
+@pytest.mark.unit
+def test_infer_raises_on_unknown_strategy():
+    df = pd.DataFrame({"a": [1, 2]})
+    with pytest.raises(ValueError, match="Unsupported partition strategy"):
+        FeaturePartitionInferenceEngine.infer(df=df, strategy="UNKNOWN")  # type: ignore

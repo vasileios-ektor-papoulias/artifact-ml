@@ -192,3 +192,12 @@ def test_produce_projection_comparison_plot_labels(
         projection_name="PCA",
     )
     assert [ax.get_title() for ax in result.axes] == expected_labels
+
+
+@pytest.mark.unit
+def test_produce_projection_plot_raises_on_wrong_shape():
+    plotter = ProjectionPlotter(config=ProjectionPlotterConfig())
+    with pytest.raises(ValueError, match="Expected shape"):
+        plotter.produce_projection_plot(
+            dataset_projection_2d=np.zeros((5, 3)), projection_name="Dummy"
+        )

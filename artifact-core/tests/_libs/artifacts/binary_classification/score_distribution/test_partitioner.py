@@ -46,3 +46,13 @@ def test_partition_values(
 ):
     result = BinarySamplePartitioner.partition(y_true_bin=y_true_bin, y_prob=y_prob, split=split)
     np.testing.assert_array_almost_equal(result, expected_values)
+
+
+@pytest.mark.unit
+def test_partition_raises_on_unknown_split():
+    with pytest.raises(ValueError, match="Unsupported split type"):
+        BinarySamplePartitioner.partition(
+            y_true_bin=[True],
+            y_prob=[0.5],
+            split="UNKNOWN",  # type: ignore
+        )
