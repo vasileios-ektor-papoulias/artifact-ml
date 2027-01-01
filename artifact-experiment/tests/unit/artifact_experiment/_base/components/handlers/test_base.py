@@ -27,3 +27,18 @@ def test_execute_valid_without_callbacks() -> None:
     handler: CallbackHandler[Callback[CallbackResources], CallbackResources] = CallbackHandler()
     assert not handler.has_callbacks
     handler.execute(resources=CallbackResources())
+
+
+@pytest.mark.parametrize("n_callbacks, shows_progress", [(0, False), (2, True)])
+def test_execute_valid_shows_progress(
+    mocker: MockerFixture,
+    capsys: pytest.CaptureFixture[str],
+    n_callbacks: int,
+    shows_progress: bool,
+) -> None:
+    callbacks = [mocker.Mock(spec_set=Callback) for _ in range(n_callbacks)]
+    handler: CallbackHandler[Callback[CallbackResources], CallbackResources] = CallbackHandler(
+        callbacks=callbacks
+    )
+    handler.execute(resources=CallbackResources())
+    assert ("Executing Callbacks" in capsys.readouterr().err) is shows_progress

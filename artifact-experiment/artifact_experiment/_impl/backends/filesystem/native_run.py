@@ -1,12 +1,6 @@
 import os
 from pathlib import Path
 
-from artifact_experiment._base.tracking.backend.adapter import InactiveRunError
-
-
-class InactiveFilesystemRunError(InactiveRunError):
-    pass
-
 
 class FilesystemRun:
     _open_button_description = "Open Run Dir"

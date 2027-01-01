@@ -46,9 +46,6 @@ class ClearMLFileStore(ClearMLStore[ClearMLArtifact]):
         path = self._prepend_root_dir(path=path, root_dir=self._root_dir)
         return self._get_file_history(dict_all_files=self.__dict_all_files, path=path)
 
-    def _get_history(self, path: str) -> dict[str, ClearMLArtifact]:
-        return self._get_file_history(dict_all_files=self.__dict_all_files, path=path)
-
     @classmethod
     def _get_file_history(
         cls,
