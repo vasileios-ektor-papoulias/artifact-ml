@@ -7,6 +7,8 @@ from matplotlib.axes import Axes
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
+from artifact_core._base.typing.artifact_result import Array
+
 
 @dataclass(frozen=True)
 class PlotCombinationConfig:
@@ -98,21 +100,26 @@ class PlotCombiner:
             wspace=config.subplots_adjust_wspace,
         )
 
-    @staticmethod
+    @classmethod
     def _draw_component_figure_content(
-        ax: Axes, label: str, fig: Figure, config: PlotCombinationConfig
+        cls, ax: Axes, label: str, fig: Figure, config: PlotCombinationConfig
     ):
-        if not isinstance(fig.canvas, FigureCanvasAgg):
-            raise RuntimeError("PlotCombiner only supports Agg backend.")
-        fig.tight_layout()
-        fig.canvas.draw()
-        width, height = fig.canvas.get_width_height()
-        renderer = fig.canvas.get_renderer()
-        image = np.frombuffer(renderer.buffer_rgba(), dtype=np.uint8).reshape((height, width, 4))
-        ax.imshow(image)
+        ax.imshow(cls._render(fig=fig))
         if config.include_fig_titles:
             ax.set_title(label, fontsize=config.fig_title_fontsize)
         ax.axis("off")
+
+    @staticmethod
+    def _render(fig: Figure) -> Array:
+        # The figure's own canvas can't be relied on: it depends on the backend, and matplotlib 3.11
+        # replaces it when the figure is closed.
+        own_canvas = fig.canvas
+        canvas = FigureCanvasAgg(figure=fig)
+        fig.tight_layout()
+        canvas.draw()
+        image = np.array(canvas.buffer_rgba())
+        fig.set_canvas(canvas=own_canvas)
+        return image
 
     @staticmethod
     def _get_empty_figure(
