@@ -20,6 +20,17 @@ from artifact_torch.multiclass_classification import (
     MulticlassClassificationScores,
     MulticlassClassificationScoreType,
 )
+from artifact_torch.regression import (
+    RegressionArrayCollectionType,
+    RegressionArrays,
+    RegressionArrayType,
+    RegressionPlan,
+    RegressionPlotCollectionType,
+    RegressionPlotType,
+    RegressionScoreCollectionType,
+    RegressionScores,
+    RegressionScoreType,
+)
 from artifact_torch.table_comparison import (
     TableComparisonArrayCollections,
     TableComparisonArrayCollectionType,
@@ -108,4 +119,30 @@ class MulticlassAccuracyPlan(MulticlassClassificationPlan):
 
     @staticmethod
     def _get_plot_collection_types() -> list[MulticlassClassificationPlotCollectionType]:
+        return []
+
+
+class RegressionErrorPlan(RegressionPlan):
+    @staticmethod
+    def _get_score_types() -> list[RegressionScoreType]:
+        return [RegressionScores.MAE]
+
+    @staticmethod
+    def _get_array_types() -> list[RegressionArrayType]:
+        return [RegressionArrays.PREDICTED_VS_TRUE]
+
+    @staticmethod
+    def _get_plot_types() -> list[RegressionPlotType]:
+        return []
+
+    @staticmethod
+    def _get_score_collection_types() -> list[RegressionScoreCollectionType]:
+        return []
+
+    @staticmethod
+    def _get_array_collection_types() -> list[RegressionArrayCollectionType]:
+        return []
+
+    @staticmethod
+    def _get_plot_collection_types() -> list[RegressionPlotCollectionType]:
         return []

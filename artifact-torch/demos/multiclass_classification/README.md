@@ -102,6 +102,7 @@ The tracking client writes the scores and plots in the background. `stop()` wait
 | `loss_plan.py`, `loss_routine.py` | The same for the loss of the model |
 | `trainer.py` | The training loop's optimizer, device and number of epochs |
 | `experiment.py` | The experiment, which puts the trainer and the routines together |
+| `../shared/` | What this demo has in common with another one: a training without extras, such as a changing learning rate or saved copies of the model |
 
 ### Export Directory
 

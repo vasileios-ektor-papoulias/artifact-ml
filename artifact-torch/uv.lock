@@ -65,7 +65,7 @@ wheels = [
 
 [[package]]
 name = "artifact-core"
-version = "1.2.0"
+version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dython" },
@@ -75,14 +75,14 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "seaborn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/63/45/accf14ba1c4fcd91627f5aa89d365c4cc078486f3faf0c2654a5edccce33/artifact_core-1.2.0.tar.gz", hash = "sha256:40ba23ceeb4e5440e14a393eebe5c91bdda065adbb55e988182768238f9e71df", size = 98017, upload-time = "2027-01-01T21:05:36.632Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/31/9c8c3c4586eef55c2dab21bc50cd8a6f561270ab5df5864d979af2afb026/artifact_core-1.3.0.tar.gz", hash = "sha256:1cd22e749de30a8611e55c124fc9a1e8a619f50abdbae12cef83943c87306358", size = 110868, upload-time = "2027-01-01T22:28:21.488Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9f/55/0d61f3a5de1d23926cf32df8798f934c2277856018135bd658a6b161f328/artifact_core-1.2.0-py3-none-any.whl", hash = "sha256:2116250314c67cde4968c7ba18fe56b086d9f2a43a253537f62ba2f19db8b2eb", size = 248292, upload-time = "2027-01-01T21:05:34.958Z" },
+    { url = "https://files.pythonhosted.org/packages/74/41/b78d4bde68ec6719cd23abec629daa55c07acab5587d87073e42c18c24ee/artifact_core-1.3.0-py3-none-any.whl", hash = "sha256:7c22c2152644fc20fc89abda68374ee7e75527126e44af2033c9ab85c87ed22a", size = 282381, upload-time = "2027-01-01T22:28:19.803Z" },
 ]
 
 [[package]]
 name = "artifact-experiment"
-version = "1.1.0"
+version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "artifact-core" },
@@ -91,9 +91,9 @@ dependencies = [
     { name = "mlflow" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/34/e1/0ed6bd7b998230f338e0fbc8f2c377d3c5a33a649b5c89d532e5e881d31a/artifact_experiment-1.1.0.tar.gz", hash = "sha256:11164964bc5e0dd4f8154cf16ebe6b7b01367b57b7c2ee0ae141860400e44640", size = 45256, upload-time = "2027-01-01T22:01:45.114Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ba/36/af680da6f174cb0c0494f28a66c39f774a3824b26952147bc3e7fbcd0d9a/artifact_experiment-1.2.0.tar.gz", hash = "sha256:6b6543058de39b27e0986ace9114ff65218279d5d58ecc12d2083c84bbe5ccb2", size = 46336, upload-time = "2027-01-01T22:55:50.481Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/9c/bb3fbdca0b3592e915a75042446926bda29473f26513353a4314ae339170/artifact_experiment-1.1.0-py3-none-any.whl", hash = "sha256:171ea8a612938306d713e8440f16cfc74f643742ca15a9f0235e4aa3decd5bb8", size = 106703, upload-time = "2027-01-01T22:01:43.897Z" },
+    { url = "https://files.pythonhosted.org/packages/54/e3/920c6a94960b062c26ec63caab930acfa902da2945dcb4d039aa91536ed1/artifact_experiment-1.2.0-py3-none-any.whl", hash = "sha256:735c08290498445d0f7ce508fe90355d38bc00b8a198310cf32145b2e183c0b2", size = 110359, upload-time = "2027-01-01T22:55:49.104Z" },
 ]
 
 [[package]]
@@ -121,8 +121,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "artifact-core", specifier = ">=1.2.0,<2.0.0" },
-    { name = "artifact-experiment", specifier = ">=1.1.0,<2.0.0" },
+    { name = "artifact-core", specifier = ">=1.3.0,<2.0.0" },
+    { name = "artifact-experiment", specifier = ">=1.2.0,<2.0.0" },
     { name = "torch", specifier = ">=2.7.0,<3.0.0" },
 ]
 
