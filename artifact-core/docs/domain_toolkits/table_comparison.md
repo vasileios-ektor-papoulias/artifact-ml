@@ -87,7 +87,7 @@ Each plot has an array of the same name, which holds the numbers that the plot d
 | Array | One row for each | Columns |
 | --- | --- | --- |
 | `PDF` | feature, series and bin or category | number of the feature, series, left edge of the bin, right edge, density, smoothed density at the centre of the bin |
-| `CDF` | continuous feature, series and item | number of the feature, series, value, share of the items up to the value |
+| `CDF` | continuous feature, series and distinct value | number of the feature, series, value, share of the items up to the value |
 | `DESCRIPTIVE_STATS_ALIGNMENT` | statistic and continuous feature | number of the statistic, real, synthetic |
 | `MEAN_ALIGNMENT`<br>`STD_ALIGNMENT`<br>`VARIANCE_ALIGNMENT`<br>`MEDIAN_ALIGNMENT`<br>`FIRST_QUARTILE_ALIGNMENT`<br>`THIRD_QUARTILE_ALIGNMENT`<br>`MIN_ALIGNMENT`<br>`MAX_ALIGNMENT` | continuous feature | real, synthetic |
 | `CORRELATION_HEATMAP_JUXTAPOSITION` | matrix and feature | number of the matrix, then one for each feature |
@@ -141,7 +141,7 @@ means_real, means_synthetic = mean_alignment.T
 Each collection of plots has a collection of arrays with the same name and keys: `PDF`, `CDF` and `CORRELATION_HEATMAPS`.
 
 - `PDF`: One array for each feature. A continuous feature has one row for each series and bin, with the columns series, left edge, right edge, density and smoothed density. A categorical feature has one row for each series and category, with the columns series, number of the category and share of the items.
-- `CDF`: One array for each continuous feature, with the columns series, value and share of the items up to the value.
+- `CDF`: One array for each continuous feature, with one row for each distinct value of a series and the columns series, value and share of the items up to the value.
 - `CORRELATION_HEATMAPS`: Matrices of the correlations in the real data, of those in the synthetic data, and of the absolute difference of the two. Rows and columns are the features.
 - `MEAN_JUXTAPOSITION`: Juxtaposition of real and synthetic mean values for all continuous features.
 - `STD_JUXTAPOSITION`: Juxtaposition of real and synthetic standard deviations for all continuous features.

@@ -22,7 +22,7 @@ class CDFCalculator:
 
     @staticmethod
     def _compute_shares(sr_data: pd.Series) -> Array:
-        values = np.sort(a=sr_data.dropna().to_numpy(dtype=float))
+        values, counts = np.unique(sr_data.dropna().to_numpy(dtype=float), return_counts=True)
         # Missing values have no place on the axis, but count as items.
-        shares = np.arange(start=1, stop=len(values) + 1) / max(len(sr_data), 1)
+        shares = np.cumsum(counts) / max(len(sr_data), 1)
         return np.column_stack([values, shares])

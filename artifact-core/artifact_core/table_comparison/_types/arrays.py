@@ -34,9 +34,10 @@ class TableComparisonArrays(ArtifactCatalog):
     CDF = TableComparisonArrayType(hyperparams_class=NoArtifactHyperparams)
     """The cumulative distributions of all continuous features, one feature after the other.
 
-    Columns: number of the feature, series, value, share of the items up to the value. Series 0 is
-    the real data, series 1 the synthetic data. Items without a value have no row and count in the
-    share. Features are numbered in the order of the resource specification.
+    One row for each distinct value of a series. Columns: number of the feature, series, value,
+    share of the items up to the value. Series 0 is the real data, series 1 the synthetic data.
+    Items without a value have no row and count in the share. Features are numbered in
+    the order of the resource specification.
     """
     DESCRIPTIVE_STATS_ALIGNMENT = TableComparisonArrayType(hyperparams_class=NoArtifactHyperparams)
     """The descriptive statistics of all continuous features, one statistic after the other.

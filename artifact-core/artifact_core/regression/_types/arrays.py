@@ -30,7 +30,7 @@ class RegressionArrays(ArtifactCatalog):
     Columns: quantile of the standard normal distribution, residual (true minus predicted).
     """
     ABSOLUTE_ERROR_CDF = RegressionArrayType(hyperparams_class=NoArtifactHyperparams)
-    """One row for each item, from the lowest to the highest absolute error.
+    """One row for each distinct absolute error, from the lowest to the highest.
 
     Columns: series, absolute error, share of the items up to it. There is one series, number 0.
     """

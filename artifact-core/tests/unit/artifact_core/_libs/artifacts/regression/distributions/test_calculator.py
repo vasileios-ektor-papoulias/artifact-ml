@@ -55,6 +55,15 @@ def test_compute_absolute_error_cdf(
     arr_cdf = RegressionDistributionCalculator.compute_absolute_error_cdf(
         true=true, predicted=predicted
     )
-    np.testing.assert_allclose(
-        arr_cdf, [[0.0, 0.0, 0.25], [0.0, 1.0, 0.5], [0.0, 1.0, 0.75], [0.0, 2.0, 1.0]]
+    np.testing.assert_allclose(arr_cdf, [[0.0, 0.0, 0.25], [0.0, 1.0, 0.75], [0.0, 2.0, 1.0]])
+
+
+def test_residuals_that_differ_by_rounding_have_no_shape() -> None:
+    true: Mapping[Hashable, float] = {i: i * 1e8 / 3 for i in range(1, 21)}
+    predicted: Mapping[Hashable, float] = {i: value - 0.1 for i, value in true.items()}
+    arr_pdf = RegressionDistributionCalculator.compute_residual_pdf(true=true, predicted=predicted)
+    arr_curve = RegressionDistributionCalculator.compute_residual_curve(
+        true=true, predicted=predicted
     )
+    assert np.count_nonzero(arr_pdf[:, 3]) == 1
+    assert np.isnan(arr_curve[:, 2]).all()

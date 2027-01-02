@@ -21,6 +21,7 @@ dependencies = [
     "matplotlib>=3.10.1,<4.0.0",
     "seaborn>=0.13.2,<0.14.0",
     "scikit-learn>=1.6.1,<2.0.0",
+    "scipy>=1.15.2,<2.0.0",
     "dython>=0.7.9,<0.8.0",
 ]
 
