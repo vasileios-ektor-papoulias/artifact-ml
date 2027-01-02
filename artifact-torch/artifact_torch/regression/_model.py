@@ -1,15 +1,10 @@
 from abc import abstractmethod
-from typing import Generic, TypedDict, TypeVar
+from typing import Generic, TypeVar
 
 from artifact_core.regression.collections import TargetStore
 
-from artifact_torch._base.model.base import Model
 from artifact_torch._base.model.io import ModelInput, ModelOutput
-
-
-class RegressionParams(TypedDict):
-    pass
-
+from artifact_torch._domains.regression.model import GenericRegressor, RegressionParams
 
 ModelInputTContr = TypeVar("ModelInputTContr", bound=ModelInput, contravariant=True)
 ModelOutputTCov = TypeVar("ModelOutputTCov", bound=ModelOutput, covariant=True)
@@ -20,7 +15,13 @@ RegressionDataTContr = TypeVar("RegressionDataTContr", contravariant=True)
 
 
 class Regressor(
-    Model[ModelInputTContr, ModelOutputTCov],
+    GenericRegressor[
+        ModelInputTContr,
+        ModelOutputTCov,
+        RegressionParamsTContr,
+        RegressionDataTContr,
+        TargetStore,
+    ],
     Generic[ModelInputTContr, ModelOutputTCov, RegressionParamsTContr, RegressionDataTContr],
 ):
     @abstractmethod

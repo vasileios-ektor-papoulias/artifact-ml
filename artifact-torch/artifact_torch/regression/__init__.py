@@ -19,8 +19,9 @@ from artifact_experiment.regression import (
     RegressionPlan,
 )
 
+from artifact_torch._domains.regression.model import RegressionParams
 from artifact_torch.regression._experiment import RegressionExperiment
-from artifact_torch.regression._model import RegressionParams, Regressor
+from artifact_torch.regression._model import Regressor
 from artifact_torch.regression._routine import (
     RegressionRoutine,
     RegressionRoutineData,

@@ -83,8 +83,9 @@ class MLPClassifier(
         missing = [c for c in self._ls_features if c not in df.columns]
         if missing:
             raise ValueError(f"Missing required feature columns: {missing}")
-        x_np = df[self._ls_features].to_numpy(dtype="float32", copy=False)
-        t_features = torch.from_numpy(x_np)
+        t_features = torch.tensor(
+            df[self._ls_features].to_numpy(), dtype=torch.float32, device=self.device
+        )
         return t_features
 
     @torch.no_grad()
