@@ -5,12 +5,14 @@ from artifact_core.regression.collections import TargetStore
 from artifact_core.regression.spi import RegressionArtifactResources, TargetSpecProtocol
 from artifact_core.typing import IdentifierType
 
-from artifact_experiment._base.components.resources.artifact import ArtifactCallbackResources
+from artifact_experiment._domains.regression.callback_resources import (
+    GenericRegressionCallbackResources,
+)
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 
 
-class RegressionCallbackResources(ArtifactCallbackResources[RegressionArtifactResources]):
+class RegressionCallbackResources(GenericRegressionCallbackResources[RegressionArtifactResources]):
     @classmethod
     def build(
         cls,
