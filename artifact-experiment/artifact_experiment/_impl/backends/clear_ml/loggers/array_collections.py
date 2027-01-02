@@ -1,13 +1,13 @@
 import os
 import tempfile
 
-import numpy as np
 from artifact_core.typing import ArrayCollection
 
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._impl.backends.clear_ml.adapter import ClearMLRunAdapter
 from artifact_experiment._impl.backends.clear_ml.loggers.artifacts import ClearMLArtifactLogger
 from artifact_experiment._utils.filesystem.incremental_paths import IncrementalPathFormatter
+from artifact_experiment._utils.filesystem.npz_writer import NpzWriter
 
 
 class ClearMLArrayCollectionLogger(ClearMLArtifactLogger[ArrayCollection]):
@@ -20,7 +20,7 @@ class ClearMLArrayCollectionLogger(ClearMLArtifactLogger[ArrayCollection]):
             local_filepath = IncrementalPathFormatter.format(
                 dir_path=temp_dir, next_idx=iteration, extension=self._fmt
             )
-            np.savez_compressed(file=local_filepath, allow_pickle=True, **item)
+            NpzWriter.write(path=local_filepath, arrays=item)
             file = File(path_source=local_filepath)
             self._run.log_file(backend_dir=item_path, file=file, delete_after_upload=False)
 

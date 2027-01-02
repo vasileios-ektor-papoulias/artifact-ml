@@ -88,6 +88,13 @@ def test_log_plot_valid(task: MockType) -> None:
     )
 
 
+def test_claim_iteration_valid(mocker: MockerFixture, task: MockType) -> None:
+    run = ClearMLRunAdapter.from_native_run(native_run=task)
+    get_first = mocker.Mock(return_value=2)
+    assert [run.claim_iteration(path="LOSS", get_first=get_first) for _ in range(3)] == [2, 3, 4]
+    get_first.assert_called_once_with()
+
+
 @pytest.mark.parametrize("delete_after_upload", [False, True])
 def test_log_file_valid(task: MockType, delete_after_upload: bool) -> None:
     run = ClearMLRunAdapter.from_native_run(native_run=task)

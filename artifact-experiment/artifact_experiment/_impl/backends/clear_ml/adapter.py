@@ -1,11 +1,13 @@
 import os
 import time
+from collections.abc import Callable
 
 from artifact_core.typing import Plot
 from clearml import Task, TaskTypes
 
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._base.tracking.backend.adapter import InactiveRunError, RunAdapter
+from artifact_experiment._impl.backends.clear_ml.iteration_counter import ClearMLIterationCounter
 from artifact_experiment._impl.backends.clear_ml.setup_validator import ClearMLSetupValidator
 from artifact_experiment._impl.backends.clear_ml.stores.files import ClearMLFileStore
 from artifact_experiment._impl.backends.clear_ml.stores.plots import ClearMLPlotStore
@@ -29,6 +31,7 @@ class ClearMLRunAdapter(RunAdapter[Task]):
         super().__init__(native_run=native_run)
         self._experiment_id: str | None = None
         self._run_id: str | None = None
+        self._iteration_counter = ClearMLIterationCounter()
 
     @property
     def experiment_id(self) -> str:
@@ -56,6 +59,10 @@ class ClearMLRunAdapter(RunAdapter[Task]):
         if self.is_active:
             time.sleep(self._time_to_wait_before_stopping_seconds)
             self._native_run.close()
+
+    def claim_iteration(self, path: str, get_first: Callable[[], int]) -> int:
+        # The server shows results seconds after they are sent, so it is asked once per path.
+        return self._iteration_counter.claim(path=path, get_first=get_first)
 
     def log_score(self, value: float, title: str, series: str, iteration: int = 0):
         if not self.is_active:

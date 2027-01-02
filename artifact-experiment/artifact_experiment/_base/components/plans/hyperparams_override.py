@@ -18,6 +18,11 @@ class HyperparamsOverride:
         artifact_type: ArtifactType[Never, ArtifactResult, ArtifactHyperparamsT],
         hyperparams: ArtifactHyperparamsT,
     ):
+        if hyperparams is None:
+            raise TypeError(
+                f"A hyperparams override for artifact {artifact_type.name} takes the "
+                "hyperparams to compute it with, got None"
+            )
         self._artifact_type = artifact_type
         self._hyperparams = hyperparams
 

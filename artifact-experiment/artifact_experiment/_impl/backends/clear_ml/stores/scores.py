@@ -21,6 +21,10 @@ class ClearMLScoreSeries:
     def n_entries(self) -> int:
         return len(self.x)
 
+    @property
+    def next_iteration(self) -> int:
+        return 1 + int(max(self.x)) if self.x else 0
+
     def __len__(self) -> int:
         return self.n_entries
 
