@@ -1,5 +1,3 @@
-import os
-
 import pytest
 from artifact_experiment._base.primitives.file import File
 from artifact_experiment._impl.backends.in_memory.adapter import (
@@ -30,25 +28,27 @@ def test_stop_valid() -> None:
 def test_log_valid(result: str) -> None:
     run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
     log = getattr(run, f"log_{result}")
-    log(**{"path": os.path.join("results", "LOSS", "1"), result: RESULTS[result]})
+    log(**{"path": "results\\LOSS\\1", result: RESULTS[result]})
     log(**{"path": "results/ERROR/1", result: RESULTS[result]})
     assert list(getattr(run, f"{result}s")) == ["results/LOSS/1", "results/ERROR/1"]
     assert len(getattr(run, f"ls_{result}s")) == 2
     assert getattr(run, f"n_{result}s") == 2
     search = getattr(run, f"search_{result}_store")
     assert search(store_path="results") == ["results/LOSS/1", "results/ERROR/1"]
-    assert search(store_path=os.path.join("results", "LOSS")) == ["results/LOSS/1"]
+    assert search(store_path="results\\LOSS") == ["results/LOSS/1"]
     assert search(store_path="results/OTHER") == []
 
 
-def test_log_file_valid() -> None:
+@pytest.mark.parametrize("separator", ["/", "\\"])
+def test_log_file_valid(separator: str) -> None:
     run = InMemoryRunAdapter.build(experiment_id="experiment", run_id="run")
     file = File(path_source="model.pt")
-    run.log_file(key="files/MODEL/1", file=file)
+    store_path = separator.join(["files", "MODEL"])
+    run.log_file(key=f"{store_path}/1", file=file)
     assert run.files == {"files/MODEL/1": file}
     assert run.ls_files == [file]
     assert run.n_files == 1
-    assert run.search_file_store(store_path="files/MODEL") == ["files/MODEL/1"]
+    assert run.search_file_store(store_path=store_path) == ["files/MODEL/1"]
 
 
 def test_search_store_valid_names_with_one_beginning() -> None:

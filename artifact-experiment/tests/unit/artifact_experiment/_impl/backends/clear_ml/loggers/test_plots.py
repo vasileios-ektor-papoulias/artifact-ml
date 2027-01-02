@@ -8,18 +8,19 @@ from matplotlib.figure import Figure
 from pytest_mock import MockerFixture
 
 PATH = os.path.join("artifacts", "plots", "PDF")
-FIGURES = {"first": Figure(), "second": Figure()}
+PLOT = Figure()
 
 
-@pytest.mark.parametrize("logged_iterations, expected_iteration", [([], 0), ([0], 1), ([2, 1], 3)])
+@pytest.mark.parametrize("logged_iterations, expected_first", [([], 0), ([0], 1), ([2, 1], 3)])
 def test_log_valid(
-    mocker: MockerFixture, logged_iterations: list[int], expected_iteration: int
+    mocker: MockerFixture, logged_iterations: list[int], expected_first: int
 ) -> None:
     run = mocker.Mock(spec_set=ClearMLRunAdapter)
     run.get_exported_plots.return_value = ClearMLPlotStore.build(
         raw_plot_data=[{"metric": PATH, "iter": iteration} for iteration in logged_iterations]
     )
-    ClearMLPlotLogger(run=run).log(item_name="PDF", item=FIGURES["first"])
-    run.log_plot.assert_called_once_with(
-        plot=FIGURES["first"], title=PATH, series="plot", iteration=expected_iteration
-    )
+    run.claim_iteration.return_value = 7
+    ClearMLPlotLogger(run=run).log(item_name="PDF", item=PLOT)
+    run.claim_iteration.assert_called_once_with(path=PATH, get_first=mocker.ANY)
+    assert run.claim_iteration.call_args.kwargs["get_first"]() == expected_first
+    run.log_plot.assert_called_once_with(plot=PLOT, title=PATH, series="plot", iteration=7)

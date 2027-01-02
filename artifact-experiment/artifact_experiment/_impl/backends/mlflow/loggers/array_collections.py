@@ -1,7 +1,6 @@
 import os
 import tempfile
 
-import numpy as np
 from artifact_core.typing import ArrayCollection
 from mlflow.entities import FileInfo
 
@@ -9,6 +8,7 @@ from artifact_experiment._base.primitives.file import File
 from artifact_experiment._impl.backends.mlflow.adapter import MlflowRunAdapter
 from artifact_experiment._impl.backends.mlflow.loggers.artifacts import MlflowArtifactLogger
 from artifact_experiment._utils.filesystem.incremental_paths import IncrementalPathFormatter
+from artifact_experiment._utils.filesystem.npz_writer import NpzWriter
 
 
 class MlflowArrayCollectionLogger(MlflowArtifactLogger[ArrayCollection]):
@@ -23,7 +23,7 @@ class MlflowArrayCollectionLogger(MlflowArtifactLogger[ArrayCollection]):
                 next_idx=next_step,
                 extension=self._fmt,
             )
-            np.savez_compressed(file=local_path, allow_pickle=True, **item)
+            NpzWriter.write(path=local_path, arrays=item)
             file = File(path_source=local_path)
             self._run.log_file(backend_dir=item_path, file=file)
 

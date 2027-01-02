@@ -17,6 +17,12 @@ def test_score_series_valid() -> None:
     assert series.n_entries == len(series) == 2
 
 
+@pytest.mark.parametrize("iterations, expected", [([], 0), ([0, 1], 2), ([0, 4], 5), ([2.0], 3)])
+def test_score_series_next_iteration_valid(iterations: list[float], expected: int) -> None:
+    series = ClearMLScoreSeries(raw_series_data={"x": iterations, "y": [0.5] * len(iterations)})
+    assert series.next_iteration == expected
+
+
 def test_score_valid() -> None:
     score = ClearMLScore.build(raw_score_data=RAW_SCORE)
     assert score.n_series == len(score) == 2
