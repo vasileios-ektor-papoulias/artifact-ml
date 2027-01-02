@@ -1,0 +1,29 @@
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Generic, TypedDict, TypeVar
+
+from artifact_core._base.core.resources import ArtifactResources
+from artifact_core._libs.resources.regression.target_store import TargetStore
+
+TargetStoreTCov = TypeVar("TargetStoreTCov", bound=TargetStore, covariant=True)
+
+
+class RegressionRecord(TypedDict):
+    true: float | None
+    predicted: float | None
+
+
+@dataclass(frozen=True)
+class GenericRegressionArtifactResources(ArtifactResources, Generic[TargetStoreTCov]):
+    true_store: TargetStoreTCov
+    predicted_store: TargetStoreTCov
+
+    def serialize(self) -> Mapping[str, RegressionRecord]:
+        id_to_true = self.true_store.id_to_value
+        id_to_predicted = self.predicted_store.id_to_value
+        return {
+            str(identifier): RegressionRecord(
+                true=id_to_true.get(identifier), predicted=id_to_predicted.get(identifier)
+            )
+            for identifier in [*id_to_true, *id_to_predicted]
+        }

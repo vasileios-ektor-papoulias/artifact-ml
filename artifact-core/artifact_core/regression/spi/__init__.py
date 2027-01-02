@@ -14,7 +14,10 @@ from artifact_core.regression._registries.plot_collections import RegressionPlot
 from artifact_core.regression._registries.plots import RegressionPlotRegistry
 from artifact_core.regression._registries.score_collections import RegressionScoreCollectionRegistry
 from artifact_core.regression._registries.scores import RegressionScoreRegistry
-from artifact_core.regression._resources import RegressionArtifactResources
+from artifact_core.regression._resources import (
+    RegressionArtifactResources,
+    RegressionArtifactResourcesBase,
+)
 
 __all__ = [
     "TargetSpecProtocol",
@@ -32,4 +35,5 @@ __all__ = [
     "RegressionScoreCollectionRegistry",
     "RegressionScoreRegistry",
     "RegressionArtifactResources",
+    "RegressionArtifactResourcesBase",
 ]

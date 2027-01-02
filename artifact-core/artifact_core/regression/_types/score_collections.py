@@ -8,13 +8,13 @@ from artifact_core.regression._hyperparams.score_collections.residuals import (
     ResidualStatsHyperparams,
     TrueValueBinsHyperparams,
 )
-from artifact_core.regression._resources import RegressionArtifactResources
+from artifact_core.regression._resources import RegressionArtifactResourcesBase
 
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
 
 class RegressionScoreCollectionType(
-    ArtifactType[RegressionArtifactResources, ScoreCollection, ArtifactHyperparamsT]
+    ArtifactType[RegressionArtifactResourcesBase, ScoreCollection, ArtifactHyperparamsT]
 ): ...
 
 

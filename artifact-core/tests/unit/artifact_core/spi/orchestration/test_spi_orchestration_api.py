@@ -10,6 +10,8 @@ def test_public_api_exports() -> None:
         "ClassificationArtifactRegistry",
         "DatasetComparisonEngine",
         "DatasetComparisonArtifactRegistry",
+        "GenericRegressionEngine",
+        "GenericRegressionArtifactRegistry",
     ]
     assert hasattr(module, "__all__")
     assert set(module.__all__) == set(expected_all)

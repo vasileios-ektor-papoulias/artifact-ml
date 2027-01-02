@@ -2,7 +2,6 @@ from collections.abc import Mapping
 from typing import TypeVar
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
-from artifact_core._base.orchestration.engine import ArtifactEngine
 from artifact_core._base.primitives.artifact_type import ArtifactType
 from artifact_core._base.typing.artifact_result import (
     Array,
@@ -12,7 +11,9 @@ from artifact_core._base.typing.artifact_result import (
     Score,
     ScoreCollection,
 )
+from artifact_core._domains.regression.engine import GenericRegressionEngine
 from artifact_core._libs.resource_specs.regression.protocol import TargetSpecProtocol
+from artifact_core._libs.resources.regression.target_store import TargetStore
 from artifact_core._utils.collections.entity_store import IdentifierType
 from artifact_core.regression._registries.array_collections import RegressionArrayCollectionRegistry
 from artifact_core.regression._registries.arrays import RegressionArrayRegistry
@@ -21,16 +22,19 @@ from artifact_core.regression._registries.plot_collections import RegressionPlot
 from artifact_core.regression._registries.plots import RegressionPlotRegistry
 from artifact_core.regression._registries.score_collections import RegressionScoreCollectionRegistry
 from artifact_core.regression._registries.scores import RegressionScoreRegistry
-from artifact_core.regression._resources import RegressionArtifactResources
+from artifact_core.regression._resources import (
+    RegressionArtifactResources,
+    RegressionArtifactResourcesBase,
+)
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
 
-class RegressionEngine(ArtifactEngine[RegressionArtifactResources, TargetSpecProtocol]):
+class RegressionEngine(GenericRegressionEngine[TargetStore, TargetSpecProtocol]):
     def produce_regression_score(
         self,
-        score_type: ArtifactType[RegressionArtifactResources, Score, ArtifactHyperparamsT],
+        score_type: ArtifactType[RegressionArtifactResourcesBase, Score, ArtifactHyperparamsT],
         true: Mapping[IdentifierT, float],
         predicted: Mapping[IdentifierT, float],
         *,
@@ -45,7 +49,7 @@ class RegressionEngine(ArtifactEngine[RegressionArtifactResources, TargetSpecPro
 
     def produce_regression_array(
         self,
-        array_type: ArtifactType[RegressionArtifactResources, Array, ArtifactHyperparamsT],
+        array_type: ArtifactType[RegressionArtifactResourcesBase, Array, ArtifactHyperparamsT],
         true: Mapping[IdentifierT, float],
         predicted: Mapping[IdentifierT, float],
         *,
@@ -60,7 +64,7 @@ class RegressionEngine(ArtifactEngine[RegressionArtifactResources, TargetSpecPro
 
     def produce_regression_plot(
         self,
-        plot_type: ArtifactType[RegressionArtifactResources, Plot, ArtifactHyperparamsT],
+        plot_type: ArtifactType[RegressionArtifactResourcesBase, Plot, ArtifactHyperparamsT],
         true: Mapping[IdentifierT, float],
         predicted: Mapping[IdentifierT, float],
         *,
@@ -76,7 +80,7 @@ class RegressionEngine(ArtifactEngine[RegressionArtifactResources, TargetSpecPro
     def produce_regression_score_collection(
         self,
         score_collection_type: ArtifactType[
-            RegressionArtifactResources, ScoreCollection, ArtifactHyperparamsT
+            RegressionArtifactResourcesBase, ScoreCollection, ArtifactHyperparamsT
         ],
         true: Mapping[IdentifierT, float],
         predicted: Mapping[IdentifierT, float],
@@ -95,7 +99,7 @@ class RegressionEngine(ArtifactEngine[RegressionArtifactResources, TargetSpecPro
     def produce_regression_array_collection(
         self,
         array_collection_type: ArtifactType[
-            RegressionArtifactResources, ArrayCollection, ArtifactHyperparamsT
+            RegressionArtifactResourcesBase, ArrayCollection, ArtifactHyperparamsT
         ],
         true: Mapping[IdentifierT, float],
         predicted: Mapping[IdentifierT, float],
@@ -114,7 +118,7 @@ class RegressionEngine(ArtifactEngine[RegressionArtifactResources, TargetSpecPro
     def produce_regression_plot_collection(
         self,
         plot_collection_type: ArtifactType[
-            RegressionArtifactResources, PlotCollection, ArtifactHyperparamsT
+            RegressionArtifactResourcesBase, PlotCollection, ArtifactHyperparamsT
         ],
         true: Mapping[IdentifierT, float],
         predicted: Mapping[IdentifierT, float],

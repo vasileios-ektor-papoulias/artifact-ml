@@ -52,6 +52,12 @@ ENGINE_METHODS = [
         },
     ),
     EngineMethods(
+        engine="ToolkitRegressionEngine",
+        resources="ToolkitRegressionResources",
+        prefix="generic_regression_",
+        inputs={"true_store": "TargetStore", "predicted_store": "TargetStore"},
+    ),
+    EngineMethods(
         engine="RegressionEngine",
         resources="ToolkitRegressionResources",
         prefix="regression_",
