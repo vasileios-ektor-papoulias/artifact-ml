@@ -242,3 +242,11 @@ def test_get_raises_on_configured_artifacts_that_are_not_registered() -> None:
         Registry.get(
             artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT, resource_spec=DummyResourceSpec(scale=1)
         )
+
+
+def test_get_from_a_subclass_with_the_configurations_of_its_parent() -> None:
+    class Registry(DummyScoreRegistry): ...
+
+    Registry.register_artifact(artifact_type=NewScores.FIRST)(artifact_class=UnregisteredArtifact)
+    artifact = Registry.get(artifact_type=NewScores.FIRST, resource_spec=DummyResourceSpec(scale=1))
+    assert isinstance(artifact, UnregisteredArtifact)
