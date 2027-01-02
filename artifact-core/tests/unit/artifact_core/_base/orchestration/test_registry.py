@@ -204,3 +204,49 @@ def test_register_another_class_for_an_artifact_type() -> None:
         artifact_type=DummyScores.NO_HYPERPARAMS_ARTIFACT, resource_spec=DummyResourceSpec(scale=1)
     )
     assert isinstance(artifact, NoHyperparamsArtifact)
+
+
+def test_get_reads_the_configurations_of_a_subclass() -> None:
+    class Registry(DummyArtifactRegistry[Score]):
+        @classmethod
+        def _get_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
+            return {"DUMMY_SCORE_ARTIFACT": {"adjust_scale": True}}
+
+    def get_hyperparams(registry: type[DummyArtifactRegistry[Score]]) -> ArtifactHyperparams:
+        registry.register_artifact(artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT)(
+            DummyScoreArtifact
+        )
+        return registry.get(
+            artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT,
+            resource_spec=DummyResourceSpec(scale=1),
+        ).hyperparams
+
+    assert get_hyperparams(registry=Registry) == DummyScoreHyperparams(adjust_scale=True)
+
+    class SubRegistry(Registry):
+        @classmethod
+        def _get_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
+            return {"DUMMY_SCORE_ARTIFACT": {"adjust_scale": False}}
+
+    assert get_hyperparams(registry=SubRegistry) == DummyScoreHyperparams(adjust_scale=False)
+
+
+def test_get_raises_on_configured_artifacts_that_are_not_registered() -> None:
+    class Registry(DummyArtifactRegistry[Score]):
+        @classmethod
+        def _get_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
+            return {"DUMMY_SCORE_ARTIFACT": {"adjust_scale": True}, "DUMMY_SCOR": {}}
+
+    Registry.register_artifact(artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT)(DummyScoreArtifact)
+    with pytest.raises(ValueError, match=r"not registered with Registry: \['DUMMY_SCOR'\]"):
+        Registry.get(
+            artifact_type=DummyScores.DUMMY_SCORE_ARTIFACT, resource_spec=DummyResourceSpec(scale=1)
+        )
+
+
+def test_get_from_a_subclass_with_the_configurations_of_its_parent() -> None:
+    class Registry(DummyScoreRegistry): ...
+
+    Registry.register_artifact(artifact_type=NewScores.FIRST)(artifact_class=UnregisteredArtifact)
+    artifact = Registry.get(artifact_type=NewScores.FIRST, resource_spec=DummyResourceSpec(scale=1))
+    assert isinstance(artifact, UnregisteredArtifact)

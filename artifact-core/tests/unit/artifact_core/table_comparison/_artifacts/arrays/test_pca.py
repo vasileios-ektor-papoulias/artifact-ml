@@ -8,7 +8,7 @@ from artifact_core._libs.artifacts.table_comparison.projections.pca import (
 )
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.arrays.pca import PCAJuxtapositionArray
-from artifact_core.table_comparison._hyperparams.plots import PCAJuxtapositionPlotHyperparams
+from artifact_core.table_comparison._hyperparams.plots.pca import PCAJuxtapositionPlotHyperparams
 from pytest_mock import MockerFixture
 
 

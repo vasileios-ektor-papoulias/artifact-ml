@@ -39,7 +39,7 @@ pca_plot = engine.produce_dataset_comparison_plot(
 
 - **ResourceSpecProtocol**: Protocol for schema definitions that describe the structural and semantic properties of validation resources (e.g., feature types and data formats for tabular data). Concrete resource specifications (e.g. `TabularDataSpec`) implement this protocol.
 
-- **ArtifactResources**: data containers providing the inputs required for artifact computation.  
+- **ArtifactResources**: data containers providing the inputs required for artifact computation. The resources of the classification and regression toolkits hold a resource specification of their own. It has to equal the one of the artifact: otherwise the computation raises an error.  
 
 - **ArtifactType**: The identifier of an artifact. It holds the hyperparameters class of the artifact, and it is generic over the resources, the result type and the hyperparameters: `ArtifactType[ArtifactResources, Result, ArtifactHyperparams]`.
 

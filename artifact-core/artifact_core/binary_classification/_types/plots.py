@@ -3,7 +3,9 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import Plot
-from artifact_core.binary_classification._hyperparams.plots import ConfusionMatrixPlotHyperparams
+from artifact_core.binary_classification._hyperparams.plots.confusion import (
+    ConfusionMatrixPlotHyperparams,
+)
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResourcesBase
 
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)

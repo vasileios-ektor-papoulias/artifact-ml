@@ -3,7 +3,7 @@ from artifact_core._libs.artifacts.regression.residuals.stats_calculator import 
 )
 from artifact_core._libs.resources.regression.target_store import TargetStore
 from artifact_core.regression._artifacts.base import RegressionScoreCollection
-from artifact_core.regression._hyperparams.score_collections import (
+from artifact_core.regression._hyperparams.score_collections.residuals import (
     AbsoluteErrorQuantilesHyperparams,
     ResidualStatsHyperparams,
     TrueValueBinsHyperparams,

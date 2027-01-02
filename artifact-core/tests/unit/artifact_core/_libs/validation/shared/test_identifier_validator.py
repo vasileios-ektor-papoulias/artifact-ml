@@ -11,9 +11,10 @@ def test_require_same_ids() -> None:
 @pytest.mark.parametrize(
     "ids_true, ids_pred, expected_match",
     [
-        ([0, 1], [0], "missing in predictions: {1}"),
-        ([0], [0, 1], "missing in truths: {1}"),
-        ([0], [1], "missing in predictions: {0}; missing in truths: {1}"),
+        ([0, 1], [0], "1 missing in predictions: [1]"),
+        ([0], [0, 1], "1 missing in truths: [1]"),
+        ([0], [1], "1 missing in predictions: [0]; 1 missing in truths: [1]"),
+        (list(range(100)), [0], "99 missing in predictions: [1, 2, 3, 4, 5]..."),
     ],
 )
 def test_require_same_ids_raises(
@@ -21,3 +22,12 @@ def test_require_same_ids_raises(
 ) -> None:
     with pytest.raises(ValueError, match=re.escape(expected_match)):
         IdentifierValidator.require_same_ids(ids_true=ids_true, ids_pred=ids_pred)
+
+
+def test_require_distinct_text() -> None:
+    IdentifierValidator.require_distinct_text(ids=[0, "a", 1, 0])
+
+
+def test_require_distinct_text_raises() -> None:
+    with pytest.raises(ValueError, match=re.escape("Identifiers 1 and '1' are both written as")):
+        IdentifierValidator.require_distinct_text(ids=[0, 1, "1"])

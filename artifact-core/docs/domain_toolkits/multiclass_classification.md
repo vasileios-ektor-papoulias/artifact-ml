@@ -54,9 +54,11 @@ The accuracy is 0.75: three of four items are right.
 ## Input
 
 - `true` and `predicted` map the identifier of each item to a class name.
-- `probs` maps the identifier of each item to the probabilities of all classes, in the order of `class_names`. They sum to 1.
+- `probs` maps the identifier of each item to the probabilities of all classes, in the order of `class_names`. They sum to 1, give or take 0.00001.
 
-`probs` is optional. An item without probabilities counts as if the model gave the predicted class a probability of 1. An identifier that is in `probs` but not in `predicted` raises an error.
+`probs` is optional. An item without probabilities counts as if the model gave the predicted class a probability of 1. An identifier that is in `probs` but not in `predicted` raises an error. So does an identifier that appears more than once, for example in the index of a pandas Series.
+
+The specification names at least two classes. No name is empty.
 
 ## Terms
 

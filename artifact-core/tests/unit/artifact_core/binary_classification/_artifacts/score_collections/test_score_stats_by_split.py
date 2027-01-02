@@ -16,7 +16,7 @@ from artifact_core.binary_classification._artifacts.score_collections.score_stat
     ScoreThirdQuartiles,
     ScoreVariances,
 )
-from artifact_core.binary_classification._hyperparams.score_collections import (
+from artifact_core.binary_classification._hyperparams.score_collections.score_stats_by_split import (  # noqa: E501
     ScoreStatsBySplitHyperparams,
 )
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources

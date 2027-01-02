@@ -2,7 +2,9 @@ from collections.abc import Mapping, Sequence
 from typing import Generic, TypeVar
 
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
+from artifact_core._utils.collections.entity_map_reader import EntityMapReader
 from artifact_core._utils.collections.entity_store import EntityStore, IdentifierType
+from artifact_core._utils.collections.previewer import Previewer
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 ClassSpecProtocolTCov = TypeVar("ClassSpecProtocolTCov", bound=ClassSpecProtocol, covariant=True)
@@ -79,18 +81,19 @@ class ClassStore(EntityStore[int], Generic[ClassSpecProtocolTCov]):
         self.set(identifier=identifier, value=class_idx)
 
     def set_multiple_idx(self, id_to_class_idx: Mapping[IdentifierT, int]) -> None:
-        for identifier, class_idx in id_to_class_idx.items():
+        for identifier, class_idx in EntityMapReader.read(mapping=id_to_class_idx).items():
             self.set_class_idx(identifier=identifier, class_idx=class_idx)
 
     def set_multiple_cat(self, id_to_class: Mapping[IdentifierT, str]) -> None:
-        for identifier, class_name in id_to_class.items():
+        for identifier, class_name in EntityMapReader.read(mapping=id_to_class).items():
             class_name = self._validate_class(class_name=class_name)
             self.set_class(identifier=identifier, class_name=class_name)
 
     def _require_id(self, identifier: IdentifierType) -> None:
         if identifier not in self._data:
             raise KeyError(
-                f"Unknown identifier: {identifier!r}. Known identifiers: {list(self._data.keys())}"
+                f"Unknown identifier: {identifier!r}. "
+                f"Known identifiers: {Previewer.preview(items=self._data)}"
             )
 
     def _require_class(self, class_name: str) -> None:

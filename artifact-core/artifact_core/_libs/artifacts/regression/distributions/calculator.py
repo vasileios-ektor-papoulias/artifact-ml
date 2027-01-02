@@ -16,14 +16,21 @@ class RegressionDistributionCalculator:
         cls, true: Mapping[Hashable, float], predicted: Mapping[Hashable, float]
     ) -> Array:
         sr_residuals = cls._get_residuals(true=true, predicted=predicted)
-        return PDFCalculator.compute(seq_samples=[sr_residuals], n_bins=cls._n_bins)
+        return PDFCalculator.compute(
+            seq_samples=[sr_residuals],
+            n_bins=cls._n_bins,
+            magnitude=cls._get_magnitude(true=true, predicted=predicted),
+        )
 
     @classmethod
     def compute_residual_curve(
         cls, true: Mapping[Hashable, float], predicted: Mapping[Hashable, float]
     ) -> Array:
         sr_residuals = cls._get_residuals(true=true, predicted=predicted)
-        return PDFCalculator.compute_curves(seq_samples=[sr_residuals])
+        return PDFCalculator.compute_curves(
+            seq_samples=[sr_residuals],
+            magnitude=cls._get_magnitude(true=true, predicted=predicted),
+        )
 
     @classmethod
     def compute_target_pdf(
@@ -51,6 +58,12 @@ class RegressionDistributionCalculator:
         true: Mapping[Hashable, float], predicted: Mapping[Hashable, float]
     ) -> pd.Series:
         return pd.Series(data=ResidualCalculator.compute_residuals(true=true, predicted=predicted))
+
+    @staticmethod
+    def _get_magnitude(
+        true: Mapping[Hashable, float], predicted: Mapping[Hashable, float]
+    ) -> float:
+        return max(abs(value) for value in [*true.values(), *predicted.values()])
 
     @staticmethod
     def _get_targets(

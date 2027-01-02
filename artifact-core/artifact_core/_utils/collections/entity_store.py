@@ -4,6 +4,9 @@ from typing import (
     TypeVar,
 )
 
+from artifact_core._utils.collections.entity_map_reader import EntityMapReader
+from artifact_core._utils.collections.previewer import Previewer
+
 IdentifierType = Hashable
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
@@ -13,7 +16,10 @@ StoreDataT = TypeVar("StoreDataT")
 class EntityStore(Generic[StoreDataT]):
     def __init__(self, initial: Mapping[IdentifierT, StoreDataT] | None = None):
         self._data: dict[IdentifierType, StoreDataT] = (
-            {identifier: value for identifier, value in initial.items()}
+            {
+                identifier: value
+                for identifier, value in EntityMapReader.read(mapping=initial).items()
+            }
             if initial is not None
             else {}
         )
@@ -55,20 +61,24 @@ class EntityStore(Generic[StoreDataT]):
         try:
             return self._data[identifier]
         except KeyError:
-            raise KeyError(f"Unknown identifier: {identifier!r}. Known: {list(self._data.keys())}")
+            raise KeyError(
+                f"Unknown identifier: {identifier!r}. Known: {Previewer.preview(items=self._data)}"
+            )
 
     def set(self, identifier: IdentifierType, value: StoreDataT) -> None:
         self._data[identifier] = value
 
     def set_multiple(self, mapping: Mapping[IdentifierT, StoreDataT]) -> None:
-        for identifier, value in mapping.items():
+        for identifier, value in EntityMapReader.read(mapping=mapping).items():
             self.set(identifier=identifier, value=value)
 
     def delete(self, identifier: IdentifierType) -> None:
         try:
             del self._data[identifier]
         except KeyError:
-            raise KeyError(f"Unknown identifier: {identifier!r}. Known: {list(self._data.keys())}")
+            raise KeyError(
+                f"Unknown identifier: {identifier!r}. Known: {Previewer.preview(items=self._data)}"
+            )
 
     def clear(self) -> None:
         self._data.clear()

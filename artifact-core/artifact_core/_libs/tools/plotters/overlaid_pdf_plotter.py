@@ -6,6 +6,7 @@ from matplotlib.figure import Figure
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 from artifact_core._libs.tools.plotters.density_drawer import DensityDrawer
+from artifact_core._libs.tools.plotters.text_wrapper import TextWrapper
 
 
 @dataclass(frozen=True)
@@ -85,7 +86,7 @@ class OverlaidPDFPlotter:
         ax.set_axisbelow(b=True)
         ax.legend()
         # The name of a feature can hold a "$", which would start a formula.
-        fig.suptitle(t=title, parse_math=False)
+        fig.suptitle(t=TextWrapper.wrap(text=title), parse_math=False)
         return fig
 
     @staticmethod

@@ -140,3 +140,20 @@ def test_get_correlation_heatmap_collection(
     for panel, plot in plots.items():
         drawn = np.asarray(plot.axes[0].collections[0].get_array())
         np.testing.assert_allclose(drawn, spy_calculator.spy_return[panel])
+
+
+def test_heatmap_of_features_with_dollar_signs(
+    set_agg_backend: None, close_all_figs_after_test: None
+) -> None:
+    dataset = pd.DataFrame({r"$\price$": [1.0, 2.0, 4.0], "$10-$20": [3.0, 1.0, 2.0]})
+    plots = CorrelationHeatmapPlotter.get_correlation_heatmap_collection(
+        categorical_correlation_type=CategoricalAssociationType.CRAMERS_V,
+        continuous_correlation_type=ContinuousAssociationType.PEARSON,
+        dataset_real=dataset,
+        dataset_synthetic=dataset,
+        cat_features=[],
+    )
+    for fig in plots.values():
+        fig.canvas.draw()
+        labels = [label.get_text() for label in fig.axes[0].get_xticklabels()]
+        assert labels == [r"\$\price\$ (con)", r"\$10-\$20 (con)"]

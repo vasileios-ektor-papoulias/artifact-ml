@@ -292,7 +292,7 @@ def test_set_concentrated_idx_raises_on_invalid_index(
 @pytest.mark.parametrize(
     "invalid_probs, error_match",
     [
-        ([0.5, 0.5, 0.5], "must sum to 1"),
+        ([0.5, 0.5, 0.5], r"must sum to 1 \(±1e-05\)"),
         ([-0.1, 0.6, 0.5], "non-negative"),
     ],
 )

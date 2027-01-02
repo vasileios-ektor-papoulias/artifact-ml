@@ -30,3 +30,11 @@ def test_serialize(built_resources: MulticlassClassificationArtifactResources) -
         },
         "1": {"true": "C", "predicted": "C", "probs": {"A": 0, "B": 0, "C": 1}},
     }
+
+
+def test_build_with_label_name() -> None:
+    resources = MulticlassClassificationArtifactResources.build(
+        class_names=["A", "B"], true={0: "A"}, predicted={0: "B"}, label_name="species"
+    )
+    assert resources.true_class_store.label_name == "species"
+    assert resources.classification_results.label_name == "species"

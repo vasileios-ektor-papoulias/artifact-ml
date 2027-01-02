@@ -84,3 +84,14 @@ def test_load(
     result = ToolkitConfig.load(domain_toolkit=mock_toolkit, config_override_dir=override_dir)
     mock_read.assert_called_once_with(domain_toolkit=mock_toolkit, override_dir=override_dir)
     assert result == expected_result
+
+
+def test_load_raises_on_unknown_sections(mocker: MockerFixture) -> None:
+    mocker.patch(
+        "artifact_core._bootstrap.config.toolkit_config.ToolkitConfigReader.read",
+        return_value={"scores": {}, "score": {}, "plot": {}},
+    )
+    with pytest.raises(
+        ValueError, match=r"configuration of regression: \['score', 'plot'\]\. Known sections: "
+    ):
+        ToolkitConfig.load(domain_toolkit=DomainToolkit.REGRESSION)

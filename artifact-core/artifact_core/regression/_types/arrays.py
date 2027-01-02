@@ -3,13 +3,13 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import Array
-from artifact_core.regression._resources import RegressionArtifactResources
+from artifact_core.regression._resources import RegressionArtifactResourcesBase
 
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
 
 
 class RegressionArrayType(
-    ArtifactType[RegressionArtifactResources, Array, ArtifactHyperparamsT]
+    ArtifactType[RegressionArtifactResourcesBase, Array, ArtifactHyperparamsT]
 ): ...
 
 
@@ -30,7 +30,7 @@ class RegressionArrays(ArtifactCatalog):
     Columns: quantile of the standard normal distribution, residual (true minus predicted).
     """
     ABSOLUTE_ERROR_CDF = RegressionArrayType(hyperparams_class=NoArtifactHyperparams)
-    """One row for each item, from the lowest to the highest absolute error.
+    """One row for each distinct absolute error, from the lowest to the highest.
 
     Columns: series, absolute error, share of the items up to it. There is one series, number 0.
     """

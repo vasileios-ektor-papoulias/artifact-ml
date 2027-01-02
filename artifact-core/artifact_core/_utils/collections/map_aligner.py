@@ -1,13 +1,13 @@
 from collections.abc import Hashable, Mapping, Sequence
 from typing import TypeVar
 
+from artifact_core._utils.collections.previewer import Previewer
+
 T1 = TypeVar("T1")
 T2 = TypeVar("T2")
 
 
 class MapAligner:
-    _error_message_thres = 5
-
     @classmethod
     def align(
         cls,
@@ -17,9 +17,7 @@ class MapAligner:
         missing = [k for k in left if k not in right]
         if missing:
             raise KeyError(
-                f"Right mapping missing {len(missing)} id(s): "
-                f"{missing[: cls._error_message_thres]}"
-                f"{'...' if len(missing) > cls._error_message_thres else ''}"
+                f"Right mapping missing {len(missing)} id(s): {Previewer.preview(items=missing)}"
             )
         keys = list(left.keys())
         vals_left = [left[k] for k in keys]

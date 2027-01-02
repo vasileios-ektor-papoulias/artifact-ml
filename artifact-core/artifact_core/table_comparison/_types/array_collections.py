@@ -3,7 +3,7 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import ArrayCollection
-from artifact_core.table_comparison._hyperparams.plot_collections import (
+from artifact_core.table_comparison._hyperparams.plot_collections.correlations import (
     CorrelationHeatmapsHyperparams,
 )
 from artifact_core.table_comparison._resources import TableComparisonArtifactResources
@@ -32,9 +32,9 @@ class TableComparisonArrayCollections(ArtifactCatalog):
     CDF = TableComparisonArrayCollectionType(hyperparams_class=NoArtifactHyperparams)
     """One array for each continuous feature, under its name.
 
-    One row for each item with a value. Columns: series, value, share of the items up to the value.
-    Series 0 is the real data, series 1 the synthetic data. Items without a value count in the
-    share.
+    One row for each distinct value of a series. Columns: series, value, share of the items up to
+    the value. Series 0 is the real data, series 1 the synthetic data. Items without a value count
+    in the share.
     """
     CORRELATION_HEATMAPS = TableComparisonArrayCollectionType(
         hyperparams_class=CorrelationHeatmapsHyperparams

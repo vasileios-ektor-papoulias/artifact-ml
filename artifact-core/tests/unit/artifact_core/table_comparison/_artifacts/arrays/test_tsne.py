@@ -8,7 +8,7 @@ from artifact_core._libs.artifacts.table_comparison.projections.tsne import (
 )
 from artifact_core._libs.resource_specs.table_comparison.protocol import TabularDataSpecProtocol
 from artifact_core.table_comparison._artifacts.arrays.tsne import TSNEJuxtapositionArray
-from artifact_core.table_comparison._hyperparams.plots import TSNEJuxtapositionPlotHyperparams
+from artifact_core.table_comparison._hyperparams.plots.tsne import TSNEJuxtapositionPlotHyperparams
 from pytest_mock import MockerFixture
 
 

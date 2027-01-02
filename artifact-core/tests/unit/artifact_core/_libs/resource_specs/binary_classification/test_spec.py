@@ -194,3 +194,8 @@ def test_inherits_classspec_methods(
     assert binary_class_spec.has_class("nonexistent") is False
     assert binary_class_spec.get_class_idx(class_names[0]) == 0
     assert binary_class_spec.get_class_idx(class_names[1]) == 1
+
+
+def test_init_raises_on_empty_class_name() -> None:
+    with pytest.raises(ValueError, match="^The name of a class can't be empty"):
+        BinaryClassSpec(class_names=["", "A"], positive_class="A")

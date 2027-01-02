@@ -25,6 +25,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pandas" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "seaborn" },
 ]
 
@@ -50,6 +51,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.2.4,<3.0.0" },
     { name = "pandas", specifier = ">=2.2.3,<3.0.0" },
     { name = "scikit-learn", specifier = ">=1.6.1,<2.0.0" },
+    { name = "scipy", specifier = ">=1.15.2,<2.0.0" },
     { name = "seaborn", specifier = ">=0.13.2,<0.14.0" },
 ]
 

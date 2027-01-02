@@ -3,12 +3,14 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import Array
-from artifact_core.table_comparison._hyperparams.plots import (
+from artifact_core.table_comparison._hyperparams.plots.correlations import (
     CorrelationHeatmapJuxtapositionPlotHyperparams,
-    PCAJuxtapositionPlotHyperparams,
-    TruncatedSVDJuxtapositionPlotHyperparams,
-    TSNEJuxtapositionPlotHyperparams,
 )
+from artifact_core.table_comparison._hyperparams.plots.pca import PCAJuxtapositionPlotHyperparams
+from artifact_core.table_comparison._hyperparams.plots.truncated_svd import (
+    TruncatedSVDJuxtapositionPlotHyperparams,
+)
+from artifact_core.table_comparison._hyperparams.plots.tsne import TSNEJuxtapositionPlotHyperparams
 from artifact_core.table_comparison._resources import TableComparisonArtifactResources
 
 ArtifactHyperparamsT = TypeVar("ArtifactHyperparamsT", bound=ArtifactHyperparams)
@@ -32,9 +34,10 @@ class TableComparisonArrays(ArtifactCatalog):
     CDF = TableComparisonArrayType(hyperparams_class=NoArtifactHyperparams)
     """The cumulative distributions of all continuous features, one feature after the other.
 
-    Columns: number of the feature, series, value, share of the items up to the value. Series 0 is
-    the real data, series 1 the synthetic data. Items without a value have no row and count in the
-    share. Features are numbered in the order of the resource specification.
+    One row for each distinct value of a series. Columns: number of the feature, series, value,
+    share of the items up to the value. Series 0 is the real data, series 1 the synthetic data.
+    Items without a value have no row and count in the share. Features are numbered in
+    the order of the resource specification.
     """
     DESCRIPTIVE_STATS_ALIGNMENT = TableComparisonArrayType(hyperparams_class=NoArtifactHyperparams)
     """The descriptive statistics of all continuous features, one statistic after the other.

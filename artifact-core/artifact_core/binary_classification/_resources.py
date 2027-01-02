@@ -35,8 +35,11 @@ class BinaryClassificationArtifactResources(BinaryClassificationArtifactResource
         true: Mapping[IdentifierT, str],
         predicted: Mapping[IdentifierT, str],
         probs_pos: Mapping[IdentifierT, float] | None = None,
+        label_name: str | None = None,
     ) -> Self:
-        class_spec = BinaryClassSpec(class_names=class_names, positive_class=positive_class)
+        class_spec = BinaryClassSpec(
+            class_names=class_names, positive_class=positive_class, label_name=label_name
+        )
         resources = cls.from_spec(
             class_spec=class_spec, true=true, predicted=predicted, probs_pos=probs_pos
         )

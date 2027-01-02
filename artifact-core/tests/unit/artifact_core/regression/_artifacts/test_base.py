@@ -25,4 +25,6 @@ def test_compute(
         resource_spec=resource_spec, hyperparams=NO_ARTIFACT_HYPERPARAMS
     )
     assert artifact.compute(resources=resources) == -1.0
-    validate.assert_called_once_with(true_store=true_store, predicted_store=predicted_store)
+    validate.assert_called_once_with(
+        true_store=true_store, predicted_store=predicted_store, resource_spec=resource_spec
+    )

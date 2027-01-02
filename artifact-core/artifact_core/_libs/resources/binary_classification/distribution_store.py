@@ -11,6 +11,7 @@ from artifact_core._libs.tools.calculators.binary_distribution_calculator import
     BinaryDistributionCalculator,
 )
 from artifact_core._libs.tools.calculators.sigmoid_calculator import SigmoidCalculator
+from artifact_core._utils.collections.entity_map_reader import EntityMapReader
 from artifact_core._utils.collections.entity_store import IdentifierType
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
@@ -112,11 +113,11 @@ class BinaryDistributionStore(ClassDistributionStore[BinaryClassSpecProtocol]):
         self.set_probs(identifier=identifier, probs=arr_probs)
 
     def set_prob_pos_multiple(self, id_to_prob_pos: Mapping[IdentifierT, float]) -> None:
-        for identifier, prob_pos in id_to_prob_pos.items():
+        for identifier, prob_pos in EntityMapReader.read(mapping=id_to_prob_pos).items():
             self.set_prob_pos(identifier=identifier, prob_pos=prob_pos)
 
     def set_logit_pos_multiple(self, id_to_logit_pos: Mapping[IdentifierT, float]) -> None:
-        for identifier, logit_pos in id_to_logit_pos.items():
+        for identifier, logit_pos in EntityMapReader.read(mapping=id_to_logit_pos).items():
             self.set_logit_pos(identifier=identifier, logit_pos=logit_pos)
 
     def _idx_for_class(self, class_name: str) -> int:

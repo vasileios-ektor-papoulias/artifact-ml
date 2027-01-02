@@ -146,7 +146,9 @@ class JSDistanceCalculator:
         sr_counts_synthetic = sr_synth.value_counts(normalize=True).reindex(
             list(unique_categories), fill_value=0
         )
-        dist = jensenshannon(p=sr_counts_real.values, q=sr_counts_synthetic.values)  # type: ignore
+        dist = jensenshannon(
+            p=sr_counts_real.to_numpy(dtype=float), q=sr_counts_synthetic.to_numpy(dtype=float)
+        )
         return dist.item()
 
     @staticmethod

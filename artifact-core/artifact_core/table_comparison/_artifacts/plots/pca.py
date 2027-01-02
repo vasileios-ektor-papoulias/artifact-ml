@@ -6,7 +6,7 @@ from artifact_core._libs.artifacts.table_comparison.projections.pca import (
     PCAProjector,
 )
 from artifact_core.table_comparison._artifacts.base import TableComparisonPlot
-from artifact_core.table_comparison._hyperparams.plots import PCAJuxtapositionPlotHyperparams
+from artifact_core.table_comparison._hyperparams.plots.pca import PCAJuxtapositionPlotHyperparams
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
 from artifact_core.table_comparison._types.plots import TableComparisonPlots
 

@@ -1,5 +1,6 @@
 import pytest
 from artifact_core._libs.resource_specs.regression.spec import TargetSpec
+from artifact_core._libs.resources.regression.target_store import TargetStore
 from artifact_core.regression._resources import RegressionArtifactResources
 
 
@@ -21,6 +22,17 @@ def test_from_spec() -> None:
     )
     assert resources.true_store.target_spec is target_spec
     assert resources.predicted_store.target_spec is target_spec
+
+
+def test_from_stores() -> None:
+    target_spec = TargetSpec(target_name="MaxHR")
+    true_store = TargetStore(target_spec=target_spec, id_to_value={0: 1.0})
+    predicted_store = TargetStore(target_spec=target_spec, id_to_value={0: 2.0})
+    resources = RegressionArtifactResources.from_stores(
+        true_store=true_store, predicted_store=predicted_store
+    )
+    assert resources.true_store is true_store
+    assert resources.predicted_store is predicted_store
 
 
 def test_serialize() -> None:

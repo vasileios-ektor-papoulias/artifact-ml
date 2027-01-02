@@ -30,7 +30,9 @@ def test_validate_success(
     true_class_store.set_multiple_cat(id_to_class=id_to_class)
     classification_results.set_multiple(id_to_class=id_to_class)
     ClassificationResourceValidator.validate(
-        true_class_store=true_class_store, classification_results=classification_results
+        true_class_store=true_class_store,
+        classification_results=classification_results,
+        resource_spec=true_class_store.class_spec,
     )
 
 
@@ -42,6 +44,7 @@ def test_validate_empty_true_raises(
         ClassificationResourceValidator.validate(
             true_class_store=true_class_store,
             classification_results=classification_results,
+            resource_spec=true_class_store.class_spec,
         )
 
 
@@ -53,6 +56,7 @@ def test_validate_empty_results_raises(
         ClassificationResourceValidator.validate(
             true_class_store=true_class_store,
             classification_results=classification_results,
+            resource_spec=true_class_store.class_spec,
         )
 
 
@@ -75,7 +79,9 @@ def test_validate_id_mismatch_raises(
     classification_results.set_multiple(id_to_class=pred_ids)
     with pytest.raises(ValueError, match=expected_match):
         ClassificationResourceValidator.validate(
-            true_class_store=true_class_store, classification_results=classification_results
+            true_class_store=true_class_store,
+            classification_results=classification_results,
+            resource_spec=true_class_store.class_spec,
         )
 
 
@@ -100,9 +106,9 @@ def test_validate_spec_mismatch_raises(
         distn_store=ClassDistributionStore(class_spec=pred_spec),
     )
     results.set_single(identifier=0, predicted_class=pred_class_names[0])
-    with pytest.raises(ValueError, match="specification mismatch"):
+    with pytest.raises(ValueError, match="mismatch between ground truth and predictions"):
         ClassificationResourceValidator.validate(
-            true_class_store=true_store, classification_results=results
+            true_class_store=true_store, classification_results=results, resource_spec=true_spec
         )
 
 
@@ -116,7 +122,29 @@ def test_validate_positive_class_mismatch_raises() -> None:
         distn_store=ClassDistributionStore(class_spec=pred_spec),
     )
     results.set_single(identifier=0, predicted_class="A")
-    with pytest.raises(ValueError, match="specification mismatch"):
+    with pytest.raises(ValueError, match="mismatch between ground truth and predictions"):
         ClassificationResourceValidator.validate(
-            true_class_store=true_store, classification_results=results
+            true_class_store=true_store, classification_results=results, resource_spec=true_spec
+        )
+
+
+@pytest.mark.parametrize(
+    "resource_spec",
+    [
+        BinaryClassSpec(class_names=["A", "B"], positive_class="B", label_name="target"),
+        BinaryClassSpec(class_names=["B", "A"], positive_class="A", label_name="target"),
+        BinaryClassSpec(class_names=["A", "B"], positive_class="A", label_name="other"),
+        BinaryClassSpec(class_names=["A", "C"], positive_class="A", label_name="target"),
+    ],
+)
+def test_validate_resource_spec_mismatch_raises(resource_spec: BinaryClassSpec) -> None:
+    data_spec = BinaryClassSpec(class_names=["A", "B"], positive_class="A", label_name="target")
+    with pytest.raises(ValueError, match="mismatch between the artifact and the data"):
+        ClassificationResourceValidator.validate(
+            true_class_store=ClassStore(class_spec=data_spec, id_to_class_idx={0: 0}),
+            classification_results=ClassificationResults(
+                pred_store=ClassStore(class_spec=data_spec, id_to_class_idx={0: 0}),
+                distn_store=ClassDistributionStore(class_spec=data_spec),
+            ),
+            resource_spec=resource_spec,
         )

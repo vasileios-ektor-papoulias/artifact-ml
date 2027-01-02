@@ -3,7 +3,9 @@ import pandas as pd
 from artifact_core._base.typing.artifact_result import Score
 from artifact_core._libs.artifacts.table_comparison.js.calculator import JSDistanceCalculator
 from artifact_core.table_comparison._artifacts.base import TableComparisonScore
-from artifact_core.table_comparison._hyperparams.scores import MeanJSDistanceScoreHyperparams
+from artifact_core.table_comparison._hyperparams.scores.mean_js import (
+    MeanJSDistanceScoreHyperparams,
+)
 from artifact_core.table_comparison._registries.scores import TableComparisonScoreRegistry
 from artifact_core.table_comparison._types.scores import TableComparisonScores
 
