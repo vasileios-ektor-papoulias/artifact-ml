@@ -48,6 +48,9 @@ from tests._support.regression.types.scores import (
     DummyRegressionScoreType,
 )
 
+EngineWithMocks = tuple[MockType, MockType, MockType, DummyRegressionEngine]
+EngineFactory = Callable[[str, DummyTargetSpec, ArtifactResult], EngineWithMocks]
+
 
 @pytest.fixture
 def id_to_true() -> dict[IdentifierType, float]:
@@ -62,15 +65,12 @@ def id_to_predicted() -> dict[IdentifierType, float]:
 @pytest.fixture
 def engine_factory(
     mocker: MockerFixture,
-) -> Callable[
-    [str, DummyTargetSpec, ArtifactResult],
-    tuple[MockType, MockType, MockType, DummyRegressionEngine],
-]:
+) -> EngineFactory:
     def _factory(
         modality: str,
         resource_spec: DummyTargetSpec,
         return_value: ArtifactResult,
-    ) -> tuple[MockType, MockType, MockType, DummyRegressionEngine]:
+    ) -> EngineWithMocks:
         artifact = mocker.Mock(name="artifact", spec_set=DummyRegressionArtifact[Any, Any])
         registry = mocker.Mock(name="registry", spec_set=DummyRegressionRegistry[Any])
         other_registry = mocker.Mock(name="other_registry", spec_set=DummyRegressionRegistry[Any])
@@ -115,10 +115,7 @@ def engine_factory(
     ],
 )
 def test_produce_generic_regression_score(
-    engine_factory: Callable[
-        [str, DummyTargetSpec, ArtifactResult],
-        tuple[MockType, MockType, MockType, DummyRegressionEngine],
-    ],
+    engine_factory: EngineFactory,
     id_to_true: dict[IdentifierType, float],
     id_to_predicted: dict[IdentifierType, float],
     artifact_type: DummyRegressionScoreType[Any],
@@ -167,10 +164,7 @@ def test_produce_generic_regression_score(
     ],
 )
 def test_produce_generic_regression_array(
-    engine_factory: Callable[
-        [str, DummyTargetSpec, ArtifactResult],
-        tuple[MockType, MockType, MockType, DummyRegressionEngine],
-    ],
+    engine_factory: EngineFactory,
     id_to_true: dict[IdentifierType, float],
     id_to_predicted: dict[IdentifierType, float],
     artifact_type: DummyRegressionArrayType[Any],
@@ -219,10 +213,7 @@ def test_produce_generic_regression_array(
     ],
 )
 def test_produce_generic_regression_plot(
-    engine_factory: Callable[
-        [str, DummyTargetSpec, ArtifactResult],
-        tuple[MockType, MockType, MockType, DummyRegressionEngine],
-    ],
+    engine_factory: EngineFactory,
     id_to_true: dict[IdentifierType, float],
     id_to_predicted: dict[IdentifierType, float],
     artifact_type: DummyRegressionPlotType[Any],
@@ -271,10 +262,7 @@ def test_produce_generic_regression_plot(
     ],
 )
 def test_produce_generic_regression_score_collection(
-    engine_factory: Callable[
-        [str, DummyTargetSpec, ArtifactResult],
-        tuple[MockType, MockType, MockType, DummyRegressionEngine],
-    ],
+    engine_factory: EngineFactory,
     id_to_true: dict[IdentifierType, float],
     id_to_predicted: dict[IdentifierType, float],
     artifact_type: DummyRegressionScoreCollectionType[Any],
@@ -323,10 +311,7 @@ def test_produce_generic_regression_score_collection(
     ],
 )
 def test_produce_generic_regression_array_collection(
-    engine_factory: Callable[
-        [str, DummyTargetSpec, ArtifactResult],
-        tuple[MockType, MockType, MockType, DummyRegressionEngine],
-    ],
+    engine_factory: EngineFactory,
     id_to_true: dict[IdentifierType, float],
     id_to_predicted: dict[IdentifierType, float],
     artifact_type: DummyRegressionArrayCollectionType[Any],
@@ -376,10 +361,7 @@ def test_produce_generic_regression_array_collection(
     ],
 )
 def test_produce_generic_regression_plot_collection(
-    engine_factory: Callable[
-        [str, DummyTargetSpec, ArtifactResult],
-        tuple[MockType, MockType, MockType, DummyRegressionEngine],
-    ],
+    engine_factory: EngineFactory,
     id_to_true: dict[IdentifierType, float],
     id_to_predicted: dict[IdentifierType, float],
     artifact_type: DummyRegressionPlotCollectionType[Any],
@@ -420,10 +402,7 @@ def test_produce_generic_regression_plot_collection(
 )
 def test_produce_with_hyperparams(
     mocker: MockerFixture,
-    engine_factory: Callable[
-        [str, DummyTargetSpec, ArtifactResult],
-        tuple[MockType, MockType, MockType, DummyRegressionEngine],
-    ],
+    engine_factory: EngineFactory,
     id_to_true: dict[IdentifierType, float],
     id_to_predicted: dict[IdentifierType, float],
     modality: str,

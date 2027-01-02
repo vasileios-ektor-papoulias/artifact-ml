@@ -3,10 +3,8 @@ from dataclasses import dataclass
 from typing import Self
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
-from artifact_core._libs.artifacts.binary_classification.score_distribution.calculator import (
-    BinarySampleSplit,
-)
 from artifact_core._libs.artifacts.binary_classification.score_distribution.partitioner import (
+    BinarySampleSplit,
     BinarySampleSplitLiteral,
 )
 
