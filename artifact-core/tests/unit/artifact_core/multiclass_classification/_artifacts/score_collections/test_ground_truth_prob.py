@@ -4,7 +4,7 @@ from artifact_core._libs.tools.calculators.descriptive_stats_calculator import D
 from artifact_core.multiclass_classification._artifacts.score_collections.ground_truth_prob import (
     GroundTruthProbStats,
 )
-from artifact_core.multiclass_classification._hyperparams.score_collections import (
+from artifact_core.multiclass_classification._hyperparams.score_collections.ground_truth_prob import (  # noqa: E501
     GroundTruthProbStatsHyperparams,
 )
 from artifact_core.multiclass_classification._resources import (

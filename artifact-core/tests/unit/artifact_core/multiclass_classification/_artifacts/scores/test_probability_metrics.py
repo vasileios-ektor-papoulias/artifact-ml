@@ -7,7 +7,9 @@ from artifact_core.multiclass_classification._artifacts.scores.probability_metri
     LogLossScore,
     TopKAccuracyScore,
 )
-from artifact_core.multiclass_classification._hyperparams.scores import TopKAccuracyHyperparams
+from artifact_core.multiclass_classification._hyperparams.scores.probability_metrics import (
+    TopKAccuracyHyperparams,
+)
 from artifact_core.multiclass_classification._resources import (
     MulticlassClassificationArtifactResources,
 )

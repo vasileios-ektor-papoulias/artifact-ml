@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, Self
+from typing import Self
 
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._libs.artifacts.table_comparison.correlations.calculator import (
@@ -31,22 +31,3 @@ class CorrelationHeatmapJuxtapositionPlotHyperparams(ArtifactHyperparams):
             continuous_association_type=continuous_association_type,
         )
         return correlation_comparison_heatmap_hyperparams
-
-
-@dataclass(frozen=True)
-class PCAJuxtapositionPlotHyperparams(ArtifactHyperparams):
-    use_categorical: bool
-
-
-@dataclass(frozen=True)
-class TruncatedSVDJuxtapositionPlotHyperparams(ArtifactHyperparams):
-    use_categorical: bool
-
-
-@dataclass(frozen=True)
-class TSNEJuxtapositionPlotHyperparams(ArtifactHyperparams):
-    use_categorical: bool
-    perplexity: float
-    learning_rate: float | Literal["auto"]
-    max_iter: int
-    random_state: int = 0

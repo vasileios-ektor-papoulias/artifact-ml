@@ -7,7 +7,7 @@ from artifact_core._libs.resources.binary_classification.classification_results 
     BinaryClassificationResults,
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScoreCollection
-from artifact_core.binary_classification._hyperparams.score_collections import (
+from artifact_core.binary_classification._hyperparams.score_collections.score_stats_by_stat import (
     ScoreStatsByStatHyperparams,
 )
 from artifact_core.binary_classification._registries.score_collections import (

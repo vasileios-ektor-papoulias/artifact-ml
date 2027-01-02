@@ -1,7 +1,9 @@
 from artifact_core._libs.artifacts.shared.confusion.normalizer import (
     ConfusionMatrixNormalizationStrategy,
 )
-from artifact_core.multiclass_classification._hyperparams.arrays import ConfusionMatrixHyperparams
+from artifact_core.multiclass_classification._hyperparams.arrays.confusion import (
+    ConfusionMatrixHyperparams,
+)
 
 
 def test_build() -> None:

@@ -40,9 +40,3 @@ class CorrelationDistanceScoreHyperparams(ArtifactHyperparams):
             vector_distance_metric=vector_distance_metric,
         )
         return correlation_comparison_heatmap_hyperparams
-
-
-@dataclass(frozen=True)
-class MeanJSDistanceScoreHyperparams(ArtifactHyperparams):
-    n_bins_cts_histogram: int
-    categorical_only: bool

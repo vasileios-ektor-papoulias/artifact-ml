@@ -3,7 +3,7 @@ import pandas as pd
 from artifact_core._base.typing.artifact_result import ScoreCollection
 from artifact_core._libs.artifacts.table_comparison.js.calculator import JSDistanceCalculator
 from artifact_core.table_comparison._artifacts.base import TableComparisonScoreCollection
-from artifact_core.table_comparison._hyperparams.score_collections import (
+from artifact_core.table_comparison._hyperparams.score_collections.js import (
     JSDistanceScoresHyperparams,
 )
 from artifact_core.table_comparison._registries.score_collections import (

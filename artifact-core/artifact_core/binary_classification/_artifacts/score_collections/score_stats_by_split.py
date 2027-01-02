@@ -9,7 +9,7 @@ from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
     DescriptiveStatistic,
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationScoreCollection
-from artifact_core.binary_classification._hyperparams.score_collections import (
+from artifact_core.binary_classification._hyperparams.score_collections.score_stats_by_split import (  # noqa: E501
     ScoreStatsBySplitHyperparams,
 )
 from artifact_core.binary_classification._registries.score_collections import (

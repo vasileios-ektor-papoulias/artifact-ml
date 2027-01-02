@@ -6,7 +6,7 @@ from artifact_core.regression._artifacts.score_collections.residuals import (
     MAEByTrueValueBin,
     ResidualStats,
 )
-from artifact_core.regression._hyperparams.score_collections import (
+from artifact_core.regression._hyperparams.score_collections.residuals import (
     AbsoluteErrorQuantilesHyperparams,
     ResidualStatsHyperparams,
     TrueValueBinsHyperparams,

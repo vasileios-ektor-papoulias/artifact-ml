@@ -1,5 +1,7 @@
 from artifact_core._libs.tools.calculators.descriptive_stats_calculator import DescriptiveStatistic
-from artifact_core.regression._hyperparams.score_collections import ResidualStatsHyperparams
+from artifact_core.regression._hyperparams.score_collections.residuals import (
+    ResidualStatsHyperparams,
+)
 
 
 def test_build() -> None:

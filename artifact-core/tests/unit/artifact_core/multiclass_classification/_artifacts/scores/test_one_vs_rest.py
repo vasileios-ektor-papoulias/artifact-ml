@@ -6,7 +6,9 @@ from artifact_core.multiclass_classification._artifacts.scores.one_vs_rest impor
     PRAUCScore,
     ROCAUCScore,
 )
-from artifact_core.multiclass_classification._hyperparams.scores import ClassAverageHyperparams
+from artifact_core.multiclass_classification._hyperparams.scores.prediction_metrics import (
+    ClassAverageHyperparams,
+)
 from artifact_core.multiclass_classification._resources import (
     MulticlassClassificationArtifactResources,
 )

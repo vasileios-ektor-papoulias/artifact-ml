@@ -12,7 +12,9 @@ from artifact_core.multiclass_classification._artifacts.scores.prediction_metric
     PrecisionScore,
     RecallScore,
 )
-from artifact_core.multiclass_classification._hyperparams.scores import ClassAverageHyperparams
+from artifact_core.multiclass_classification._hyperparams.scores.prediction_metrics import (
+    ClassAverageHyperparams,
+)
 from artifact_core.multiclass_classification._resources import (
     MulticlassClassificationArtifactResources,
 )

@@ -7,7 +7,9 @@ from artifact_core._libs.resources.binary_classification.classification_results 
     BinaryClassificationResults,
 )
 from artifact_core.binary_classification._artifacts.base import BinaryClassificationArray
-from artifact_core.binary_classification._hyperparams.arrays import ConfusionMatrixHyperparams
+from artifact_core.binary_classification._hyperparams.arrays.confusion import (
+    ConfusionMatrixHyperparams,
+)
 from artifact_core.binary_classification._registries.arrays import BinaryClassificationArrayRegistry
 from artifact_core.binary_classification._types.arrays import BinaryClassificationArrays
 
