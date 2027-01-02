@@ -16,7 +16,8 @@ from artifact_torch._base.components.routines.artifact import (
     ArtifactRoutineData,
     ArtifactRoutineHyperparams,
 )
-from artifact_torch.regression._model import RegressionParams, Regressor
+from artifact_torch._domains.regression.model import RegressionParams
+from artifact_torch.regression._model import Regressor
 
 RegressionParamsTCov = TypeVar("RegressionParamsTCov", bound=RegressionParams, covariant=True)
 
