@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
 from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.plotters.text_wrapper import TextWrapper
 
 Point = tuple[float, float]
 
@@ -52,8 +53,8 @@ class ScatterDrawer:
         )
         ax.set_title(label=labels.title)
         # The name of the target can hold a "$", which would start a formula.
-        ax.set_xlabel(xlabel=labels.x_axis, parse_math=False)
-        ax.set_ylabel(ylabel=labels.y_axis, parse_math=False)
+        ax.set_xlabel(xlabel=TextWrapper.wrap(text=labels.x_axis), parse_math=False)
+        ax.set_ylabel(ylabel=TextWrapper.wrap(text=labels.y_axis), parse_math=False)
         ax.grid(visible=True, linestyle="--", linewidth=0.7, alpha=0.6)
         ax.set_axisbelow(b=True)
         ax.legend()

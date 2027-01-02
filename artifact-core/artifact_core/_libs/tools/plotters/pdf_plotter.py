@@ -8,6 +8,7 @@ from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
 from artifact_core._libs.tools.calculators.pdf_calculator import PDFCalculator
 from artifact_core._libs.tools.plotters.density_drawer import DensityDrawer
+from artifact_core._libs.tools.plotters.text_wrapper import TextWrapper
 
 
 @dataclass(frozen=True)
@@ -78,7 +79,8 @@ class PDFPlotter:
         ax.set_xlabel(xlabel="Values", fontsize=config.axis_font_size)
         ax.set_ylabel(ylabel="Probability Density", fontsize=config.axis_font_size)
         ax.set_axisbelow(b=True)
-        fig.suptitle(t=title)
+        # The name of a feature can hold a "$", which would start a formula.
+        fig.suptitle(t=TextWrapper.wrap(text=title), parse_math=False)
         return fig
 
     @staticmethod
