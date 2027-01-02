@@ -90,9 +90,12 @@ experiment = DemoTabularSynthesisExperiment.build(
     tracking_client=tracking_client,
 )
 experiment.run()
+tracking_client.stop()
 
 experiment.epoch_scores
 ```
+
+The tracking client writes the results in the background. `stop()` waits until all are written.
 
 To generate synthetic data run:
 

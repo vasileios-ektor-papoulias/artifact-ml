@@ -26,6 +26,7 @@ def test_run_valid(mocker: MockerFixture, tmp_path: Path) -> None:
     class_spec = BinaryClassSpec(
         class_names=LS_CLASS_NAMES, positive_class=POSITIVE_CLASS_NAME, label_name=LABEL_FEATURE
     )
+    tracking_client = FilesystemTrackingClient.build(experiment_id=EXPERIMENT_ID)
     experiment = DemoBinaryClassificationExperiment.build(
         model=MLPClassifier.build(class_spec=class_spec, ls_features=LS_FEATURES),
         data_loaders={
@@ -45,9 +46,10 @@ def test_run_valid(mocker: MockerFixture, tmp_path: Path) -> None:
             ),
         },
         artifact_routine_data_spec=class_spec,
-        tracking_client=FilesystemTrackingClient.build(experiment_id=EXPERIMENT_ID),
+        tracking_client=tracking_client,
     )
     experiment.run()
+    tracking_client.stop()
     assert experiment.epoch_scores["LOSS_EPOCH"].notna().all()
     assert experiment.epoch_scores["LOSS_VAL"].dropna().size == 1
     assert list(tmp_path.glob(f"artifact_ml/{EXPERIMENT_ID}/*/artifacts/plots/*/*.png"))

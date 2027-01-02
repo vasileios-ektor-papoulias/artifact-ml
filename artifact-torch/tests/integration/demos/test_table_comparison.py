@@ -36,6 +36,7 @@ def test_run_valid(mocker: MockerFixture, tmp_path: Path) -> None:
     encoded_data_spec = TabularDataSpec.from_df(
         df=df_encoded, cat_features=list(df_encoded.columns)
     )
+    tracking_client = FilesystemTrackingClient.build(experiment_id=EXPERIMENT_ID)
     experiment = DemoTabularSynthesisExperiment.build(
         model=TabularVAESynthesizer.build(
             data_spec=encoded_data_spec, discretizer=discretizer, encoder=encoder
@@ -49,9 +50,10 @@ def test_run_valid(mocker: MockerFixture, tmp_path: Path) -> None:
             DataSplit.TRAIN: DemoDataUtils.build_artifact_routine_data(df_real=df_real)
         },
         artifact_routine_data_spec=raw_data_spec,
-        tracking_client=FilesystemTrackingClient.build(experiment_id=EXPERIMENT_ID),
+        tracking_client=tracking_client,
     )
     experiment.run()
+    tracking_client.stop()
     assert experiment.epoch_scores["LOSS_EPOCH"].dropna().index.tolist() == [4]
     assert experiment.epoch_scores["MEAN_JS_DISTANCE_TRAIN"].dropna().size == 1
     assert list(tmp_path.glob(f"artifact_ml/{EXPERIMENT_ID}/*/artifacts/plots/*/*.png"))
