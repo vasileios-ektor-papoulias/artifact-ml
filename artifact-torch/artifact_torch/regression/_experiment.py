@@ -8,7 +8,8 @@ from artifact_torch._base.components.routines.train_diagnostics import TrainDiag
 from artifact_torch._base.experiment.experiment import Experiment
 from artifact_torch._base.model.io import ModelInput, ModelOutput
 from artifact_torch._base.trainer.trainer import Trainer
-from artifact_torch.regression._model import RegressionParams, Regressor
+from artifact_torch._domains.regression.model import RegressionParams
+from artifact_torch.regression._model import Regressor
 from artifact_torch.regression._routine import (
     RegressionRoutine,
     RegressionRoutineData,
