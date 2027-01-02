@@ -36,7 +36,8 @@ def test_log_file_valid(tmp_path: Path) -> None:
     source_path = tmp_path / "model.pt"
     source_path.touch()
     client = InMemoryTrackingClient.build(experiment_id="experiment", run_id="run")
-    client.log_file(path_source=str(source_path), name="MODEL")
+    for _ in range(2):
+        client.log_file(path_source=str(source_path), name="MODEL")
     client.stop()
-    assert len(client.uploaded_files) == 1
+    assert list(client.uploaded_files) == ["experiment/run/MODEL/1", "experiment/run/MODEL/2"]
     assert client.uploaded_files == client.run.files

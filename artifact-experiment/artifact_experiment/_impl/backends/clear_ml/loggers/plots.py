@@ -10,7 +10,10 @@ class ClearMLPlotLogger(ClearMLArtifactLogger[Plot]):
     _series_name: str = "plot"
 
     def _append(self, item_path: str, item: Plot):
-        iteration = self._get_plot_iteration(run=self._run, path=item_path)
+        iteration = self._run.claim_iteration(
+            path=item_path,
+            get_first=lambda: self._get_first_iteration(run=self._run, path=item_path),
+        )
         self._run.log_plot(
             plot=item, title=item_path, series=self._series_name, iteration=iteration
         )
@@ -20,7 +23,7 @@ class ClearMLPlotLogger(ClearMLArtifactLogger[Plot]):
         return os.path.join("plots", item_name)
 
     @staticmethod
-    def _get_plot_iteration(run: ClearMLRunAdapter, path: str) -> int:
+    def _get_first_iteration(run: ClearMLRunAdapter, path: str) -> int:
         plot_store = run.get_exported_plots()
         plot_series = plot_store.get(path=path)
         if plot_series:

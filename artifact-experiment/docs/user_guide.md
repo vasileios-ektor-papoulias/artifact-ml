@@ -109,10 +109,11 @@ The hook returns the overrides of scores, arrays, plots and their collections al
 
 The toolkit pages of `artifact-core` list the hyperparameters of each artifact: [table comparison](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/table_comparison/#hyperparameters), [binary classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/binary_classification/#hyperparameters), [multiclass classification](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/multiclass_classification/#hyperparameters), [regression](https://artifact-ml.readthedocs.io/en/latest/artifact-core/domain_toolkits/regression/#hyperparameters).
 
-A type checker in your editor reports an override with the hyperparameters of another artifact. The plan checks its overrides when it is created:
+A type checker in your editor reports an override with the hyperparameters of another artifact. These mistakes raise an error when the plan is created:
 
 | Mistake | Error |
 | --- | --- |
+| The hyperparameters are `None`. | `TypeError` |
 | The artifact is not in the plan. | `ValueError` |
 | The artifact has two overrides. | `ValueError` |
 | The hyperparameters belong to another artifact. | `TypeError` |
@@ -196,6 +197,14 @@ plan = MyArtifactPlan.create(resource_spec=resource_spec, tracking_client=clearm
 plan.execute_table_comparison(dataset_real=df_real, dataset_synthetic=df_synthetic)
 clearml_client.stop()
 ```
+
+`build` needs to know your ClearML server and your credentials. Give them in one of these ways:
+
+- Run `clearml-init` in the terminal. It writes the configuration file `clearml.conf` to your home directory.
+- Set the environment variable `CLEARML_CONFIG_FILE` to the path of a configuration file. ClearML then reads this file and not the one in your home directory.
+- Set the environment variables `CLEARML_API_HOST`, `CLEARML_API_ACCESS_KEY` and `CLEARML_API_SECRET_KEY`. All three are needed, also for a server on your own machine.
+
+To log to a task that you already have, use `ClearMLTrackingClient.from_native_run(native_run=task)`. Scores and plots continue after those that the task holds. Use one such client per task at a time: ClearML takes a few seconds to show what it was sent, so a second client may give its results the iterations of the first and replace them.
 
 #### Local Filesystem Integration
 ```python

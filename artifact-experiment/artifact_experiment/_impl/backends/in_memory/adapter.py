@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from pathlib import Path
+from pathlib import PureWindowsPath
 from typing import Any
 
 from artifact_core.typing import (
@@ -152,6 +152,7 @@ class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
 
     def log_file(self, key: str, file: File):
         self._require_active()
+        key = self._get_store_key(path=key)
         self._native_run.log_file(key=key, file=file)
 
     def search_score_store(self, store_path: str) -> Sequence[str]:
@@ -183,12 +184,13 @@ class InMemoryRunAdapter(RunAdapter[InMemoryRun]):
         if not self.is_active:
             raise InactiveInMemoryRunError()
 
-    @staticmethod
-    def _search_store(store_path: str, store: Mapping[str, Any]) -> Sequence[str]:
-        store_dir = f"{Path(store_path).as_posix()}/"
+    @classmethod
+    def _search_store(cls, store_path: str, store: Mapping[str, Any]) -> Sequence[str]:
+        store_dir = f"{cls._get_store_key(path=store_path)}/"
         return [key for key in store.keys() if key.startswith(store_dir)]
 
     @staticmethod
     def _get_store_key(path: str) -> str:
-        key = Path(path).as_posix()
+        # A Windows path takes both separators, on every system.
+        key = PureWindowsPath(path).as_posix()
         return key

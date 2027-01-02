@@ -1,11 +1,11 @@
 import os
 
-import numpy as np
 from artifact_core.typing import ArrayCollection
 
 from artifact_experiment._impl.backends.filesystem.adapter import InactiveFilesystemRunError
 from artifact_experiment._impl.backends.filesystem.loggers.artifacts import FilesystemArtifactLogger
 from artifact_experiment._utils.filesystem.incremental_paths import IncrementalPathGenerator
+from artifact_experiment._utils.filesystem.npz_writer import NpzWriter
 
 
 class FilesystemArrayCollectionLogger(FilesystemArtifactLogger[ArrayCollection]):
@@ -20,7 +20,7 @@ class FilesystemArrayCollectionLogger(FilesystemArtifactLogger[ArrayCollection])
     @classmethod
     def _export_array_collection(cls, dir_path: str, array_collection: ArrayCollection):
         filepath = IncrementalPathGenerator.generate(dir_path=dir_path, ext=cls._fmt)
-        np.savez_compressed(file=filepath, allow_pickle=True, **array_collection)
+        NpzWriter.write(path=filepath, arrays=array_collection)
 
     @classmethod
     def _get_relative_path(cls, item_name: str) -> str:
