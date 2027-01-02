@@ -22,11 +22,11 @@ class GenericRegressionArtifactResources(ArtifactResources, Generic[TargetStoreT
     def serialize(self) -> Mapping[str, GenericRegressionRecord]:
         id_to_true = self.true_store.id_to_value
         id_to_predicted = self.predicted_store.id_to_value
-        ids = [*id_to_true, *id_to_predicted]
-        IdentifierValidator.require_distinct_text(ids=ids)
+        ls_ids = [*id_to_true, *id_to_predicted]
+        IdentifierValidator.require_distinct_text(ids=ls_ids)
         return {
             str(identifier): GenericRegressionRecord(
                 true=id_to_true.get(identifier), predicted=id_to_predicted.get(identifier)
             )
-            for identifier in ids
+            for identifier in ls_ids
         }

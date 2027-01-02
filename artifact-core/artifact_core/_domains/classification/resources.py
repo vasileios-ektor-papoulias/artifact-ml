@@ -31,11 +31,11 @@ class ClassificationArtifactResources(
     def serialize(self) -> Mapping[str, ClassificationRecord]:
         id_to_true = self.true_class_store.id_to_class_name
         id_to_predicted = self.classification_results.id_to_predicted_class
-        ids = [*id_to_true, *id_to_predicted]
-        IdentifierValidator.require_distinct_text(ids=ids)
+        ls_ids = [*id_to_true, *id_to_predicted]
+        IdentifierValidator.require_distinct_text(ids=ls_ids)
         return {
             str(identifier): ClassificationRecord(
                 true=id_to_true.get(identifier), predicted=id_to_predicted.get(identifier)
             )
-            for identifier in ids
+            for identifier in ls_ids
         }

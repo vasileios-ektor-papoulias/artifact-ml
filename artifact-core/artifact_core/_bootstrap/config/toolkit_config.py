@@ -46,9 +46,9 @@ class ToolkitConfig:
 
     @classmethod
     def _require_known_sections(
-        cls, config: Mapping[str, Any], domain_toolkit: DomainToolkit
+        cls, config: Mapping[str, object], domain_toolkit: DomainToolkit
     ) -> None:
-        known = [
+        ls_known = [
             cls._custom_artifacts_dir_key,
             cls._scores_key,
             cls._arrays_key,
@@ -57,11 +57,11 @@ class ToolkitConfig:
             cls._array_collections_key,
             cls._plot_collections_key,
         ]
-        unknown = [section for section in config if section not in known]
-        if unknown:
+        ls_unknown = [section for section in config if section not in ls_known]
+        if ls_unknown:
             raise ValueError(
                 f"Unknown sections in the configuration of {domain_toolkit.toolkit_name}: "
-                f"{unknown}. Known sections: {known}"
+                f"{ls_unknown}. Known sections: {ls_known}"
             )
 
     @classmethod

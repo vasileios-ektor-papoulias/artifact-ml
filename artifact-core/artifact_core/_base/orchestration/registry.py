@@ -65,17 +65,17 @@ class ArtifactRegistry(Generic[ArtifactResourcesT, ResourceSpecProtocolT, Artifa
     def _read_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
         configurations = cls._get_artifact_configurations()
         # A subclass can take over the configurations of its parent without its artifacts.
-        registered = sorted(
+        ls_registered = sorted(
             {
                 artifact_type.name
                 for registry in cls.__mro__
                 for artifact_type in vars(registry).get("_artifact_repository", {})
             }
         )
-        unknown = [name for name in configurations if name not in registered]
-        if unknown:
+        ls_unknown = [name for name in configurations if name not in ls_registered]
+        if ls_unknown:
             raise ValueError(
                 f"The configuration holds artifacts that are not registered with {cls.__name__}: "
-                f"{unknown}. Registered artifacts: {registered}"
+                f"{ls_unknown}. Registered artifacts: {ls_registered}"
             )
         return configurations

@@ -31,7 +31,9 @@ class PDFCalculator:
     def compute_bins(cls, seq_samples: Sequence[pd.Series], n_bins: int) -> Array:
         return ArrayStacker.stack(
             number_to_array={
-                series: cls._compute_bins(values=cls._get_finite_values(sr_data), n_bins=n_bins)
+                series: cls._compute_bins(
+                    values=cls._get_finite_values(sr_data=sr_data), n_bins=n_bins
+                )
                 for series, sr_data in enumerate(seq_samples)
             },
             n_columns=3,
@@ -44,7 +46,7 @@ class PDFCalculator:
         return ArrayStacker.stack(
             number_to_array={
                 series: cls._compute_curve(
-                    values=cls._get_finite_values(sr_data), magnitude=magnitude
+                    values=cls._get_finite_values(sr_data=sr_data), magnitude=magnitude
                 )
                 for series, sr_data in enumerate(seq_samples)
             },

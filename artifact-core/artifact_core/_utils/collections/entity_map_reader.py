@@ -16,16 +16,16 @@ class EntityMapReader:
                 "Expected a mapping from identifiers to values, for example a dict, "
                 f"got {type(mapping).__name__}."
             )
-        items = list(mapping.items())
+        ls_items = list(mapping.items())
         # The index of a pandas Series can hold a label more than once.
-        repeated = [
+        ls_repeated = [
             identifier
-            for identifier, count in Counter(identifier for identifier, _ in items).items()
+            for identifier, count in Counter(identifier for identifier, _ in ls_items).items()
             if count > 1
         ]
-        if repeated:
+        if ls_repeated:
             raise ValueError(
-                f"{len(repeated)} identifier(s) appear more than once: "
-                f"{Previewer.preview(repeated)}"
+                f"{len(ls_repeated)} identifier(s) appear more than once: "
+                f"{Previewer.preview(items=ls_repeated)}"
             )
-        return dict(items)
+        return dict(ls_items)

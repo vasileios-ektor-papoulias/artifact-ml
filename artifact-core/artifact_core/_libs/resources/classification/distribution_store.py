@@ -150,7 +150,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
         if identifier not in self._data:
             raise KeyError(
                 f"Unknown identifier: {identifier!r}. "
-                f"Known identifiers: {Previewer.preview(self._data)}"
+                f"Known identifiers: {Previewer.preview(items=self._data)}"
             )
 
     def _require_class(self, class_name: str) -> None:
@@ -175,7 +175,7 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
         if np.any(arr_probs < 0.0):
             raise ValueError("Probabilities must be non-negative.")
         total_mass = float(np.sum(arr_probs))
-        if not np.isclose(total_mass, 1.0, rtol=0.0, atol=atol):
+        if not np.isclose(a=total_mass, b=1.0, rtol=0.0, atol=atol):
             raise ValueError(
                 f"Probability distribution must sum to 1 (±{atol}). Got total mass: {total_mass}"
             )

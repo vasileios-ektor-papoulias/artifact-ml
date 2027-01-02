@@ -93,7 +93,7 @@ class ClassStore(EntityStore[int], Generic[ClassSpecProtocolTCov]):
         if identifier not in self._data:
             raise KeyError(
                 f"Unknown identifier: {identifier!r}. "
-                f"Known identifiers: {Previewer.preview(self._data)}"
+                f"Known identifiers: {Previewer.preview(items=self._data)}"
             )
 
     def _require_class(self, class_name: str) -> None:

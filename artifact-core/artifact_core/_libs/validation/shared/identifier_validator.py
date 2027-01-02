@@ -12,16 +12,20 @@ class IdentifierValidator:
         ls_true, ls_pred = list(ids_true), list(ids_pred)
         set_true, set_pred = set(ls_true), set(ls_pred)
         if set_true != set_pred:
-            diff_true = [identifier for identifier in ls_true if identifier not in set_pred]
-            diff_pred = [identifier for identifier in ls_pred if identifier not in set_true]
-            msgs = []
-            if diff_true:
-                msgs.append(
-                    f"{len(diff_true)} missing in predictions: {Previewer.preview(diff_true)}"
+            ls_diff_true = [identifier for identifier in ls_true if identifier not in set_pred]
+            ls_diff_pred = [identifier for identifier in ls_pred if identifier not in set_true]
+            ls_msgs = []
+            if ls_diff_true:
+                ls_msgs.append(
+                    f"{len(ls_diff_true)} missing in predictions: "
+                    f"{Previewer.preview(items=ls_diff_true)}"
                 )
-            if diff_pred:
-                msgs.append(f"{len(diff_pred)} missing in truths: {Previewer.preview(diff_pred)}")
-            raise ValueError("IDs mismatch between true and predicted: " + "; ".join(msgs))
+            if ls_diff_pred:
+                ls_msgs.append(
+                    f"{len(ls_diff_pred)} missing in truths: "
+                    f"{Previewer.preview(items=ls_diff_pred)}"
+                )
+            raise ValueError("IDs mismatch between true and predicted: " + "; ".join(ls_msgs))
 
     @staticmethod
     def require_distinct_text(ids: Iterable[IdentifierType]) -> None:

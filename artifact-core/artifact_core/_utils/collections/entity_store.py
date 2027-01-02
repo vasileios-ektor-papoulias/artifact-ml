@@ -62,7 +62,7 @@ class EntityStore(Generic[StoreDataT]):
             return self._data[identifier]
         except KeyError:
             raise KeyError(
-                f"Unknown identifier: {identifier!r}. Known: {Previewer.preview(self._data)}"
+                f"Unknown identifier: {identifier!r}. Known: {Previewer.preview(items=self._data)}"
             )
 
     def set(self, identifier: IdentifierType, value: StoreDataT) -> None:
@@ -77,7 +77,7 @@ class EntityStore(Generic[StoreDataT]):
             del self._data[identifier]
         except KeyError:
             raise KeyError(
-                f"Unknown identifier: {identifier!r}. Known: {Previewer.preview(self._data)}"
+                f"Unknown identifier: {identifier!r}. Known: {Previewer.preview(items=self._data)}"
             )
 
     def clear(self) -> None:

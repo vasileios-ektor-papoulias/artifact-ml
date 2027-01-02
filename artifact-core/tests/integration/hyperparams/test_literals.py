@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Any, get_args
+from typing import get_args
 
 import pytest
 from artifact_core._libs.artifacts.binary_classification.prediction_metrics.calculator import (
@@ -57,5 +57,5 @@ from artifact_core._libs.tools.calculators.vector_distance_calculator import (
         (VectorDistanceMetricLiteral, VectorDistanceMetric),
     ],
 )
-def test_literal_holds_the_names_of_the_enum(literal: Any, enum_class: type[Enum]) -> None:
+def test_literal_holds_the_names_of_the_enum(literal: object, enum_class: type[Enum]) -> None:
     assert set(get_args(literal)) == set(enum_class.__members__)

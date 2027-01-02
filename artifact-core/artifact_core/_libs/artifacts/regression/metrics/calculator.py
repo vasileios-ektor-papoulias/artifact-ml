@@ -99,7 +99,7 @@ class RegressionMetricCalculator:
         if largest == 0:
             return 0.0
         # Scaled, as the squares of tiny and of huge numbers leave the range of a float.
-        return largest * float(np.sqrt(np.mean((values / largest) ** 2)))
+        return largest * float(np.sqrt(np.mean(a=(values / largest) ** 2)))
 
     @staticmethod
     def _compute_mape(y_true: Array, y_pred: Array) -> float:

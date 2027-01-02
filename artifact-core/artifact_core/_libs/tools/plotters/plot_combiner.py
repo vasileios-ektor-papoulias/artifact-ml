@@ -106,7 +106,7 @@ class PlotCombiner:
     ):
         ax.imshow(cls._render(fig=fig))
         if config.include_fig_titles:
-            ax.set_title(label, fontsize=config.fig_title_fontsize, parse_math=False)
+            ax.set_title(label=label, fontsize=config.fig_title_fontsize, parse_math=False)
         ax.axis("off")
 
     @staticmethod

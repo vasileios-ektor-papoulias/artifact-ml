@@ -17,7 +17,7 @@ class MapAligner:
         missing = [k for k in left if k not in right]
         if missing:
             raise KeyError(
-                f"Right mapping missing {len(missing)} id(s): {Previewer.preview(missing)}"
+                f"Right mapping missing {len(missing)} id(s): {Previewer.preview(items=missing)}"
             )
         keys = list(left.keys())
         vals_left = [left[k] for k in keys]
