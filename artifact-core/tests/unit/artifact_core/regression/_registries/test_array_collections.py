@@ -32,7 +32,9 @@ def test_get(resource_spec: TargetSpecProtocol) -> None:
         artifact_type=CustomArrayCollections.CUSTOM, resource_spec=resource_spec
     )
     result = artifact.compute(
-        resources=RegressionArtifactResources.build(true={0: 1.0}, predicted={0: 2.0})
+        resources=RegressionArtifactResources.from_spec(
+            target_spec=resource_spec, true={0: 1.0}, predicted={0: 2.0}
+        )
     )
     assert artifact.resource_spec == resource_spec
     assert list(result) == ["CUSTOM"]

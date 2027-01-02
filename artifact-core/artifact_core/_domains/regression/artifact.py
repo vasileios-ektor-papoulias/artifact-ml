@@ -26,6 +26,8 @@ class GenericRegressionArtifact(
 ):
     def _validate(self, resources: RegressionArtifactResourcesT) -> RegressionArtifactResourcesT:
         RegressionResourceValidator.validate(
-            true_store=resources.true_store, predicted_store=resources.predicted_store
+            true_store=resources.true_store,
+            predicted_store=resources.predicted_store,
+            resource_spec=self._resource_spec,
         )
         return resources

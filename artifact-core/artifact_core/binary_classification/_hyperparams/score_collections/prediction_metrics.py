@@ -7,6 +7,7 @@ from artifact_core._libs.artifacts.binary_classification.prediction_metrics.calc
     BinaryPredictionMetric,
     BinaryPredictionMetricLiteral,
 )
+from artifact_core._utils.enums.enum_resolver import EnumResolver
 
 
 @dataclass(frozen=True)
@@ -19,9 +20,7 @@ class BinaryPredictionScoresHyperparams(ArtifactHyperparams):
         metric_types: Sequence[BinaryPredictionMetric | BinaryPredictionMetricLiteral],
     ) -> Self:
         ls_resolved = [
-            metric_type
-            if isinstance(metric_type, BinaryPredictionMetric)
-            else BinaryPredictionMetric[metric_type]
+            EnumResolver.resolve(value=metric_type, enum_class=BinaryPredictionMetric)
             for metric_type in metric_types
         ]
         hyperparams = cls(metric_types=ls_resolved)

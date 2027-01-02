@@ -6,6 +6,7 @@ from artifact_core._libs.artifacts.multiclass_classification.average import (
     ClassAverage,
     ClassAverageLiteral,
 )
+from artifact_core._utils.enums.enum_resolver import EnumResolver
 
 
 @dataclass(frozen=True)
@@ -14,5 +15,5 @@ class ClassAverageHyperparams(ArtifactHyperparams):
 
     @classmethod
     def build(cls, average: ClassAverage | ClassAverageLiteral) -> Self:
-        average = average if isinstance(average, ClassAverage) else ClassAverage[average]
+        average = EnumResolver.resolve(value=average, enum_class=ClassAverage)
         return cls(average=average)

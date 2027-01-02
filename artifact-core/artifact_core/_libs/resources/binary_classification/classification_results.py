@@ -14,6 +14,7 @@ from artifact_core._libs.resources.classification.classification_results import 
     DistributionInferenceType,
 )
 from artifact_core._libs.tools.calculators.sigmoid_calculator import SigmoidCalculator
+from artifact_core._utils.collections.entity_map_reader import EntityMapReader
 from artifact_core._utils.collections.entity_store import IdentifierType
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
@@ -21,7 +22,6 @@ IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 
 class BinaryClassificationResults(ClassificationResults[BinaryClassSpecProtocol]):
     _distn_inference_type = DistributionInferenceType.CONCENTRATED
-    _label_name = "label"
 
     def __init__(self, pred_store: BinaryClassStore, distn_store: BinaryDistributionStore):
         super().__init__(pred_store=pred_store, distn_store=distn_store)
@@ -35,9 +35,10 @@ class BinaryClassificationResults(ClassificationResults[BinaryClassSpecProtocol]
         positive_class: str,
         id_to_class: Mapping[IdentifierT, str],
         id_to_prob_pos: Mapping[IdentifierT, float] | None = None,
+        label_name: str | None = None,
     ) -> Self:
         class_spec = BinaryClassSpec(
-            class_names=class_names, positive_class=positive_class, label_name=cls._label_name
+            class_names=class_names, positive_class=positive_class, label_name=label_name
         )
         classification_results = cls.from_spec(
             class_spec=class_spec, id_to_class=id_to_class, id_to_prob_pos=id_to_prob_pos
@@ -56,7 +57,7 @@ class BinaryClassificationResults(ClassificationResults[BinaryClassSpecProtocol]
         classification_results = cls(pred_store=pred_store, distn_store=distn_store)
         if id_to_class is not None:
             classification_results.set_multiple_binary(
-                id_to_class=id_to_class, id_to_prob_pos=id_to_prob_pos or {}
+                id_to_class=id_to_class, id_to_prob_pos=id_to_prob_pos
             )
         return classification_results
 
@@ -137,9 +138,12 @@ class BinaryClassificationResults(ClassificationResults[BinaryClassSpecProtocol]
         id_to_class: Mapping[IdentifierT, str],
         id_to_prob_pos: Mapping[IdentifierT, float] | None = None,
     ) -> None:
-        for identifier in id_to_class.keys():
-            class_name = id_to_class[identifier]
-            prob_pos = id_to_prob_pos.get(identifier, None) if id_to_prob_pos is not None else None
+        id_to_class = EntityMapReader.read(mapping=id_to_class)
+        id_to_prob_pos = (
+            EntityMapReader.read(mapping=id_to_prob_pos) if id_to_prob_pos is not None else {}
+        )
+        for identifier, class_name in id_to_class.items():
+            prob_pos = id_to_prob_pos.get(identifier)
             self._set_entry_binary(identifier=identifier, class_name=class_name, prob_pos=prob_pos)
 
     def _set_entry_binary(

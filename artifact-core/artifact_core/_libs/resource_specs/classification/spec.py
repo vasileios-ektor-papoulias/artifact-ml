@@ -23,6 +23,7 @@ class ClassSpec(Serializable, ClassSpecProtocol):
     ):
         if label_name is None:
             label_name = self._default_label_name
+        self._require_usable_class_names(class_names=class_names)
         self._label_name: str = str(label_name)
         self._categorical_spec = CategoricalFeatureSpec(dtype=str, ls_categories=list(class_names))
 
@@ -72,3 +73,10 @@ class ClassSpec(Serializable, ClassSpecProtocol):
         categorical_spec_data = cls._get_from_data(key=cls._categorical_spec_key, data=data)
         categorical_spec = CategoricalFeatureSpec.from_dict(categorical_spec_data)
         return cls(label_name=label_name, class_names=categorical_spec.ls_categories)
+
+    @staticmethod
+    def _require_usable_class_names(class_names: Sequence[str]) -> None:
+        if len(class_names) < 2:
+            raise ValueError(f"Expected at least two classes, got {list(class_names)}.")
+        if "" in class_names:
+            raise ValueError(f"The name of a class can't be empty, got {list(class_names)}.")

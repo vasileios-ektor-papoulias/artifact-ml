@@ -173,3 +173,9 @@ def test_delete_raises() -> None:
     store = EntityStore(initial={"known": "value"})
     with pytest.raises(KeyError, match="Unknown identifier: 'unknown'"):
         store.delete(identifier="unknown")
+
+
+def test_message_shows_the_first_known_identifiers() -> None:
+    store = EntityStore(initial={identifier: 0 for identifier in range(100)})
+    with pytest.raises(KeyError, match=r"Known: \[0, 1, 2, 3, 4\]\.\.\."):
+        store.get(identifier=100)

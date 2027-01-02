@@ -79,6 +79,8 @@ Only include the sections and parameters you want to override.
 
 Your configuration will be merged with the default one automatically, with your settings taking precedence.
 
+Names are checked. A section that does not exist raises an error when the toolkit is imported. An artifact that does not exist in its section raises an error when the first artifact of that section reads its hyperparameters from the configuration. So does a hyperparameter value that is not among the allowed ones. Each message lists the known names.
+
 ### Example
 The following example illustrates how to override table comparison artifact configurations.
 

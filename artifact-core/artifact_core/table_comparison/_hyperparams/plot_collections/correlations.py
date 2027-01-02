@@ -8,6 +8,7 @@ from artifact_core._libs.artifacts.table_comparison.correlations.calculator impo
     ContinuousAssociationType,
     ContinuousAssociationTypeLiteral,
 )
+from artifact_core._utils.enums.enum_resolver import EnumResolver
 
 
 @dataclass(frozen=True)
@@ -22,10 +23,12 @@ class CorrelationHeatmapsHyperparams(ArtifactHyperparams):
         | CategoricalAssociationTypeLiteral,
         continuous_association_type: ContinuousAssociationType | ContinuousAssociationTypeLiteral,
     ) -> Self:
-        if isinstance(categorical_association_type, str):
-            categorical_association_type = CategoricalAssociationType[categorical_association_type]
-        if isinstance(continuous_association_type, str):
-            continuous_association_type = ContinuousAssociationType[continuous_association_type]
+        categorical_association_type = EnumResolver.resolve(
+            value=categorical_association_type, enum_class=CategoricalAssociationType
+        )
+        continuous_association_type = EnumResolver.resolve(
+            value=continuous_association_type, enum_class=ContinuousAssociationType
+        )
         correlation_plot_collection_hyperparams = cls(
             categorical_association_type=categorical_association_type,
             continuous_association_type=continuous_association_type,

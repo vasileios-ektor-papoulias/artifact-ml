@@ -12,6 +12,7 @@ class ClassificationResourceValidator:
         cls,
         true_class_store: ClassStore[ClassSpecProtocol],
         classification_results: ClassificationResults[ClassSpecProtocol],
+        resource_spec: ClassSpecProtocol,
     ) -> None:
         cls._require_non_empty_true(true_class_store)
         cls._require_non_empty_results(classification_results)
@@ -22,6 +23,7 @@ class ClassificationResourceValidator:
             true_class_store=true_class_store,
             classification_results=classification_results,
         )
+        cls._require_resource_spec(true_class_store=true_class_store, resource_spec=resource_spec)
 
     @staticmethod
     def _require_non_empty_true(true_category_store: ClassStore[ClassSpecProtocol]) -> None:
@@ -47,4 +49,15 @@ class ClassificationResourceValidator:
                 "Class specification mismatch between ground truth and predictions.\n"
                 f"- true: {spec_true}\n"
                 f"- predicted: {spec_pred}"
+            )
+
+    @staticmethod
+    def _require_resource_spec(
+        true_class_store: ClassStore[ClassSpecProtocol], resource_spec: ClassSpecProtocol
+    ) -> None:
+        if true_class_store.class_spec != resource_spec:
+            raise ValueError(
+                "Class specification mismatch between the artifact and the data.\n"
+                f"- artifact: {resource_spec}\n"
+                f"- data: {true_class_store.class_spec}"
             )

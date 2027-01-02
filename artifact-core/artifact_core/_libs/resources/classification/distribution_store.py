@@ -6,7 +6,9 @@ import numpy as np
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.tools.calculators.softmax_calculator import SoftmaxCalculator
+from artifact_core._utils.collections.entity_map_reader import EntityMapReader
 from artifact_core._utils.collections.entity_store import EntityStore, IdentifierType
+from artifact_core._utils.collections.previewer import Previewer
 
 ClassDistribution = Sequence[float] | Array
 
@@ -129,11 +131,11 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
         self.set_concentrated_idx(identifier=identifier, class_idx=class_idx)
 
     def set_logits_multiple(self, id_to_logits: Mapping[IdentifierT, ClassDistribution]) -> None:
-        for identifier, logits in id_to_logits.items():
+        for identifier, logits in EntityMapReader.read(mapping=id_to_logits).items():
             self.set_logits(identifier=identifier, logits=logits)
 
     def set_probs_multiple(self, id_to_probs: Mapping[IdentifierT, ClassDistribution]) -> None:
-        for identifier, probs in id_to_probs.items():
+        for identifier, probs in EntityMapReader.read(mapping=id_to_probs).items():
             self.set_probs(identifier=identifier, probs=probs)
 
     def delete(self, identifier: IdentifierType) -> None:
@@ -147,7 +149,8 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
     def _require_id(self, identifier: IdentifierType) -> None:
         if identifier not in self._data:
             raise KeyError(
-                f"Unknown identifier: {identifier!r}. Known identifiers: {list(self._data.keys())}"
+                f"Unknown identifier: {identifier!r}. "
+                f"Known identifiers: {Previewer.preview(self._data)}"
             )
 
     def _require_class(self, class_name: str) -> None:
@@ -168,11 +171,11 @@ class ClassDistributionStore(EntityStore[Array], Generic[ClassSpecProtocolTCov])
             )
 
     @staticmethod
-    def _validate_probs(arr_probs: Array, atol: float = 1e-8) -> None:
+    def _validate_probs(arr_probs: Array, atol: float = 1e-5) -> None:
         if np.any(arr_probs < 0.0):
             raise ValueError("Probabilities must be non-negative.")
         total_mass = float(np.sum(arr_probs))
-        if not np.isclose(total_mass, 1.0, atol=atol):
+        if not np.isclose(total_mass, 1.0, rtol=0.0, atol=atol):
             raise ValueError(
                 f"Probability distribution must sum to 1 (±{atol}). Got total mass: {total_mass}"
             )

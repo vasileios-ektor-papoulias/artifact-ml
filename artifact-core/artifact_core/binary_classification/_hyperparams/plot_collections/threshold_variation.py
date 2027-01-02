@@ -7,6 +7,7 @@ from artifact_core._libs.artifacts.binary_classification.threshold_variation.cur
     ThresholdVariationCurveType,
     ThresholdVariationCurveTypeLiteral,
 )
+from artifact_core._utils.enums.enum_resolver import EnumResolver
 
 
 @dataclass(frozen=True)
@@ -19,9 +20,7 @@ class ThresholdVariationCurvesHyperparams(ArtifactHyperparams):
         curve_types: Sequence[ThresholdVariationCurveType | ThresholdVariationCurveTypeLiteral],
     ) -> Self:
         ls_resolved = [
-            curve_type
-            if isinstance(curve_type, ThresholdVariationCurveType)
-            else ThresholdVariationCurveType[curve_type]
+            EnumResolver.resolve(value=curve_type, enum_class=ThresholdVariationCurveType)
             for curve_type in curve_types
         ]
         hyperparams = cls(curve_types=ls_resolved)

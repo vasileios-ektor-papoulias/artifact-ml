@@ -5,7 +5,7 @@ from artifact_core._base.core.resource_spec import (
 )
 from artifact_core._base.core.resources import ArtifactResources
 from artifact_core._domains.classification.resources import ClassificationArtifactResources
-from artifact_core._domains.dataset_comparison.artifact import DatasetComparisonArtifactResources
+from artifact_core._domains.dataset_comparison.resources import DatasetComparisonArtifactResources
 from artifact_core._domains.regression.resources import GenericRegressionArtifactResources
 
 __all__ = [

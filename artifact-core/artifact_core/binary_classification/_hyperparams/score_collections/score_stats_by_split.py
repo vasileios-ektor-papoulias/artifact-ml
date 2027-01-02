@@ -7,6 +7,7 @@ from artifact_core._libs.artifacts.binary_classification.score_distribution.part
     BinarySampleSplit,
     BinarySampleSplitLiteral,
 )
+from artifact_core._utils.enums.enum_resolver import EnumResolver
 
 
 @dataclass(frozen=True)
@@ -19,9 +20,7 @@ class ScoreStatsBySplitHyperparams(ArtifactHyperparams):
         split_types: Sequence[BinarySampleSplit | BinarySampleSplitLiteral],
     ) -> Self:
         ls_resolved = [
-            split_type
-            if isinstance(split_type, BinarySampleSplit)
-            else BinarySampleSplit[split_type]
+            EnumResolver.resolve(value=split_type, enum_class=BinarySampleSplit)
             for split_type in split_types
         ]
         hyperparams = cls(split_types=ls_resolved)

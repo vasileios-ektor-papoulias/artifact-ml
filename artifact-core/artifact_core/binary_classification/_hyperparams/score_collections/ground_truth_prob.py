@@ -7,6 +7,7 @@ from artifact_core._libs.tools.calculators.descriptive_stats_calculator import (
     DescriptiveStatistic,
     DescriptiveStatisticLiteral,
 )
+from artifact_core._utils.enums.enum_resolver import EnumResolver
 
 
 @dataclass(frozen=True)
@@ -19,9 +20,7 @@ class GroundTruthProbStatsHyperparams(ArtifactHyperparams):
         stat_types: Sequence[DescriptiveStatistic | DescriptiveStatisticLiteral],
     ) -> Self:
         ls_resolved = [
-            stat_type
-            if isinstance(stat_type, DescriptiveStatistic)
-            else DescriptiveStatistic[stat_type]
+            EnumResolver.resolve(value=stat_type, enum_class=DescriptiveStatistic)
             for stat_type in stat_types
         ]
         hyperparams = cls(stat_types=ls_resolved)

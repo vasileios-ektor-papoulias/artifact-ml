@@ -285,3 +285,10 @@ def test_set_single_without_logits_nan_inference(class_spec: ClassSpec) -> None:
     results.set_single(identifier=0, predicted_class="A")
     assert results.id_to_predicted_class == {0: "A"}
     assert np.isnan(results.id_to_logits[0]).all()
+
+
+def test_init_raises_on_stores_of_different_specs() -> None:
+    pred_store = ClassStore(class_spec=ClassSpec(class_names=["A", "B"]))
+    distn_store = ClassDistributionStore(class_spec=ClassSpec(class_names=["B", "A"]))
+    with pytest.raises(ValueError, match="mismatch between predicted classes and distributions"):
+        ClassificationResults(pred_store=pred_store, distn_store=distn_store)

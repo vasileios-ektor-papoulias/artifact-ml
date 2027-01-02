@@ -33,6 +33,7 @@ class ToolkitConfig:
         config = ToolkitConfigReader.read(
             domain_toolkit=domain_toolkit, override_dir=config_override_dir
         )
+        cls._require_known_sections(config=config, domain_toolkit=domain_toolkit)
         return cls(
             custom_artifacts_dir=cls._extract_custom_artifacts_dir(config=config),
             scores_config=config.get(cls._scores_key, {}),
@@ -42,6 +43,26 @@ class ToolkitConfig:
             array_collections_config=config.get(cls._array_collections_key, {}),
             plot_collections_config=config.get(cls._plot_collections_key, {}),
         )
+
+    @classmethod
+    def _require_known_sections(
+        cls, config: Mapping[str, Any], domain_toolkit: DomainToolkit
+    ) -> None:
+        known = [
+            cls._custom_artifacts_dir_key,
+            cls._scores_key,
+            cls._arrays_key,
+            cls._plots_key,
+            cls._score_collections_key,
+            cls._array_collections_key,
+            cls._plot_collections_key,
+        ]
+        unknown = [section for section in config if section not in known]
+        if unknown:
+            raise ValueError(
+                f"Unknown sections in the configuration of {domain_toolkit.toolkit_name}: "
+                f"{unknown}. Known sections: {known}"
+            )
 
     @classmethod
     def _extract_custom_artifacts_dir(cls, config: Mapping[str, Any]) -> Path | None:

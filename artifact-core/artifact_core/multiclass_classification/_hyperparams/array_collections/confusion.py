@@ -7,6 +7,7 @@ from artifact_core._libs.artifacts.shared.confusion.normalizer import (
     ConfusionMatrixNormalizationStrategy,
     ConfusionNormalizationStrategyLiteral,
 )
+from artifact_core._utils.enums.enum_resolver import EnumResolver
 
 
 @dataclass(frozen=True)
@@ -22,9 +23,9 @@ class ConfusionMatrixCollectionHyperparams(ArtifactHyperparams):
     ) -> Self:
         return cls(
             normalization_types=[
-                normalization
-                if isinstance(normalization, ConfusionMatrixNormalizationStrategy)
-                else ConfusionMatrixNormalizationStrategy[normalization]
+                EnumResolver.resolve(
+                    value=normalization, enum_class=ConfusionMatrixNormalizationStrategy
+                )
                 for normalization in normalization_types
             ]
         )

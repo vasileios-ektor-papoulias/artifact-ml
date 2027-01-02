@@ -124,3 +124,16 @@ def test_repr(class_spec: ClassSpec, label_name: str, class_names: list[str]) ->
     assert "ClassSpec" in repr_str
     assert label_name in repr_str
     assert str(len(class_names)) in repr_str
+
+
+@pytest.mark.parametrize(
+    "class_names, expected_message",
+    [
+        ([], "^Expected at least two classes"),
+        (["A"], "^Expected at least two classes"),
+        (["A", ""], "^The name of a class can't be empty"),
+    ],
+)
+def test_init_raises(class_names: list[str], expected_message: str) -> None:
+    with pytest.raises(ValueError, match=expected_message):
+        ClassSpec(class_names=class_names)

@@ -32,6 +32,7 @@ class ArtifactRegistry(Generic[ArtifactResourcesT, ResourceSpecProtocolT, Artifa
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         cls._artifact_repository = {}
+        cls._artifact_configurations = {}
 
     @classmethod
     def get(
@@ -41,7 +42,7 @@ class ArtifactRegistry(Generic[ArtifactResourcesT, ResourceSpecProtocolT, Artifa
         hyperparams: ArtifactHyperparamsT | None = None,
     ) -> Artifact[ArtifactResourcesT, ResourceSpecProtocolT, ArtifactHyperparamsT, ArtifactResultT]:
         if hyperparams is None and not cls._artifact_configurations:
-            cls._artifact_configurations = cls._get_artifact_configurations()
+            cls._artifact_configurations = cls._read_artifact_configurations()
         return ArtifactRepositoryReader[
             ArtifactResourcesT, ResourceSpecProtocolT, ArtifactResultT
         ].get(
@@ -59,3 +60,15 @@ class ArtifactRegistry(Generic[ArtifactResourcesT, ResourceSpecProtocolT, Artifa
         return ArtifactRegistration[ResourceSpecProtocolT, ArtifactHyperparamsT](
             artifact_type=artifact_type, repository=cls._artifact_repository
         )
+
+    @classmethod
+    def _read_artifact_configurations(cls) -> Mapping[str, Mapping[str, Any]]:
+        configurations = cls._get_artifact_configurations()
+        registered = sorted({artifact_type.name for artifact_type in cls._artifact_repository})
+        unknown = [name for name in configurations if name not in registered]
+        if unknown:
+            raise ValueError(
+                f"The configuration holds artifacts that are not registered with {cls.__name__}: "
+                f"{unknown}. Registered artifacts: {registered}"
+            )
+        return configurations

@@ -11,6 +11,7 @@ from artifact_core._libs.resources.classification.distribution_store import (
     ClassDistributionStore,
 )
 from artifact_core._libs.resources.multiclass_classification.class_store import MulticlassClassStore
+from artifact_core._utils.collections.entity_map_reader import EntityMapReader
 from artifact_core._utils.collections.entity_store import IdentifierType
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
@@ -51,7 +52,8 @@ class MulticlassClassificationResults(ClassificationResults[ClassSpecProtocol]):
         id_to_class: Mapping[IdentifierT, str],
         id_to_probs: Mapping[IdentifierT, ClassDistribution] | None = None,
     ) -> None:
-        id_to_probs = id_to_probs if id_to_probs is not None else {}
+        id_to_class = EntityMapReader.read(mapping=id_to_class)
+        id_to_probs = EntityMapReader.read(mapping=id_to_probs) if id_to_probs is not None else {}
         unknown = [identifier for identifier in id_to_probs if identifier not in id_to_class]
         if unknown:
             raise ValueError(f"Probabilities of items without a predicted class: {unknown[:5]}")

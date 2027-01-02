@@ -31,3 +31,15 @@ def test_serialize(built_resources: BinaryClassificationArtifactResources) -> No
         "0": {"true": "positive", "predicted": "negative", "prob_pos": pytest.approx(0.4)},
         "1": {"true": "negative", "predicted": "negative", "prob_pos": pytest.approx(0.1)},
     }
+
+
+def test_build_with_label_name() -> None:
+    resources = BinaryClassificationArtifactResources.build(
+        class_names=["negative", "positive"],
+        positive_class="positive",
+        true=TRUE,
+        predicted=PREDICTED,
+        label_name="churn",
+    )
+    assert resources.true_class_store.label_name == "churn"
+    assert resources.classification_results.label_name == "churn"

@@ -12,7 +12,7 @@ from artifact_core._libs.artifacts.shared.threshold_variation.roc_pr_curves impo
 from artifact_core._utils.collections.map_aligner import MapAligner
 
 ThresholdVariationCurveTypeLiteral = Literal[
-    "ROC", "PR", "DET", "TPR_THRESHOLD", "PRECISION_THRESHOLD"
+    "ROC", "PR", "DET", "RECALL_THRESHOLD", "PRECISION_THRESHOLD"
 ]
 
 
