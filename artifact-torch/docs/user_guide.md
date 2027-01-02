@@ -689,9 +689,10 @@ experiment = TabularVAEExperiment.build(
 )
 
 experiment.run()
+tracking_client.stop()
 ```
 
-The experiment builds the routines from your declared classes, injects them into the trainer, and executes the training loop. Artifacts and scores are exported to the tracking client as training progresses.
+The experiment builds the routines from your declared classes, injects them into the trainer, and executes the training loop. Artifacts and scores are exported to the tracking client as training progresses. The client writes them in the background; `stop()` waits until all are written.
 
 After the run, per-epoch validation scores are available as a dataframe:
 
