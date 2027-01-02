@@ -1,0 +1,54 @@
+name: CI_SCHEDULE[NEWEST_DEPENDENCIES]
+
+# The other workflows install the versions of the lock files. Users get the newest versions that
+# the packages allow, so the tests run with those once a week.
+on:
+  schedule:
+    - cron: '17 5 * * 1'  # Mondays at 05:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci-newest-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - artifact-core
+          - artifact-experiment
+          - artifact-torch
+        # The oldest and the newest Python that the packages are released for.
+        python-version:
+          - '3.11'
+          - '3.13'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Newest Dependencies
+        run: |
+          cd ${{ matrix.component }}
+          uv sync --upgrade
+
+      - name: List Installed Versions
+        run: |
+          cd ${{ matrix.component }}
+          uv pip list
+
+      - name: Run Tests with Pytest
+        run: |
+          cd ${{ matrix.component }}
+          uv run --no-sync pytest

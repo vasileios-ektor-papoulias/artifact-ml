@@ -63,6 +63,10 @@ All Github Actions workflows follow the naming convention:
 
   Pushes authenticate via `PAT_TOKEN` (the same identity as the version bump automation), so the workflow operates under that account's ruleset bypass. Syncs are idempotent no-ops when the dev branches are already at `main`'s tip; diverged dev branches are skipped and reported (see `sync_dev_branches.sh`).
 
+#### Schedule Triggers
+
+- `ci_schedule.yml` (workflow name: CI_SCHEDULE[NEWEST_DEPENDENCIES]): runs the tests of all components every Monday, and by hand via `workflow_dispatch`, with the newest versions of their dependencies that `pyproject.toml` allows, on the oldest and the newest supported Python. The other CI workflows install the versions of `uv.lock`, so they don't notice a release of a dependency that breaks a package for its users. A failed run blocks no pull request. GitHub reports it to whoever last edited the schedule.
+
 #### Manual Workflows (workflow_dispatch only)
 
 ##### Version Bumping
