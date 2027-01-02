@@ -484,4 +484,5 @@ experiment = MyExperiment.build(
 )
 
 experiment.run()
+tracking_client.stop() # waits until all results are written
 ```

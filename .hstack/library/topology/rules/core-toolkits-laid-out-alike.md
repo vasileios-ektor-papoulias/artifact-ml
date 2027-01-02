@@ -47,11 +47,13 @@ What they do not:
 | --- | --- |
 | `_types` | the names of the artifacts, a module for each of the six kinds |
 | `_registries` | what ties a name to its class, a module for each kind |
-| `_hyperparams` | a module for each kind that has any |
+| `_hyperparams` | the hyperparameters, laid out like `_artifacts`: those of an artifact are in the module of the same folder and name |
 | `_artifacts` | the base classes, and the artifacts in a folder for each kind that has any |
 | `_engine` | the calls that users make |
 | `_config` | the default hyperparameters, `raw.json`, and the code that reads them |
 | `_resources.py` | the data that every artifact of the toolkit computes from |
+
+Hyperparameters that several artifacts take are in the module of one of them.
 
 What several toolkits share is in `_domains`, and calculators and plotters are in `_libs`. No
 toolkit imports another.
