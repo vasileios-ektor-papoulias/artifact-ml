@@ -11,7 +11,7 @@ from artifact_core._libs.resource_specs.table_comparison.protocol import Tabular
 from artifact_core.table_comparison._artifacts.arrays.correlations import (
     CorrelationHeatmapJuxtapositionArray,
 )
-from artifact_core.table_comparison._hyperparams.plots import (
+from artifact_core.table_comparison._hyperparams.plots.correlations import (
     CorrelationHeatmapJuxtapositionPlotHyperparams,
 )
 from pytest_mock import MockerFixture

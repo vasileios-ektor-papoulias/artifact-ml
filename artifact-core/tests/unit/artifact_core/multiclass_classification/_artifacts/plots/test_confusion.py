@@ -4,7 +4,7 @@ from artifact_core._libs.artifacts.shared.confusion.normalizer import (
 )
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core.multiclass_classification._artifacts.plots.confusion import ConfusionMatrixPlot
-from artifact_core.multiclass_classification._hyperparams.arrays import (
+from artifact_core.multiclass_classification._hyperparams.arrays.confusion import (
     ConfusionMatrixHyperparams,
 )
 from artifact_core.multiclass_classification._resources import (

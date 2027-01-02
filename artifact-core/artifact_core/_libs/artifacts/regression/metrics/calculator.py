@@ -4,15 +4,14 @@ from enum import Enum
 import numpy as np
 from scipy.stats import pearsonr, rankdata
 from sklearn.metrics import (
-    explained_variance_score,
     max_error,
     mean_absolute_error,
     mean_squared_error,
     median_absolute_error,
-    r2_score,
 )
 
 from artifact_core._base.typing.artifact_result import Array
+from artifact_core._libs.tools.calculators.spread_calculator import SpreadCalculator
 from artifact_core._utils.collections.map_aligner import MapAligner
 
 MetricFunction = Callable[..., float | Array]
@@ -68,9 +67,9 @@ class RegressionMetricCalculator:
             raise ValueError(f"Unsupported regression metric: {metric_type}")
         return dict_functions[metric_type]
 
-    @staticmethod
-    def _compute_rmse(y_true: Array, y_pred: Array) -> float:
-        return float(np.sqrt(mean_squared_error(y_true=y_true, y_pred=y_pred)))
+    @classmethod
+    def _compute_rmse(cls, y_true: Array, y_pred: Array) -> float:
+        return cls._compute_root_mean_square(values=y_true - y_pred)
 
     @staticmethod
     def _compute_mean_error(y_true: Array, y_pred: Array) -> float:
@@ -78,16 +77,29 @@ class RegressionMetricCalculator:
 
     @classmethod
     def _compute_r2(cls, y_true: Array, y_pred: Array) -> float:
-        # scikit-learn gives 0 or 1 if the true values are all equal.
-        if cls._is_constant(values=y_true):
-            return np.nan
-        return float(r2_score(y_true=y_true, y_pred=y_pred))
+        return cls._compute_share_explained(y_true=y_true, errors=y_true - y_pred)
 
     @classmethod
     def _compute_explained_variance(cls, y_true: Array, y_pred: Array) -> float:
-        if cls._is_constant(values=y_true):
+        residuals = y_true - y_pred
+        return cls._compute_share_explained(y_true=y_true, errors=residuals - residuals.mean())
+
+    @classmethod
+    def _compute_share_explained(cls, y_true: Array, errors: Array) -> float:
+        if SpreadCalculator.is_constant(values=y_true):
             return np.nan
-        return float(explained_variance_score(y_true=y_true, y_pred=y_pred))
+        ratio = cls._compute_root_mean_square(values=errors) / cls._compute_root_mean_square(
+            values=y_true - y_true.mean()
+        )
+        return 1 - ratio * ratio
+
+    @staticmethod
+    def _compute_root_mean_square(values: Array) -> float:
+        largest = float(np.abs(values).max())
+        if largest == 0:
+            return 0.0
+        # Scaled, as the squares of tiny and of huge numbers leave the range of a float.
+        return largest * float(np.sqrt(np.mean(a=(values / largest) ** 2)))
 
     @staticmethod
     def _compute_mape(y_true: Array, y_pred: Array) -> float:
@@ -105,10 +117,8 @@ class RegressionMetricCalculator:
 
     @classmethod
     def _compute_pearson_correlation(cls, y_true: Array, y_pred: Array) -> float:
-        if cls._is_constant(values=y_true) or cls._is_constant(values=y_pred):
+        if SpreadCalculator.is_constant(values=y_true) or SpreadCalculator.is_constant(
+            values=y_pred
+        ):
             return np.nan
         return float(pearsonr(x=y_true, y=y_pred).statistic)
-
-    @staticmethod
-    def _is_constant(values: Array) -> bool:
-        return bool((values == values[0]).all())

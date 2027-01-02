@@ -8,7 +8,7 @@ from artifact_core._libs.resource_specs.binary_classification.protocol import (
 from artifact_core.binary_classification._artifacts.score_collections.threshold_variation import (
     ThresholdVariationScores,
 )
-from artifact_core.binary_classification._hyperparams.score_collections import (
+from artifact_core.binary_classification._hyperparams.score_collections.threshold_variation import (
     ThresholdVariationScoresHyperparams,
 )
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResources

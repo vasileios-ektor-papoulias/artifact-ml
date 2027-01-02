@@ -33,8 +33,9 @@ class MulticlassClassificationArtifactResources(MulticlassClassificationArtifact
         true: Mapping[IdentifierT, str],
         predicted: Mapping[IdentifierT, str],
         probs: Mapping[IdentifierT, ClassDistribution] | None = None,
+        label_name: str | None = None,
     ) -> Self:
-        class_spec = ClassSpec(class_names=class_names)
+        class_spec = ClassSpec(class_names=class_names, label_name=label_name)
         return cls.from_spec(class_spec=class_spec, true=true, predicted=predicted, probs=probs)
 
     @classmethod

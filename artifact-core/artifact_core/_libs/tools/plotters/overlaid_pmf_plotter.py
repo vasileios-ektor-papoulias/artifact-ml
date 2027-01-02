@@ -6,6 +6,7 @@ from matplotlib.figure import Figure
 
 from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.tools.calculators.array_stacker import ArrayStacker
+from artifact_core._libs.tools.plotters.text_wrapper import TextWrapper
 
 
 @dataclass(frozen=True)
@@ -56,11 +57,14 @@ class OverlaidPMFPlotter:
             label=config.label_b,
         )
         ax.set_xticks(ticks=bar_centerpoints)
-        ax.set_xticklabels(labels=unique_categories, rotation=config.rotation)
-        ax.set_xlabel(xlabel=xlabel, fontsize=config.axis_font_size)
+        # The names of a feature and its categories can hold a "$", which would start a formula.
+        ax.set_xticklabels(labels=unique_categories, rotation=config.rotation, parse_math=False)
+        ax.set_xlabel(
+            xlabel=TextWrapper.wrap(text=xlabel), fontsize=config.axis_font_size, parse_math=False
+        )
         ax.set_ylabel(ylabel=cls._ylabel, fontsize=config.axis_font_size)
         ax.legend()
-        fig.suptitle(t=title)
+        fig.suptitle(t=TextWrapper.wrap(text=title), parse_math=False)
         return fig
 
     @staticmethod

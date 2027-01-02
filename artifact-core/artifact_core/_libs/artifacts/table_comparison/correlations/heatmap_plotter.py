@@ -113,7 +113,7 @@ class CorrelationHeatmapPlotter:
         config: CorrelationHeatmapConfig,
     ) -> Figure:
         ax = sns.heatmap(
-            df_heatmap,
+            df_heatmap.rename(index=cls._escape_dollar_signs, columns=cls._escape_dollar_signs),
             cmap=config.colormap,
             annot=config.annotate,
             cbar=config.show_cbar,
@@ -132,6 +132,11 @@ class CorrelationHeatmapPlotter:
             loc=config.subtitle_centering,
         )
         return fig_heatmap
+
+    @staticmethod
+    def _escape_dollar_signs(feature_name: str) -> str:
+        # A "$" would start a formula. Seaborn draws the names itself, so they are escaped before.
+        return str(feature_name).replace("$", r"\$")
 
     @staticmethod
     def _get_heatmap_subtitle(

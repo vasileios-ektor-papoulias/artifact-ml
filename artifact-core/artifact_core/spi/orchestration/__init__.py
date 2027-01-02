@@ -5,6 +5,8 @@ from artifact_core._domains.classification.engine import ClassificationEngine
 from artifact_core._domains.classification.registry import ClassificationArtifactRegistry
 from artifact_core._domains.dataset_comparison.engine import DatasetComparisonEngine
 from artifact_core._domains.dataset_comparison.registry import DatasetComparisonArtifactRegistry
+from artifact_core._domains.regression.engine import GenericRegressionEngine
+from artifact_core._domains.regression.registry import GenericRegressionArtifactRegistry
 
 __all__ = [
     "ArtifactCatalog",
@@ -15,4 +17,6 @@ __all__ = [
     "ClassificationArtifactRegistry",
     "DatasetComparisonEngine",
     "DatasetComparisonArtifactRegistry",
+    "GenericRegressionEngine",
+    "GenericRegressionArtifactRegistry",
 ]

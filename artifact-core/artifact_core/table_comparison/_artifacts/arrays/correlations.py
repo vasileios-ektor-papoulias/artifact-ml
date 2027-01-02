@@ -5,7 +5,7 @@ from artifact_core._libs.artifacts.table_comparison.correlations.calculator impo
     CorrelationCalculator,
 )
 from artifact_core.table_comparison._artifacts.base import TableComparisonArray
-from artifact_core.table_comparison._hyperparams.plots import (
+from artifact_core.table_comparison._hyperparams.plots.correlations import (
     CorrelationHeatmapJuxtapositionPlotHyperparams,
 )
 from artifact_core.table_comparison._registries.arrays import TableComparisonArrayRegistry

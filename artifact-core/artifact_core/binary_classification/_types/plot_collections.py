@@ -3,9 +3,13 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import PlotCollection
-from artifact_core.binary_classification._hyperparams.plot_collections import (
+from artifact_core.binary_classification._hyperparams.plot_collections.confusion import (
     ConfusionMatrixPlotCollectionHyperparams,
+)
+from artifact_core.binary_classification._hyperparams.plot_collections.score_distribution import (
     ScoreDistributionPlotsHyperparams,
+)
+from artifact_core.binary_classification._hyperparams.plot_collections.threshold_variation import (
     ThresholdVariationCurvesHyperparams,
 )
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResourcesBase

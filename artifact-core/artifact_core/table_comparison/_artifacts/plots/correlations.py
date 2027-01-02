@@ -7,7 +7,7 @@ from artifact_core._libs.artifacts.table_comparison.correlations.heatmap_plotter
 from artifact_core.table_comparison._artifacts.base import (
     TableComparisonPlot,
 )
-from artifact_core.table_comparison._hyperparams.plots import (
+from artifact_core.table_comparison._hyperparams.plots.correlations import (
     CorrelationHeatmapJuxtapositionPlotHyperparams,
 )
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry

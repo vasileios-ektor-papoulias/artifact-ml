@@ -6,7 +6,7 @@ from artifact_core._libs.artifacts.table_comparison.projections.truncated_svd im
     TruncatedSVDProjector,
 )
 from artifact_core.table_comparison._artifacts.base import TableComparisonArray
-from artifact_core.table_comparison._hyperparams.plots import (
+from artifact_core.table_comparison._hyperparams.plots.truncated_svd import (
     TruncatedSVDJuxtapositionPlotHyperparams,
 )
 from artifact_core.table_comparison._registries.arrays import TableComparisonArrayRegistry

@@ -10,7 +10,7 @@ Contributions are strongly encouraged and highly appreciated.
 
 To contribute new artifacts to the `artifact-core` project:
 
-1. Create your hyperparameters class (inheriting from `ArtifactHyperparams`) in the module of its modality (e.g. `artifact_core/table_comparison/_hyperparams/scores.py`)
+1. Create your hyperparameters class (inheriting from `ArtifactHyperparams`) in `_hyperparams`, in the module that mirrors the module of your artifact (e.g. `artifact_core/table_comparison/_hyperparams/scores/my_custom_score.py` for `artifact_core/table_comparison/_artifacts/scores/my_custom_score.py`)
 2. Add an artifact type that names your hyperparameters class to the appropriate catalog (e.g. to `TableComparisonScores` in `artifact_core/table_comparison/_types/scores.py`)
 3. Add the default configuration values in the appropriate config file (e.g. in `artifact_core/table_comparison/_config/raw.json`)
 4. Create and register your artifact class (inheriting from `Artifact` with the appropriate generics matching the engine of interest)
@@ -35,7 +35,7 @@ class TableComparisonArrays(ArtifactCatalog):
 
 ## Example: Contributing a New Score Artifact to the TableComparisonEngine
 
-First, implement your artifact's hyperparameters in `artifact_core/table_comparison/_hyperparams/scores.py`:
+First, implement your artifact's hyperparameters in `artifact_core/table_comparison/_hyperparams/scores/my_custom_score.py`:
 
 ```python
 from dataclasses import dataclass
@@ -123,7 +123,7 @@ from artifact_core.table_comparison.spi import (
     TableComparisonScore,
     TableComparisonScoreRegistry,
 )
-from artifact_core.table_comparison._hyperparams.scores import MyCustomScoreHyperparams
+from artifact_core.table_comparison._hyperparams.scores.my_custom_score import MyCustomScoreHyperparams
 from artifact_core.table_comparison._types.scores import TableComparisonScores
 
 
@@ -151,7 +151,7 @@ class MyCustomScore(
 Finally, export your hyperparameters class in `artifact_core/table_comparison/hyperparams/__init__.py`, so that users can pass your artifact's hyperparameters with a call:
 
 ```python
-from artifact_core.table_comparison._hyperparams.scores import MyCustomScoreHyperparams
+from artifact_core.table_comparison._hyperparams.scores.my_custom_score import MyCustomScoreHyperparams
 
 __all__ = [
     # Add your hyperparameters class to the exported names

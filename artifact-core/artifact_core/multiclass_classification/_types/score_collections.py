@@ -3,7 +3,7 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams, NoArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import ScoreCollection
-from artifact_core.multiclass_classification._hyperparams.score_collections import (
+from artifact_core.multiclass_classification._hyperparams.score_collections.ground_truth_prob import (  # noqa: E501
     GroundTruthProbStatsHyperparams,
 )
 from artifact_core.multiclass_classification._resources import (

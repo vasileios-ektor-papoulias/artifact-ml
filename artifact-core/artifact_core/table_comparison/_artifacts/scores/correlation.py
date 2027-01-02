@@ -5,7 +5,9 @@ from artifact_core._libs.artifacts.table_comparison.correlations.calculator impo
     CorrelationCalculator,
 )
 from artifact_core.table_comparison._artifacts.base import TableComparisonScore
-from artifact_core.table_comparison._hyperparams.scores import CorrelationDistanceScoreHyperparams
+from artifact_core.table_comparison._hyperparams.scores.correlation import (
+    CorrelationDistanceScoreHyperparams,
+)
 from artifact_core.table_comparison._registries.scores import TableComparisonScoreRegistry
 from artifact_core.table_comparison._types.scores import TableComparisonScores
 

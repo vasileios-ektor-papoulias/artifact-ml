@@ -9,7 +9,7 @@ from artifact_core._libs.resources.multiclass_classification.classification_resu
 from artifact_core.multiclass_classification._artifacts.base import (
     MulticlassClassificationArrayCollection,
 )
-from artifact_core.multiclass_classification._hyperparams.array_collections import (
+from artifact_core.multiclass_classification._hyperparams.array_collections.confusion import (
     ConfusionMatrixCollectionHyperparams,
 )
 from artifact_core.multiclass_classification._registries.array_collections import (

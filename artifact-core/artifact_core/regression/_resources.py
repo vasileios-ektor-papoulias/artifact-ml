@@ -1,8 +1,7 @@
 from collections.abc import Mapping
-from dataclasses import dataclass
-from typing import Self, TypedDict, TypeVar
+from typing import Self, TypeVar
 
-from artifact_core._base.core.resources import ArtifactResources
+from artifact_core._domains.regression.resources import GenericRegressionArtifactResources
 from artifact_core._libs.resource_specs.regression.protocol import TargetSpecProtocol
 from artifact_core._libs.resource_specs.regression.spec import TargetSpec
 from artifact_core._libs.resources.regression.target_store import TargetStore
@@ -10,17 +9,10 @@ from artifact_core._utils.collections.entity_store import IdentifierType
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
 
-
-class RegressionRecord(TypedDict):
-    true: float | None
-    predicted: float | None
+RegressionArtifactResourcesBase = GenericRegressionArtifactResources[TargetStore]
 
 
-@dataclass(frozen=True)
-class RegressionArtifactResources(ArtifactResources):
-    true_store: TargetStore
-    predicted_store: TargetStore
-
+class RegressionArtifactResources(RegressionArtifactResourcesBase):
     @classmethod
     def build(
         cls,
@@ -38,17 +30,11 @@ class RegressionArtifactResources(ArtifactResources):
         true: Mapping[IdentifierT, float],
         predicted: Mapping[IdentifierT, float],
     ) -> Self:
-        return cls(
+        return cls.from_stores(
             true_store=TargetStore(target_spec=target_spec, id_to_value=true),
             predicted_store=TargetStore(target_spec=target_spec, id_to_value=predicted),
         )
 
-    def serialize(self) -> Mapping[str, RegressionRecord]:
-        id_to_true = self.true_store.id_to_value
-        id_to_predicted = self.predicted_store.id_to_value
-        return {
-            str(identifier): RegressionRecord(
-                true=id_to_true.get(identifier), predicted=id_to_predicted.get(identifier)
-            )
-            for identifier in [*id_to_true, *id_to_predicted]
-        }
+    @classmethod
+    def from_stores(cls, true_store: TargetStore, predicted_store: TargetStore) -> Self:
+        return cls(true_store=true_store, predicted_store=predicted_store)

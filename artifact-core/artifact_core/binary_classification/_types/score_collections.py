@@ -3,12 +3,22 @@ from typing import TypeVar
 from artifact_core._base.core.hyperparams import ArtifactHyperparams
 from artifact_core._base.primitives.artifact_type import ArtifactCatalog, ArtifactType
 from artifact_core._base.typing.artifact_result import ScoreCollection
-from artifact_core.binary_classification._hyperparams.score_collections import (
-    BinaryPredictionScoresHyperparams,
-    GroundTruthProbStatsHyperparams,
+from artifact_core.binary_classification._hyperparams.score_collections.confusion import (
     NormalizedConfusionCountsHyperparams,
+)
+from artifact_core.binary_classification._hyperparams.score_collections.ground_truth_prob import (
+    GroundTruthProbStatsHyperparams,
+)
+from artifact_core.binary_classification._hyperparams.score_collections.prediction_metrics import (
+    BinaryPredictionScoresHyperparams,
+)
+from artifact_core.binary_classification._hyperparams.score_collections.score_stats_by_split import (  # noqa: E501
     ScoreStatsBySplitHyperparams,
+)
+from artifact_core.binary_classification._hyperparams.score_collections.score_stats_by_stat import (
     ScoreStatsByStatHyperparams,
+)
+from artifact_core.binary_classification._hyperparams.score_collections.threshold_variation import (
     ThresholdVariationScoresHyperparams,
 )
 from artifact_core.binary_classification._resources import BinaryClassificationArtifactResourcesBase

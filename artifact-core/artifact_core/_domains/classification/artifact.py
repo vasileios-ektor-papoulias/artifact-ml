@@ -38,5 +38,6 @@ class ClassificationArtifact(
         ClassificationResourceValidator.validate(
             true_class_store=resources.true_class_store,
             classification_results=resources.classification_results,
+            resource_spec=self._resource_spec,
         )
         return resources

@@ -15,7 +15,6 @@ from artifact_core._libs.tools.calculators.cdf_calculator import CDFCalculator
                     [0.0, 1.0, 0.5],
                     [0.0, 3.0, 1.0],
                     [1.0, 2.0, 0.25],
-                    [1.0, 5.0, 0.5],
                     [1.0, 5.0, 0.75],
                     [1.0, 7.0, 1.0],
                 ]

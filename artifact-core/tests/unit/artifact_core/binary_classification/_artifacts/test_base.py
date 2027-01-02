@@ -48,5 +48,6 @@ def test_resource_validation(
     patch_validate.assert_called_once_with(
         true_class_store=true_class_store,
         classification_results=classification_results,
+        resource_spec=resource_spec,
     )
     assert result == 1.0

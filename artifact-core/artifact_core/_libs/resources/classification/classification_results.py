@@ -6,6 +6,7 @@ from artifact_core._base.typing.artifact_result import Array
 from artifact_core._libs.resource_specs.classification.protocol import ClassSpecProtocol
 from artifact_core._libs.resources.classification.class_store import ClassStore
 from artifact_core._libs.resources.classification.distribution_store import ClassDistributionStore
+from artifact_core._utils.collections.entity_map_reader import EntityMapReader
 from artifact_core._utils.collections.entity_store import IdentifierType
 
 IdentifierT = TypeVar("IdentifierT", bound=IdentifierType)
@@ -25,6 +26,7 @@ class ClassificationResults(Generic[ClassSpecProtocolTCov]):
         pred_store: ClassStore[ClassSpecProtocolTCov],
         distn_store: ClassDistributionStore[ClassSpecProtocolTCov],
     ):
+        self._require_same_spec(pred_store=pred_store, distn_store=distn_store)
         self._pred_store = pred_store
         self._distn_store = distn_store
 
@@ -110,12 +112,12 @@ class ClassificationResults(Generic[ClassSpecProtocolTCov]):
         id_to_class: Mapping[IdentifierT, str],
         id_to_logits: Mapping[IdentifierT, Array] | None = None,
     ) -> None:
-        for identifier in id_to_class.keys():
-            class_name = id_to_class[identifier]
-            if id_to_logits is not None:
-                logits = id_to_logits.get(identifier, None)
-            else:
-                logits = None
+        id_to_class = EntityMapReader.read(mapping=id_to_class)
+        id_to_logits = (
+            EntityMapReader.read(mapping=id_to_logits) if id_to_logits is not None else {}
+        )
+        for identifier, class_name in id_to_class.items():
+            logits = id_to_logits.get(identifier)
             self._set_single(identifier=identifier, class_name=class_name, logits=logits)
 
     def _set_single(
@@ -159,4 +161,16 @@ class ClassificationResults(Generic[ClassSpecProtocolTCov]):
         else:
             raise ValueError(
                 f"Unrecognized distribution inference type: {distribution_inference_type}"
+            )
+
+    @staticmethod
+    def _require_same_spec(
+        pred_store: ClassStore[ClassSpecProtocolTCov],
+        distn_store: ClassDistributionStore[ClassSpecProtocolTCov],
+    ) -> None:
+        if pred_store.class_spec != distn_store.class_spec:
+            raise ValueError(
+                "Class specification mismatch between predicted classes and distributions.\n"
+                f"- predicted classes: {pred_store.class_spec}\n"
+                f"- distributions: {distn_store.class_spec}"
             )

@@ -45,7 +45,7 @@ The mean absolute error is 10: on average, a prediction is 10 away from the true
 
 ## Input
 
-`true` and `predicted` map the identifier of each item to a number. They hold the same identifiers. A value that is missing or infinite raises an error.
+`true` and `predicted` map the identifier of each item to a number. They hold the same identifiers. A value that is missing or infinite raises an error, as does an identifier that appears more than once, for example in the index of a pandas Series.
 
 The specification holds the name of the target. The plots that show true or predicted values name it. Without a name, the target is called `target`.
 
@@ -65,7 +65,7 @@ The specification holds the name of the target. The plots that show true or pred
 
 **Density.** The range of the values is cut into bins of equal width. The density of a bin is its share of the items divided by its width. The smoothed density is a curve drawn through the same values.
 
-**Target with a single value.** If all true values are equal, there is no variance to explain: `R2`, `EXPLAINED_VARIANCE`, `PEARSON_CORRELATION` and `SPEARMAN_CORRELATION` are NaN. The two correlations are also NaN if all predicted values are equal.
+**Target with a single value.** If all true values are equal, or differ only by rounding, there is no variance to explain: `R2`, `EXPLAINED_VARIANCE`, `PEARSON_CORRELATION` and `SPEARMAN_CORRELATION` are NaN. The two correlations are also NaN if this holds for the predicted values.
 
 ## Supported Artifacts
 
@@ -93,10 +93,10 @@ Each plot has an array with the numbers that the plot draws.
 | `RESIDUALS_VS_PREDICTED` | item | predicted value, residual |
 | `RESIDUAL_PDF` | bin | series (always 0), left edge of the bin, right edge, density, smoothed density at the centre of the bin |
 | `RESIDUAL_QQ` | item, by rising residual | quantile of the standard normal distribution, residual |
-| `ABSOLUTE_ERROR_CDF` | item, by rising absolute error | series (always 0), absolute error, share of the items up to it |
+| `ABSOLUTE_ERROR_CDF` | distinct absolute error, by rising value | series (always 0), absolute error, share of the items up to it |
 | `TRUE_AND_PREDICTED_PDF` | bin of each series | series (0: true values, 1: predicted values), left edge of the bin, right edge, density, smoothed density at the centre of the bin |
 
-- The smoothed density of a series is NaN if all its values are equal. True or predicted values that differ only by rounding count as equal. The line in the plot is the same smoothed density, calculated at 200 points.
+- The smoothed density of a series is NaN if all its values are equal. Values that differ only by rounding count as equal. For residuals, the rounding error is that of the true and predicted values they come from. The line in the plot is the same smoothed density, calculated at 200 points.
 - In `RESIDUAL_QQ`, the residual at place `i` of `n` is set against the quantile at `(i - 0.5) / n`.
 
 ```python

@@ -1,0 +1,5 @@
+from artifact_core._domains.regression.resources import GenericRegressionArtifactResources
+from artifact_core._libs.resources.regression.target_store import TargetStore
+
+DummyTargetStore = TargetStore
+DummyRegressionArtifactResources = GenericRegressionArtifactResources[DummyTargetStore]

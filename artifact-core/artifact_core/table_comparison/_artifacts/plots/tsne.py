@@ -6,7 +6,7 @@ from artifact_core._libs.artifacts.table_comparison.projections.tsne import (
     TSNEProjector,
 )
 from artifact_core.table_comparison._artifacts.base import TableComparisonPlot
-from artifact_core.table_comparison._hyperparams.plots import TSNEJuxtapositionPlotHyperparams
+from artifact_core.table_comparison._hyperparams.plots.tsne import TSNEJuxtapositionPlotHyperparams
 from artifact_core.table_comparison._registries.plots import TableComparisonPlotRegistry
 from artifact_core.table_comparison._types.plots import TableComparisonPlots
 
