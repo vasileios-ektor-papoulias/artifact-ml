@@ -1,6 +1,6 @@
 [project]
 name = "artifact-experiment"
-version = "1.2.0"
+version = "1.2.1"
 description = "Artifact-ML experiment orchestration: declarative builder toolkit for reusable validation workflows with integrated tracking."
 authors = [
     {name = "Vasileios Ektor Papoulias",email = "hector.papoulias@gmail.com"}
